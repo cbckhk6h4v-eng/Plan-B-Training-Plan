@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="BACs &amp; Hills Training Plan" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Princetown tors (Dartmoor) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL28.</desc></metadata>
+  <wpt lat="50.543759" lon="-3.992048"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></wpt>
+  <wpt lat="50.550382" lon="-4.00753"><ele>517</ele><name>North Hessary Tor</name><desc>OS grid SX 57873 74216</desc></wpt>
+  <wpt lat="50.574556" lon="-4.031481"><ele>538</ele><name>Great Mis Tor</name><desc>OS grid SX 562 769</desc></wpt>
+  <wpt lat="50.567494" lon="-4.074954"><name>Cox Tor</name><desc>OS grid SX 531 762</desc></wpt>
+  <rte><name>Princetown tors</name>
+    <rtept lat="50.543759" lon="-3.992048"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></rtept>
+    <rtept lat="50.550382" lon="-4.00753"><ele>517</ele><name>North Hessary Tor</name><desc>OS grid SX 57873 74216</desc></rtept>
+    <rtept lat="50.574556" lon="-4.031481"><ele>538</ele><name>Great Mis Tor</name><desc>OS grid SX 562 769</desc></rtept>
+    <rtept lat="50.567494" lon="-4.074954"><name>Cox Tor</name><desc>OS grid SX 531 762</desc></rtept>
+    <rtept lat="50.543759" lon="-3.992048"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></rtept>
+  </rte>
+</gpx>

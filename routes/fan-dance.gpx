@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="BACs &amp; Hills Training Plan" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Fan Dance (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>
+  <wpt lat="51.87241" lon="-3.479347"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></wpt>
+  <wpt lat="51.881849" lon="-3.443335"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></wpt>
+  <wpt lat="51.883735" lon="-3.43613"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></wpt>
+  <wpt lat="51.875124" lon="-3.408386"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></wpt>
+  <wpt lat="51.849444" lon="-3.371157"><name>Torpantau car park</name><desc>OS grid SO 056 176</desc></wpt>
+  <rte><name>Fan Dance</name>
+    <rtept lat="51.87241" lon="-3.479347"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>
+    <rtept lat="51.881849" lon="-3.443335"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>
+    <rtept lat="51.883735" lon="-3.43613"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>
+    <rtept lat="51.875124" lon="-3.408386"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>
+    <rtept lat="51.849444" lon="-3.371157"><name>Torpantau car park</name><desc>OS grid SO 056 176</desc></rtept>
+    <rtept lat="51.875124" lon="-3.408386"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>
+    <rtept lat="51.883735" lon="-3.43613"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>
+    <rtept lat="51.881849" lon="-3.443335"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>
+    <rtept lat="51.87241" lon="-3.479347"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>
+  </rte>
+</gpx>

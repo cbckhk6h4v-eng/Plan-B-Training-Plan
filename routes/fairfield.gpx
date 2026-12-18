@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="BACs &amp; Hills Training Plan" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Fairfield Horseshoe (Lake District) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL7.</desc></metadata>
+  <wpt lat="54.432516" lon="-2.964216"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></wpt>
+  <wpt lat="54.457439" lon="-2.99411"><ele>450</ele><name>Nab Scar</name><desc>OS grid NY 356 073</desc></wpt>
+  <wpt lat="54.466424" lon="-2.994328"><ele>612</ele><name>Heron Pike</name><desc>OS grid NY 356 083</desc></wpt>
+  <wpt lat="54.485281" lon="-2.996329"><ele>766</ele><name>Great Rigg</name><desc>OS grid NY 355 104</desc></wpt>
+  <wpt lat="54.497001" lon="-2.991982"><ele>873</ele><name>Fairfield</name><desc>OS grid NY 358 117</desc></wpt>
+  <wpt lat="54.492634" lon="-2.976438"><ele>822</ele><name>Hart Crag</name><desc>OS grid NY 368 112</desc></wpt>
+  <wpt lat="54.485519" lon="-2.967006"><ele>792</ele><name>Dove Crag</name><desc>OS grid NY 374 104</desc></wpt>
+  <wpt lat="54.471142" lon="-2.966667"><ele>656</ele><name>High Pike</name><desc>OS grid NY 374 088</desc></wpt>
+  <wpt lat="54.462144" lon="-2.967998"><ele>508</ele><name>Low Pike</name><desc>OS grid NY 373 078</desc></wpt>
+  <rte><name>Fairfield Horseshoe</name>
+    <rtept lat="54.432516" lon="-2.964216"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></rtept>
+    <rtept lat="54.457439" lon="-2.99411"><ele>450</ele><name>Nab Scar</name><desc>OS grid NY 356 073</desc></rtept>
+    <rtept lat="54.466424" lon="-2.994328"><ele>612</ele><name>Heron Pike</name><desc>OS grid NY 356 083</desc></rtept>
+    <rtept lat="54.485281" lon="-2.996329"><ele>766</ele><name>Great Rigg</name><desc>OS grid NY 355 104</desc></rtept>
+    <rtept lat="54.497001" lon="-2.991982"><ele>873</ele><name>Fairfield</name><desc>OS grid NY 358 117</desc></rtept>
+    <rtept lat="54.492634" lon="-2.976438"><ele>822</ele><name>Hart Crag</name><desc>OS grid NY 368 112</desc></rtept>
+    <rtept lat="54.485519" lon="-2.967006"><ele>792</ele><name>Dove Crag</name><desc>OS grid NY 374 104</desc></rtept>
+    <rtept lat="54.471142" lon="-2.966667"><ele>656</ele><name>High Pike</name><desc>OS grid NY 374 088</desc></rtept>
+    <rtept lat="54.462144" lon="-2.967998"><ele>508</ele><name>Low Pike</name><desc>OS grid NY 373 078</desc></rtept>
+    <rtept lat="54.432516" lon="-2.964216"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></rtept>
+  </rte>
+</gpx>

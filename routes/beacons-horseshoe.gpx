@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="BACs &amp; Hills Training Plan" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Beacons Horseshoe (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>
+  <wpt lat="51.838419" lon="-3.391143"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></wpt>
+  <wpt lat="51.875124" lon="-3.408386"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></wpt>
+  <wpt lat="51.876066" lon="-3.401021"><ele>719</ele><name>Fan y Big</name><desc>OS grid SO 036 206</desc></wpt>
+  <wpt lat="51.882149" lon="-3.418645"><ele>795</ele><name>Cribyn</name><desc>OS grid SO 024 213</desc></wpt>
+  <wpt lat="51.883735" lon="-3.43613"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></wpt>
+  <wpt lat="51.881849" lon="-3.443335"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></wpt>
+  <rte><name>Beacons Horseshoe</name>
+    <rtept lat="51.838419" lon="-3.391143"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></rtept>
+    <rtept lat="51.875124" lon="-3.408386"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>
+    <rtept lat="51.876066" lon="-3.401021"><ele>719</ele><name>Fan y Big</name><desc>OS grid SO 036 206</desc></rtept>
+    <rtept lat="51.875124" lon="-3.408386"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>
+    <rtept lat="51.882149" lon="-3.418645"><ele>795</ele><name>Cribyn</name><desc>OS grid SO 024 213</desc></rtept>
+    <rtept lat="51.883735" lon="-3.43613"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>
+    <rtept lat="51.881849" lon="-3.443335"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>
+    <rtept lat="51.838419" lon="-3.391143"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></rtept>
+  </rte>
+</gpx>

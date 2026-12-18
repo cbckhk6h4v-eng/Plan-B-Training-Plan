@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="BACs &amp; Hills Training Plan" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>North Moor high tors (Dartmoor) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL28.</desc></metadata>
+  <wpt lat="50.713789" lon="-3.989334"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></wpt>
+  <wpt lat="50.693691" lon="-4.010657"><ele>619</ele><name>Yes Tor</name><desc>OS grid SX 58084 90156</desc></wpt>
+  <wpt lat="50.68554" lon="-4.010789"><ele>621</ele><name>High Willhays</name><desc>OS grid SX 580 892</desc></wpt>
+  <wpt lat="50.662333" lon="-4.052248"><ele>589</ele><name>Great Links Tor</name><desc>OS grid SX 550 867</desc></wpt>
+  <wpt lat="50.630913" lon="-3.997145"><ele>572</ele><name>Fur Tor</name><desc>OS grid SX 588 831</desc></wpt>
+  <wpt lat="50.627559" lon="-3.982863"><ele>603</ele><name>Cut Hill</name><desc>OS grid SX 598 827</desc></wpt>
+  <wpt lat="50.658571" lon="-3.957286"><ele>603</ele><name>Hangingstone Hill</name><desc>OS grid SX 617 861</desc></wpt>
+  <rte><name>North Moor high tors</name>
+    <rtept lat="50.713789" lon="-3.989334"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></rtept>
+    <rtept lat="50.693691" lon="-4.010657"><ele>619</ele><name>Yes Tor</name><desc>OS grid SX 58084 90156</desc></rtept>
+    <rtept lat="50.68554" lon="-4.010789"><ele>621</ele><name>High Willhays</name><desc>OS grid SX 580 892</desc></rtept>
+    <rtept lat="50.662333" lon="-4.052248"><ele>589</ele><name>Great Links Tor</name><desc>OS grid SX 550 867</desc></rtept>
+    <rtept lat="50.630913" lon="-3.997145"><ele>572</ele><name>Fur Tor</name><desc>OS grid SX 588 831</desc></rtept>
+    <rtept lat="50.627559" lon="-3.982863"><ele>603</ele><name>Cut Hill</name><desc>OS grid SX 598 827</desc></rtept>
+    <rtept lat="50.658571" lon="-3.957286"><ele>603</ele><name>Hangingstone Hill</name><desc>OS grid SX 617 861</desc></rtept>
+    <rtept lat="50.713789" lon="-3.989334"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></rtept>
+  </rte>
+</gpx>

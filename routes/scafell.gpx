@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="BACs &amp; Hills Training Plan" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Scafell Pike from Seathwaite (Lake District) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL6.</desc></metadata>
+  <wpt lat="54.499017" lon="-3.1825"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></wpt>
+  <wpt lat="54.487911" lon="-3.183106"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></wpt>
+  <wpt lat="54.462917" lon="-3.184004"><ele>759</ele><name>Esk Hause</name><desc>OS grid NY 233 081</desc></wpt>
+  <wpt lat="54.454555" lon="-3.211527"><ele>978</ele><name>Scafell Pike</name><desc>OS grid NY 215 072</desc></wpt>
+  <wpt lat="54.478024" lon="-3.201418"><name>Styhead Tarn</name><desc>OS grid NY 222 098</desc></wpt>
+  <rte><name>Scafell Pike from Seathwaite</name>
+    <rtept lat="54.499017" lon="-3.1825"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></rtept>
+    <rtept lat="54.487911" lon="-3.183106"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></rtept>
+    <rtept lat="54.462917" lon="-3.184004"><ele>759</ele><name>Esk Hause</name><desc>OS grid NY 233 081</desc></rtept>
+    <rtept lat="54.454555" lon="-3.211527"><ele>978</ele><name>Scafell Pike</name><desc>OS grid NY 215 072</desc></rtept>
+    <rtept lat="54.478024" lon="-3.201418"><name>Styhead Tarn</name><desc>OS grid NY 222 098</desc></rtept>
+    <rtept lat="54.487911" lon="-3.183106"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></rtept>
+    <rtept lat="54.499017" lon="-3.1825"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></rtept>
+  </rte>
+</gpx>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BACs &amp; Hills Training Plan</title>
+<meta name="claude:search" content="An offline-ready training planner for the BACs and Hills phase of selection: six 8-week phases with day-by-day sessions, working weights from your 5-rep maxes, and a log of lifts and loaded tabs. It includes photo demos of every exercise and checkpoint routes with grid references and GPX files for the Brecon Beacons, Dartmoor and the Lake District. Styled like a map sheet, with orange key sessions and green supporting sessions.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1e4d5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Map-sheet look: faint grid header, orange = key session, green = supporting session (as in the source sheet). */
+:root{
+  --paper:#f2f5f1; --surface:#ffffff; --ink:#18241e; --muted:#5a685f; --line:#d3dbd3; --grid:#c9d8de;
+  --key:#bf5418; --key-soft:#fbe6d9; --key-ink:#8a3708;
+  --sup:#3f7a36; --sup-soft:#e1efdc; --sup-ink:#2b5a24;
+  --accent:#1e4d5c; --accent-soft:#dde9ed;
+  --warn:#9a6a00; --warn-soft:#fbf0d2; --contour:#b9784a; --water:#3d7fa6;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111714; --surface:#19211d; --ink:#e4ebe5; --muted:#9aa89f; --line:#2c3832; --grid:#1f3038;
+  --key:#ec8a4f; --key-soft:#3a2416; --key-ink:#f5b48b; --sup:#7fb870; --sup-soft:#1f3120; --sup-ink:#a8d79a;
+  --accent:#7fb7c9; --accent-soft:#1c2f36; --warn:#e2b54a; --warn-soft:#34290f; --contour:#d49a6e; --water:#7fb7d9; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111714; --surface:#19211d; --ink:#e4ebe5; --muted:#9aa89f; --line:#2c3832; --grid:#1f3038;
+  --key:#ec8a4f; --key-soft:#3a2416; --key-ink:#f5b48b; --sup:#7fb870; --sup-soft:#1f3120; --sup-ink:#a8d79a;
+  --accent:#7fb7c9; --accent-soft:#1c2f36; --warn:#e2b54a; --warn-soft:#34290f; --contour:#d49a6e; --water:#7fb7d9; color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:1.9rem} h3{font-size:1.35rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+input[type=date],input[type=number],input[type=text],select,textarea{font-family:var(--f-mono);font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);width:100%;min-width:0}
+.btn{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.btn:hover{background:var(--accent-soft)}
+.btn.solid{background:var(--accent);color:var(--paper)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.pill.now{background:var(--accent);color:var(--paper)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:10px;align-content:start;min-width:0;scroll-margin-top:80px}
+.card.wide{grid-column:1/-1}
+.card .ch{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card p,.card li{font-size:.95rem}
+.card ul,.card ol{margin:0;padding-left:20px;display:grid;gap:3px}
+.tag{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.tag.key{background:var(--key-soft);color:var(--key-ink)} .tag.sup{background:var(--sup-soft);color:var(--sup-ink)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat{display:flex;flex-wrap:wrap;gap:6px 18px}
+.stat div{display:grid}
+.stat b{font-family:var(--f-mono);font-size:1.25rem;font-weight:500}
+.stat span{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header.top{border-bottom:1px solid var(--line);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:56px 56px;background-position:-1px -1px}
+header.top .wrap{padding-block:32px 24px;display:grid;gap:16px}
+header h1{font-size:clamp(2.3rem,6vw,3.6rem);text-transform:uppercase;letter-spacing:.02em}
+header .lede{max-width:66ch;color:var(--muted);font-size:1.05rem}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.status{font-size:.95rem;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--ink);color:var(--paper)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{color:inherit;text-decoration:none;font-family:var(--f-display);font-weight:600;font-size:1.1rem;letter-spacing:.04em;text-transform:uppercase;padding:12px 14px;white-space:nowrap;opacity:.72;border-bottom:3px solid transparent;min-height:44px}
+nav.tabs a[aria-current=page]{opacity:1;border-bottom-color:var(--key)}
+nav.tabs a:hover{opacity:1}
+.view{padding-block:24px 40px}
+.view[hidden]{display:none}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Pre-BACs &amp; pre-Hills physical preparation</div>
+    <h1>BACs &amp; Hills Training Plan</h1>
+    <p class="lede">Six 8-week blocks taken from your spreadsheet. Enter your dates and the plan works back from them: 16 weeks before BACs, 24 weeks before the Hills phase of Selection. Add your 5-rep maxes and every lift shows a working weight. Log your sessions as you go, watch each exercise, and practise on real hill routes.</p>
+    <div class="setup">
+      <div class="field"><label for="bacDate">BACs start date</label><input type="date" id="bacDate"></div>
+      <div class="field"><label for="selDate">Selection (Hills) start date</label><input type="date" id="selDate"></div>
+      <div class="field"><label for="bw">Bodyweight (kg)</label><input type="number" id="bw" min="40" max="160" step="0.5" placeholder="e.g. 80"></div>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <a href="#plan" data-view="plan">Plan</a>
+  <a href="#demos" data-view="demos">Exercise demos</a>
+  <a href="#routes" data-view="routes">Hill routes</a>
+  <a href="#progress" data-view="progress">Progress</a>
+  <a href="#guide" data-view="guide">Guide</a>
+</div></nav>
+
+<style>
+.tl-rows{display:grid;gap:14px;margin-top:14px}
+.tl-row{display:grid;gap:6px}
+.tl-label{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tl-track{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch}
+.tl-seg{flex:1 1 140px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:10px 12px;cursor:pointer;display:grid;gap:2px}
+.tl-seg:hover{border-color:var(--accent)}
+.tl-seg[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.tl-seg .n{font-family:var(--f-display);font-weight:700;font-size:1.15rem}
+.tl-seg .d{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.tl-seg .pill{justify-self:start;font-size:.66rem;padding:1px 7px}
+.tl-flag{flex:0 1 auto;display:grid;place-items:center;padding:10px 12px;font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:1rem;color:var(--paper);background:var(--ink);border-radius:4px;min-width:96px;text-align:center;line-height:1.1}
+.tl-flag small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.68rem;text-transform:none;opacity:.8}
+section.phase{padding-top:28px}
+.phase-head{display:grid;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.phase-head p{max-width:72ch;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{font-size:.85rem;padding:4px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+.controls{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;padding-block:16px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:6px 10px;cursor:pointer;min-width:44px;min-height:44px;display:grid;gap:0;text-align:center;line-height:1.15}
+.seg button .s{font-size:.62rem;font-family:var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.seg button[aria-pressed=true] .s{color:var(--paper);opacity:.8}
+.ctl{display:grid;gap:6px}
+.ctl > span{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.weeknote{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 4px 4px 0;font-size:.95rem;max-width:90ch}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:10px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0}
+.day.done{opacity:.6}
+.day .dh{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.day .dn{font-family:var(--f-display);font-weight:700;font-size:1.05rem;text-transform:uppercase}
+.day .dd{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.slots{display:grid;gap:4px;align-content:start}
+.chip{display:block;width:100%;text-align:left;border:0;border-radius:3px;padding:6px 8px;font-size:.88rem;font-weight:600;cursor:pointer;line-height:1.25}
+.chip.key{background:var(--key-soft);color:var(--key-ink);box-shadow:inset 3px 0 0 var(--key)}
+.chip.sup{background:var(--sup-soft);color:var(--sup-ink);box-shadow:inset 3px 0 0 var(--sup)}
+.chip .sub{display:block;font-weight:400;font-family:var(--f-mono);font-size:.72rem;opacity:.9;margin-top:2px}
+.joiner{font-family:var(--f-mono);font-size:.68rem;text-transform:uppercase;color:var(--muted);text-align:center;letter-spacing:.1em}
+.tick{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer;min-height:32px}
+.tick input{width:18px;height:18px;accent-color:var(--accent)}
+.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.card.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+td .ser{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);margin-right:6px}
+td .focus{display:block;font-size:.75rem;color:var(--muted)}
+.exname{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.exname:hover{text-decoration-color:var(--accent)}
+.play{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--paper);font-size:.6rem;margin-right:6px;vertical-align:1px}
+.kg{font-weight:600} .kg small{font-weight:400;color:var(--muted);margin-left:4px}
+.logcell{display:flex;gap:4px;align-items:center}
+.logcell input{width:68px;padding:6px;font-size:16px}
+.logcell span{font-size:.75rem;color:var(--muted)}
+.tabblock{display:grid;gap:8px;padding:10px 0;border-top:1px dashed var(--line)}
+.tabblock:first-of-type{border-top:0;padding-top:0}
+.tablog{display:flex;flex-wrap:wrap;gap:6px;align-items:end}
+.tablog label{display:grid;gap:2px;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tablog input{width:92px}
+.routehint{font-size:.88rem}
+.routehint a{color:var(--accent);font-weight:600}
+.rm{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:12px}
+.rm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.rm-item{display:grid;grid-template-columns:1fr 84px 70px;gap:6px;align-items:end;padding:8px;border:1px solid var(--line);border-radius:4px;min-width:0}
+.rm-item .nm{grid-column:1/-1;font-weight:600;font-size:.92rem}
+.rm-item label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:grid;gap:2px}
+.rm-item .out{font-family:var(--f-mono);font-size:.82rem;padding-bottom:9px;color:var(--muted)}
+@media (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .day{grid-template-columns:96px 1fr;grid-template-rows:auto auto;align-items:start}
+  .day .dh{flex-direction:column;gap:0;grid-row:1/3}
+  .day .tick{grid-column:2}
+  .details{grid-template-columns:1fr}
+}
+</style>
+<main>
+<section class="view wrap" id="v-plan" aria-label="Plan">
+  <h2>The road to Selection</h2>
+  <div class="tl-rows" id="timeline"></div>
+  <section class="phase" id="phase"></section>
+</section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-block:14px}
+.filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px;font-weight:600;font-size:.9rem}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:grid}
+.demo:hover{border-color:var(--accent)}
+.demo .txt{padding:10px 12px;display:grid;gap:2px}
+.demo b{font-family:var(--f-display);font-size:1.15rem}
+.demo small{color:var(--muted);font-size:.8rem}
+.frames{position:relative;aspect-ratio:4/3;background:#e9ece8;overflow:hidden}
+.frames img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frames img+img{animation:swap 2.6s ease-in-out infinite}
+.frames.paused img+img{animation-play-state:paused}
+.frames .lbl{position:absolute;left:8px;bottom:8px;font-family:var(--f-mono);font-size:.68rem;background:rgba(24,36,30,.78);color:#fff;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.06em}
+@keyframes swap{0%,35%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.frames.big{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px}.frames.big img{position:static;opacity:1!important}}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(10,16,13,.6);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.overlay[hidden]{display:none}
+.sheet{background:var(--surface);border-radius:8px;max-width:760px;width:100%;max-height:100%;overflow:auto;display:grid;gap:12px;padding:16px}
+.sheet .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.sheet .x{border:1px solid var(--line);background:var(--paper);border-radius:4px;min-width:44px;min-height:44px;cursor:pointer;font-size:1.2rem}
+.variants{display:flex;flex-wrap:wrap;gap:6px}
+.variants button{border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:6px 12px;cursor:pointer;min-height:40px}
+.variants button[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.note{background:var(--key-soft);color:var(--ink);border-left:3px solid var(--key);padding:8px 12px;border-radius:0 4px 4px 0;font-size:.92rem}
+.credit{font-size:.8rem;color:var(--muted)}
+.credit a{color:inherit}
+</style>
+<section class="view wrap" id="v-demos" aria-label="Exercise demos" hidden>
+  <h2>Exercise demos</h2>
+  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan, shown in start and finish positions that loop like a short clip, with step-by-step coaching. Tap any exercise name in the Plan tab to open its demo there too.</p>
+  <div class="filters" id="demoFilters"></div>
+  <div class="demo-grid" id="demoGrid"></div>
+  <p class="credit" style="margin-top:16px">Photos and step text come from the open-source <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a>, which is released into the public domain (Unlicense). The "In this plan" notes are specific to your program.</p>
+</section>
+
+<style>
+.safety{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-block:14px}
+.safety .card{border-left:4px solid var(--warn)}
+.safety a{color:var(--accent);font-weight:600}
+.routes{display:grid;gap:16px}
+.route{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.route .mapbox{display:grid;gap:6px;align-content:start}
+.route svg{width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:4px}
+.route .acts{display:flex;flex-wrap:wrap;gap:6px}
+.route h3{font-size:1.6rem}
+.rmeta{display:flex;flex-wrap:wrap;gap:6px}
+.paceset{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:6px 14px}
+.paceset select{width:auto}
+@media (max-width:900px){.route{grid-template-columns:1fr}}
+</style>
+<section class="view wrap" id="v-routes" aria-label="Hill routes" hidden>
+  <h2>Hill routes to practise on</h2>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Seven checkpoint routes on the ground that matters: the Brecon Beacons, Dartmoor and the Lake District. Each one gives you checkpoints with OS grid references, the grid bearing and straight-line distance of every leg, and a GPX file for your watch or phone. Navigate between the checkpoints on the ground with map and compass, the way Hills tests it.</p>
+  <div class="safety">
+    <div class="card"><h4>Before every route</h4><p>Carry the OS Explorer map named on the route and a compass, and leave your route and expected return time with someone. The lines in the GPX run straight between checkpoints. They are not paths, so don't follow them blindly over crags or bog.</p></div>
+    <div class="card"><h4>Dartmoor firing ranges</h4><p>Both Dartmoor routes enter or border live firing ranges. Check the <a href="https://www.gov.uk/government/publications/dartmoor-firing-programme">Dartmoor firing programme</a> before you go, and never cross when red flags are flying.</p></div>
+    <div class="card"><h4>Weather and emergencies</h4><p>Check the <a href="https://www.mwis.org.uk">Mountain Weather Information Service</a> or the <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a>. In an emergency call <b>999</b>, ask for <b>Police</b>, then <b>Mountain Rescue</b>, and give your grid reference.</p></div>
+  </div>
+  <div class="filters" id="areaFilters"></div>
+  <div class="paceset"><label for="routePace" class="muted">Time estimates at</label>
+    <select id="routePace"><option value="14">14 min/mile</option><option value="15" selected>15 min/mile</option><option value="16">16 min/mile</option><option value="18">18 min/mile</option><option value="20">20 min/mile</option></select>
+    <span class="muted" style="font-size:.85rem">Flat pace. Add about 10 minutes for every 100 m of climb (Naismith's rule).</span></div>
+  <div class="routes" id="routeList"></div>
+  <p class="credit" style="margin-top:16px">Checkpoint grid references come from published sources listed on each checkpoint (Wikipedia, Ordnance Survey trig pillar pages, Natural Resources Wales, Dartmoor National Park Authority and walking guides). They were converted to GPS coordinates with the standard OSGB36 to WGS84 transformation, accurate to a few metres. Six-figure references point to the centre of a 100 m square. Check every checkpoint against your map before you rely on it.</p>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-block:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:2px}
+.kpi b{font-family:var(--f-mono);font-size:1.8rem;font-weight:500;line-height:1.1}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.chart svg{width:100%;height:150px;display:block}
+.chart svg text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);background:var(--surface)}
+textarea{min-height:110px;font-size:13px}
+</style>
+<section class="view wrap" id="v-progress" aria-label="Progress" hidden>
+  <h2>Progress</h2>
+  <p class="muted" style="max-width:70ch;margin-top:6px">Everything you log in the Plan tab collects here: estimated 1-rep maxes for each lift, and every loaded tab with its pace.</p>
+  <div class="kpis" id="kpis"></div>
+  <div id="liftCharts"></div>
+  <div id="tabLog" style="margin-top:20px"></div>
+  <div class="card" style="margin-top:20px">
+    <div class="ch"><h3>Back up or move your data</h3></div>
+    <p class="muted">Your log is stored on this device only. Copy it to keep a backup or to move it to another phone, then paste it back in here.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="copyData">Copy my data</button><button class="btn" id="importData">Restore from pasted data</button></div>
+    <label for="importBox" class="muted" style="font-size:.85rem">Paste backup here</label>
+    <textarea id="importBox" placeholder='{"bac":"2027-03-01", ...}'></textarea>
+    <p id="dataMsg" class="muted" role="status"></p>
+  </div>
+</section>
+
+<style>
+.ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.screen select{width:64px;padding:4px 6px}
+.screen input[type=date]{padding:4px 6px;font-size:.8rem}
+.screen td.note2{font-size:.82rem;color:var(--muted);min-width:220px}
+@media (max-width:900px){.ref-grid{grid-template-columns:1fr}}
+footer{padding-block:20px 48px;color:var(--muted);font-size:.85rem;display:grid;gap:8px;max-width:90ch}
+footer ul{margin:0;padding-left:18px}
+</style>
+<section class="view wrap" id="v-guide" aria-label="Guide" hidden>
+  <h2>Every session, every phase</h2>
+  <div class="ref-grid" id="refgrid"></div>
+</section>
+</main>
+
+<footer class="wrap" id="footer"></footer>
+
+<div class="overlay" id="demoOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+  <div class="sheet" id="demoSheet"></div>
+</div>
+
+<script>
+const EX={"box_jump": {"name": "Box jump", "cat": "Power", "src": "Front Box Jump", "steps": ["Begin with a box of an appropriate height 1-2 feet in front of you. Stand with your feet should width apart. This will be your starting position.", "Perform a short squat in preparation for jumping, swinging your arms behind you.", "Rebound out of this position, extending through the hips, knees, and ankles to jump as high as possible. Swing your arms forward and up.", "Land on the box with the knees bent, absorbing the impact through the legs. You can jump from the box back to the ground, or preferably step down one leg at a time."], "note": "", "img": ["img/box_jump_0.jpg", "img/box_jump_1.jpg"], "muscles": ["hamstrings"]}, "back_squat": {"name": "Back squat", "cat": "Squat & hinge", "src": "Barbell Squat", "steps": ["This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack to just below shoulder level. Once the correct height is chosen and the bar is loaded, step under the bar and place the back of your shoulders (slightly below the neck) across it.", "Hold on to the bar using both arms at each side and lift it off the rack by first pushing with your legs and at the same time straightening your torso.", "Step away from the rack and position your legs using a shoulder width medium stance with the toes slightly pointed out. Keep your head up at all times and also maintain a straight back. This will be your starting position. (Note: For the purposes of this discussion we will use the medium stance described above which targets overall development; however you can choose any of the three stances discussed in the foot stances section).", "Begin to slowly lower the bar by bending the knees and hips as you maintain a straight posture with the head up. Continue down until the angle between the upper leg and the calves becomes slightly less than 90-degrees. Inhale as you perform this portion of the movement. Tip: If you performed the exercise correctly, the front of the knees should make an imaginary straight line with the toes that is perpendicular to the front. If your knees are past that imaginary line (if they are past your toes) then you are placing undue stress on the knee and the exercise has been performed incorrectly.", "Begin to raise the bar as you exhale by pushing the floor with the heel of your foot as you straighten the legs again and go back to the starting position.", "Repeat for the recommended amount of repetitions."], "note": "Tempo version (BACs SPP and Hills GPP): 4 seconds down, 1 second up.", "img": ["img/back_squat_0.jpg", "img/back_squat_1.jpg"], "muscles": ["quadriceps"]}, "front_squat": {"name": "Front squat", "cat": "Squat & hinge", "src": "Front Barbell Squat", "steps": ["This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack that best matches your height. Once the correct height is chosen and the bar is loaded, bring your arms up under the bar while keeping the elbows high and the upper arm slightly above parallel to the floor. Rest the bar on top of the deltoids and cross your arms while grasping the bar for total control.", "Lift the bar off the rack by first pushing with your legs and at the same time straightening your torso.", "Step away from the rack and position your legs using a shoulder width medium stance with the toes slightly pointed out. Keep your head up at all times as looking down will get you off balance and also maintain a straight back. This will be your starting position. (Note: For the purposes of this discussion we will use the medium stance described above which targets overall development; however you can choose any of the three stances described in the foot positioning section).", "Begin to slowly lower the bar by bending the knees as you maintain a straight posture with the head up. Continue down until the angle between the upper leg and the calves becomes slightly less than 90-degrees (which is the point in which the upper legs are below parallel to the floor). Inhale as you perform this portion of the movement. Tip: If you performed the exercise correctly, the front of the knees should make an imaginary straight line with the toes that is perpendicular to the front. If your knees are past that imaginary line (if they are past your toes) then you are placing undue stress on the knee and the exercise has been performed incorrectly.", "Begin to raise the bar as you exhale by pushing the floor mainly with the middle of your foot as you straighten the legs again and go back to the starting position.", "Repeat for the recommended amount of repetitions."], "note": "", "img": ["img/front_squat_0.jpg", "img/front_squat_1.jpg"], "muscles": ["quadriceps"]}, "seated_row": {"name": "Seated cable row", "cat": "Pull", "src": "Seated Cable Rows", "steps": ["For this exercise you will need access to a low pulley row machine with a V-bar. Note: The V-bar will enable you to have a neutral grip where the palms of your hands face each other. To get into the starting position, first sit down on the machine and place your feet on the front platform or crossbar provided making sure that your knees are slightly bent and not locked.", "Lean over as you keep the natural alignment of your back and grab the V-bar handles.", "With your arms extended pull back until your torso is at a 90-degree angle from your legs. Your back should be slightly arched and your chest should be sticking out. You should be feeling a nice stretch on your lats as you hold the bar in front of you. This is the starting position of the exercise.", "Keeping the torso stationary, pull the handles back towards your torso while keeping the arms close to it until you touch the abdominals. Breathe out as you perform that movement. At that point you should be squeezing your back muscles hard. Hold that contraction for a second and slowly go back to the original position while breathing in.", "Repeat for the recommended amount of repetitions."], "note": "", "img": ["img/seated_row_0.jpg", "img/seated_row_1.jpg"], "muscles": ["middle back"]}, "bent_row": {"name": "Bent-over barbell row", "cat": "Pull", "src": "Bent Over Barbell Row", "steps": ["Holding a barbell with a pronated grip (palms facing down), bend your knees slightly and bring your torso forward, by bending at the waist, while keeping the back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up. The barbell should hang directly in front of you as your arms hang perpendicular to the floor and your torso. This is your starting position.", "Now, while keeping the torso stationary, breathe out and lift the barbell to you. Keep the elbows close to the body and only use the forearms to hold the weight. At the top contracted position, squeeze the back muscles and hold for a brief pause.", "Then inhale and slowly lower the barbell back to the starting position.", "Repeat for the recommended amount of repetitions."], "note": "", "img": ["img/bent_row_0.jpg", "img/bent_row_1.jpg"], "muscles": ["middle back"]}, "sl_rdl": {"name": "Single-leg RDL", "cat": "Single leg", "src": "Kettlebell One-Legged Deadlift", "steps": ["Hold a kettlebell by the handle in one hand. Stand on one leg, on the same side that you hold the kettlebell.", "Keeping that knee slightly bent, perform a stiff legged deadlift by bending at the hip, extending your free leg behind you for balance.", "Continue lowering the kettlebell until you are parallel to the ground, and then return to the upright position."], "note": "Also part of the post-tab resistance: 12 reps, 3 rounds.", "img": ["img/sl_rdl_0.jpg", "img/sl_rdl_1.jpg"], "muscles": ["hamstrings"]}, "shoulder_press": {"name": "Shoulder press", "cat": "Push", "src": "Barbell Shoulder Press", "steps": ["Sit on a bench with back support in a squat rack. Position a barbell at a height that is just above your head. Grab the barbell with a pronated grip (palms facing forward).", "Once you pick up the barbell with the correct grip width, lift the bar up over your head by locking your arms. Hold at about shoulder level and slightly in front of your head. This is your starting position.", "Lower the bar down to the shoulders slowly as you inhale.", "Lift the bar back up to the starting position as you exhale.", "Repeat for the recommended amount of repetitions."], "note": "", "img": ["img/shoulder_press_0.jpg", "img/shoulder_press_1.jpg"], "muscles": ["shoulders"]}, "push_press": {"name": "Push press", "cat": "Push", "src": "Push Press", "steps": [], "note": "", "img": ["img/push_press_0.jpg", "img/push_press_1.jpg"], "muscles": ["shoulders"]}, "nordic": {"name": "Nordic curl", "cat": "Corrective", "src": "Natural Glute Ham Raise", "steps": ["Using the leg pad of a lat pulldown machine or a preacher bench, position yourself so that your ankles are under the pads, knees on the seat, and you are facing away from the machine. You should be upright and maintaining good posture.", "This will be your starting position. Lower yourself under control until your knees are almost completely straight.", "Remaining in control, raise yourself back up to the starting position.", "If you are unable to complete a rep, use a band, a partner, or push off of a box to aid in completing a repetition."], "note": "In this plan: a Nordic curl. Kneel with your ankles anchored, lower your body forwards as slowly as you can, catch yourself with your hands, then push back up. The photos show the closely related floor glute-ham raise.", "img": ["img/nordic_0.jpg", "img/nordic_1.jpg"], "muscles": ["hamstrings"]}, "band_walk": {"name": "Band walk", "cat": "Corrective", "src": "Monster Walk", "steps": ["Place a band around both ankles and another around both knees. There should be enough tension that they are tight when your feet are shoulder width apart.", "To begin, take short steps forward alternating your left and right foot.", "After several steps, do just the opposite and walk backward to where you started."], "note": "In this plan: a 4-way walk. Mini band above the knees, then step forwards, backwards, left and right, keeping tension on the band.", "img": ["img/band_walk_0.jpg", "img/band_walk_1.jpg"], "muscles": ["abductors"]}, "lateral_raise": {"name": "Lateral raise", "cat": "Corrective", "src": "Side Lateral Raise", "steps": ["Pick a couple of dumbbells and stand with a straight torso and the dumbbells by your side at arms length with the palms of the hand facing you. This will be your starting position.", "While maintaining the torso in a stationary position (no swinging), lift the dumbbells to your side with a slight bend on the elbow and the hands slightly tilted forward as if pouring water in a glass. Continue to go up until you arms are parallel to the floor. Exhale as you execute this movement and pause for a second at the top.", "Lower the dumbbells back down slowly to the starting position as you inhale.", "Repeat for the recommended amount of repetitions."], "note": "", "img": ["img/lateral_raise_0.jpg", "img/lateral_raise_1.jpg"], "muscles": ["shoulders"]}, "sled_push": {"name": "Sled push", "cat": "Power", "src": "Sled Push", "steps": ["Load your pushing sled with the desired weight.", "Take an athletic posture, leaning into the sled with your arms fully extended, grasping the handles. Push the sled as fast as possible, focusing on extending your hips and knees to strengthen your posterior chain."], "note": "In this plan: 20 m pushes at a fraction of bodyweight that rises across the block.", "img": ["img/sled_push_0.jpg", "img/sled_push_1.jpg"], "muscles": ["quadriceps"]}, "trap_bar": {"name": "Trap bar deadlift", "cat": "Squat & hinge", "src": "Trap Bar Deadlift", "steps": ["For this exercise load a trap bar, also known as a hex bar, to an appropriate weight resting on the ground. Stand in the center of the apparatus and grasp both handles.", "Lower your hips, look forward with your head and keep your chest up.", "Begin the movement by driving through the heels and extend your hips and knees. Avoid rounding your back at all times.", "At the completion of the movement, lower the weight back to the ground under control."], "note": "Trap bar jump deadlift (BACs SPP and Hills GPP): use 30–60% of your deadlift 1RM, jump, land softly and reset before each rep.", "img": ["img/trap_bar_0.jpg", "img/trap_bar_1.jpg"], "muscles": ["quadriceps"]}, "bench": {"name": "Bench press", "cat": "Push", "src": "Barbell Bench Press - Medium Grip", "steps": ["Lie back on a flat bench. Using a medium width grip (a grip that creates a 90-degree angle in the middle of the movement between the forearms and the upper arms), lift the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.", "From the starting position, breathe in and begin coming down slowly until the bar touches your middle chest.", "After a brief pause, push the bar back to the starting position as you breathe out. Focus on pushing the bar using your chest muscles. Lock your arms and squeeze your chest in the contracted position at the top of the motion, hold for a second and then start coming down slowly again. Tip: Ideally, lowering the weight should take about twice as long as raising it.", "Repeat the movement for the prescribed amount of repetitions.", "When you are done, place the bar back in the rack."], "note": "", "img": ["img/bench_0.jpg", "img/bench_1.jpg"], "muscles": ["chest"]}, "incline_bench": {"name": "Incline bench press", "cat": "Push", "src": "Barbell Incline Bench Press - Medium Grip", "steps": ["Lie back on an incline bench. Using a medium-width grip (a grip that creates a 90-degree angle in the middle of the movement between the forearms and the upper arms), lift the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.", "As you breathe in, come down slowly until you feel the bar on you upper chest.", "After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your chest muscles. Lock your arms in the contracted position, squeeze your chest, hold for a second and then start coming down slowly again. Tip: it should take at least twice as long to go down than to come up.", "Repeat the movement for the prescribed amount of repetitions.", "When you are done, place the bar back in the rack."], "note": "", "img": ["img/incline_bench_0.jpg", "img/incline_bench_1.jpg"], "muscles": ["chest"]}, "split_squat": {"name": "Split squat", "cat": "Single leg", "src": "Split Squats", "steps": ["Being in a standing position. Jump into a split leg position, with one leg forward and one leg back, flexing the knees and lowering your hips slightly as you do so.", "As you descend, immediately reverse direction, standing back up and jumping, reversing the position of your legs. Repeat 5-10 times on each leg."], "note": "", "img": ["img/split_squat_0.jpg", "img/split_squat_1.jpg"], "muscles": ["hamstrings"]}, "rfess": {"name": "Rear-foot-elevated split squat", "cat": "Single leg", "src": "Split Squat with Dumbbells", "steps": ["Position yourself into a staggered stance with the rear foot elevated and front foot forward.", "Hold a dumbbell in each hand, letting them hang at the sides. This will be your starting position.", "Begin by descending, flexing your knee and hip to lower your body down. Maintain good posture throughout the movement. Keep the front knee in line with the foot as you perform the exercise.", "At the bottom of the movement, drive through the heel to extend the knee and hip to return to the starting position."], "note": "", "img": ["img/rfess_0.jpg", "img/rfess_1.jpg"], "muscles": ["quadriceps"]}, "weighted_pullup": {"name": "Weighted pull-up", "cat": "Pull", "src": "Weighted Pull Ups", "steps": ["Attach a weight to a dip belt and secure it around your waist. Grab the pull-up bar with the palms of your hands facing forward. For a medium grip, your hands should be spaced at shoulder width. Both arms should be extended in front of you holding the bar at the chosen grip.", "You'll want to bring your torso back about 30 degrees while creating a curvature in your lower back and sticking your chest out. This will be your starting position.", "Now, exhale and pull your torso up until your head is above your hands. Concentrate on squeezing your shoulder blades back and down as you reach the top contracted position.", "After a brief moment at the top contracted position, inhale and slowly lower your torso back to the starting position with your arms extended and your lats fully stretched."], "note": "Below bodyweight, use bands for assistance. Log the total: bodyweight plus added weight.", "img": ["img/weighted_pullup_0.jpg", "img/weighted_pullup_1.jpg"], "muscles": ["lats"]}, "lat_pulldown": {"name": "Lat pull-down", "cat": "Pull", "src": "Wide-Grip Lat Pulldown", "steps": ["Sit down on a pull-down machine with a wide bar attached to the top pulley. Make sure that you adjust the knee pad of the machine to fit your height. These pads will prevent your body from being raised by the resistance attached to the bar.", "Grab the bar with the palms facing forward using the prescribed grip. Note on grips: For a wide grip, your hands need to be spaced out at a distance wider than shoulder width. For a medium grip, your hands need to be spaced out at a distance equal to your shoulder width and for a close grip at a distance smaller than your shoulder width.", "As you have both arms extended in front of you holding the bar at the chosen grip width, bring your torso back around 30 degrees or so while creating a curvature on your lower back and sticking your chest out. This is your starting position.", "As you breathe out, bring the bar down until it touches your upper chest by drawing the shoulders and the upper arms down and back. Tip: Concentrate on squeezing the back muscles once you reach the full contracted position. The upper torso should remain stationary and only the arms should move. The forearms should do no other work except for holding the bar; therefore do not try to pull down the bar using the forearms.", "After a second at the contracted position squeezing your shoulder blades together, slowly raise the bar back to the starting position when your arms are fully extended and the lats are fully stretched. Inhale during this portion of the movement.", "Repeat this motion for the prescribed amount of repetitions."], "note": "", "img": ["img/lat_pulldown_0.jpg", "img/lat_pulldown_1.jpg"], "muscles": ["lats"]}, "face_pull": {"name": "Face pull", "cat": "Corrective", "src": "Face Pull", "steps": ["Facing a high pulley with a rope or dual handles attached, pull the weight directly towards your face, separating your hands as you do so. Keep your upper arms parallel to the ground."], "note": "", "img": ["img/face_pull_0.jpg", "img/face_pull_1.jpg"], "muscles": ["shoulders"]}, "calf": {"name": "Eccentric calf lower", "cat": "Corrective", "src": "Standing Calf Raises", "steps": ["Adjust the padded lever of the calf raise machine to fit your height.", "Place your shoulders under the pads provided and position your toes facing forward (or using any of the two other positions described at the beginning of the chapter). The balls of your feet should be secured on top of the calf block with the heels extending off it. Push the lever up by extending your hips and knees until your torso is standing erect. The knees should be kept with a slight bend; never locked. Toes should be facing forward, outwards or inwards as described at the beginning of the chapter. This will be your starting position.", "Raise your heels as you breathe out by extending your ankles as high as possible and flexing your calf. Ensure that the knee is kept stationary at all times. There should be no bending at any time. Hold the contracted position by a second before you start to go back down.", "Go back slowly to the starting position as you breathe in by lowering your heels as you bend the ankles until calves are stretched.", "Repeat for the recommended amount of repetitions."], "note": "In this plan: eccentric focus. Rise on both feet, then lower on one foot over 3–4 seconds. The photos show a standing calf raise.", "img": ["img/calf_0.jpg", "img/calf_1.jpg"], "muscles": ["calves"]}, "ham_curl": {"name": "Hamstring curl", "cat": "Corrective", "src": "Lying Leg Curls", "steps": ["Adjust the machine lever to fit your height and lie face down on the leg curl machine with the pad of the lever on the back of your legs (just a few inches under the calves). Tip: Preferably use a leg curl machine that is angled as opposed to flat since an angled position is more favorable for hamstrings recruitment.", "Keeping the torso flat on the bench, ensure your legs are fully stretched and grab the side handles of the machine. Position your toes straight (or you can also use any of the other two stances described on the foot positioning section). This will be your starting position.", "As you exhale, curl your legs up as far as possible without lifting the upper legs from the pad. Once you hit the fully contracted position, hold it for a second.", "As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions."], "note": "", "img": ["img/ham_curl_0.jpg", "img/ham_curl_1.jpg"], "muscles": ["hamstrings"]}, "db_bench": {"name": "Dumbbell bench press", "cat": "Push", "src": "Dumbbell Bench Press", "steps": ["Lie down on a flat bench with a dumbbell in each hand resting on top of your thighs. The palms of your hands will be facing each other.", "Then, using your thighs to help raise the dumbbells up, lift the dumbbells one at a time so that you can hold them in front of you at shoulder width.", "Once at shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. The dumbbells should be just to the sides of your chest, with your upper arm and forearm creating a 90 degree angle. Be sure to maintain full control of the dumbbells at all times. This will be your starting position.", "Then, as you breathe out, use your chest to push the dumbbells up. Lock your arms at the top of the lift and squeeze your chest, hold for a second and then begin coming down slowly. Tip: Ideally, lowering the weight should take about twice as long as raising it.", "Repeat the movement for the prescribed amount of repetitions of your training program."], "note": "", "img": ["img/db_bench_0.jpg", "img/db_bench_1.jpg"], "muscles": ["chest"]}, "db_incline": {"name": "Dumbbell incline press", "cat": "Push", "src": "Incline Dumbbell Press", "steps": ["Lie back on an incline bench with a dumbbell in each hand atop your thighs. The palms of your hands will be facing each other.", "Then, using your thighs to help push the dumbbells up, lift the dumbbells one at a time so that you can hold them at shoulder width.", "Once you have the dumbbells raised to shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. This will be your starting position.", "Be sure to keep full control of the dumbbells at all times. Then breathe out and push the dumbbells up with your chest.", "Lock your arms at the top, hold for a second, and then start slowly lowering the weight. Tip Ideally, lowering the weights should take about twice as long as raising them.", "Repeat the movement for the prescribed amount of repetitions.", "When you are done, place the dumbbells back on your thighs and then on the floor. This is the safest manner to release the dumbbells."], "note": "", "img": ["img/db_incline_0.jpg", "img/db_incline_1.jpg"], "muscles": ["chest"]}, "leg_raise": {"name": "Leg raise", "cat": "Core", "src": "Flat Bench Lying Leg Raise", "steps": ["Lie with your back flat on a bench and your legs extended in front of you off the end.", "Place your hands either under your glutes with your palms down or by the sides holding on to the bench. This will be your starting position.", "As you keep your legs extended, straight as possible with your knees slightly bent but locked raise your legs until they make a 90-degree angle with the floor. Exhale as you perform this portion of the movement and hold the contraction at the top for a second.", "Now, as you inhale, slowly lower your legs back down to the starting position."], "note": "", "img": ["img/leg_raise_0.jpg", "img/leg_raise_1.jpg"], "muscles": ["abdominals"]}, "side_plank": {"name": "Side plank", "cat": "Core", "src": "Side Bridge", "steps": [], "note": "", "img": ["img/side_plank_0.jpg", "img/side_plank_1.jpg"], "muscles": ["abdominals"]}, "back_ext": {"name": "Back extension", "cat": "Core", "src": "Hyperextensions (Back Extensions)", "steps": ["Lie face down on a hyperextension bench, tucking your ankles securely under the footpads.", "Adjust the upper pad if possible so your upper thighs lie flat across the wide pad, leaving enough room for you to bend at the waist without any restriction.", "With your body straight, cross your arms in front of you (my preference) or behind your head. This will be your starting position. Tip: You can also hold a weight plate for extra resistance in front of you under your crossed arms.", "Start bending forward slowly at the waist as far as you can while keeping your back flat. Inhale as you perform this movement. Keep moving forward until you feel a nice stretch on the hamstrings and you can no longer keep going without a rounding of the back. Tip: Never round the back as you perform this exercise. Also, some people can go farther than others. The key thing is that you go as far as your body allows you to without rounding the back.", "Slowly raise your torso back to the initial position as you inhale. Tip: Avoid the temptation to arch your back past a straight line. Also, do not swing the torso at any time in order to protect the back from injury.", "Repeat for the recommended amount of repetitions."], "note": "", "img": ["img/back_ext_0.jpg", "img/back_ext_1.jpg"], "muscles": ["lower back"]}, "kb_swing": {"name": "Kettlebell swing", "cat": "Carry & swing", "src": "One-Arm Kettlebell Swings", "steps": [], "note": "", "img": ["img/kb_swing_0.jpg", "img/kb_swing_1.jpg"], "muscles": ["hamstrings"]}, "farmer": {"name": "Farmer walk", "cat": "Carry & swing", "src": "Farmer's Walk", "steps": ["There are various implements that can be used for the farmers walk. These can also be performed with heavy dumbbells or short bars if these implements aren't available. Begin by standing between the implements.", "After gripping the handles, lift them up by driving through your heels, keeping your back straight and your head up.", "Walk taking short, quick steps, and don't forget to breathe. Move for a given distance, typically 50-100 feet, as fast as possible."], "note": "", "img": ["img/farmer_0.jpg", "img/farmer_1.jpg"], "muscles": ["forearms"]}, "pushup": {"name": "Press-up", "cat": "Push", "src": "Pushups", "steps": ["Lie on the floor face down and place your hands about 36 inches apart while holding your torso up at arms length.", "Next, lower yourself downward until your chest almost touches the floor as you inhale.", "Now breathe out and press your upper body back up to the starting position while squeezing your chest.", "After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed."], "note": "", "img": ["img/pushup_0.jpg", "img/pushup_1.jpg"], "muscles": ["chest"]}, "step_up": {"name": "Step-up", "cat": "Single leg", "src": "Dumbbell Step Ups", "steps": ["Stand up straight while holding a dumbbell on each hand (palms facing the side of your legs).", "Place the right foot on the elevated platform. Step on the platform by extending the hip and the knee of your right leg. Use the heel mainly to lift the rest of your body up and place the foot of the left leg on the platform as well. Breathe out as you execute the force required to come up.", "Step down with the left leg by flexing the hip and knee of the right leg as you inhale. Return to the original standing position by placing the right foot of to next to the left foot on the initial position.", "Repeat with the right leg for the recommended amount of repetitions and then perform with the left leg."], "note": "", "img": ["img/step_up_0.jpg", "img/step_up_1.jpg"], "muscles": ["quadriceps"]}, "renegade": {"name": "Renegade row", "cat": "Pull", "src": "Alternating Renegade Row", "steps": ["Place two kettlebells on the floor about shoulder width apart. Position yourself on your toes and your hands as though you were doing a pushup, with the body straight and extended. Use the handles of the kettlebells to support your upper body. You may need to position your feet wide for support.", "Push one kettlebell into the floor and row the other kettlebell, retracting the shoulder blade of the working side as you flex the elbow, pulling it to your side.", "Then lower the kettlebell to the floor and begin the kettlebell in the opposite hand. Repeat for several reps."], "note": "", "img": ["img/renegade_0.jpg", "img/renegade_1.jpg"], "muscles": ["middle back"]}, "rdl": {"name": "Romanian deadlift", "cat": "Squat & hinge", "src": "Romanian Deadlift", "steps": ["Put a barbell in front of you on the ground and grab it using a pronated (palms facing down) grip that a little wider than shoulder width. Tip: Depending on the weight used, you may need wrist wraps to perform the exercise and also a raised platform in order to allow for better range of motion.", "Bend the knees slightly and keep the shins vertical, hips back and back straight. This will be your starting position.", "Keeping your back and arms completely straight at all times, use your hips to lift the bar as you exhale. Tip: The movement should not be fast but steady and under control.", "Once you are standing completely straight up, lower the bar by pushing the hips back, only slightly bending the knees, unlike when squatting. Tip: Take a deep breath at the start of the movement and keep your chest up. Hold your breath as you lower and exhale as you complete the movement.", "Repeat for the recommended amount of repetitions."], "note": "", "img": ["img/rdl_0.jpg", "img/rdl_1.jpg"], "muscles": ["hamstrings"]}, "reverse_fly": {"name": "Reverse fly", "cat": "Corrective", "src": "Reverse Flyes", "steps": ["To begin, lie down on an incline bench with the chest and stomach pressing against the incline. Have the dumbbells in each hand with the palms facing each other (neutral grip).", "Extend the arms in front of you so that they are perpendicular to the angle of the bench. The legs should be stationary while applying pressure with the ball of your toes. This is the starting position.", "Maintaining the slight bend of the elbows, move the weights out and away from each other (to the side) in an arc motion while exhaling. Tip: Try to squeeze your shoulder blades together to get the best results from this exercise.", "The arms should be elevated until they are parallel to the floor.", "Feel the contraction and slowly lower the weights back down to the starting position while inhaling.", "Repeat for the recommended amount of repetitions."], "note": "Close stand-in for the prone I-Y-T in the post-tab resistance: hold each position for 4 seconds.", "img": ["img/reverse_fly_0.jpg", "img/reverse_fly_1.jpg"], "muscles": ["shoulders"]}};
+const EXCAT={"Power": ["box_jump", "sled_push"], "Squat & hinge": ["back_squat", "front_squat", "trap_bar", "rdl"], "Single leg": ["sl_rdl", "split_squat", "rfess", "step_up"], "Push": ["bench", "incline_bench", "db_bench", "db_incline", "shoulder_press", "push_press", "pushup"], "Pull": ["seated_row", "bent_row", "weighted_pullup", "lat_pulldown", "renegade"], "Corrective": ["nordic", "band_walk", "lateral_raise", "face_pull", "calf", "ham_curl", "reverse_fly"], "Core": ["leg_raise", "side_plank", "back_ext"], "Carry & swing": ["farmer", "kb_swing"]};
+const ROUTES=[{"id": "fan-dance", "area": "Brecon Beacons", "name": "Fan Dance", "map": "OS Explorer OL12", "type": "Out and back", "pts": ["Storey Arms car park", "Corn Du", "Pen y Fan", "Bwlch ar y Fan (the Gap)", "Torpantau car park", "Bwlch ar y Fan (the Gap)", "Pen y Fan", "Corn Du", "Storey Arms car park"], "path_km": 24, "path_note": "About 24 km on the ground (comparable published routes give 21.8–24 km with about 1,100 m of ascent).", "notes": "The classic selection test route. Up from Storey Arms to Pen y Fan, down Jacob's Ladder towards the Gap, then south along the old Roman road (Gap Road) past the Neuadd reservoirs to Torpantau, and back the same way. Paths are clear in good weather. In cloud the summit plateau and Jacob's Ladder need care.", "legs": [{"from": "Storey Arms car park", "to": "Corn Du", "grid_bearing": 68, "km": 2.69}, {"from": "Corn Du", "to": "Pen y Fan", "grid_bearing": 68, "km": 0.54}, {"from": "Pen y Fan", "to": "Bwlch ar y Fan (the Gap)", "grid_bearing": 118, "km": 2.14}, {"from": "Bwlch ar y Fan (the Gap)", "to": "Torpantau car park", "grid_bearing": 139, "km": 3.84}, {"from": "Torpantau car park", "to": "Bwlch ar y Fan (the Gap)", "grid_bearing": 319, "km": 3.84}, {"from": "Bwlch ar y Fan (the Gap)", "to": "Pen y Fan", "grid_bearing": 298, "km": 2.14}, {"from": "Pen y Fan", "to": "Corn Du", "grid_bearing": 248, "km": 0.54}, {"from": "Corn Du", "to": "Storey Arms car park", "grid_bearing": 248, "km": 2.69}], "straight_km": 18.4, "cps": [{"name": "Storey Arms car park", "gr": "SN 982 203", "h": null, "lat": 51.87241, "lon": -3.479347, "src": "walkingbritain.co.uk", "E": 298250, "N": 220350}, {"name": "Corn Du", "gr": "SO 007 213", "h": 873, "lat": 51.881849, "lon": -3.443335, "src": "summitpost / Wikipedia", "E": 300750, "N": 221350}, {"name": "Pen y Fan", "gr": "SO 012 215", "h": 886, "lat": 51.883735, "lon": -3.43613, "src": "Wikipedia", "E": 301250, "N": 221550}, {"name": "Bwlch ar y Fan (the Gap)", "gr": "SO 03141 20555", "h": 600, "lat": 51.875124, "lon": -3.408386, "src": "RCAHMW place-names; height komoot", "E": 303141, "N": 220555}, {"name": "Torpantau car park", "gr": "SO 056 176", "h": null, "lat": 51.849444, "lon": -3.371157, "src": "walkingbritain.co.uk", "E": 305650, "N": 217650}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Fan Dance (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>\n  <wpt lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></wpt>\n  <wpt lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></wpt>\n  <wpt lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></wpt>\n  <wpt lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></wpt>\n  <wpt lat=\"51.849444\" lon=\"-3.371157\"><name>Torpantau car park</name><desc>OS grid SO 056 176</desc></wpt>\n  <rte><name>Fan Dance</name>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n    <rtept lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>\n    <rtept lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.849444\" lon=\"-3.371157\"><name>Torpantau car park</name><desc>OS grid SO 056 176</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>\n    <rtept lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "beacons-horseshoe", "area": "Brecon Beacons", "name": "Beacons Horseshoe", "map": "OS Explorer OL12", "type": "Circuit", "pts": ["Pont Cwmyfedwen car park", "Bwlch ar y Fan (the Gap)", "Fan y Big", "Bwlch ar y Fan (the Gap)", "Cribyn", "Pen y Fan", "Corn Du", "Pont Cwmyfedwen car park"], "path_km": 17, "path_note": "Estimate: 16–19 km. Published horseshoe walks from the Taf Fechan side run 13.8–18.5 km with 640–720 m of ascent, and the Fan y Big out-and-back adds more.", "notes": "All four main tops from the Taf Fechan side. Go north up the Gap Road, out to Fan y Big and back to the Gap, then over Cribyn, Pen y Fan and Corn Du. Return south along the Craig Gwaun Taf ridge back to the forest.", "legs": [{"from": "Pont Cwmyfedwen car park", "to": "Bwlch ar y Fan (the Gap)", "grid_bearing": 345, "km": 4.25}, {"from": "Bwlch ar y Fan (the Gap)", "to": "Fan y Big", "grid_bearing": 79, "km": 0.52}, {"from": "Fan y Big", "to": "Bwlch ar y Fan (the Gap)", "grid_bearing": 259, "km": 0.52}, {"from": "Bwlch ar y Fan (the Gap)", "to": "Cribyn", "grid_bearing": 319, "km": 1.05}, {"from": "Cribyn", "to": "Pen y Fan", "grid_bearing": 279, "km": 1.22}, {"from": "Pen y Fan", "to": "Corn Du", "grid_bearing": 248, "km": 0.54}, {"from": "Corn Du", "to": "Pont Cwmyfedwen car park", "grid_bearing": 144, "km": 6.02}], "straight_km": 14.1, "cps": [{"name": "Pont Cwmyfedwen car park", "gr": "SO 042 164", "h": null, "lat": 51.838419, "lon": -3.391143, "src": "Natural Resources Wales", "E": 304250, "N": 216450}, {"name": "Bwlch ar y Fan (the Gap)", "gr": "SO 03141 20555", "h": 600, "lat": 51.875124, "lon": -3.408386, "src": "RCAHMW place-names; height komoot", "E": 303141, "N": 220555}, {"name": "Fan y Big", "gr": "SO 036 206", "h": 719, "lat": 51.876066, "lon": -3.401021, "src": "Natural Resources Wales", "E": 303650, "N": 220650}, {"name": "Cribyn", "gr": "SO 024 213", "h": 795, "lat": 51.882149, "lon": -3.418645, "src": "summitpost / Wikipedia", "E": 302450, "N": 221350}, {"name": "Pen y Fan", "gr": "SO 012 215", "h": 886, "lat": 51.883735, "lon": -3.43613, "src": "Wikipedia", "E": 301250, "N": 221550}, {"name": "Corn Du", "gr": "SO 007 213", "h": 873, "lat": 51.881849, "lon": -3.443335, "src": "summitpost / Wikipedia", "E": 300750, "N": 221350}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Beacons Horseshoe (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>\n  <wpt lat=\"51.838419\" lon=\"-3.391143\"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></wpt>\n  <wpt lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></wpt>\n  <wpt lat=\"51.876066\" lon=\"-3.401021\"><ele>719</ele><name>Fan y Big</name><desc>OS grid SO 036 206</desc></wpt>\n  <wpt lat=\"51.882149\" lon=\"-3.418645\"><ele>795</ele><name>Cribyn</name><desc>OS grid SO 024 213</desc></wpt>\n  <wpt lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></wpt>\n  <wpt lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></wpt>\n  <rte><name>Beacons Horseshoe</name>\n    <rtept lat=\"51.838419\" lon=\"-3.391143\"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.876066\" lon=\"-3.401021\"><ele>719</ele><name>Fan y Big</name><desc>OS grid SO 036 206</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.882149\" lon=\"-3.418645\"><ele>795</ele><name>Cribyn</name><desc>OS grid SO 024 213</desc></rtept>\n    <rtept lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>\n    <rtept lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>\n    <rtept lat=\"51.838419\" lon=\"-3.391143\"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "fan-fawr", "area": "Brecon Beacons", "name": "Fan Fawr extension", "map": "OS Explorer OL12", "type": "Out and back", "pts": ["Storey Arms car park", "Fan Fawr", "Storey Arms car park"], "path_km": 6.5, "path_note": "Estimate: 6–7 km out and back. Steep and pathless in places.", "notes": "A short, steep pull west of the A470. Add it after a Fan Dance lap for extra climb, or use it on its own to practise compass work: the top is broad and featureless.", "legs": [{"from": "Storey Arms car park", "to": "Fan Fawr", "grid_bearing": 232, "km": 1.64}, {"from": "Fan Fawr", "to": "Storey Arms car park", "grid_bearing": 52, "km": 1.64}], "straight_km": 3.3, "cps": [{"name": "Storey Arms car park", "gr": "SN 982 203", "h": null, "lat": 51.87241, "lon": -3.479347, "src": "walkingbritain.co.uk", "E": 298250, "N": 220350}, {"name": "Fan Fawr", "gr": "SN 969 193", "h": 734, "lat": 51.863183, "lon": -3.497924, "src": "Wikipedia", "E": 296950, "N": 219350}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Fan Fawr extension (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>\n  <wpt lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></wpt>\n  <wpt lat=\"51.863183\" lon=\"-3.497924\"><ele>734</ele><name>Fan Fawr</name><desc>OS grid SN 969 193</desc></wpt>\n  <rte><name>Fan Fawr extension</name>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n    <rtept lat=\"51.863183\" lon=\"-3.497924\"><ele>734</ele><name>Fan Fawr</name><desc>OS grid SN 969 193</desc></rtept>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "north-moor", "area": "Dartmoor", "name": "North Moor high tors", "map": "OS Explorer OL28", "type": "Circuit", "pts": ["Rowtor (Sandpits) car park", "Yes Tor", "High Willhays", "Great Links Tor", "Fur Tor", "Cut Hill", "Hangingstone Hill", "Rowtor (Sandpits) car park"], "path_km": 28, "path_note": "Estimate: 26–30 km. Much of it is rough moorland and bog with few paths.", "notes": "The highest and most remote ground on Dartmoor, and true navigation country: tussocks, peat hags and few paths, the same terrain the Ten Tors event uses. Fur Tor and Cut Hill are a long way from any road. The whole route is inside the Okehampton firing range.", "legs": [{"from": "Rowtor (Sandpits) car park", "to": "Yes Tor", "grid_bearing": 216, "km": 2.7}, {"from": "Yes Tor", "to": "High Willhays", "grid_bearing": 182, "km": 0.91}, {"from": "High Willhays", "to": "Great Links Tor", "grid_bearing": 230, "km": 3.91}, {"from": "Great Links Tor", "to": "Fur Tor", "grid_bearing": 133, "km": 5.23}, {"from": "Fur Tor", "to": "Cut Hill", "grid_bearing": 112, "km": 1.08}, {"from": "Cut Hill", "to": "Hangingstone Hill", "grid_bearing": 29, "km": 3.89}, {"from": "Hangingstone Hill", "to": "Rowtor (Sandpits) car park", "grid_bearing": 341, "km": 6.55}], "straight_km": 24.3, "cps": [{"name": "Rowtor (Sandpits) car park", "gr": "SX 596 923", "h": null, "lat": 50.713789, "lon": -3.989334, "src": "Dartmoor National Park Authority", "E": 259650, "N": 92350}, {"name": "Yes Tor", "gr": "SX 58084 90156", "h": 619, "lat": 50.693691, "lon": -4.010657, "src": "Ordnance Survey trig pillar", "E": 258084, "N": 90156}, {"name": "High Willhays", "gr": "SX 580 892", "h": 621, "lat": 50.68554, "lon": -4.010789, "src": "Wikipedia", "E": 258050, "N": 89250}, {"name": "Great Links Tor", "gr": "SX 550 867", "h": 589, "lat": 50.662333, "lon": -4.052248, "src": "Wikipedia (List of hills of Devon)", "E": 255050, "N": 86750}, {"name": "Fur Tor", "gr": "SX 588 831", "h": 572, "lat": 50.630913, "lon": -3.997145, "src": "Wikipedia / BBC Countryfile", "E": 258850, "N": 83150}, {"name": "Cut Hill", "gr": "SX 598 827", "h": 603, "lat": 50.627559, "lon": -3.982863, "src": "Wikipedia", "E": 259850, "N": 82750}, {"name": "Hangingstone Hill", "gr": "SX 617 861", "h": 603, "lat": 50.658571, "lon": -3.957286, "src": "Wikipedia", "E": 261750, "N": 86150}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>North Moor high tors (Dartmoor) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL28.</desc></metadata>\n  <wpt lat=\"50.713789\" lon=\"-3.989334\"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></wpt>\n  <wpt lat=\"50.693691\" lon=\"-4.010657\"><ele>619</ele><name>Yes Tor</name><desc>OS grid SX 58084 90156</desc></wpt>\n  <wpt lat=\"50.68554\" lon=\"-4.010789\"><ele>621</ele><name>High Willhays</name><desc>OS grid SX 580 892</desc></wpt>\n  <wpt lat=\"50.662333\" lon=\"-4.052248\"><ele>589</ele><name>Great Links Tor</name><desc>OS grid SX 550 867</desc></wpt>\n  <wpt lat=\"50.630913\" lon=\"-3.997145\"><ele>572</ele><name>Fur Tor</name><desc>OS grid SX 588 831</desc></wpt>\n  <wpt lat=\"50.627559\" lon=\"-3.982863\"><ele>603</ele><name>Cut Hill</name><desc>OS grid SX 598 827</desc></wpt>\n  <wpt lat=\"50.658571\" lon=\"-3.957286\"><ele>603</ele><name>Hangingstone Hill</name><desc>OS grid SX 617 861</desc></wpt>\n  <rte><name>North Moor high tors</name>\n    <rtept lat=\"50.713789\" lon=\"-3.989334\"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></rtept>\n    <rtept lat=\"50.693691\" lon=\"-4.010657\"><ele>619</ele><name>Yes Tor</name><desc>OS grid SX 58084 90156</desc></rtept>\n    <rtept lat=\"50.68554\" lon=\"-4.010789\"><ele>621</ele><name>High Willhays</name><desc>OS grid SX 580 892</desc></rtept>\n    <rtept lat=\"50.662333\" lon=\"-4.052248\"><ele>589</ele><name>Great Links Tor</name><desc>OS grid SX 550 867</desc></rtept>\n    <rtept lat=\"50.630913\" lon=\"-3.997145\"><ele>572</ele><name>Fur Tor</name><desc>OS grid SX 588 831</desc></rtept>\n    <rtept lat=\"50.627559\" lon=\"-3.982863\"><ele>603</ele><name>Cut Hill</name><desc>OS grid SX 598 827</desc></rtept>\n    <rtept lat=\"50.658571\" lon=\"-3.957286\"><ele>603</ele><name>Hangingstone Hill</name><desc>OS grid SX 617 861</desc></rtept>\n    <rtept lat=\"50.713789\" lon=\"-3.989334\"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "princetown", "area": "Dartmoor", "name": "Princetown tors", "map": "OS Explorer OL28", "type": "Circuit", "pts": ["Princetown car park", "North Hessary Tor", "Great Mis Tor", "Cox Tor", "Princetown car park"], "path_km": 16, "path_note": "Estimate: about 16 km, depending on the line you take back.", "notes": "A shorter western Dartmoor loop with good tracks out of Princetown, past the North Hessary mast, then open moor to Great Mis Tor and Cox Tor. Good for a midweek loaded tab. Great Mis Tor is on the edge of the Merrivale firing range.", "legs": [{"from": "Princetown car park", "to": "North Hessary Tor", "grid_bearing": 305, "km": 1.32}, {"from": "North Hessary Tor", "to": "Great Mis Tor", "grid_bearing": 329, "km": 3.18}, {"from": "Great Mis Tor", "to": "Cox Tor", "grid_bearing": 257, "km": 3.18}, {"from": "Cox Tor", "to": "Princetown car park", "grid_bearing": 116, "km": 6.44}], "straight_km": 14.1, "cps": [{"name": "Princetown car park", "gr": "SX 589 734", "h": 421, "lat": 50.543759, "lon": -3.992048, "src": "Dartmoor National Park Authority; height visorando", "E": 258950, "N": 73450}, {"name": "North Hessary Tor", "gr": "SX 57873 74216", "h": 517, "lat": 50.550382, "lon": -4.00753, "src": "Ordnance Survey trig pillar", "E": 257873, "N": 74216}, {"name": "Great Mis Tor", "gr": "SX 562 769", "h": 538, "lat": 50.574556, "lon": -4.031481, "src": "Wikipedia", "E": 256250, "N": 76950}, {"name": "Cox Tor", "gr": "SX 531 762", "h": null, "lat": 50.567494, "lon": -4.074954, "src": "Wikipedia (List of Dartmoor tors)", "E": 253150, "N": 76250}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Princetown tors (Dartmoor) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL28.</desc></metadata>\n  <wpt lat=\"50.543759\" lon=\"-3.992048\"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></wpt>\n  <wpt lat=\"50.550382\" lon=\"-4.00753\"><ele>517</ele><name>North Hessary Tor</name><desc>OS grid SX 57873 74216</desc></wpt>\n  <wpt lat=\"50.574556\" lon=\"-4.031481\"><ele>538</ele><name>Great Mis Tor</name><desc>OS grid SX 562 769</desc></wpt>\n  <wpt lat=\"50.567494\" lon=\"-4.074954\"><name>Cox Tor</name><desc>OS grid SX 531 762</desc></wpt>\n  <rte><name>Princetown tors</name>\n    <rtept lat=\"50.543759\" lon=\"-3.992048\"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></rtept>\n    <rtept lat=\"50.550382\" lon=\"-4.00753\"><ele>517</ele><name>North Hessary Tor</name><desc>OS grid SX 57873 74216</desc></rtept>\n    <rtept lat=\"50.574556\" lon=\"-4.031481\"><ele>538</ele><name>Great Mis Tor</name><desc>OS grid SX 562 769</desc></rtept>\n    <rtept lat=\"50.567494\" lon=\"-4.074954\"><name>Cox Tor</name><desc>OS grid SX 531 762</desc></rtept>\n    <rtept lat=\"50.543759\" lon=\"-3.992048\"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "fairfield", "area": "Lake District", "name": "Fairfield Horseshoe", "map": "OS Explorer OL7", "type": "Circuit", "pts": ["Ambleside (Rydal Road)", "Nab Scar", "Heron Pike", "Great Rigg", "Fairfield", "Hart Crag", "Dove Crag", "High Pike", "Low Pike", "Ambleside (Rydal Road)"], "path_km": 17, "path_note": "About 16.5–17 km with roughly 1,050 m of ascent.", "notes": "A classic ridge round of eight fells on good paths. The summit of Fairfield is a broad stony plateau with crags to the north. In mist, take a careful bearing off it towards Hart Crag.", "legs": [{"from": "Ambleside (Rydal Road)", "to": "Nab Scar", "grid_bearing": 326, "km": 3.38}, {"from": "Nab Scar", "to": "Heron Pike", "grid_bearing": 0, "km": 1.0}, {"from": "Heron Pike", "to": "Great Rigg", "grid_bearing": 357, "km": 2.1}, {"from": "Great Rigg", "to": "Fairfield", "grid_bearing": 13, "km": 1.33}, {"from": "Fairfield", "to": "Hart Crag", "grid_bearing": 117, "km": 1.12}, {"from": "Hart Crag", "to": "Dove Crag", "grid_bearing": 143, "km": 1.0}, {"from": "Dove Crag", "to": "High Pike", "grid_bearing": 180, "km": 1.6}, {"from": "High Pike", "to": "Low Pike", "grid_bearing": 186, "km": 1.0}, {"from": "Low Pike", "to": "Ambleside (Rydal Road)", "grid_bearing": 177, "km": 3.31}], "straight_km": 15.8, "cps": [{"name": "Ambleside (Rydal Road)", "gr": "NY 375 045", "h": null, "lat": 54.432516, "lon": -2.964216, "src": "walkingbritain.co.uk", "E": 337550, "N": 504550}, {"name": "Nab Scar", "gr": "NY 356 073", "h": 450, "lat": 54.457439, "lon": -2.99411, "src": "summitpost Wainwright list", "E": 335650, "N": 507350}, {"name": "Heron Pike", "gr": "NY 356 083", "h": 612, "lat": 54.466424, "lon": -2.994328, "src": "summitpost Wainwright list", "E": 335650, "N": 508350}, {"name": "Great Rigg", "gr": "NY 355 104", "h": 766, "lat": 54.485281, "lon": -2.996329, "src": "Wikipedia", "E": 335550, "N": 510450}, {"name": "Fairfield", "gr": "NY 358 117", "h": 873, "lat": 54.497001, "lon": -2.991982, "src": "Wikipedia", "E": 335850, "N": 511750}, {"name": "Hart Crag", "gr": "NY 368 112", "h": 822, "lat": 54.492634, "lon": -2.976438, "src": "summitpost Wainwright list", "E": 336850, "N": 511250}, {"name": "Dove Crag", "gr": "NY 374 104", "h": 792, "lat": 54.485519, "lon": -2.967006, "src": "haroldstreet.org.uk", "E": 337450, "N": 510450}, {"name": "High Pike", "gr": "NY 374 088", "h": 656, "lat": 54.471142, "lon": -2.966667, "src": "summitpost Wainwright list", "E": 337450, "N": 508850}, {"name": "Low Pike", "gr": "NY 373 078", "h": 508, "lat": 54.462144, "lon": -2.967998, "src": "haroldstreet.org.uk", "E": 337350, "N": 507850}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Fairfield Horseshoe (Lake District) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL7.</desc></metadata>\n  <wpt lat=\"54.432516\" lon=\"-2.964216\"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></wpt>\n  <wpt lat=\"54.457439\" lon=\"-2.99411\"><ele>450</ele><name>Nab Scar</name><desc>OS grid NY 356 073</desc></wpt>\n  <wpt lat=\"54.466424\" lon=\"-2.994328\"><ele>612</ele><name>Heron Pike</name><desc>OS grid NY 356 083</desc></wpt>\n  <wpt lat=\"54.485281\" lon=\"-2.996329\"><ele>766</ele><name>Great Rigg</name><desc>OS grid NY 355 104</desc></wpt>\n  <wpt lat=\"54.497001\" lon=\"-2.991982\"><ele>873</ele><name>Fairfield</name><desc>OS grid NY 358 117</desc></wpt>\n  <wpt lat=\"54.492634\" lon=\"-2.976438\"><ele>822</ele><name>Hart Crag</name><desc>OS grid NY 368 112</desc></wpt>\n  <wpt lat=\"54.485519\" lon=\"-2.967006\"><ele>792</ele><name>Dove Crag</name><desc>OS grid NY 374 104</desc></wpt>\n  <wpt lat=\"54.471142\" lon=\"-2.966667\"><ele>656</ele><name>High Pike</name><desc>OS grid NY 374 088</desc></wpt>\n  <wpt lat=\"54.462144\" lon=\"-2.967998\"><ele>508</ele><name>Low Pike</name><desc>OS grid NY 373 078</desc></wpt>\n  <rte><name>Fairfield Horseshoe</name>\n    <rtept lat=\"54.432516\" lon=\"-2.964216\"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></rtept>\n    <rtept lat=\"54.457439\" lon=\"-2.99411\"><ele>450</ele><name>Nab Scar</name><desc>OS grid NY 356 073</desc></rtept>\n    <rtept lat=\"54.466424\" lon=\"-2.994328\"><ele>612</ele><name>Heron Pike</name><desc>OS grid NY 356 083</desc></rtept>\n    <rtept lat=\"54.485281\" lon=\"-2.996329\"><ele>766</ele><name>Great Rigg</name><desc>OS grid NY 355 104</desc></rtept>\n    <rtept lat=\"54.497001\" lon=\"-2.991982\"><ele>873</ele><name>Fairfield</name><desc>OS grid NY 358 117</desc></rtept>\n    <rtept lat=\"54.492634\" lon=\"-2.976438\"><ele>822</ele><name>Hart Crag</name><desc>OS grid NY 368 112</desc></rtept>\n    <rtept lat=\"54.485519\" lon=\"-2.967006\"><ele>792</ele><name>Dove Crag</name><desc>OS grid NY 374 104</desc></rtept>\n    <rtept lat=\"54.471142\" lon=\"-2.966667\"><ele>656</ele><name>High Pike</name><desc>OS grid NY 374 088</desc></rtept>\n    <rtept lat=\"54.462144\" lon=\"-2.967998\"><ele>508</ele><name>Low Pike</name><desc>OS grid NY 373 078</desc></rtept>\n    <rtept lat=\"54.432516\" lon=\"-2.964216\"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "scafell", "area": "Lake District", "name": "Scafell Pike from Seathwaite", "map": "OS Explorer OL6", "type": "Circuit", "pts": ["Seathwaite Farm", "Stockley Bridge", "Esk Hause", "Scafell Pike", "Styhead Tarn", "Stockley Bridge", "Seathwaite Farm"], "path_km": 14, "path_note": "About 13–15 km with roughly 950 m of ascent.", "notes": "England's highest summit by the Grains Gill and Esk Hause route, returning by the Corridor Route to Sty Head. The ground near the summit is rough boulder field. Seathwaite is one of the wettest places in England, so expect streams in spate.", "legs": [{"from": "Seathwaite Farm", "to": "Stockley Bridge", "grid_bearing": 183, "km": 1.24}, {"from": "Stockley Bridge", "to": "Esk Hause", "grid_bearing": 182, "km": 2.78}, {"from": "Esk Hause", "to": "Scafell Pike", "grid_bearing": 243, "km": 2.01}, {"from": "Scafell Pike", "to": "Styhead Tarn", "grid_bearing": 15, "km": 2.69}, {"from": "Styhead Tarn", "to": "Stockley Bridge", "grid_bearing": 48, "km": 1.62}, {"from": "Stockley Bridge", "to": "Seathwaite Farm", "grid_bearing": 3, "km": 1.24}], "straight_km": 11.6, "cps": [{"name": "Seathwaite Farm", "gr": "NY 23515 12165", "h": 131, "lat": 54.499017, "lon": -3.1825, "src": "summitpost", "E": 323515, "N": 512165}, {"name": "Stockley Bridge", "gr": "NY 23455 10930", "h": 198, "lat": 54.487911, "lon": -3.183106, "src": "summitpost", "E": 323455, "N": 510930}, {"name": "Esk Hause", "gr": "NY 233 081", "h": 759, "lat": 54.462917, "lon": -3.184004, "src": "Wikipedia (Lake District passes)", "E": 323350, "N": 508150}, {"name": "Scafell Pike", "gr": "NY 215 072", "h": 978, "lat": 54.454555, "lon": -3.211527, "src": "summitpost Wainwright list", "E": 321550, "N": 507250}, {"name": "Styhead Tarn", "gr": "NY 222 098", "h": null, "lat": 54.478024, "lon": -3.201418, "src": "leaney.org", "E": 322250, "N": 509850}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Scafell Pike from Seathwaite (Lake District) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL6.</desc></metadata>\n  <wpt lat=\"54.499017\" lon=\"-3.1825\"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></wpt>\n  <wpt lat=\"54.487911\" lon=\"-3.183106\"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></wpt>\n  <wpt lat=\"54.462917\" lon=\"-3.184004\"><ele>759</ele><name>Esk Hause</name><desc>OS grid NY 233 081</desc></wpt>\n  <wpt lat=\"54.454555\" lon=\"-3.211527\"><ele>978</ele><name>Scafell Pike</name><desc>OS grid NY 215 072</desc></wpt>\n  <wpt lat=\"54.478024\" lon=\"-3.201418\"><name>Styhead Tarn</name><desc>OS grid NY 222 098</desc></wpt>\n  <rte><name>Scafell Pike from Seathwaite</name>\n    <rtept lat=\"54.499017\" lon=\"-3.1825\"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></rtept>\n    <rtept lat=\"54.487911\" lon=\"-3.183106\"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></rtept>\n    <rtept lat=\"54.462917\" lon=\"-3.184004\"><ele>759</ele><name>Esk Hause</name><desc>OS grid NY 233 081</desc></rtept>\n    <rtept lat=\"54.454555\" lon=\"-3.211527\"><ele>978</ele><name>Scafell Pike</name><desc>OS grid NY 215 072</desc></rtept>\n    <rtept lat=\"54.478024\" lon=\"-3.201418\"><name>Styhead Tarn</name><desc>OS grid NY 222 098</desc></rtept>\n    <rtept lat=\"54.487911\" lon=\"-3.183106\"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></rtept>\n    <rtept lat=\"54.499017\" lon=\"-3.1825\"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></rtept>\n  </rte>\n</gpx>"}];
+
+</script>
+<script>
+{
+"use strict";
+/* ---------- storage (this device only) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem("bhp:"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem("bhp:"+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- program data (from the spreadsheet) ---------- */
+const PCT=[70,72.5,75,77.5,72.5,75,77.5,80];
+const R10=[10,8,6,4,9,7,5,"max"], R10_3=[10,8,6,4,9,7,5,3];
+const R6=[6,5,4,3,6,5,4,"max"], R6_3=[6,5,4,3,6,5,4,3];
+const S4=[4,4,4,4,4,4,4,1], S3=[3,3,3,3,3,3,3,1], S3x8=[3,3,3,3,3,3,3,3], S4x8=[4,4,4,4,4,4,4,4];
+const BWF=["1/3","1/3","1/2","1/2","2/3","2/3","3/4","3/4"];
+const C12=[12,12,12,12,12,12,12,12];
+const LIFTS={squat:"Back squat",deadlift:"Trap bar deadlift",bench:"Bench / incline bench",press:"Shoulder press / push press",row:"Seated row / bent-over row",pullup:"Weighted pull-up / lat pull-down",rowpull:"Seated row / weighted pull-up"};
+const SIX=["squat","deadlift","bench","press","row","pullup"];
+const corrA={ser:"5",focus:"Corrective",name:"Nordics / 4-way band walk / lateral raises",sets:S3,reps:C12,load:{type:"corr"}};
+const corrB=(ser)=>({ser,focus:"Corrective",name:"Face pulls / eccentric calf lowers / hamstring curl",sets:S3,reps:C12,load:{type:"corr"}});
+const corrH=(sets)=>({ser:"3",focus:"Corrective",name:"Face pulls / eccentric calf lowers / 4-way band walk",sets,reps:C12,load:{type:"corr"}});
+const pct=(lift,p)=>({type:"pct",lift,pct:p||PCT});
+const sled=(reps,sets)=>({ser:"1a",focus:"Power",name:"20 m sled push",sets:sets||S3,reps:reps||[1,1,1,1,1,1,1,1],load:{type:"bw",f:BWF}});
+/* program exercise -> demo ids */
+const DEMO={"Broad jump / box jump":["box_jump"],"Back squat":["back_squat"],"Back squat (4 s lower, 1 s up)":["back_squat"],"Back squat / front squat":["back_squat","front_squat"],
+ "Seated row / bent-over row":["seated_row","bent_row"],"Single-leg RDL":["sl_rdl"],"Shoulder press / push press":["shoulder_press","push_press"],
+ "Nordics / 4-way band walk / lateral raises":["nordic","band_walk","lateral_raise"],"20 m sled push":["sled_push"],"Trap bar deadlift":["trap_bar"],"Trap bar jump deadlift":["trap_bar"],
+ "Bench press / incline bench press":["bench","incline_bench"],"Split squat / rear-foot-elevated split squat":["split_squat","rfess"],"Weighted pull-up / lat pull-down":["weighted_pullup","lat_pulldown"],
+ "Face pulls / eccentric calf lowers / hamstring curl":["face_pull","calf","ham_curl"],"Face pulls / eccentric calf lowers / 4-way band walk":["face_pull","calf","band_walk"],
+ "Seated row / bent-over row / weighted pull-up":["seated_row","bent_row","weighted_pullup"],"Dumbbell bench / dumbbell incline bench":["db_bench","db_incline"]};
+
+const SWIM={
+ bgpp:[["Warm-up: 100 m front crawl, 100 m breaststroke","300 m breaststroke as 6 × 50 m, 2 min rest between","1 min treading water to finish"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","2 × 15 m weighted swim (webbing only)","450 m breaststroke as 4 × 75 m, 2 min rest between","1 min 30 s treading water to finish"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 10 m weighted swim (including rifle)","500 m breaststroke as 5 × 100 m, 2 min rest between","2 min treading water to finish"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 10 m weighted swim (including rifle)","600 m breaststroke as 6 × 100 m, 2 min rest between","2 min 30 s treading water to finish"]],
+ bspp:[["Warm-up: 100 m front crawl, 100 m breaststroke","400 m breaststroke as 4 × 100 m, 2 min rest between","3 min treading water","10 m underwater swim"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 20 m weighted swim (including rifle)","600 m swim as 4 × 150 m, 2 min rest between","3 min treading water","10 m underwater swim"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","2 × 20 m weighted swim (including rifle), 2 min rest between","600 m swim as 3 × 200 m, 2 min rest between","3 min treading water","10 m underwater swim"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 30 m weighted swim (including rifle)","3 min treading water, then 2 min rest","200 m swim inside a 10 min cut-off","10 m underwater swim"]],
+ hgpp:[["Warm-up: 100 m front crawl, 100 m breaststroke","300 m breaststroke as 6 × 50 m, 2 min rest between","1 min treading water to finish"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 10 m weighted swim","450 m breaststroke as 4 × 75 m, 2 min rest between","1 min 30 s treading water to finish"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 15 m weighted swim","500 m breaststroke as 5 × 100 m, 2 min rest between","2 min treading water to finish"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","2 × 15 m weighted swim","600 m breaststroke as 6 × 100 m, 2 min rest between","2 min 30 s treading water to finish"]],
+ spp1:[["Warm-up: 100 m front crawl, 100 m breaststroke","300 m breaststroke as 6 × 50 m, 2 min rest between","2 min treading water to finish"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 15 m weighted swim (webbing only)","450 m breaststroke as 4 × 75 m, 2 min rest between","2 min 30 s treading water to finish"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 15 m weighted swim (including rifle)","500 m breaststroke as 5 × 100 m, 2 min rest between","3 min treading water to finish"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","2 × 15 m weighted swim (including rifle)","600 m breaststroke as 6 × 100 m, 2 min rest between","3 min treading water","10 m underwater swim to retrieve a brick"]],
+ spp2:[["Warm-up: 100 m front crawl, 100 m breaststroke","2 × 10 m weighted swim","450 m breaststroke as 3 × 150 m, 2 min rest between","3 min treading water","10 m underwater swim"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 20 m weighted swim (including rifle)","600 m swim as 6 × 150 m, 2 min rest between","3 min treading water","10 m underwater swim"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","2 × 20 m weighted swim (including rifle), 2 min rest between","600 m swim as 3 × 200 m, 2 min rest between","3 min treading water","10 m underwater swim"],
+  ["Warm-up: 100 m front crawl, 100 m breaststroke","1 × 30 m weighted swim (including rifle)","3 min treading water, straight into","200 m swim inside a 10 min cut-off","10 m underwater swim"]]
+};
+const INTERVALS=[["3:00","3:00",4],["3:30","3:00",4],["4:00","3:00",4],["4:30","3:00",4],["5:00","3:00",4],["5:30","3:00",4],["6:00","3:00",4],["6:00","3:00",2]];
+const T=(kg,mi,pace)=>({kg,mi,pace});
+const PHASES=[
+{id:"bgpp",group:"bac",name:"BACs GPP",long:"BACs General Physical Preparation",out:16,
+ summary:"Starts you on the UKSF selection pathway. Two strength sessions and one tab a week are the core of the block. Keep those consistent and leave at least 24 hours between them.",
+ facts:["2 × strength","1 × tab","Rest 2–3 min between sets","Next: BACs SPP"],core:[12,"20 s",12],rest:"2–3 min",table:SIX,
+ swimDress:"Wear at least issued shirt and trousers. Keep swims at RPE 8 or below.",
+ sched:{A:[[["strA"]],[["easyTab","sled"],"or"],[["strB"]],[["run","swim"],"or"],[["tab1"]],[["run","swim"],"or"],[["rest"]]],
+        B:[[["run","swim"],"or"],[["strA"]],[["easyTab","sled"],"or"],[["strB"]],[["run","swim"],"or"],[["tab1"]],[["rest"]]]},
+ strA:{title:"Strength A",ex:[
+  {ser:"1a",focus:"Power",name:"Broad jump / box jump",sets:S3,reps:[3,3,3,3,3,3,3,3],load:{type:"text",text:"Add height or distance each week"}},
+  {ser:"1b",focus:"Lower squat",name:"Back squat",sets:S4,reps:R10,load:pct("squat")},
+  {ser:"2",focus:"Upper pull",name:"Seated row / bent-over row",sets:S4,reps:R10,load:pct("row")},
+  {ser:"3",focus:"Lower unilateral",name:"Single-leg RDL",sets:S4,reps:R10_3,load:{type:"uni"}},
+  {ser:"4",focus:"Upper push",name:"Shoulder press / push press",sets:S4,reps:R10,load:pct("press")},corrA]},
+ strB:{title:"Strength B",ex:[sled(),
+  {ser:"1b",focus:"Lower hinge",name:"Trap bar deadlift",sets:S4,reps:R10,load:pct("deadlift")},
+  {ser:"2",focus:"Upper push",name:"Bench press / incline bench press",sets:S4,reps:R10,load:pct("bench")},
+  {ser:"3",focus:"Lower unilateral",name:"Split squat / rear-foot-elevated split squat",sets:S4,reps:R10_3,load:{type:"uni"}},
+  {ser:"4",focus:"Upper pull",name:"Weighted pull-up / lat pull-down",sets:S4,reps:R10,load:pct("pullup")},corrB("5")]},
+ tabs:{tab1:{title:"Tab",weeks:[T(18,8,"15"),T(20,6,"15"),T(22,4,"15"),T(20,8,"15"),T(22,6,"15"),T(24,4,"15"),T(22,8,"15"),T(20,6,"hr")]}},
+ easyTab:true,intervals:false,circuit:false},
+{id:"bspp",group:"bac",name:"BACs SPP",long:"BACs Specific Physical Preparation",out:8,
+ summary:"Prepares you for the demands of BACs week. Tabs go up to two a week and an interval run joins the hard days. Each hard day is followed by a recovery day. Week 8 is a deload before BACs, so do it in full.",
+ facts:["2 × strength","2 × tab","1 × interval run","Rest 3 min between sets","Deload week 8"],core:[14,"30 s",14],rest:"3 min",table:SIX,
+ swimDress:"Wear at least issued shirt, trousers and jungle boots. Kit is 14 lb webbing and a rifle only. Keep swims at RPE 8 or below.",
+ sched:{A:[[["strB","tab1"],"and"],[["sled"]],[["intervals","strA"],"and"],[["swim","sled"],"or"],[["tab2"]],[["run","sled"],"or"],[["rest"]]],
+        B:[[["sled"]],[["strB","tab1"],"and"],[["run","sled"],"or"],[["intervals","strA"],"and"],[["swim","sled"],"or"],[["tab2"]],[["rest"]]]},
+ strA:{title:"Strength A",ex:[
+  {ser:"1a",focus:"Power",name:"Trap bar jump deadlift",sets:S3,reps:[3,3,3,3,3,3,3,3],load:pct("deadlift",[30,32.5,35,37.5,40,42.5,45,47.5])},
+  {ser:"1b",focus:"Lower squat",name:"Back squat (4 s lower, 1 s up)",sets:S3,reps:R6,load:pct("squat")},
+  {ser:"2",focus:"Upper pull",name:"Seated row / bent-over row",sets:S4x8,reps:R10_3,load:pct("row")},
+  {ser:"3",focus:"Lower unilateral",name:"Single-leg RDL",sets:S3,reps:R10_3,load:{type:"uni"}},
+  {ser:"4",focus:"Upper push",name:"Shoulder press / push press",sets:S3x8,reps:R10_3,load:pct("press")},corrA]},
+ strB:{title:"Strength B",ex:[sled(null,S3x8),
+  {ser:"1b",focus:"Lower hinge",name:"Trap bar deadlift",sets:S3,reps:R6,load:pct("deadlift")},
+  {ser:"2",focus:"Upper push",name:"Bench press / incline bench press",sets:S3,reps:R10,load:pct("bench")},
+  {ser:"3",focus:"Upper pull",name:"Weighted pull-up / lat pull-down",sets:S4,reps:R10,load:pct("pullup")},corrB("4")]},
+ tabs:{tab1:{title:"Tab 1 (speed)",weeks:[T(20,6,"13"),T(22,5,"12:30"),T(24,4,"12"),T(20,7,"11:30"),T(22,6,"11"),T(24,5,"10:30"),T(20,"max",{test:"1 hour"}),T(22,5,"hr")]},
+       tab2:{title:"Tab 2 (distance)",weeks:[T(22,8,"15-14"),T(20,10,"15-14"),T(18,12,"15-14"),T(24,10,"14-13"),T(22,12,"14-13"),T(20,14,"14-13"),T(26,"max",{test:"2 hours"}),null]}},
+ easyTab:false,intervals:true,circuit:false},
+{id:"maint",group:"bridge",name:"Maintenance",long:"Maintenance",out:null,
+ summary:"For the gap after BACs. It holds your strength and fitness with small progressions until the 24-week Hills build starts. Fit it to the time you have, and make the last week you do a deload (week 8). If you have more than 8 weeks, repeat the block with a fresh 5-rep max.",
+ facts:["Strength or run on Day 1","2 × tab (1 key, 1 easy)","Rest 2–3 min between sets","Next: Hills GPP"],core:[12,"20 s",12],rest:"2–3 min",table:SIX,
+ swimDress:"Swimwear only in this phase.",
+ choice:"Day 1 lets you choose. Pick strength if strength is your weak area, or the interval run if your cardio needs more work. If you only lift once a week, alternate Strength A and B.",
+ sched:{A:[[["strA","intervals"],"or"],[["easyTab"]],[["strB"]],[["swim","run"],"or"],[["tab1"]],[["run","circuit"],"or"],[["rest"]]],
+        B:[[["run","circuit"],"or"],[["strA","intervals"],"or"],[["easyTab"]],[["strB"]],[["swim","run"],"or"],[["tab1"]],[["rest"]]]},
+ strA:{title:"Strength A",ex:[
+  {ser:"1a",focus:"Power",name:"Broad jump / box jump",sets:S3,reps:[3,3,3,3,3,3,3,3],load:{type:"text",text:"Add height or distance each week"}},
+  {ser:"1b",focus:"Lower squat",name:"Back squat / front squat",sets:S4,reps:R10,load:pct("squat")},
+  {ser:"2",focus:"Upper pull",name:"Seated row / bent-over row",sets:S4,reps:R10,load:pct("row")},
+  {ser:"3",focus:"Lower unilateral",name:"Single-leg RDL",sets:S4,reps:R10_3,load:{type:"uni"}},
+  {ser:"4",focus:"Upper push",name:"Shoulder press / push press",sets:S4,reps:R10,load:pct("press")},corrA]},
+ strB:{title:"Strength B",ex:[sled([3,3,3,3,3,3,3,3]),
+  {ser:"1b",focus:"Lower hinge",name:"Trap bar deadlift",sets:S4,reps:R10,load:pct("deadlift")},
+  {ser:"2",focus:"Upper push",name:"Bench press / incline bench press",sets:S4,reps:R10,load:pct("bench")},
+  {ser:"3",focus:"Lower unilateral",name:"Split squat / rear-foot-elevated split squat",sets:S4,reps:R10_3,load:{type:"uni"}},
+  {ser:"4",focus:"Upper pull",name:"Weighted pull-up / lat pull-down",sets:S4,reps:R10,load:pct("pullup")},corrB("5")]},
+ tabs:{tab1:{title:"Tab",weeks:[T(22,4,"zone"),T(20,6,"zone"),T(18,8,"zone"),T(22,5,"zone"),T(20,7,"zone"),T(18,9,"zone"),T(22,6,"zone"),T(20,8,"hr")]}},
+ easyTab:true,intervals:true,circuit:true},
+{id:"hgpp",group:"hills",name:"Hills GPP",long:"Hills General Physical Preparation",out:24,
+ summary:"The first of three blocks for Selection, starting 24 weeks out. Two tabs a week, with the load rising across the block so your body gets used to carrying weight several times a week. Strength stays at two sessions with small gains. Go to Brecon as often as you can.",
+ facts:["2 × strength","2 × tab","Rest 2–3 min between sets","Tab test week 7","Next: Hills SPP 1"],core:[12,"20 s",12],rest:"2–3 min",table:SIX,
+ swimDress:"Wear at least issued shirt and trousers, with 14 lb webbing. Focus on any weakness BACs showed up. Keep swims at RPE 8 or below.",
+ sched:{A:[[["strB","tab1"],"and"],[["run","sled"],"or"],[["strA"]],[["swim","sled"],"or"],[["tab2"]],[["run","sled"],"or"],[["rest"]]],
+        B:[[["run","sled"],"or"],[["strB","tab1"],"and"],[["run","sled"],"or"],[["strA"]],[["swim","sled"],"or"],[["tab2"]],[["rest"]]]},
+ strA:{title:"Strength A",ex:[
+  {ser:"1a",focus:"Power",name:"Trap bar jump deadlift",sets:S3,reps:[3,3,3,3,3,3,3,3],load:pct("deadlift",[42.5,45,47.5,50,52.5,55,57.5,60])},
+  {ser:"1b",focus:"Lower squat",name:"Back squat (4 s lower, 1 s up)",sets:S3,reps:R6_3,load:pct("squat")},
+  {ser:"2",focus:"Upper pull",name:"Seated row / bent-over row",sets:S4,reps:R10,load:pct("row")},
+  {ser:"3",focus:"Lower unilateral",name:"Single-leg RDL",sets:[3,3,3,4,4,4,5,1],reps:[6,5,4,3,5,4,3,3],load:{type:"uni"}},
+  {ser:"4",focus:"Upper push",name:"Shoulder press / push press",sets:S3,reps:R10,load:pct("press")},corrA]},
+ strB:{title:"Strength B",ex:[sled(),
+  {ser:"1b",focus:"Lower hinge",name:"Trap bar deadlift",sets:S3,reps:R6,load:pct("deadlift")},
+  {ser:"2",focus:"Upper push",name:"Bench press / incline bench press",sets:S3,reps:R10,load:pct("bench")},
+  {ser:"3",focus:"Upper pull",name:"Weighted pull-up / lat pull-down",sets:S4,reps:R10,load:pct("pullup")},corrB("4")]},
+ tabs:{tab1:{title:"Tab 1 (faster)",weeks:[T(18,8,"15"),T(20,8,"15"),T(22,8,"15"),T(24,8,"15"),T(20,10,"15"),T(22,10,"15"),T(24,"max",{test:"3 hours"}),T(20,8,"hr")]},
+       tab2:{title:"Tab 2 (steadier)",weeks:[T(18,8,"18"),T(20,8,"18"),T(22,8,"18"),T(24,8,"18"),T(20,10,"18"),T(22,10,"18"),T(24,"max",{test:"4 hours"}),T(20,8,"hr")]}},
+ easyTab:false,intervals:false,circuit:false},
+{id:"spp1",group:"hills",name:"Hills SPP 1",long:"Hills Specific Physical Preparation 1",out:16,
+ summary:"The second block, starting 16 weeks out. Three tabs a week, with weekly mileage rising and the load barely changing. Strength drops to one session a week to hold what you have and to work the posterior chain against the effects of carrying load day after day.",
+ facts:["1 × strength","3 × tab","Rest 3 min+ between sets","Tab test week 7","Next: Hills SPP 2"],core:[14,"30 s",14],rest:"3 min minimum",table:["deadlift","rowpull"],
+ swimDress:"Wear at least issued shirt and trousers (boots if you can), with 14 lb webbing and a rifle. Focus on any weakness BACs showed up. Keep swims at RPE 8 or below.",
+ sched:{A:[[["str","tab1"],"and"],[["run"]],[["tab2"]],[["run","swim"],"or"],[["tab3"]],[["run","swim"],"or"],[["rest"]]],
+        B:[[["run"]],[["str","tab1"],"and"],[["run","swim"],"or"],[["tab2"]],[["run","swim"],"or"],[["tab3"]],[["rest"]]]},
+ str:{title:"Strength",ex:[
+  {ser:"1",focus:"Lower hinge",name:"Trap bar deadlift",sets:S3,reps:R6,load:pct("deadlift")},
+  {ser:"2a",focus:"Upper pull",name:"Seated row / bent-over row / weighted pull-up",sets:S3,reps:R10,load:pct("rowpull")},
+  {ser:"2b",focus:"Upper push",name:"Bench press / incline bench press",sets:S3,reps:R10,load:{type:"self"}},corrH(S3)]},
+ tabs:{tab1:{title:"Tab 1",weeks:[T(22,10,"20-22"),T(22,10,"20-22"),T(22,12,"20-22"),T(22,12,"20-22"),T(22,14,"20-22"),T(22,14,"20-22"),T(22,"max",{test:"4 hours"}),T(20,8,"hr")]},
+       tab2:{title:"Tab 2",weeks:[T(20,8,"18-20"),T(20,10,"18-20"),T(20,10,"18-20"),T(20,12,"18-20"),T(20,12,"18-20"),T(20,14,"18-20"),T(20,"max",{test:"5 hours"}),null]},
+       tab3:{title:"Tab 3",weeks:[T(18,8,"16-18"),T(18,8,"16-18"),T(18,10,"16-18"),T(18,10,"16-18"),T(18,12,"16-18"),T(18,12,"16-18"),T(18,"max",{test:"6 hours"}),T(20,8,"hr")]}},
+ easyTab:false,intervals:false,circuit:false},
+{id:"spp2",group:"hills",name:"Hills SPP 2",long:"Hills Specific Physical Preparation 2",out:8,
+ summary:"The last block, starting 8 weeks out. Three tabs a week, with mileage rising and the load fixed. One strength session works the muscles that carrying load doesn't, to avoid fatigue and overuse. Week 4 is a mid-block deload and week 8 tapers you into Selection, so do this block in full.",
+ facts:["1 × strength","3 × tab","Rest 3 min+ between sets","Deload weeks 4 & 8","Tab test week 7"],core:[16,"45 s",16],rest:"3 min minimum",table:["deadlift","rowpull"],
+ swimDress:"Wear at least issued shirt and trousers (boots if you can), with 14 lb webbing and a rifle. Focus on any weakness BACs showed up. Keep swims at RPE 8 or below.",
+ sched:{A:[[["str","tab1"],"and"],[["run"]],[["tab2"]],[["swim"]],[["tab3"]],[["run"]],[["rest"]]],
+        B:[[["run"]],[["str","tab1"],"and"],[["run"]],[["tab2"]],[["swim"]],[["tab3"]],[["rest"]]]},
+ str:{title:"Strength",ex:[
+  {ser:"1",focus:"Lower hinge",name:"Trap bar deadlift",sets:[3,3,3,1,3,3,3,1],reps:R6_3,load:pct("deadlift",[70,72.5,75,77.5,70,72.5,75,77.5])},
+  {ser:"2a",focus:"Upper pull",name:"Seated row / bent-over row / weighted pull-up",sets:[3,3,3,1,3,3,3,1],reps:R10_3,load:pct("rowpull",[70,72.5,75,77.5,70,72.5,75,77.5])},
+  {ser:"2b",focus:"Upper push",name:"Dumbbell bench / dumbbell incline bench",sets:[3,3,3,1,3,3,3,1],reps:R10_3,load:{type:"self"}},corrH([3,3,3,1,3,3,3,1])]},
+ tabs:{tab1:{title:"Tab 1",weeks:[T(22,12,"17-20"),T(22,14,"17-20"),T(22,14,"17-20"),T(20,14,"hr"),T(22,16,"17-20"),T(22,16,"17-20"),T(22,"max",{test:"5 hours"}),T(20,4,"hr")]},
+       tab2:{title:"Tab 2",weeks:[T(20,12,"16-18"),T(20,12,"16-18"),T(20,14,"16-18"),T(18,14,"hr"),T(20,14,"16-18"),T(20,16,"16-18"),T(20,"max",{test:"6 hours"}),null]},
+       tab3:{title:"Tab 3",weeks:[T(18,12,"14-16"),T(18,12,"14-16"),T(18,12,"14-16"),T(16,14,"hr"),T(18,14,"14-16"),T(18,14,"14-16"),T(18,"max",{test:"7 hours"}),null]}},
+ easyTab:false,intervals:false,circuit:false}
+];
+const BYID=Object.fromEntries(PHASES.map(p=>[p.id,p]));
+const ORDER=["bgpp","bspp","maint","hgpp","spp1","spp2"];
+const SESS={strA:["Strength A",true],strB:["Strength B",true],str:["Strength",true],tab1:["Tab",true],tab2:["Tab 2",true],tab3:["Tab 3",true],
+ intervals:["Interval run",true],easyTab:["Easy tab",false],run:["Easy run",false],sled:["Sled",false],swim:["Swim",false],circuit:["Circuit",false],rest:["Rest & mobility",false]};
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r25=x=>Math.round(x/2.5)*2.5;
+const fmtKg=x=>(Math.round(x*10)/10).toString().replace(/\.0$/,"");
+const parseD=v=>{if(!v)return null;const [y,m,d]=v.split("-").map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>addD(d,-((d.getDay()+6)%7));
+const fmtD=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const fmtDY=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const isoLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const weeksBetween=(a,b)=>Math.round((b-a)/(7*864e5));
+const oneRM=(w,r)=>w*r*0.025+w;
+const hm=m=>{const h=Math.floor(m/60),mm=Math.round(m%60);return `${h}h ${String(mm).padStart(2,"0")}`};
+const parseTime=s=>{if(!s)return null;const p=String(s).trim().split(":").map(Number);if(p.some(isNaN))return null;return p.length===1?p[0]:p.length===2?p[0]*60+p[1]:p[0]*60+p[1]+p[2]/60};
+
+/* ---------- state ---------- */
+const S={bac:store.get("bac",""),sel:store.get("sel",""),bw:store.get("bw",""),
+  phase:store.get("phase",null),week:store.get("week",null),opt:store.get("opt","A"),
+  rm:store.get("rm",{}),done:store.get("done",{}),screen:store.get("screen",null),
+  log:store.get("log",{}),tablog:store.get("tablog",{}),area:store.get("area","All"),dcat:store.get("dcat","All"),pace:store.get("pace","15")};
+if(!S.screen){S.screen={dates:["","",""],vals:[[4,4,3,3,3,3,3,3,3],[],[]]}}
+const KEYS=["bac","sel","bw","phase","week","opt","rm","done","screen","log","tablog","area","dcat","pace"];
+function save(){KEYS.forEach(k=>store.set(k,S[k]))}
+
+/* ---------- dates ---------- */
+function plan(){
+  const bac=parseD(S.bac),sel=parseD(S.sel),r={};
+  if(bac){const m=monday(bac);r.bgpp=addD(m,-112);r.bspp=addD(m,-56);r.bacWeek=m}
+  if(sel){const m=monday(sel);r.hgpp=addD(m,-168);r.spp1=addD(m,-112);r.spp2=addD(m,-56);r.selWeek=m}
+  if(bac&&sel){r.maint=addD(r.bacWeek,7);r.maintWeeks=weeksBetween(r.maint,r.hgpp)}
+  return r;
+}
+function locateToday(){
+  const p=plan(),t=today();
+  for(const id of ["bgpp","bspp","hgpp","spp1","spp2"]){if(p[id]){const w=Math.floor((t-p[id])/(7*864e5));if(w>=0&&w<8)return {id,week:w+1}}}
+  if(p.maint&&p.maintWeeks>0){const w=Math.floor((t-p.maint)/(7*864e5));if(w>=0&&w<p.maintWeeks){const left=p.maintWeeks-w;return {id:"maint",week:8-((left-1)%8)}}}
+  if(p.bacWeek&&t>=p.bacWeek&&t<addD(p.bacWeek,7))return {event:"BACs"};
+  if(p.selWeek&&t>=p.selWeek)return {event:"Selection"};
+  return null;
+}
+function phaseStart(id){const p=plan();if(id==="maint"){if(!p.maint||p.maintWeeks<=0)return null;return addD(p.hgpp,-56)}return p[id]||null}
+
+/* ---------- status + timeline ---------- */
+function renderStatus(){
+  const p=plan(),loc=locateToday();let h="";
+  if(!S.bac&&!S.sel)h=`<span class="muted">Add your dates to put the phases on a calendar. Until then the timeline counts in weeks before each event.</span>`;
+  else if(loc&&loc.id)h=`<span class="pill now">Today</span><span><b>${esc(BYID[loc.id].name)}</b>, week ${loc.week}</span>`;
+  else if(loc&&loc.event)h=`<span class="pill now">Today</span><span><b>${loc.event}</b> week. Good luck.</span>`;
+  else{const first=[p.bgpp,p.hgpp].filter(Boolean).sort((a,b)=>a-b)[0];if(first&&today()<first)h=`<span class="muted">Your first block starts on <b>${fmtDY(first)}</b> (${weeksBetween(today(),first)} weeks away).</span>`}
+  if(p.maintWeeks!=null){
+    if(p.maintWeeks<0)h+=`<span class="pill warn">Clash</span><span>BACs falls inside the 24-week Hills build. The plan assumes BACs finishes before Hills GPP starts.</span>`;
+    else if(p.maintWeeks===0)h+=`<span class="muted">No gap for maintenance: go straight from BACs into Hills GPP.</span>`;
+    else if(p.maintWeeks>8)h+=`<span class="muted">${p.maintWeeks} weeks of maintenance: repeat the block, re-test your 5-rep max each time, and finish on a week 8 deload.</span>`;
+    else h+=`<span class="muted">${p.maintWeeks} week${p.maintWeeks>1?"s":""} of maintenance between BACs and Hills GPP. Do the last ${p.maintWeeks} week${p.maintWeeks>1?"s":""} of the block so you finish on the week 8 deload.</span>`;
+  }
+  $("#status").innerHTML=h;
+}
+function seg(id,dates){const loc=locateToday();const now=loc&&loc.id===id;
+  return `<button class="tl-seg" data-phase="${id}" aria-pressed="${S.phase===id}">${now?'<span class="pill now">Now</span>':""}<span class="n">${esc(BYID[id].name)}</span><span class="d">${dates}</span></button>`}
+function renderTimeline(){
+  const p=plan(),rng=id=>p[id]?`${fmtD(p[id])} – ${fmtD(addD(p[id],55))}`:"";
+  const mt=p.maintWeeks!=null?(p.maintWeeks>0?`${fmtD(p.maint)} – ${fmtD(addD(p.hgpp,-1))} · ${p.maintWeeks} wk`:"No gap"):"Between BACs and Hills";
+  $("#timeline").innerHTML=`
+   <div class="tl-row"><div class="tl-label">Road to BACs · 16 weeks</div><div class="tl-track">${seg("bgpp",rng("bgpp")||"16–9 weeks out")}${seg("bspp",rng("bspp")||"8–1 weeks out")}<div class="tl-flag">BACs<small>${p.bacWeek?fmtDY(p.bacWeek):"your date"}</small></div></div></div>
+   <div class="tl-row"><div class="tl-label">Bridge</div><div class="tl-track">${seg("maint",mt)}</div></div>
+   <div class="tl-row"><div class="tl-label">Road to Hills · 24 weeks</div><div class="tl-track">${seg("hgpp",rng("hgpp")||"24–17 weeks out")}${seg("spp1",rng("spp1")||"16–9 weeks out")}${seg("spp2",rng("spp2")||"8–1 weeks out")}<div class="tl-flag">Hills<small>${p.selWeek?fmtDY(p.selWeek):"your date"}</small></div></div></div>`;
+}
+
+/* ---------- strength maths ---------- */
+function liftRM(phaseId,lift){
+  const i=ORDER.indexOf(phaseId);
+  for(let j=i;j>=0;j--){const t=S.rm[ORDER[j]]||{};const e=t[lift]||(lift==="rowpull"?t.row:null)||(lift==="row"&&j<i?t.rowpull:null);
+    if(e&&+e.w>0&&+e.r>0)return {rm:oneRM(+e.w,+e.r),from:ORDER[j]}}
+  return null;
+}
+function loadCell(ph,ex,w){
+  const L=ex.load,bw=+S.bw||0;
+  if(L.type==="pct"){const p=L.pct[w],got=liftRM(ph.id,L.lift);
+    if(!got)return `<span class="kg">${p}%</span> <small class="muted">of 1RM</small>`;
+    const kg=r25(got.rm*p/100);let extra="";
+    if(L.lift==="pullup"&&bw){const d=kg-bw;extra=d>=0?` <small class="muted">(bodyweight +${fmtKg(d)} kg)</small>`:` <small class="muted">(band assist ${fmtKg(-d)} kg)</small>`}
+    return `<span class="kg">${fmtKg(kg)} kg<small>${p}%</small></span>${extra}`}
+  if(L.type==="bw"){const [a,b]=L.f[w].split("/").map(Number);
+    return bw?`<span class="kg">${fmtKg(r25(bw*a/b))} kg<small>${L.f[w]} BW</small></span>`:`<span class="kg">${L.f[w]}</span> <small class="muted">bodyweight</small>`}
+  if(L.type==="uni")return `<small class="muted">Climbing sets, start at last week's finish</small>`;
+  if(L.type==="self")return `<small class="muted">Your choice, ±2.5 kg by reps hit</small>`;
+  if(L.type==="corr")return `<small class="muted">Band or a weight you can do 12 with</small>`;
+  return `<small class="muted">${esc(L.text)}</small>`;
+}
+const logKey=(ph,wk,sk,i)=>`${ph}:${wk}:${sk}:${i}`;
+function logCell(ph,sk,i,ex){
+  if(ex.load.type==="corr"||ex.load.type==="text"||ex.load.type==="bw")return "";
+  const k=logKey(ph.id,S.week,sk,i),v=S.log[k]||{};
+  return `<div class="logcell"><input type="number" inputmode="decimal" min="0" step="0.5" id="lg-${k.replace(/:/g,"-")}-kg" data-log="${k}" data-f="kg" value="${esc(v.kg??"")}" aria-label="${esc(ex.name)} kg lifted" placeholder="kg"><span>×</span><input type="number" inputmode="numeric" min="0" step="1" id="lg-${k.replace(/:/g,"-")}-r" data-log="${k}" data-f="reps" value="${esc(v.reps??"")}" aria-label="${esc(ex.name)} reps" placeholder="reps"></div>`;
+}
+
+/* ---------- tab maths ---------- */
+function paceRange(p){if(typeof p!=="string"||!/^[\d:\-]+$/.test(p))return null;const toMin=s=>{const [m,sec]=s.split(":");return +m+(+(sec||0))/60};const parts=p.split("-").map(toMin);return [Math.min(...parts),Math.max(...parts)]}
+function routeHint(t){
+  if(!t||typeof t.mi!=="number"||t.mi<6)return "";
+  const km=t.mi*1.609,m=ROUTES.filter(r=>Math.abs(r.path_km-km)/km<=.3);
+  if(!m.length)return "";
+  return `<p class="routehint muted">Hill route that fits this distance: ${m.map(r=>`<a href="#route-${r.id}">${esc(r.name)}</a> (${esc(r.area)}, about ${Math.round(r.path_km/1.609)} mi)`).join(", ")}</p>`;
+}
+function tabHTML(ph,k,t,title){
+  if(!t)return `<div class="tabblock"><h4>${esc(title)}</h4><p class="muted">No tab this week (deload).</p></div>`;
+  let pace,dur="";
+  if(t.pace==="hr")pace="Easy: keep heart rate under 150 bpm";
+  else if(t.pace==="zone")pace="3 min on / 3 min off by heart-rate zone";
+  else if(typeof t.pace==="object")pace=`Test: max distance in ${t.pace.test}`;
+  else{const r=paceRange(t.pace);pace=`${t.pace.replace("-","–")} min/mile`;if(r&&typeof t.mi==="number"){const a=t.mi*r[0],b=t.mi*r[1];dur=a===b?`≈ ${hm(a)}`:`≈ ${hm(a)} – ${hm(b)}`}}
+  const lk=`${ph.id}:${S.week}:${k}`,v=S.tablog[lk]||{},id=lk.replace(/:/g,"-");
+  return `<div class="tabblock"><h4>${esc(title)}</h4><div class="stat">
+    <div><b>${t.kg} kg</b><span>Load</span></div><div><b>${t.mi==="max"?"Max":t.mi+" mi"}</b><span>Distance</span></div>
+    <div><b style="font-size:1rem;padding-top:4px">${esc(pace)}</b><span>Pace</span></div>${dur?`<div><b>${dur}</b><span>Time on feet</span></div>`:""}</div>
+    ${routeHint(t)}
+    <div class="tablog"><label for="tl-${id}-mi">Miles done<input type="number" inputmode="decimal" step="0.1" min="0" id="tl-${id}-mi" data-tab="${lk}" data-f="mi" value="${esc(v.mi??"")}" placeholder="${typeof t.mi==="number"?t.mi:""}"></label>
+    <label for="tl-${id}-time">Time (h:mm)<input type="text" inputmode="numeric" id="tl-${id}-time" data-tab="${lk}" data-f="time" value="${esc(v.time??"")}" placeholder="2:00"></label>
+    <label for="tl-${id}-kg">Load kg<input type="number" inputmode="decimal" step="0.5" min="0" id="tl-${id}-kg" data-tab="${lk}" data-f="kg" value="${esc(v.kg??"")}" placeholder="${t.kg}"></label>
+    ${v.mi&&parseTime(v.time)?`<span class="mono" style="padding-bottom:10px">${(parseTime(v.time)/v.mi).toFixed(1)} min/mile</span>`:""}</div></div>`;
+}
+
+/* ---------- phase render ---------- */
+function weekTag(ph,w){if(w===8)return "Deload";if(ph.id==="spp2"&&w===4)return "Deload";if(w===7&&(ph.group==="hills"||ph.id==="bspp"))return "Test";return ""}
+function weekNote(ph,w){const n=[];
+  if(w===8){n.push("Deload week. Do the core circuit twice instead of three times. Lifts drop to a single set: where it says <b>max</b>, do as many clean reps as you can at that weight and log it. The next phase can then use it as your 5-rep max.");
+    if(ph.id==="bspp")n.push("BACs starts next week. Keep this week easy.");if(ph.id==="spp2")n.push("Last week before Selection: recover and arrive fresh.")}
+  if(ph.id==="spp2"&&w===4)n.push("Mid-block deload. One set of each lift, and tabs are easy-paced with heart rate under 150 bpm.");
+  if(w===7&&ph.group==="hills")n.push("Tab testing week: cover the most ground you can at your best pace in the set time.");
+  if(w===7&&ph.id==="bspp")n.push("Tab testing week: Tab 1 is max distance in 1 hour, Tab 2 is max distance in 2 hours.");
+  return n.join(" ")}
+function chip(k,ph,w){const [label,key]=SESS[k];let sub="";
+  if(k.startsWith("tab")&&ph.tabs[k]){const t=ph.tabs[k].weeks[w];const lbl=k==="tab1"&&ph.tabs.tab2?"Tab 1":label;sub=t?`${t.kg} kg · ${t.mi==="max"?"max":t.mi+" mi"}`:"No tab";
+    return `<button class="chip key" data-go="${k}">${esc(lbl)}<span class="sub">${sub}</span></button>`}
+  if(k==="intervals"){const iv=INTERVALS[w];sub=`${iv[2]} × ${iv[0]} on`}
+  if(k==="swim")sub=`Weeks ${w<2?"1–2":w<4?"3–4":w<6?"5–6":"7–8"} set`;
+  if(k==="run")sub="30–45 min";if(k==="sled"||k==="easyTab")sub="45–60 min";if(k==="circuit")sub="30–45 min";
+  return `<button class="chip ${key?"key":"sup"}" data-go="${k}">${esc(label)}${sub?`<span class="sub">${sub}</span>`:""}</button>`}
+function exBtn(name){const d=DEMO[name];return d?`<button class="exname" data-demo="${d.join(",")}"><span class="play" aria-hidden="true">▶</span>${esc(name)}</button>`:`<b>${esc(name)}</b>`}
+function prevWeek8(ph){ /* week-8 "max" logs from the phase before, mapped to lifts */
+  const prev=ORDER[ORDER.indexOf(ph.id)-1];if(!prev)return null;const pp=BYID[prev],out={};
+  ["strA","strB","str"].forEach(sk=>{if(!pp[sk])return;pp[sk].ex.forEach((ex,i)=>{if(ex.load.type!=="pct"||ex.reps[7]!=="max")return;const v=S.log[logKey(prev,8,sk,i)];
+    if(v&&+v.kg>0&&+v.reps>0){let l=ex.load.lift;if(!ph.table.includes(l)){if(l==="row"&&ph.table.includes("rowpull"))l="rowpull";else if(l==="rowpull"&&ph.table.includes("row"))l="row";else return}out[l]={w:String(v.kg),r:String(v.reps)}}})});
+  return Object.keys(out).length?{prev,out}:null}
+function renderPhase(){
+  const ph=BYID[S.phase],w=S.week-1,start=phaseStart(ph.id),sched=ph.sched[S.opt];
+  let weekBtns="";for(let i=1;i<=8;i++){const t=weekTag(ph,i);weekBtns+=`<button data-week="${i}" aria-pressed="${S.week===i}">${i}<span class="s">${t||"&nbsp;"}</span></button>`}
+  const wkStart=start?addD(monday(start),w*7):null,note=weekNote(ph,S.week);
+  const board=sched.map((day,di)=>{const [items,join]=day,dk=`${ph.id}:${S.week}:${S.opt}:${di}`,done=!!S.done[dk];
+    const slots=items.map((k,i)=>(i>0?`<div class="joiner">${join}</div>`:"")+chip(k,ph,w)).join("");
+    return `<div class="day${done?" done":""}"><div class="dh"><span class="dn">${DAYS[di]}</span><span class="dd">${wkStart?fmtD(addD(wkStart,di)):""}</span></div><div class="slots">${slots}</div><label class="tick"><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>`}).join("");
+  const used=new Set();Object.values(ph.sched).forEach(s=>s.forEach(d=>d[0].forEach(k=>used.add(k))));
+  const strCard=k=>{const s=ph[k];const rows=s.ex.map((ex,i)=>`<tr><td><span class="ser">${ex.ser}</span>${exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}</td></tr>`).join("");
+    return `<div class="card wide" id="c-${k}"><div class="ch"><h3>${s.title}</h3><span class="tag key">Key session</span></div>
+      <p class="muted">Start with the core circuit. ${ph.id==="spp1"||ph.id==="spp2"?"Do 2a and 2b as a superset.":"Do 1a between your build-up sets for 1b."} Rest ${ph.rest} between sets. Weights are rounded to the nearest 2.5 kg. Tap an exercise to see the demo, and log your heaviest full set on the right.</p>
+      <div class="tbl"><table class="stack"><thead><tr><th>Exercise</th><th>Sets × reps</th><th>Load</th><th>Your top set</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
+  let cards="";["strA","strB","str"].forEach(k=>{if(ph[k])cards+=strCard(k)});
+  const tabKeys=Object.keys(ph.tabs);
+  cards+=`<div class="card" id="c-tab1"><div class="ch"><h3>${tabKeys.length>1?"Tabs":"Tab"}</h3><span class="tag key">Key session</span></div>
+    ${tabKeys.map(k=>tabHTML(ph,k,ph.tabs[k].weeks[w],ph.tabs[k].title)).join("")}
+    <p class="muted">Load excludes food and water. Use undulating routes that mix road, track and cross-country${ph.group==="hills"?", and get to Brecon as often as you can":""}. Short on time? Walk on an inclined treadmill with the same load. Do a post-tab resistance option afterwards.</p></div>`;
+  if(ph.easyTab)cards+=`<div class="card" id="c-easyTab"><div class="ch"><h3>Easy tab</h3><span class="tag sup">Supporting</span></div><p>45–60 min on a stair-master, a long walk, or a treadmill at 4% incline, carrying a 15 lb weighted vest or pack.</p><p class="muted">Keep heart rate under 150 bpm, or RPE no higher than 5/10.</p></div>`;
+  if(ph.intervals){const iv=INTERVALS[w];cards+=`<div class="card" id="c-intervals"><div class="ch"><h3>Interval run</h3><span class="tag key">Key session</span></div><div class="stat"><div><b>${iv[2]} ×</b><span>Rounds</span></div><div><b>${iv[0]}</b><span>Zone 4 · RPE 8</span></div><div><b>${iv[1]}</b><span>Zone 3 · RPE 6</span></div></div><p class="muted">Each round is ${iv[0]} hard then ${iv[1]} steady, with no full stops.</p></div>`}
+  if(used.has("run"))cards+=`<div class="card" id="c-run"><div class="ch"><h3>Easy run</h3><span class="tag sup">Supporting</span></div><p>30–45 min at 130–150 bpm (RPE 5 or below).</p></div>`;
+  if(used.has("sled"))cards+=`<div class="card" id="c-sled"><div class="ch"><h3>Sled</h3><span class="tag sup">Supporting</span></div><p>20 m shuttles with a sled at half bodyweight${S.bw?` (${fmtKg(r25(S.bw/2))} kg)`:""} for 45–60 min. <button class="exname" data-demo="sled_push"><span class="play" aria-hidden="true">▶</span>Demo</button></p><p class="muted">Heart rate 130–150 bpm, RPE 5 or below.</p></div>`;
+  if(used.has("swim")){const set=SWIM[ph.id==="maint"?"bgpp":ph.id][Math.floor(w/2)];
+    cards+=`<div class="card" id="c-swim"><div class="ch"><h3>Swim · weeks ${Math.floor(w/2)*2+1}–${Math.floor(w/2)*2+2}</h3><span class="tag sup">Supporting</span></div><ul>${set.map(s=>`<li>${esc(s)}</li>`).join("")}</ul><p class="muted">${esc(ph.swimDress)}</p></div>`}
+  if(ph.circuit)cards+=`<div class="card" id="c-circuit"><div class="ch"><h3>Circuit</h3><span class="tag sup">Supporting</span></div>
+    <p>Pick one exercise from each group and go through them in order: 10 reps each, or 20 m for the carry. Keep going for 30–45 min at 130–150 bpm (RPE 5 or below).</p>
+    <div class="tbl"><table><tbody>
+    <tr><th>Hinge</th><td>${exBtn2("trap_bar","Trap bar deadlift")}, ${exBtn2("kb_swing","kettlebell swing")}, ${exBtn2("rdl","RDL")}</td></tr>
+    <tr><th>Carry</th><td>${exBtn2("farmer","Farmer walk")} (single-arm or both), waiter carry, trap bar carry, shoulder carry</td></tr>
+    <tr><th>Push</th><td>${exBtn2("pushup","Press-up")}, floor press, ${exBtn2("incline_bench","incline bench")}, ${exBtn2("push_press","push press")}</td></tr>
+    <tr><th>Single leg</th><td>${exBtn2("split_squat","Split squat")}, ${exBtn2("step_up","step-up")}, ${exBtn2("rfess","rear-foot-elevated split squat")}, TRX pistol squat</td></tr>
+    <tr><th>Pull</th><td>${exBtn2("weighted_pullup","Pull-up")}, upright row, ${exBtn2("bent_row","bent-over row")}, ${exBtn2("renegade","KB renegade row")}</td></tr></tbody></table></div></div>`;
+  cards+=`<div class="card" id="c-rest"><div class="ch"><h3>Daily core &amp; rest day</h3><span class="tag sup">Every training day</span></div>
+    <p>At the start of every training session (the first one on double days), at moderate intensity:</p>
+    <ul><li><b>${ph.core[0]}</b> ${exBtn2("leg_raise","leg raises")}</li><li><b>${ph.core[1]}</b> ${exBtn2("side_plank","side plank")}</li><li><b>${ph.core[2]}</b> ${exBtn2("back_ext","back extensions")}</li></ul>
+    <p class="muted">${S.week===8||(ph.id==="spp2"&&S.week===4)?"Deload week: 2 rounds.":"3 rounds (2 on a deload week)."} Sunday is for rest, mobility and foam rolling.</p></div>`;
+  const prevId=ORDER[ORDER.indexOf(ph.id)-1],w8=prevWeek8(ph);
+  const rmItems=ph.table.map(l=>{const e=(S.rm[ph.id]||{})[l]||{},got=liftRM(ph.id,l);
+    const from=got&&got.from!==ph.id?`using ${BYID[got.from].name}`:(got?`1RM ${fmtKg(Math.round(got.rm*10)/10)} kg`:"not set");
+    return `<div class="rm-item"><div class="nm">${esc(LIFTS[l])}</div><span class="out">${from}</span>
+      <label>kg<input type="number" inputmode="decimal" min="0" step="0.5" id="rm-${ph.id}-${l}-w" data-rm="${l}" data-f="w" value="${esc(e.w||"")}"></label>
+      <label>reps<input type="number" inputmode="numeric" min="1" max="12" step="1" id="rm-${ph.id}-${l}-r" data-rm="${l}" data-f="r" value="${esc(e.r||"")}"></label></div>`}).join("");
+  $("#phase").innerHTML=`
+   <div class="phase-head"><div class="eyebrow">${ph.out?`Starts ${ph.out} weeks before ${ph.group==="bac"?"BACs":"Selection"}`:"After BACs, until Hills GPP"}${start?` · ${fmtDY(monday(start))}`:""}</div>
+    <h2>${esc(ph.long)}</h2><p>${esc(ph.summary)}</p><div class="facts">${ph.facts.map(f=>`<span class="fact">${esc(f)}</span>`).join("")}</div>${ph.choice?`<p>${esc(ph.choice)}</p>`:""}</div>
+   <div class="controls">
+    <div class="ctl"><span>Week${wkStart?` · from ${fmtD(wkStart)}`:""}</span><div class="seg" id="weeks">${weekBtns}</div></div>
+    <div class="ctl"><span>Week layout</span><div class="seg" id="opts"><button data-opt="A" aria-pressed="${S.opt==="A"}">Option A<span class="s">Key day Mon</span></button><button data-opt="B" aria-pressed="${S.opt==="B"}">Option B<span class="s">Key day Tue</span></button></div></div>
+    <div class="legend"><span><i style="background:var(--key)"></i>Key session: be consistent</span><span><i style="background:var(--sup)"></i>Supporting: fit in when you can</span></div>
+   </div>
+   ${note?`<div class="weeknote">${note}</div>`:""}
+   <div class="board">${board}</div>
+   <p class="muted" style="margin-top:8px;font-size:.88rem">Tap a session to jump to its details. You can do all A weeks, all B weeks, or swap between them week to week to fit your commitments. You can move days around, but keep 24 hours between hard sessions.</p>
+   <div class="details">${cards}</div>
+   <div class="rm" id="rmpanel"><div class="ch" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+     <h3>Your 5-rep max for ${esc(ph.name)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${w8?`<button class="btn solid" id="useW8">Use week 8 scores from ${esc(BYID[w8.prev].name)}</button>`:""}${prevId?`<button class="btn" id="copyPrev">Copy from ${esc(BYID[prevId].name)}</button>`:""}</div></div>
+     <p class="muted" style="font-size:.92rem">Test before the block, or use your week 8 score from the block before. Enter the weight and the reps you managed (aim for 5 good reps). Estimated 1RM = weight × reps × 0.025 + weight. For pull-ups, enter bodyweight plus the added weight. A blank lift uses the latest earlier phase that has a figure.</p>
+     <div class="rm-grid">${rmItems}</div></div>`;
+}
+function exBtn2(id,label){return EX[id]?`<button class="exname" data-demo="${id}">${esc(label)}</button>`:esc(label)}
+function rerenderPhaseKeep(focusId){const y=window.scrollY;renderPhase();window.scrollTo(0,y);if(focusId){const e=document.getElementById(focusId);if(e)e.focus()}}
+
+/* ---------- demos ---------- */
+let demoReturn=null;
+function framesHTML(e,big){return `<div class="frames${big?" big":""}" id="${big?"bigFrames":""}"><img src="${e.img[0]}" alt="${esc(e.name)}, start position" loading="lazy"><img src="${e.img[1]}" alt="${esc(e.name)}, finish position" loading="lazy">${big?"":`<span class="lbl">${esc(e.cat)}</span>`}</div>`}
+function openDemo(ids,idx){
+  const id=ids[idx||0],e=EX[id];if(!e)return;demoReturn=demoReturn||document.activeElement;
+  const sheet=$("#demoSheet");
+  sheet.innerHTML=`<div class="top"><div><div class="eyebrow">${esc(e.cat)}</div><h3 id="demoTitle" style="font-size:1.8rem">${esc(e.name)}</h3></div><button class="x" id="demoClose" aria-label="Close demo">✕</button></div>
+   ${ids.length>1?`<div class="variants" role="group" aria-label="Variations">${ids.map((d,i)=>`<button data-vi="${i}" aria-pressed="${i===(idx||0)}">${esc(EX[d]?.name||d)}</button>`).join("")}</div>`:""}
+   ${framesHTML(e,true)}
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="demoPause">Pause</button><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+" exercise technique")}">Find a video ↗</a></div>
+   ${e.note?`<div class="note"><b>In this plan:</b> ${esc(e.note.replace(/^In this plan: /,""))}</div>`:""}
+   <ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+   <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain).</p>`;
+  $("#demoOverlay").hidden=false;document.body.style.overflow="hidden";$("#demoClose").focus();
+  $("#demoClose").onclick=closeDemo;
+  $("#demoPause").onclick=ev=>{const f=$("#bigFrames");f.classList.toggle("paused");ev.target.textContent=f.classList.contains("paused")?"Play":"Pause"};
+  sheet.querySelectorAll("[data-vi]").forEach(b=>b.onclick=()=>openDemo(ids,+b.dataset.vi));
+}
+function closeDemo(){$("#demoOverlay").hidden=true;document.body.style.overflow="";if(demoReturn&&demoReturn.focus)demoReturn.focus();demoReturn=null}
+function renderDemos(){
+  const cats=["All",...Object.keys(EXCAT)];
+  $("#demoFilters").innerHTML=cats.map(c=>`<button data-dcat="${esc(c)}" aria-pressed="${S.dcat===c}">${esc(c)}</button>`).join("");
+  const ids=Object.keys(EX).filter(id=>S.dcat==="All"||EX[id].cat===S.dcat);
+  $("#demoGrid").innerHTML=ids.map(id=>{const e=EX[id];return `<button class="demo" data-demo="${id}">${framesHTML(e,false)}<span class="txt"><b>${esc(e.name)}</b><small>${esc(e.muscles.join(", "))}</small></span></button>`}).join("");
+}
+
+/* ---------- routes ---------- */
+function mapSVG(r){
+  const cps=r.cps,byName=Object.fromEntries(cps.map(c=>[c.name,c]));
+  const Es=cps.map(c=>c.E),Ns=cps.map(c=>c.N);let x0=Math.min(...Es)-700,x1=Math.max(...Es)+700,y0=Math.min(...Ns)-700,y1=Math.max(...Ns)+700;
+  const W=400,H=Math.max(220,Math.min(420,W*(y1-y0)/(x1-x0)));const sc=Math.min(W/(x1-x0),H/(y1-y0));
+  const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2,X=e=>ox+(e-x0)*sc,Y=n=>H-(oy+(n-y0)*sc);
+  let g="";for(let e=Math.ceil(x0/1000)*1000;e<=x1;e+=1000){g+=`<line x1="${X(e).toFixed(1)}" y1="0" x2="${X(e).toFixed(1)}" y2="${H}" stroke="var(--grid)" stroke-width="1"/><text x="${(X(e)+2).toFixed(1)}" y="11" font-size="9" fill="var(--water)" font-family="IBM Plex Mono,monospace">${String(Math.floor(e/1000)%100).padStart(2,"0")}</text>`}
+  for(let n=Math.ceil(y0/1000)*1000;n<=y1;n+=1000){g+=`<line x1="0" y1="${Y(n).toFixed(1)}" x2="${W}" y2="${Y(n).toFixed(1)}" stroke="var(--grid)" stroke-width="1"/><text x="2" y="${(Y(n)-2).toFixed(1)}" font-size="9" fill="var(--water)" font-family="IBM Plex Mono,monospace">${String(Math.floor(n/1000)%100).padStart(2,"0")}</text>`}
+  const pts=r.pts.map(n=>byName[n]).map(c=>`${X(c.E).toFixed(1)},${Y(c.N).toFixed(1)}`).join(" ");
+  const marks=cps.map((c,i)=>{const x=X(c.E),y=Y(c.N),start=i===0;return `<g><${start?`rect x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12"`:`circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7"`} fill="var(--surface)" stroke="var(--key)" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--ink)" font-family="IBM Plex Mono,monospace">${start?"S":i}</text></g>`}).join("");
+  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="Sketch of ${esc(r.name)} checkpoints on a 1 km grid">${g}<polyline points="${pts}" fill="none" stroke="var(--key)" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>${marks}</svg>`;
+}
+function renderRoutes(){
+  const areas=["All",...new Set(ROUTES.map(r=>r.area))];
+  $("#areaFilters").innerHTML=areas.map(a=>`<button data-area="${esc(a)}" aria-pressed="${S.area===a}">${esc(a)}</button>`).join("");
+  $("#routePace").value=S.pace;const pace=+S.pace;
+  $("#routeList").innerHTML=ROUTES.filter(r=>S.area==="All"||r.area===S.area).map(r=>{
+    const mi=r.path_km/1.609,t=mi*pace,idx=Object.fromEntries(r.cps.map((c,i)=>[c.name,i]));
+    const legs=r.legs.map(l=>`<tr><td>${idx[l.from]===0?"S":idx[l.from]} → ${idx[l.to]===0?"S":idx[l.to]}</td><td>${esc(l.to)}</td><td class="num">${String(l.grid_bearing).padStart(3,"0")}°</td><td class="num">${l.km.toFixed(1)} km</td></tr>`).join("");
+    const cps=r.cps.map((c,i)=>`<tr><td><b>${i===0?"S":i}</b> ${esc(c.name)}</td><td class="num">${esc(c.gr)}</td><td class="num">${c.h?c.h+" m":""}</td><td class="num">${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}</td><td class="muted" style="font-size:.8rem">${esc(c.src)}</td></tr>`).join("");
+    return `<article class="card route" id="route-${r.id}">
+      <div class="mapbox">${mapSVG(r)}<span class="muted" style="font-size:.78rem">Sketch on the 1 km National Grid, north up. S is the start. Dashed lines are straight legs, not paths.</span>
+        <div class="acts"><button class="btn solid" data-copygpx="${r.id}">Copy GPX</button><a class="btn" href="routes/${r.id}.gpx" download="${r.id}.gpx">Download GPX</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${r.cps[0].lat}&amp;mlon=${r.cps[0].lon}#map=13/${r.cps[0].lat}/${r.cps[0].lon}">Open map ↗</a></div>
+        <span class="muted" style="font-size:.78rem" id="gpxmsg-${r.id}" role="status"></span></div>
+      <div style="display:grid;gap:10px;min-width:0;align-content:start">
+        <div class="eyebrow">${esc(r.area)} · ${esc(r.map)}</div><h3>${esc(r.name)}</h3>
+        <div class="stat"><div><b>${r.path_km} km</b><span>On the ground (${mi.toFixed(1)} mi)</span></div><div><b>${r.straight_km} km</b><span>Straight legs</span></div><div><b>${hm(t)}</b><span>At ${pace} min/mile</span></div><div><b>${r.cps.length}</b><span>Checkpoints</span></div></div>
+        <p>${esc(r.notes)}</p><p class="muted" style="font-size:.88rem">${esc(r.path_note)}</p>
+        <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Legs: grid bearings and distances</summary><div class="tbl"><table><thead><tr><th>Leg</th><th>To</th><th>Grid bearing</th><th>Straight</th></tr></thead><tbody>${legs}</tbody></table></div>
+          <p class="muted" style="font-size:.82rem;margin-top:6px">These are grid bearings. Adjust for magnetic variation using the figure on your map before you walk on a compass bearing.</p></details>
+        <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Checkpoints: grid references and sources</summary><div class="tbl"><table class="stack"><thead><tr><th>Checkpoint</th><th>OS grid ref</th><th>Height</th><th>Lat, long</th><th>Source</th></tr></thead><tbody>${cps}</tbody></table></div></details>
+      </div></article>`}).join("");
+}
+
+/* ---------- progress ---------- */
+const order=(ph,wk)=>ORDER.indexOf(ph)*8+(+wk);
+function lineChart(points,unit){ /* points [{x,y,lbl}] */
+  const W=320,H=150,pl=36,pr=10,pt=12,pb=22;if(!points.length)return "";
+  const ys=points.map(p=>p.y),mn=Math.min(...ys),mx=Math.max(...ys),lo=Math.floor((mn-(mx-mn||10)*.2)),hi=Math.ceil(mx+(mx-mn||10)*.2);
+  const X=i=>pl+(points.length===1?(W-pl-pr)/2:i*(W-pl-pr)/(points.length-1)),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  const path=points.map((p,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
+  const last=points[points.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trend, latest ${last.y.toFixed(0)} ${unit}">
+   <line x1="${pl}" y1="${Y(hi)}" x2="${W-pr}" y2="${Y(hi)}" stroke="var(--line)"/><line x1="${pl}" y1="${Y(lo)}" x2="${W-pr}" y2="${Y(lo)}" stroke="var(--line)"/>
+   <text x="${pl-4}" y="${Y(hi)+3}" text-anchor="end">${hi}</text><text x="${pl-4}" y="${Y(lo)+3}" text-anchor="end">${lo}</text>
+   <path d="${path}" fill="none" stroke="var(--key)" stroke-width="2.5" stroke-linejoin="round"/>
+   ${points.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${i===points.length-1?4.5:3}" fill="${i===points.length-1?"var(--key)":"var(--surface)"}" stroke="var(--key)" stroke-width="2"/>`).join("")}
+   <text x="${pl}" y="${H-6}">${esc(points[0].lbl)}</text>${points.length>1?`<text x="${W-pr}" y="${H-6}" text-anchor="end">${esc(last.lbl)}</text>`:""}</svg>`;
+}
+function renderProgress(){
+  const lifts={};
+  Object.entries(S.log).forEach(([k,v])=>{const [ph,wk,sk,i]=k.split(":");const P=BYID[ph];if(!P||!P[sk])return;const ex=P[sk].ex[+i];if(!ex||ex.load.type!=="pct"||!(+v.kg>0&&+v.reps>0))return;
+    const l=ex.load.lift==="rowpull"?"row":ex.load.lift;if(ex.name.startsWith("Trap bar jump"))return;(lifts[l]=lifts[l]||[]).push({o:order(ph,wk),y:oneRM(+v.kg,+v.reps),lbl:`${P.name} wk ${wk}`})});
+  const tabs=Object.entries(S.tablog).map(([k,v])=>{const [ph,wk,tk]=k.split(":");const P=BYID[ph];const t=parseTime(v.time),mi=+v.mi;
+    const plan=P&&P.tabs[tk]?P.tabs[tk].weeks[wk-1]:null;return {k,ph,wk:+wk,tk,P,mi,t,kg:+v.kg||(plan?plan.kg:0),pace:mi&&t?t/mi:null,plan}}).filter(x=>x.P&&x.mi>0).sort((a,b)=>order(a.ph,a.wk)-order(b.ph,b.wk));
+  const doneN=Object.keys(S.done).length,miles=tabs.reduce((a,b)=>a+b.mi,0),lm=tabs.reduce((a,b)=>a+b.mi*b.kg,0);
+  $("#kpis").innerHTML=`<div class="kpi"><b>${doneN}</b><span>Training days ticked off</span></div><div class="kpi"><b>${miles.toFixed(1)}</b><span>Loaded miles logged</span></div><div class="kpi"><b>${Math.round(lm).toLocaleString("en-GB")}</b><span>kg-miles carried (load × distance)</span></div><div class="kpi"><b>${Object.values(lifts).reduce((a,b)=>a+b.length,0)}</b><span>Lift sets logged</span></div>`;
+  const names={squat:"Back squat",deadlift:"Trap bar deadlift",bench:"Bench press",press:"Shoulder press",row:"Row / pull",pullup:"Weighted pull-up"};
+  const lk=Object.keys(lifts);
+  $("#liftCharts").innerHTML=lk.length?`<h3 style="margin-bottom:10px">Estimated 1-rep max</h3><div class="charts">${lk.map(l=>{const pts=lifts[l].sort((a,b)=>a.o-b.o);const first=pts[0].y,last=pts[pts.length-1].y;
+    return `<div class="card chart"><div class="ch"><h4>${esc(names[l]||l)}</h4><span class="mono">${fmtKg(Math.round(last))} kg${pts.length>1?` <small class="muted">${last>=first?"+":""}${fmtKg(Math.round(last-first))}</small>`:""}</span></div>${lineChart(pts,"kg")}</div>`}).join("")}</div>`
+    :`<div class="empty">No lifts logged yet. In the Plan tab, enter the weight and reps of your heaviest full set in the "Your top set" column, and your estimated 1-rep max trends will show here.</div>`;
+  $("#tabLog").innerHTML=tabs.length?`<h3 style="margin-bottom:10px">Loaded tabs</h3><div class="charts"><div class="card chart"><div class="ch"><h4>Pace (min/mile)</h4><span class="muted" style="font-size:.85rem">Lower is faster</span></div>${lineChart(tabs.filter(t=>t.pace).map(t=>({y:t.pace,lbl:`${t.P.name} wk ${t.wk}`})),"min/mile")}</div></div>
+    <div class="tbl" style="margin-top:10px"><table class="stack"><thead><tr><th>Phase · week</th><th>Tab</th><th>Load</th><th>Distance</th><th>Time</th><th>Pace</th><th>Target</th></tr></thead><tbody>${tabs.map(t=>`<tr><td>${esc(t.P.name)} · wk ${t.wk}</td><td>${esc(t.P.tabs[t.tk].title)}</td><td class="num">${fmtKg(t.kg)} kg</td><td class="num">${t.mi} mi</td><td class="num">${t.t?hm(t.t):""}</td><td class="num">${t.pace?t.pace.toFixed(1):""}</td><td class="num">${t.plan&&typeof t.plan.pace==="string"&&/\d/.test(t.plan.pace)?esc(t.plan.pace.replace("-","–")):""}</td></tr>`).join("")}</tbody></table></div>`
+    :`<div class="empty">No tabs logged yet. Under each tab in the Plan tab, enter the miles, time and load you carried.</div>`;
+}
+
+/* ---------- guide ---------- */
+const SCREEN=[
+ ["Overhead broom-handle squat: depth","10 reps. Lose points for knees caving in, arms dropping forward, uneven shoulders, heels lifting or feet turning in."],
+ ["Overhead broom-handle squat: shoulders","Same 10 reps, scored on shoulder position."],
+ ["Lunge, left leg","10 reps with no knee caving, restricted movement or loss of balance."],
+ ["Lunge, right leg","10 reps with no knee caving, restricted movement or loss of balance."],
+ ["Single-leg squat to 90°, left","One rep to parallel, held for 10 s. Score your control and how long you hold it."],
+ ["Single-leg squat to 90°, right","One rep to parallel, held for 10 s. Score your control and how long you hold it."],
+ ["Ankle range, left","Knee to the wall with the heel flat, measured from the toe. Lose 1 point for every cm the toe can't get past 7 cm from the wall."],
+ ["Ankle range, right","Knee to the wall with the heel flat, measured from the toe. Lose 1 point for every cm the toe can't get past 7 cm from the wall."],
+ ["Prone shoulder lift-off","Lie face down, arms overhead, thumbs up, nose on the floor, and lift your arms. Lose 1 point for every cm short of 4 cm off the floor. Note any left/right difference."]];
+function renderRef(){
+  const sc=S.screen;
+  const head=[0,1,2].map(i=>`<th><label class="muted" for="sd${i}" style="display:block">Check ${i+1}</label><input type="date" id="sd${i}" data-sd="${i}" value="${esc(sc.dates[i]||"")}"></th>`).join("");
+  const rows=SCREEN.map((r,ri)=>`<tr><td><b>${esc(r[0])}</b></td>${[0,1,2].map(ci=>`<td><select id="sv${ci}-${ri}" data-sv="${ci}-${ri}" aria-label="${esc(r[0])}, check ${ci+1}"><option value="">–</option>${[1,2,3,4,5].map(n=>`<option ${+(sc.vals[ci]||[])[ri]===n?"selected":""}>${n}</option>`).join("")}</select></td>`).join("")}<td class="note2">${esc(r[1])}</td></tr>`).join("");
+  const tot=ci=>{const v=(sc.vals[ci]||[]).filter(x=>+x>0);return v.length?`${v.reduce((a,b)=>a+ +b,0)}/${v.length*5}`:"–"};
+  $("#refgrid").innerHTML=`
+   <div class="card"><h3>Warm-up &amp; cool-down</h3><ul>
+     <li>Warm up for 10–15 min, specific to the session.</li>
+     <li><b>Strength:</b> do build-up sets before your working weight, with mobility work between sets.</li>
+     <li><b>Tab:</b> include activation work such as IYTs, hip thrusts, partner-resisted sprints, ski jumps and lateral jumps.</li>
+     <li>Do 10 overhead broom-handle squats to find tight spots, and spend more of the warm-up on them.</li>
+     <li><b>Afterwards:</b> static stretching with breathing work, using bands and a foam roller.</li></ul></div>
+   <div class="card"><h3>Progressing the lifts</h3><ul>
+     <li><b>% lifts:</b> worked out from your 5-rep max. Re-test, or use your week 8 score, before every block.</li>
+     <li><b>Single-leg lifts:</b> pick a weight you can complete a full set with. Complete the set and add 2 kg for the next one. Miss reps and drop 2 kg. Your last set's weight is next week's starting weight.</li>
+     <li><b>Hills SPP superset (2b):</b> add 2.5 kg when you hit the reps, take off 2.5 kg when you fall short.</li>
+     <li><b>Correctives:</b> target posture and anything past training has neglected. Use a band or a weight you can do 12 comfortable reps with.</li>
+     <li><b>Pull-ups below bodyweight:</b> use resistance bands for assistance.</li></ul></div>
+   <div class="card"><h3>Post-tab resistance</h3><p>After every tab, pick one option and do it 3 times through:</p>
+     <ul><li><b>Option 1:</b> prone-lying I-Y-T with a 4 s hold (similar to a ${exBtn2("reverse_fly","reverse fly")}), then 12 ${exBtn2("sl_rdl","single-leg RDLs")}.</li>
+     <li><b>Option 2:</b> 1 min pec release with a lacrosse ball, then 12 single-leg RDLs.</li></ul></div>
+   <div class="card"><h3>Tab nutrition</h3><p>Each hour, aim for <b>30–60 g carbohydrate</b> and <b>300–500 kcal</b>. Carry at least <b>3 litres</b> of water and drink little and often. Fuelling like this keeps you performing during the carry and avoids a calorie deficit that slows recovery.</p>
+     <div class="tbl"><table><thead><tr><th>Combo</th><th>kcal</th><th>Carbs</th></tr></thead><tbody>
+     <tr><td>Bounce Ball + 1 apple</td><td class="num">294</td><td class="num">37.6 g</td></tr><tr><td>Snickers + 1 banana</td><td class="num">339</td><td class="num">55.8 g</td></tr>
+     <tr><td>Flapjack (80 g) + 4 jelly babies</td><td class="num">469</td><td class="num">63.3 g</td></tr><tr><td>Powerade + Clif Bar</td><td class="num">384</td><td class="num">72 g</td></tr></tbody></table></div></div>
+   <div class="card wide screen"><div class="ch"><h3>Movement screen</h3><span class="muted" style="font-size:.85rem">Repeat after every phase · score 1–5 · 5 = no issues</span></div>
+     <p class="muted">Get a partner to score you so the marks are honest. Every movement should be pain-free: stop and get it checked if one isn't. Check 1 is filled in with the scores from your spreadsheet.</p>
+     <div class="tbl"><table><thead><tr><th>Movement</th>${head}<th>How to score</th></tr></thead><tbody>${rows}
+     <tr><td><b>Total</b></td>${[0,1,2].map(ci=>`<td class="num">${tot(ci)}</td>`).join("")}<td class="note2">Ideal is 5 on every line.</td></tr></tbody></table></div></div>`;
+}
+function renderFooter(){
+  $("#footer").innerHTML=`<p>This plan is advisory. It doesn't guarantee success or an injury-free build-up. It's designed around the expected demands of BACs and Selection. Consistency and specificity are what count. This app isn't affiliated with or endorsed by the MOD.</p>
+  <p>Changes made while converting the spreadsheet:</p><ul>
+   <li>Obvious typos fixed: BACs GPP week 7 tab "22g" read as 22 kg; BACs SPP shoulder press week 4 "77.55%" read as 77.5%; Hills SPP 1 row week 5 "72%" read as 72.5%; Maintenance deadlift week 4 "75%" read as 77.5% to match every other phase.</li>
+   <li>The sheet's Hills SPP 1 and SPP 2 1RM cells were fixed at 0, so those weights never filled in. Here they're calculated like every other phase.</li>
+   <li>Some swim sets don't add up as written (450 m as 4 × 75 m; 600 m as 6 × 150 m). They're shown as the sheet has them, so check them with your PTI.</li>
+   <li>Dates assume weeks run Monday to Sunday, counted back from the Monday of BACs and Selection week.</li></ul>
+  <p>Your dates, maxes, logs and screen scores are saved on this device only. Use Progress → Copy my data to back them up.</p>`;
+}
+
+/* ---------- views ---------- */
+const VIEWS=["plan","demos","routes","progress","guide"];
+function show(){
+  const h=(location.hash||"#plan").slice(1);let v=VIEWS.includes(h)?h:"plan";let target=null;
+  if(h.startsWith("route-")){v="routes";target=h}
+  VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==v;const a=document.querySelector(`nav a[data-view="${x}"]`);if(x===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
+  if(v==="progress")renderProgress();if(v==="guide")renderRef();
+  if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
+}
+function renderAll(){renderStatus();renderTimeline();renderPhase()}
+
+/* ---------- events (delegated) ---------- */
+document.addEventListener("click",ev=>{
+  const t=ev.target;
+  const d=t.closest("[data-demo]");if(d){ev.preventDefault();openDemo(d.dataset.demo.split(","),0);return}
+  if(t===$("#demoOverlay")){closeDemo();return}
+  const seg=t.closest(".tl-seg");if(seg){S.phase=seg.dataset.phase;S.week=1;save();renderAll();$("#phase").scrollIntoView({behavior:"smooth",block:"start"});return}
+  const wb=t.closest("#weeks button");if(wb){S.week=+wb.dataset.week;save();rerenderPhaseKeep();return}
+  const ob=t.closest("#opts button");if(ob){S.opt=ob.dataset.opt;save();rerenderPhaseKeep();return}
+  const ch=t.closest(".chip[data-go]");if(ch){const k=ch.dataset.go;const g=document.getElementById("c-"+(k.startsWith("tab")?"tab1":k));if(g){g.scrollIntoView({behavior:"smooth",block:"center"});g.classList.remove("flash");void g.offsetWidth;g.classList.add("flash")}return}
+  if(t.id==="copyPrev"){const ph=BYID[S.phase],prevId=ORDER[ORDER.indexOf(ph.id)-1];S.rm[ph.id]=S.rm[ph.id]||{};
+    ph.table.forEach(l=>{const p=S.rm[prevId]||{};const src=p[l]||(l==="rowpull"?p.row:null)||(l==="row"?p.rowpull:null);if(src)S.rm[ph.id][l]={...src}});save();rerenderPhaseKeep();return}
+  if(t.id==="useW8"){const ph=BYID[S.phase],w8=prevWeek8(ph);if(w8){S.rm[ph.id]=Object.assign(S.rm[ph.id]||{},w8.out);save();rerenderPhaseKeep()}return}
+  const df=t.closest("[data-dcat]");if(df){S.dcat=df.dataset.dcat;save();renderDemos();return}
+  const af=t.closest("[data-area]");if(af){S.area=af.dataset.area;save();renderRoutes();return}
+  const cg=t.closest("[data-copygpx]");if(cg){const r=ROUTES.find(x=>x.id===cg.dataset.copygpx),msg=$("#gpxmsg-"+r.id);
+    navigator.clipboard.writeText(r.gpx).then(()=>{msg.textContent="GPX copied. Paste it into a file named "+r.id+".gpx, or straight into a mapping app that accepts GPX text."}).catch(()=>{msg.textContent="Copy was blocked here. Use Download GPX instead."});return}
+  if(t.id==="copyData"){const data=JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,S[k]])));navigator.clipboard.writeText(data).then(()=>$("#dataMsg").textContent="Copied. Paste it somewhere safe, such as a note or an email to yourself.").catch(()=>{$("#importBox").value=data;$("#importBox").select();$("#dataMsg").textContent="Copy was blocked, so your data is in the box above. Select it all and copy it yourself."});return}
+  if(t.id==="importData"){try{const d=JSON.parse($("#importBox").value);if(typeof d!=="object"||!d)throw 0;KEYS.forEach(k=>{if(k in d)S[k]=d[k]});save();
+    $("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll();renderProgress();$("#dataMsg").textContent="Restored."}catch(e){$("#dataMsg").textContent="That doesn't look like a backup from this app. Paste the whole text you copied."}return}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#demoOverlay").hidden)closeDemo()});
+document.addEventListener("change",ev=>{
+  const t=ev.target;
+  if(t.dataset.done){if(t.checked)S.done[t.dataset.done]=1;else delete S.done[t.dataset.done];save();t.closest(".day").classList.toggle("done",t.checked);return}
+  if(t.dataset.rm){const ph=S.phase,l=t.dataset.rm;S.rm[ph]=S.rm[ph]||{};S.rm[ph][l]=S.rm[ph][l]||{};S.rm[ph][l][t.dataset.f]=t.value;save();rerenderPhaseKeep(t.id);return}
+  if(t.dataset.log){const k=t.dataset.log;S.log[k]=Object.assign(S.log[k]||{},{[t.dataset.f]:t.value,date:S.log[k]?.date||isoLocal(today())});if(!S.log[k].kg&&!S.log[k].reps)delete S.log[k];save();return}
+  if(t.dataset.tab){const k=t.dataset.tab;S.tablog[k]=Object.assign(S.tablog[k]||{},{[t.dataset.f]:t.value,date:S.tablog[k]?.date||isoLocal(today())});if(!S.tablog[k].mi&&!S.tablog[k].time&&!S.tablog[k].kg)delete S.tablog[k];save();rerenderPhaseKeep(t.id);return}
+  if(t.dataset.sd){S.screen.dates[+t.dataset.sd]=t.value;save();return}
+  if(t.dataset.sv){const [c,r]=t.dataset.sv.split("-").map(Number);S.screen.vals[c]=S.screen.vals[c]||[];S.screen.vals[c][r]=t.value;save();renderRef();return}
+  if(t.id==="routePace"){S.pace=t.value;save();renderRoutes();return}
+});
+[["#bacDate","bac"],["#selDate","sel"],["#bw","bw"]].forEach(([sel,k])=>$(sel).addEventListener("change",e=>{S[k]=e.target.value;
+  if(k!=="bw"){const loc=locateToday();if(loc&&loc.id){S.phase=loc.id;S.week=loc.week}}save();renderAll()}));
+window.addEventListener("hashchange",show);
+
+/* ---------- boot ---------- */
+$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;
+if(!S.phase||!BYID[S.phase]){const loc=locateToday();S.phase=loc&&loc.id?loc.id:"bgpp";S.week=loc&&loc.id?loc.week:1}
+if(!S.week)S.week=1;
+renderAll();renderFooter();show();
+/* installable offline app when hosted; the artifact viewer refuses service workers, which is fine */
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

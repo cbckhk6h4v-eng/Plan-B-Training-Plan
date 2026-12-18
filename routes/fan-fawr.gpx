@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="BACs &amp; Hills Training Plan" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Fan Fawr extension (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>
+  <wpt lat="51.87241" lon="-3.479347"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></wpt>
+  <wpt lat="51.863183" lon="-3.497924"><ele>734</ele><name>Fan Fawr</name><desc>OS grid SN 969 193</desc></wpt>
+  <rte><name>Fan Fawr extension</name>
+    <rtept lat="51.87241" lon="-3.479347"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>
+    <rtept lat="51.863183" lon="-3.497924"><ele>734</ele><name>Fan Fawr</name><desc>OS grid SN 969 193</desc></rtept>
+    <rtept lat="51.87241" lon="-3.479347"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>
+  </rte>
+</gpx>
