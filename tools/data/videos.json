@@ -52,5 +52,77 @@
   "license": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Army_Combat_Fitness_Test-_Hand-Release_Push-Up_(HRP)_(Event_3).webm",
   "note": "Shows the hand-release press-up, where the hands lift off at the bottom. For a standard press-up, keep your hands planted and stop just short of the floor."
+ },
+ "shoulder_press": {
+  "src": "video/shoulder_press.mp4",
+  "poster": "video/shoulder_press.jpg",
+  "title": "Shoulder press - exercise demonstration video.webm",
+  "author": "FitnessScape",
+  "license": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shoulder_press_-_exercise_demonstration_video.webm",
+  "note": ""
+ },
+ "push_press": {
+  "src": "video/push_press.mp4",
+  "poster": "video/push_press.jpg",
+  "title": "Strength Training Circuit- Overhead Push Press.webm",
+  "author": "Army Combat Fitness Test",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Strength_Training_Circuit-_Overhead_Push_Press.webm",
+  "note": "Shown with kettlebells. With a barbell the movement is the same: a short dip at the knees, then drive the weight overhead with your legs."
+ },
+ "weighted_pullup": {
+  "src": "video/weighted_pullup.mp4",
+  "poster": "video/weighted_pullup.jpg",
+  "title": "Pull-ups - exercise demonstration video.webm",
+  "author": "FitnessScape",
+  "license": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pull-ups_-_exercise_demonstration_video.webm",
+  "note": "Shown at bodyweight. Add weight with a belt or vest once you can do clean reps."
+ },
+ "lat_pulldown": {
+  "src": "video/lat_pulldown.mp4",
+  "poster": "video/lat_pulldown.jpg",
+  "title": "Lat pulldown exercise demonstration.webm",
+  "author": "Your Move",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lat_pulldown_exercise_demonstration.webm",
+  "note": "Shows a one-arm cable version. The plan's lat pull-down uses a wide bar with both hands, but the movement is the same: chest up, pull your elbows down to your sides."
+ },
+ "leg_raise": {
+  "src": "video/leg_raise.mp4",
+  "poster": "video/leg_raise.jpg",
+  "title": "Leg raises - exercise demonstration video.webm",
+  "author": "FitnessScape",
+  "license": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Leg_raises_-_exercise_demonstration_video.webm",
+  "note": ""
+ },
+ "farmer": {
+  "src": "video/farmer.mp4",
+  "poster": "video/farmer.jpg",
+  "title": "Kettlebell Farmer Walks.webm",
+  "author": "Taco fleur",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kettlebell_Farmer_Walks.webm",
+  "note": "Shown with kettlebells. Dumbbells or farmer handles work the same way."
+ },
+ "kb_swing": {
+  "src": "video/kb_swing.mp4",
+  "poster": "video/kb_swing.jpg",
+  "title": "Kettlebell Swings AKA Conventional Swings.webm",
+  "author": "Taco fleur",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kettlebell_Swings_AKA_Conventional_Swings.webm",
+  "note": "Shows the bell swung overhead. Swinging to chest height (the Russian swing) is fine and easier on the shoulders. Drive it with your hips, not your arms."
+ },
+ "split_squat": {
+  "src": "video/split_squat.mp4",
+  "poster": "video/split_squat.jpg",
+  "title": "Strength Training Circuit- Forward Lunge.webm",
+  "author": "Army Combat Fitness Test",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Strength_Training_Circuit-_Forward_Lunge.webm",
+  "note": "Shows a forward lunge, a close relative. For the split squat, keep both feet planted and move straight up and down."
  }
 }
