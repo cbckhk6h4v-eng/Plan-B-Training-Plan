@@ -10,6 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<script src="lib/leaflet.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -112,6 +114,7 @@ nav.tabs a:hover{opacity:1}
   <a href="#plan" data-view="plan">Plan</a>
   <a href="#demos" data-view="demos">Exercise demos</a>
   <a href="#routes" data-view="routes">Hill routes</a>
+  <a href="#maps" data-view="maps">Maps</a>
   <a href="#progress" data-view="progress">Progress</a>
   <a href="#guide" data-view="guide">Guide</a>
 </div></nav>
@@ -226,14 +229,22 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 .variants button[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
 .note{background:var(--key-soft);color:var(--ink);border-left:3px solid var(--key);padding:8px 12px;border-radius:0 4px 4px 0;font-size:.92rem}
 .credit{font-size:.8rem;color:var(--muted)}
+.vbadge{display:inline-block;font-family:var(--f-mono);font-size:.68rem;font-weight:500;background:var(--key);color:#fff;padding:1px 6px;border-radius:3px;letter-spacing:.04em;white-space:nowrap}
+.demo .frames .vb{position:absolute;right:8px;top:8px}
+.vid{position:relative;background:#000;border-radius:6px;overflow:hidden}
+.vid video{display:block;width:100%;max-height:60vh;aspect-ratio:16/9;object-fit:contain;background:#000}
+.vidbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vidbar .seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.vidbar .seg button{border:0;background:var(--surface);padding:6px 12px;min-height:40px;cursor:pointer;font-weight:600;color:var(--ink)}
+.vidbar .seg button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
 .credit a{color:inherit}
 </style>
 <section class="view wrap" id="v-demos" aria-label="Exercise demos" hidden>
   <h2>Exercise demos</h2>
-  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan, shown in start and finish positions that loop like a short clip, with step-by-step coaching. Tap any exercise name in the Plan tab to open its demo there too.</p>
+  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan, with step-by-step coaching. Exercises marked <span class="vbadge">▶ Video</span> have a real demonstration video saved in the app, so they play with no signal. The rest show start and finish photos that loop like a short clip. Tap any exercise name in the Plan tab to open its demo there too.</p>
   <div class="filters" id="demoFilters"></div>
   <div class="demo-grid" id="demoGrid"></div>
-  <p class="credit" style="margin-top:16px">Photos and step text come from the open-source <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a>, which is released into the public domain (Unlicense). The "In this plan" notes are specific to your program.</p>
+  <p class="credit" style="margin-top:16px">Videos come from <a href="https://commons.wikimedia.org">Wikimedia Commons</a> under the licence named on each one (public domain or Creative Commons), trimmed and re-encoded to play offline. Photos and step text come from the open-source <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a>, which is released into the public domain (Unlicense). The "In this plan" notes are specific to your program.</p>
 </section>
 
 <style>
@@ -253,9 +264,9 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 </style>
 <section class="view wrap" id="v-routes" aria-label="Hill routes" hidden>
   <h2>Hill routes to practise on</h2>
-  <p class="muted" style="max-width:72ch;margin-top:6px">Seven checkpoint routes on the ground that matters: the Brecon Beacons, Dartmoor and the Lake District. Each one gives you checkpoints with OS grid references, the grid bearing and straight-line distance of every leg, and a GPX file for your watch or phone. Navigate between the checkpoints on the ground with map and compass, the way Hills tests it.</p>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Seven checkpoint routes on the ground that matters: the Brecon Beacons, Dartmoor and the Lake District. Each one gives you checkpoints with OS grid references, the grid bearing and straight-line distance of every leg, a track on the offline map, and a GPX file for your watch or phone. Navigate between the checkpoints on the ground with map and compass, the way Hills tests it.</p>
   <div class="safety">
-    <div class="card"><h4>Before every route</h4><p>Carry the OS Explorer map named on the route and a compass, and leave your route and expected return time with someone. The lines in the GPX run straight between checkpoints. They are not paths, so don't follow them blindly over crags or bog.</p></div>
+    <div class="card"><h4>Before every route</h4><p>Carry the OS Explorer map named on the route and a compass, and leave your route and expected return time with someone. Each GPX now has a track that follows mapped paths where they exist, and runs straight across pathless ground (much of the north moor on Dartmoor). Don't follow a straight section blindly over crags or bog.</p></div>
     <div class="card"><h4>Dartmoor firing ranges</h4><p>Both Dartmoor routes enter or border live firing ranges. Check the <a href="https://www.gov.uk/government/publications/dartmoor-firing-programme">Dartmoor firing programme</a> before you go, and never cross when red flags are flying.</p></div>
     <div class="card"><h4>Weather and emergencies</h4><p>Check the <a href="https://www.mwis.org.uk">Mountain Weather Information Service</a> or the <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a>. In an emergency call <b>999</b>, ask for <b>Police</b>, then <b>Mountain Rescue</b>, and give your grid reference.</p></div>
   </div>
@@ -265,6 +276,41 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
     <span class="muted" style="font-size:.85rem">Flat pace. Add about 10 minutes for every 100 m of climb (Naismith's rule).</span></div>
   <div class="routes" id="routeList"></div>
   <p class="credit" style="margin-top:16px">Checkpoint grid references come from published sources listed on each checkpoint (Wikipedia, Ordnance Survey trig pillar pages, Natural Resources Wales, Dartmoor National Park Authority and walking guides). They were converted to GPS coordinates with the standard OSGB36 to WGS84 transformation, accurate to a few metres. Six-figure references point to the centre of a 100 m square. Check every checkpoint against your map before you rely on it.</p>
+</section>
+
+
+<style>
+.mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:10px}
+.mapbar select{width:auto;max-width:100%}
+.mapwrap{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#f6f3e8}
+#lmap{height:min(72vh,720px);min-height:360px;width:100%;background:#f6f3e8}
+.mapwrap .leaflet-container{font-family:var(--f-body)}
+.gridref{position:absolute;left:8px;bottom:26px;z-index:500;background:rgba(24,36,30,.86);color:#fff;font-family:var(--f-mono);font-size:.82rem;padding:4px 8px;border-radius:4px;pointer-events:none;max-width:calc(100% - 16px)}
+.mapbtns{position:absolute;right:10px;top:10px;z-index:500;display:grid;gap:6px}
+.mapbtns button{min-width:44px;min-height:44px;border:1px solid #9aa;border-radius:6px;background:#fff;color:#18241e;font-size:1.1rem;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.mapbtns button[aria-pressed=true]{background:#1e4d5c;color:#fff}
+.cpicon{background:#fff;border:2px solid #bf5418;border-radius:50%;font:700 11px/18px "IBM Plex Mono",monospace;color:#18241e;text-align:center;width:22px!important;height:22px!important}
+.cpicon.s{border-radius:3px}
+.offline{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.offline .card{display:grid;gap:6px;align-content:start}
+.offline progress{width:100%;height:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
+</style>
+<section class="view wrap" id="v-maps" aria-label="Maps" hidden>
+  <h2>Offline maps</h2>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Contour maps of the three training areas on the 1 km National Grid, with paths, tracks, streams, crags and summit heights. Save an area once while you have signal and it works with no signal after that. Tap anywhere for its grid reference, or tap ◎ to see where you are.</p>
+  <div class="mapbar">
+    <div class="filters" id="mapAreas" style="margin:0"></div>
+    <label for="mapRoute" class="muted">Show route</label><select id="mapRoute"></select>
+  </div>
+  <div class="mapwrap"><div id="lmap" role="application" aria-label="Map"></div>
+    <div class="mapbtns"><button id="locBtn" aria-pressed="false" aria-label="Show my location" title="Show my location">◎</button><button id="fitBtn" aria-label="Zoom to route or area" title="Zoom to route or area">⤢</button></div>
+    <div class="gridref" id="gridref" role="status">Tap the map for a grid reference</div></div>
+  <div class="legend"><span><i style="border-color:#c0392b"></i>Footpath</span><span><i style="border-color:#2f8a3a"></i>Bridleway</span><span><i style="border-color:#7a5a2e"></i>Track</span><span><i style="border-top-style:solid;border-color:#b07a3c"></i>Contour (10 m, bold every 50 m)</span><span><i style="border-top-style:solid;border-color:#5d5248;border-top-width:3px"></i>Crag or cliff</span><span><i style="border-color:#d23c3c;border-top-width:3px"></i>Firing range boundary</span><span><i style="border-top-style:solid;border-color:#bf5418;border-top-width:4px"></i>Selected route</span></div>
+  <h3 style="margin-top:20px">Save maps for no signal</h3>
+  <div class="offline" id="offlineList"></div>
+  <p class="credit" style="margin-top:16px">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via <a href="https://overturemaps.org">Overture Maps</a>. Contours and shading from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> (Mapzen, SRTM and other open elevation data), about 30 m resolution, so small crags and knolls won't show. Firing range boundaries are from OpenStreetMap and may be out of date. This map is for practice and route planning. It doesn't replace the OS Explorer map, so carry that and a compass on the hill.</p>
 </section>
 
 <style>
@@ -505,9 +551,9 @@ const parseTime=s=>{if(!s)return null;const p=String(s).trim().split(":").map(Nu
 const S={bac:store.get("bac",""),sel:store.get("sel",""),bw:store.get("bw",""),
   phase:store.get("phase",null),week:store.get("week",null),opt:store.get("opt","A"),
   rm:store.get("rm",{}),done:store.get("done",{}),screen:store.get("screen",null),
-  log:store.get("log",{}),tablog:store.get("tablog",{}),area:store.get("area","All"),dcat:store.get("dcat","All"),pace:store.get("pace","15")};
+  log:store.get("log",{}),tablog:store.get("tablog",{}),area:store.get("area","All"),dcat:store.get("dcat","All"),pace:store.get("pace","15"),marea:store.get("marea","brecon"),mroute:store.get("mroute","")};
 if(!S.screen){S.screen={dates:["","",""],vals:[[4,4,3,3,3,3,3,3,3],[],[]]}}
-const KEYS=["bac","sel","bw","phase","week","opt","rm","done","screen","log","tablog","area","dcat","pace"];
+const KEYS=["bac","sel","bw","phase","week","opt","rm","done","screen","log","tablog","area","dcat","pace","marea","mroute"];
 function save(){KEYS.forEach(k=>store.set(k,S[k]))}
 
 /* ---------- dates ---------- */
@@ -699,22 +745,32 @@ function openDemo(ids,idx){
   const sheet=$("#demoSheet");
   sheet.innerHTML=`<div class="top"><div><div class="eyebrow">${esc(e.cat)}</div><h3 id="demoTitle" style="font-size:1.8rem">${esc(e.name)}</h3></div><button class="x" id="demoClose" aria-label="Close demo">✕</button></div>
    ${ids.length>1?`<div class="variants" role="group" aria-label="Variations">${ids.map((d,i)=>`<button data-vi="${i}" aria-pressed="${i===(idx||0)}">${esc(EX[d]?.name||d)}</button>`).join("")}</div>`:""}
-   ${framesHTML(e,true)}
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="demoPause">Pause</button><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+" exercise technique")}">Find a video ↗</a></div>
+   ${e.video?videoHTML(e):framesHTML(e,true)}
+   <div class="vidbar">${e.video?`<span class="seg" role="group" aria-label="Playback speed"><button data-rate="1" aria-pressed="true">Normal</button><button data-rate="0.5" aria-pressed="false">Slow motion</button></span><button class="btn" id="demoPhotos">Show photos</button>`:`<button class="btn" id="demoPause">Pause</button><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+" exercise technique")}">Find a video ↗</a>`}</div>
+   ${e.video&&e.video.note?`<p class="muted" style="font-size:.9rem;margin:0">${esc(e.video.note)}</p>`:""}
    ${e.note?`<div class="note"><b>In this plan:</b> ${esc(e.note.replace(/^In this plan: /,""))}</div>`:""}
    <ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+   ${e.video?`<p class="credit">Video: <a href="${esc(e.video.page)}">"${esc(e.video.title)}"</a> by ${esc(e.video.author)}, ${esc(e.video.license)}, from Wikimedia Commons. Trimmed, sound removed and re-encoded.</p>`:""}
    <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain).</p>`;
   $("#demoOverlay").hidden=false;document.body.style.overflow="hidden";$("#demoClose").focus();
   $("#demoClose").onclick=closeDemo;
-  $("#demoPause").onclick=ev=>{const f=$("#bigFrames");f.classList.toggle("paused");ev.target.textContent=f.classList.contains("paused")?"Play":"Pause"};
+  const dp=$("#demoPause");if(dp)dp.onclick=ev=>{const f=$("#bigFrames");f.classList.toggle("paused");ev.target.textContent=f.classList.contains("paused")?"Play":"Pause"};
+  const v=$("#demoVideo");
+  if(v){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
+    sheet.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{v.playbackRate=+b.dataset.rate;sheet.querySelectorAll("[data-rate]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    $("#demoPhotos").onclick=ev=>{const box=$("#demoMedia"),showing=box.dataset.mode==="photos";
+      box.dataset.mode=showing?"video":"photos";box.innerHTML=showing?videoInner(e):framesHTML(e,true);ev.target.textContent=showing?"Show photos":"Show video";
+      sheet.querySelectorAll("[data-rate]").forEach(b=>b.disabled=!showing);if(showing){const nv=$("#demoVideo");nv.play().catch(()=>{})}}}
   sheet.querySelectorAll("[data-vi]").forEach(b=>b.onclick=()=>openDemo(ids,+b.dataset.vi));
 }
-function closeDemo(){$("#demoOverlay").hidden=true;document.body.style.overflow="";if(demoReturn&&demoReturn.focus)demoReturn.focus();demoReturn=null}
+function videoInner(e){return `<video id="demoVideo" src="${esc(e.video.src)}" poster="${esc(e.video.poster)}" muted loop playsinline autoplay controls preload="auto" aria-label="${esc(e.name)} demonstration video"></video>`}
+function videoHTML(e){return `<div class="vid" id="demoMedia" data-mode="video">${videoInner(e)}</div>`}
+function closeDemo(){const v=$("#demoVideo");if(v)v.pause();$("#demoOverlay").hidden=true;document.body.style.overflow="";if(demoReturn&&demoReturn.focus)demoReturn.focus();demoReturn=null}
 function renderDemos(){
   const cats=["All",...Object.keys(EXCAT)];
   $("#demoFilters").innerHTML=cats.map(c=>`<button data-dcat="${esc(c)}" aria-pressed="${S.dcat===c}">${esc(c)}</button>`).join("");
   const ids=Object.keys(EX).filter(id=>S.dcat==="All"||EX[id].cat===S.dcat);
-  $("#demoGrid").innerHTML=ids.map(id=>{const e=EX[id];return `<button class="demo" data-demo="${id}">${framesHTML(e,false)}<span class="txt"><b>${esc(e.name)}</b><small>${esc(e.muscles.join(", "))}</small></span></button>`}).join("");
+  $("#demoGrid").innerHTML=ids.map(id=>{const e=EX[id];return `<button class="demo" data-demo="${id}">${framesHTML(e,false).replace("</div>",e.video?'<span class="vbadge vb">▶ Video</span></div>':"</div>")}<span class="txt"><b>${esc(e.name)}</b><small>${esc(e.muscles.join(", "))}</small></span></button>`}).join("");
 }
 
 /* ---------- routes ---------- */
@@ -726,8 +782,9 @@ function mapSVG(r){
   let g="";for(let e=Math.ceil(x0/1000)*1000;e<=x1;e+=1000){g+=`<line x1="${X(e).toFixed(1)}" y1="0" x2="${X(e).toFixed(1)}" y2="${H}" stroke="var(--grid)" stroke-width="1"/><text x="${(X(e)+2).toFixed(1)}" y="11" font-size="9" fill="var(--water)" font-family="IBM Plex Mono,monospace">${String(Math.floor(e/1000)%100).padStart(2,"0")}</text>`}
   for(let n=Math.ceil(y0/1000)*1000;n<=y1;n+=1000){g+=`<line x1="0" y1="${Y(n).toFixed(1)}" x2="${W}" y2="${Y(n).toFixed(1)}" stroke="var(--grid)" stroke-width="1"/><text x="2" y="${(Y(n)-2).toFixed(1)}" font-size="9" fill="var(--water)" font-family="IBM Plex Mono,monospace">${String(Math.floor(n/1000)%100).padStart(2,"0")}</text>`}
   const pts=r.pts.map(n=>byName[n]).map(c=>`${X(c.E).toFixed(1)},${Y(c.N).toFixed(1)}`).join(" ");
+  const trk=(r.track||[]).map(([e,n])=>`${X(e).toFixed(1)},${Y(n).toFixed(1)}`).join(" ");
   const marks=cps.map((c,i)=>{const x=X(c.E),y=Y(c.N),start=i===0;return `<g><${start?`rect x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12"`:`circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7"`} fill="var(--surface)" stroke="var(--key)" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--ink)" font-family="IBM Plex Mono,monospace">${start?"S":i}</text></g>`}).join("");
-  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="Sketch of ${esc(r.name)} checkpoints on a 1 km grid">${g}<polyline points="${pts}" fill="none" stroke="var(--key)" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>${marks}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="Sketch of ${esc(r.name)} checkpoints on a 1 km grid">${g}<polyline points="${pts}" fill="none" stroke="var(--key)" stroke-width="1.5" stroke-dasharray="6 4" stroke-linejoin="round" opacity=".55"/>${trk?`<polyline points="${trk}" fill="none" stroke="var(--key)" stroke-width="2.5" stroke-linejoin="round"/>`:""}${marks}</svg>`;
 }
 function renderRoutes(){
   const areas=["All",...new Set(ROUTES.map(r=>r.area))];
@@ -738,17 +795,117 @@ function renderRoutes(){
     const legs=r.legs.map(l=>`<tr><td>${idx[l.from]===0?"S":idx[l.from]} → ${idx[l.to]===0?"S":idx[l.to]}</td><td>${esc(l.to)}</td><td class="num">${String(l.grid_bearing).padStart(3,"0")}°</td><td class="num">${l.km.toFixed(1)} km</td></tr>`).join("");
     const cps=r.cps.map((c,i)=>`<tr><td><b>${i===0?"S":i}</b> ${esc(c.name)}</td><td class="num">${esc(c.gr)}</td><td class="num">${c.h?c.h+" m":""}</td><td class="num">${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}</td><td class="muted" style="font-size:.8rem">${esc(c.src)}</td></tr>`).join("");
     return `<article class="card route" id="route-${r.id}">
-      <div class="mapbox">${mapSVG(r)}<span class="muted" style="font-size:.78rem">Sketch on the 1 km National Grid, north up. S is the start. Dashed lines are straight legs, not paths.</span>
-        <div class="acts"><button class="btn solid" data-copygpx="${r.id}">Copy GPX</button><a class="btn" href="routes/${r.id}.gpx" download="${r.id}.gpx">Download GPX</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${r.cps[0].lat}&amp;mlon=${r.cps[0].lon}#map=13/${r.cps[0].lat}/${r.cps[0].lon}">Open map ↗</a></div>
+      <div class="mapbox">${mapSVG(r)}<span class="muted" style="font-size:.78rem">Sketch on the 1 km National Grid, north up. S is the start. The solid line follows mapped paths; dashed parts cross pathless ground in a straight line.</span>
+        <div class="acts"><button class="btn" data-copygpx="${r.id}">Copy GPX</button><a class="btn" href="routes/${r.id}.gpx" download="${r.id}.gpx">Download GPX</a><a class="btn solid" href="#map-${r.id}">Offline map</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${r.cps[0].lat}&amp;mlon=${r.cps[0].lon}#map=13/${r.cps[0].lat}/${r.cps[0].lon}">OpenStreetMap ↗</a></div>
         <span class="muted" style="font-size:.78rem" id="gpxmsg-${r.id}" role="status"></span></div>
       <div style="display:grid;gap:10px;min-width:0;align-content:start">
         <div class="eyebrow">${esc(r.area)} · ${esc(r.map)}</div><h3>${esc(r.name)}</h3>
-        <div class="stat"><div><b>${r.path_km} km</b><span>On the ground (${mi.toFixed(1)} mi)</span></div><div><b>${r.straight_km} km</b><span>Straight legs</span></div><div><b>${hm(t)}</b><span>At ${pace} min/mile</span></div><div><b>${r.cps.length}</b><span>Checkpoints</span></div></div>
+        <div class="stat"><div><b>${r.path_km} km</b><span>On the ground (${mi.toFixed(1)} mi)</span></div><div><b>${r.track_km} km</b><span>Mapped track</span></div><div><b>${hm(t)}</b><span>At ${pace} min/mile</span></div><div><b>${r.cps.length}</b><span>Checkpoints</span></div></div>
         <p>${esc(r.notes)}</p><p class="muted" style="font-size:.88rem">${esc(r.path_note)}</p>
         <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Legs: grid bearings and distances</summary><div class="tbl"><table><thead><tr><th>Leg</th><th>To</th><th>Grid bearing</th><th>Straight</th></tr></thead><tbody>${legs}</tbody></table></div>
           <p class="muted" style="font-size:.82rem;margin-top:6px">These are grid bearings. Adjust for magnetic variation using the figure on your map before you walk on a compass bearing.</p></details>
         <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Checkpoints: grid references and sources</summary><div class="tbl"><table class="stack"><thead><tr><th>Checkpoint</th><th>OS grid ref</th><th>Height</th><th>Lat, long</th><th>Source</th></tr></thead><tbody>${cps}</tbody></table></div></details>
       </div></article>`}).join("");
+}
+
+
+/* ---------- grid references (WGS84 <-> OS National Grid) ---------- */
+const OSGB=(()=>{
+  const rad=Math.PI/180;
+  function toCart(lat,lon,h,a,b){const e2=1-b*b/(a*a),sl=Math.sin(lat),cl=Math.cos(lat),nu=a/Math.sqrt(1-e2*sl*sl);return [(nu+h)*cl*Math.cos(lon),(nu+h)*cl*Math.sin(lon),((1-e2)*nu+h)*sl]}
+  function fromCart(x,y,z,a,b){const e2=1-b*b/(a*a),p=Math.hypot(x,y);let lat=Math.atan2(z,p*(1-e2)),nu;for(let i=0;i<8;i++){const sl=Math.sin(lat);nu=a/Math.sqrt(1-e2*sl*sl);lat=Math.atan2(z+e2*nu*sl,p)}return [lat,Math.atan2(y,x)]}
+  function helmert([x,y,z],t){const s=t.s*1e-6,rx=t.rx/3600*rad,ry=t.ry/3600*rad,rz=t.rz/3600*rad;return [t.tx+x*(1+s)-y*rz+z*ry,t.ty+x*rz+y*(1+s)-z*rx,t.tz-x*ry+y*rx+z*(1+s)]}
+  const W2O={tx:-446.448,ty:125.157,tz:-542.06,s:20.4894,rx:-0.1502,ry:-0.247,rz:-0.8421};
+  const A=6377563.396,B=6356256.909,F0=0.9996012717,lat0=49*rad,lon0=-2*rad,N0=-100000,E0=400000;
+  function tm(lat,lon){const e2=1-B*B/(A*A),n=(A-B)/(A+B),n2=n*n,n3=n2*n,sl=Math.sin(lat),cl=Math.cos(lat),tl=Math.tan(lat);
+    const nu=A*F0/Math.sqrt(1-e2*sl*sl),rho=A*F0*(1-e2)/Math.pow(1-e2*sl*sl,1.5),eta2=nu/rho-1;
+    const dl=lat-lat0,sl2=lat+lat0;
+    const M=B*F0*((1+n+5/4*n2+5/4*n3)*dl-(3*n+3*n2+21/8*n3)*Math.sin(dl)*Math.cos(sl2)+(15/8*n2+15/8*n3)*Math.sin(2*dl)*Math.cos(2*sl2)-35/24*n3*Math.sin(3*dl)*Math.cos(3*sl2));
+    const I=M+N0,II=nu/2*sl*cl,III=nu/24*sl*cl**3*(5-tl*tl+9*eta2),IIIA=nu/720*sl*cl**5*(61-58*tl*tl+tl**4),IV=nu*cl,V=nu/6*cl**3*(nu/rho-tl*tl),VI=nu/120*cl**5*(5-18*tl*tl+tl**4+14*eta2-58*tl*tl*eta2);
+    const d=lon-lon0;return [E0+IV*d+V*d**3+VI*d**5,I+II*d*d+III*d**4+IIIA*d**6]}
+  function fromWGS(latd,lond){const c=helmert(toCart(latd*rad,lond*rad,0,6378137,6356752.314245),W2O);const [la,lo]=fromCart(...c,A,B);return tm(la,lo)}
+  function ref(E,N,digits){const e100=Math.floor(E/100000),n100=Math.floor(N/100000);if(e100<0||e100>6||n100<0||n100>12)return "";
+    let l1=(19-n100)-(19-n100)%5+Math.floor((e100+10)/5),l2=(19-n100)*5%25+e100%5;if(l1>7)l1++;if(l2>7)l2++;
+    const L=String.fromCharCode(l1+65)+String.fromCharCode(l2+65),k=digits/2,div=Math.pow(10,5-k);
+    const e=String(Math.floor((E%100000)/div)).padStart(k,"0"),n=String(Math.floor((N%100000)/div)).padStart(k,"0");return `${L} ${e} ${n}`}
+  return {fromWGS,ref};
+})();
+
+/* ---------- offline maps ---------- */
+const MAPRES=24; /* metres per pixel at zoom 0 */
+let lmap=null,lmapArea=null,routeLayer=null,locLayer=null,locWatch=null;
+function tileURLs(a){const m=MAPS[a],out=[];m.z.forEach(([nx,ny],z)=>{for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)out.push(`maps/${a}/${z}/${x}_${y}.webp`)});return out}
+function fmtMB(b){return (b/1e6).toFixed(1)+" MB"}
+function buildMap(a){
+  if(!window.L){$("#lmap").innerHTML='<p style="padding:16px">The map viewer is still loading. Try again in a moment.</p>';return}
+  if(lmap&&lmapArea===a)return;
+  if(lmap){lmap.remove();lmap=null;routeLayer=null;locLayer=null}
+  const m=MAPS[a];
+  const crs=L.extend({},L.CRS.Simple,{transformation:new L.Transformation(1/MAPRES,-m.x0/MAPRES,-1/MAPRES,m.y1/MAPRES)});
+  const bounds=L.latLngBounds([[m.y0,m.x0],[m.y1,m.x1]]);
+  lmap=L.map("lmap",{crs,minZoom:0,maxZoom:5,zoomSnap:1,maxBounds:bounds.pad(0.15),attributionControl:true,zoomControl:true});
+  L.tileLayer(`maps/${a}/{z}/{x}_{y}.webp`,{minZoom:0,maxZoom:5,maxNativeZoom:3,tileSize:256,bounds,noWrap:true,
+    attribution:'© OpenStreetMap contributors, Overture Maps, Terrain Tiles'}).addTo(lmap);
+  lmap.attributionControl.setPrefix(false);
+  lmap.fitBounds(bounds);lmapArea=a;
+  lmap.on("click",ev=>{const E=ev.latlng.lng,N=ev.latlng.lat;$("#gridref").textContent=`Tapped: ${OSGB.ref(E,N,8)}  (E ${Math.round(E)}, N ${Math.round(N)})`;
+    L.popup({closeButton:false,autoClose:true}).setLatLng(ev.latlng).setContent(`<b style="font-family:var(--f-mono)">${OSGB.ref(E,N,8)}</b>`).openOn(lmap)});
+  if(locWatch!==null){locLayer=null}
+}
+function drawRoute(id){
+  if(!lmap)return;if(routeLayer){routeLayer.remove();routeLayer=null}
+  const r=ROUTES.find(x=>x.id===id);if(!r||r.mapid!==lmapArea)return;
+  const g=L.layerGroup();
+  L.polyline(r.track.map(([E,N])=>[N,E]),{color:"#fff",weight:8,opacity:.75}).addTo(g);
+  L.polyline(r.track.map(([E,N])=>[N,E]),{color:"#bf5418",weight:4.5,opacity:.95}).addTo(g);
+  r.cps.forEach((c,i)=>{L.marker([c.N,c.E],{keyboard:false,icon:L.divIcon({className:"cpicon"+(i?"":" s"),html:i?String(i):"S",iconSize:[22,22]})})
+    .bindPopup(`<b>${i?i:"S"}. ${esc(c.name)}</b><br><span style="font-family:var(--f-mono)">${esc(c.gr)}</span>${c.h?`<br>${c.h} m`:""}`).addTo(g)});
+  routeLayer=g.addTo(lmap);
+}
+function fitView(){if(!lmap)return;const r=ROUTES.find(x=>x.id===S.mroute);
+  if(r&&r.mapid===lmapArea)lmap.fitBounds(L.latLngBounds(r.track.map(([E,N])=>[N,E])).pad(0.12));else{const m=MAPS[lmapArea];lmap.fitBounds([[m.y0,m.x0],[m.y1,m.x1]])}}
+function toggleLocate(){
+  const b=$("#locBtn");
+  if(locWatch!==null){navigator.geolocation.clearWatch(locWatch);locWatch=null;if(locLayer){locLayer.remove();locLayer=null}b.setAttribute("aria-pressed","false");$("#gridref").textContent="Location off";return}
+  if(!("geolocation" in navigator)){$("#gridref").textContent="This device can't share its location";return}
+  b.setAttribute("aria-pressed","true");$("#gridref").textContent="Finding you…";let first=true;
+  locWatch=navigator.geolocation.watchPosition(p=>{
+    const [E,N]=OSGB.fromWGS(p.coords.latitude,p.coords.longitude),acc=Math.round(p.coords.accuracy),gr=OSGB.ref(E,N,10);
+    const m=MAPS[lmapArea],inside=E>m.x0&&E<m.x1&&N>m.y0&&N<m.y1;
+    $("#gridref").textContent=`You: ${gr} (±${acc} m)`+(inside?"":` · outside the ${m.name} map`);
+    if(!lmap)return;if(locLayer)locLayer.remove();
+    locLayer=L.layerGroup([L.circle([N,E],{radius:acc,color:"#1e6fd9",weight:1,fillOpacity:.12}),L.circleMarker([N,E],{radius:7,color:"#fff",weight:3,fillColor:"#1e6fd9",fillOpacity:1})]).addTo(lmap);
+    if(first&&inside){lmap.setView([N,E],Math.max(lmap.getZoom(),3))}first=false},
+    err=>{$("#gridref").textContent=err.code===1?"Location permission was refused. Allow it in your browser settings.":"Couldn't get your location. Try again in the open.";b.setAttribute("aria-pressed","false");navigator.geolocation.clearWatch(locWatch);locWatch=null},
+    {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+}
+async function mapSavedCount(a){if(!("caches" in window))return 0;try{const c=await caches.open("bhp-maps"),keys=await c.keys(),pre=`/maps/${a}/`;return keys.filter(k=>k.url.includes(pre)).length}catch(e){return 0}}
+async function saveMap(a,btn){
+  if(!("caches" in window)){$("#offmsg-"+a).textContent="This browser can't save maps. Install the app from the hosted link first.";return}
+  const urls=tileURLs(a),c=await caches.open("bhp-maps"),bar=$("#offbar-"+a);btn.disabled=true;let done=0,fail=0;
+  const have=new Set((await c.keys()).map(k=>new URL(k.url).pathname.replace(/^.*?\/maps\//,"maps/")));
+  const todo=urls.filter(u=>!have.has(u));done=urls.length-todo.length;bar.max=urls.length;bar.value=done;
+  for(let i=0;i<todo.length;i+=12){await Promise.all(todo.slice(i,i+12).map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return c.put(u,r)}).catch(()=>{fail++})));done=Math.min(urls.length,done+12);bar.value=done;$("#offmsg-"+a).textContent=`Saving… ${Math.round(done/urls.length*100)}%`}
+  btn.disabled=false;$("#offmsg-"+a).textContent=fail?`${fail} tiles didn't download. Tap again when you have a better signal.`:"Saved. This map now works with no signal.";renderOffline();
+}
+async function removeMap(a){const c=await caches.open("bhp-maps");const keys=await c.keys();await Promise.all(keys.filter(k=>k.url.includes(`/maps/${a}/`)).map(k=>c.delete(k)));renderOffline()}
+async function renderOffline(){
+  const box=$("#offlineList");if(!box)return;
+  const rows=await Promise.all(Object.entries(MAPS).map(async([a,m])=>{const n=await mapSavedCount(a),full=n>=m.tiles;
+    return `<div class="card"><h4>${esc(m.name)}</h4><span class="muted" style="font-size:.85rem">${((m.x1-m.x0)/1000).toFixed(0)} × ${((m.y1-m.y0)/1000).toFixed(1).replace(".0","")} km · ${fmtMB(m.bytes)} · ${ROUTES.filter(r=>r.mapid===a).length} routes</span>
+      <progress id="offbar-${a}" max="${m.tiles}" value="${Math.min(n,m.tiles)}" aria-label="${esc(m.name)} saved"></progress>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ${full?"":"solid"}" data-savemap="${a}">${full?"Check for missing tiles":n?"Finish saving":"Save for offline"}</button>${n?`<button class="btn" data-rmmap="${a}">Remove</button>`:""}</div>
+      <span class="muted" style="font-size:.82rem" id="offmsg-${a}" role="status">${full?"Saved on this device.":n?`${Math.round(n/m.tiles*100)}% saved.`:"Not saved yet."}</span></div>`}));
+  box.innerHTML=rows.join("");
+}
+function renderMaps(){
+  if(!MAPS[S.marea])S.marea="brecon";
+  $("#mapAreas").innerHTML=Object.entries(MAPS).map(([a,m])=>`<button data-marea="${a}" aria-pressed="${S.marea===a}">${esc(m.name)}</button>`).join("");
+  const rs=ROUTES.filter(r=>r.mapid===S.marea);if(S.mroute&&!rs.some(r=>r.id===S.mroute))S.mroute="";
+  $("#mapRoute").innerHTML=`<option value="">None</option>`+rs.map(r=>`<option value="${r.id}" ${S.mroute===r.id?"selected":""}>${esc(r.name)} (${r.track_km} km)</option>`).join("");
+  const go=()=>{buildMap(S.marea);if(lmap){lmap.invalidateSize();drawRoute(S.mroute);if(S.mroute)fitView()}};
+  if(window.L)go();else window.addEventListener("load",go,{once:true});
+  renderOffline();
 }
 
 /* ---------- progress ---------- */
@@ -836,12 +993,14 @@ function renderFooter(){
 }
 
 /* ---------- views ---------- */
-const VIEWS=["plan","demos","routes","progress","guide"];
+const VIEWS=["plan","demos","routes","maps","progress","guide"];
 function show(){
   const h=(location.hash||"#plan").slice(1);let v=VIEWS.includes(h)?h:"plan";let target=null;
   if(h.startsWith("route-")){v="routes";target=h}
+  if(h.startsWith("map-")){v="maps";const r=ROUTES.find(x=>x.id===h.slice(4));if(r){S.marea=r.mapid;S.mroute=r.id;save()}}
   VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==v;const a=document.querySelector(`nav a[data-view="${x}"]`);if(x===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
+  if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
   if(v==="progress")renderProgress();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
@@ -861,6 +1020,11 @@ document.addEventListener("click",ev=>{
   if(t.id==="useW8"){const ph=BYID[S.phase],w8=prevWeek8(ph);if(w8){S.rm[ph.id]=Object.assign(S.rm[ph.id]||{},w8.out);save();rerenderPhaseKeep()}return}
   const df=t.closest("[data-dcat]");if(df){S.dcat=df.dataset.dcat;save();renderDemos();return}
   const af=t.closest("[data-area]");if(af){S.area=af.dataset.area;save();renderRoutes();return}
+  const ma=t.closest("[data-marea]");if(ma){S.marea=ma.dataset.marea;save();renderMaps();return}
+  const sm=t.closest("[data-savemap]");if(sm){saveMap(sm.dataset.savemap,sm);return}
+  const rm=t.closest("[data-rmmap]");if(rm){removeMap(rm.dataset.rmmap);return}
+  if(t.closest("#locBtn")){toggleLocate();return}
+  if(t.closest("#fitBtn")){fitView();return}
   const cg=t.closest("[data-copygpx]");if(cg){const r=ROUTES.find(x=>x.id===cg.dataset.copygpx),msg=$("#gpxmsg-"+r.id);
     navigator.clipboard.writeText(r.gpx).then(()=>{msg.textContent="GPX copied. Paste it into a file named "+r.id+".gpx, or straight into a mapping app that accepts GPX text."}).catch(()=>{msg.textContent="Copy was blocked here. Use Download GPX instead."});return}
   if(t.id==="copyData"){const data=JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,S[k]])));navigator.clipboard.writeText(data).then(()=>$("#dataMsg").textContent="Copied. Paste it somewhere safe, such as a note or an email to yourself.").catch(()=>{$("#importBox").value=data;$("#importBox").select();$("#dataMsg").textContent="Copy was blocked, so your data is in the box above. Select it all and copy it yourself."});return}
@@ -877,6 +1041,7 @@ document.addEventListener("change",ev=>{
   if(t.dataset.sd){S.screen.dates[+t.dataset.sd]=t.value;save();return}
   if(t.dataset.sv){const [c,r]=t.dataset.sv.split("-").map(Number);S.screen.vals[c]=S.screen.vals[c]||[];S.screen.vals[c][r]=t.value;save();renderRef();return}
   if(t.id==="routePace"){S.pace=t.value;save();renderRoutes();return}
+  if(t.id==="mapRoute"){S.mroute=t.value;save();drawRoute(S.mroute);fitView();return}
 });
 [["#bacDate","bac"],["#selDate","sel"],["#bw","bw"]].forEach(([sel,k])=>$(sel).addEventListener("change",e=>{S[k]=e.target.value;
   if(k!=="bw"){const loc=locateToday();if(loc&&loc.id){S.phase=loc.id;S.week=loc.week}}save();renderAll()}));
@@ -888,7 +1053,7 @@ if(!S.phase||!BYID[S.phase]){const loc=locateToday();S.phase=loc&&loc.id?loc.id:
 if(!S.week)S.week=1;
 renderAll();renderFooter();show();
 /* installable offline app when hosted; the artifact viewer refuses service workers, which is fine */
-try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }
 </script>
 </body>

@@ -1,0 +1,26 @@
+// Offline cache for the BACs & Hills Training Plan.
+// The app shell, photos, videos and GPX files are cached on install. Map tiles go in a separate
+// cache ("bhp-maps") when you view them or tap "Save for offline", and survive app updates.
+const CACHE='bhp-v2', MAPS='bhp-maps';
+const FILES=/*__FILES__*/[];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==MAPS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  const url=new URL(e.request.url);
+  const isTile=url.pathname.includes('/maps/');
+  // Safari asks for videos in byte ranges and won't play a full 200 reply, so answer ranges from the cache.
+  const range=e.request.headers.get('range');
+  if(range&&url.pathname.endsWith('.mp4')){e.respondWith(rangeReply(e.request,range));return}
+  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request).then(res=>{
+    if((res.ok&&res.status===200)||res.type==='opaque'){const copy=res.clone();caches.open(isTile?MAPS:CACHE).then(c=>c.put(e.request,copy))}
+    return res}).catch(()=>isTile?new Response('',{status:404}):caches.match('index.html'))));
+});
+async function rangeReply(req,range){
+  let hit=await caches.match(req.url,{ignoreSearch:true});
+  if(!hit){try{return await fetch(req)}catch(err){return new Response('',{status:404})}}
+  const buf=await hit.arrayBuffer(),m=/bytes=(\d*)-(\d*)/.exec(range)||[],size=buf.byteLength;
+  let start=m[1]===''||m[1]===undefined?0:+m[1],end=m[2]?Math.min(+m[2],size-1):size-1;
+  if(m[1]===''&&m[2]){start=size-(+m[2]);end=size-1}
+  return new Response(buf.slice(start,end+1),{status:206,headers:{'Content-Type':'video/mp4','Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});
+}
