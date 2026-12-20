@@ -1,13 +1,15 @@
 // Offline cache for the BACs & Hills Training Plan.
 // The app shell, photos, videos and GPX files are cached on install. Map tiles go in a separate
 // cache ("bhp-maps") when you view them or tap "Save for offline", and survive app updates.
-const CACHE='bhp-v2', MAPS='bhp-maps';
+const CACHE='bhp-v4', MAPS='bhp-maps';
 const FILES=/*__FILES__*/[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==MAPS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
+  // Only this app's own files are cached. Spotify players and anything else from another site are left alone.
+  if(url.origin!==self.location.origin)return;
   const isTile=url.pathname.includes('/maps/');
   // Safari asks for videos in byte ranges and won't play a full 200 reply, so answer ranges from the cache.
   const range=e.request.headers.get('range');

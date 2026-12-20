@@ -1,0 +1,206 @@
+[
+ {
+  "name": "David Goggins",
+  "note": "Ex-Navy SEAL and ultra runner. The 40% rule, callousing the mind, doing the work when nobody is watching.",
+  "eps": [
+   {
+    "id": "328DFHU0KBOzgQKfz2Fahb",
+    "title": "This Is How To Master Your Life (#577)",
+    "show": "Modern Wisdom",
+    "date": "2023-01-16",
+    "min": 113,
+    "explicit": true
+   },
+   {
+    "id": "6PGo6xOMUxDqTJkNELJt9a",
+    "title": "You Can't Hurt David Goggins: Going Beyond Motivation",
+    "show": "The Rich Roll Podcast",
+    "date": "2019-01-01",
+    "min": 140,
+    "explicit": false
+   },
+   {
+    "id": "7KUr9Yw1e1IbELsiSWtE4W",
+    "title": "How to Build Immense Inner Strength",
+    "show": "Huberman Lab",
+    "date": "2024-01-01",
+    "min": 151,
+    "explicit": true
+   }
+  ]
+ },
+ {
+  "name": "Phil Campion",
+  "show": "6Y64UmePfiXUrFbvVWngff",
+  "showName": "Phil Campion Unfiltered",
+  "note": "Former 22 SAS. Hosts his own show, where most of the others on this list have been guests.",
+  "eps": [
+   {
+    "id": "1fr5AjDM8vG2rwJwWC1FHs",
+    "title": "SAS, Mercenary Work & Life on the Front Line",
+    "show": "Combat Fuel Podcast",
+    "date": "2026-07-05",
+    "min": 97,
+    "explicit": true
+   },
+   {
+    "id": "6ToPsetfbPxtLpb3yfSIwb",
+    "title": "SAS Assassin, Mission Certain Death & Somali Pirates (Part 1)",
+    "show": "The Dodge Woodall Podcast",
+    "date": "2023-03-29",
+    "min": 102,
+    "explicit": true
+   }
+  ]
+ },
+ {
+  "name": "Jason “Foxy” Fox",
+  "note": "Former SBS. Hitting the wall after Special Forces and rebuilding from it.",
+  "eps": [
+   {
+    "id": "3OQdADEdG997vcYgfkWF2q",
+    "title": "Rebuilding After Special Forces",
+    "show": "The Hard Way With Joe De Sena",
+    "date": "2026-11-03",
+    "min": 26,
+    "explicit": false
+   },
+   {
+    "id": "3NpLPgYOQa5gglYMUWbo6J",
+    "title": "SAS Who Dares Wins (#221)",
+    "show": "The Dodge Woodall Podcast",
+    "date": "2024-03-06",
+    "min": 101,
+    "explicit": true
+   },
+   {
+    "id": "3bA5xWDOldORfY7Eurvtfj",
+    "title": "Episode 2 - Jason Fox “Foxy”",
+    "show": "The Rollercoaster Podcast Series (ThruDark)",
+    "date": "2026-08-12",
+    "min": 49,
+    "explicit": true
+   }
+  ]
+ },
+ {
+  "name": "Melvyn Downes",
+  "note": "Former 22 SAS Sergeant Major. Twelve years in the Regiment, from Bentilee to Hereford.",
+  "eps": [
+   {
+    "id": "3kALSlD9IONCTjirCCHnZ9",
+    "title": "Former 22 SAS Sergeant Major Melvyn Downes",
+    "show": "Phil Campion Unfiltered",
+    "date": "2024-04-05",
+    "min": 109,
+    "explicit": true
+   },
+   {
+    "id": "3O3w1kb9X6J2jb1CVauEgn",
+    "title": "12 Years SAS Sergeant Major (#258)",
+    "show": "The Dodge Woodall Podcast",
+    "date": "2024-10-09",
+    "min": 93,
+    "explicit": true
+   },
+   {
+    "id": "5ginWIfOkcGH7NfH19QeDz",
+    "title": "Unbreakable - The SAS Who Didn't Back Down",
+    "show": "Anything Goes with James English",
+    "date": "2026-01-17",
+    "min": 133,
+    "explicit": false
+   }
+  ]
+ },
+ {
+  "name": "Ant Middleton",
+  "note": "Ex-SBS and Royal Marine. Mindset, setbacks and owning your mistakes.",
+  "eps": [
+   {
+    "id": "5NXJbocrdGcxs3WBmKKYWA",
+    "title": "How To Build A Bulletproof Mindset (7-minute clip)",
+    "show": "The Diary Of A CEO",
+    "date": "2021-11-18",
+    "min": 7,
+    "explicit": false
+   },
+   {
+    "id": "1SZxSwvvkjnBqgparHxvAl",
+    "title": "Personal Demons, Being “Cancelled” & His Spirituality",
+    "show": "The Diary Of A CEO",
+    "date": "2021-03-29",
+    "min": 96,
+    "explicit": false
+   },
+   {
+    "id": "7jdpanoR3kcPW4czfei2Qt",
+    "title": "Mind Over Matter: Tales of an Elite UK Special Forces Operator",
+    "show": "Off Script with Ty Temel",
+    "date": "2023-10-20",
+    "min": 91,
+    "explicit": false
+   }
+  ]
+ },
+ {
+  "name": "Mark “Billy” Billingham",
+  "note": "Ex-Para and SAS Sergeant Major, MBE QCB. Time, mentorship and the physical cost of 20 years in the Regiment.",
+  "eps": [
+   {
+    "id": "24n7NVZqxSHpeCG4hFGf9q",
+    "title": "SAS Sergeant Major Mark 'Billy' Billingham MBE QCB",
+    "show": "Phil Campion Unfiltered",
+    "date": "2023-10-10",
+    "min": 69,
+    "explicit": true
+   },
+   {
+    "id": "5tkBnz2uQyEff3GVoxkwWB",
+    "title": "What the SAS Taught Me About Time, Mentorship & Life After War",
+    "show": "On the X",
+    "date": "2026-10-13",
+    "min": 98,
+    "explicit": true
+   },
+   {
+    "id": "274EBpLgEONuifBTja08Yv",
+    "title": "Physical Cost Of 20 Years In The SAS",
+    "show": "MAN ALIVE with Dr Jeff Foster",
+    "date": "2026-03-16",
+    "min": 68,
+    "explicit": false
+   }
+  ]
+ },
+ {
+  "name": "Ollie Ollerton",
+  "note": "Ex-SBS. Selection, pushing through discomfort and becoming battle ready.",
+  "eps": [
+   {
+    "id": "1BuxpsMXOfg5wNGjIGPzkX",
+    "title": "SAS Legend & Special Forces Selection (#330)",
+    "show": "The Dodge Woodall Podcast",
+    "date": "2026-01-14",
+    "min": 90,
+    "explicit": true
+   },
+   {
+    "id": "0S3OqMpLqoz8h6g63yFW9f",
+    "title": "Becoming Battle Ready (#169)",
+    "show": "Modern Wisdom",
+    "date": "2020-05-11",
+    "min": 64,
+    "explicit": true
+   },
+   {
+    "id": "1DzmbrHditx7JFi6BtUcEX",
+    "title": "How to push through the discomfort of change (#75)",
+    "show": "Shapes of Resilience",
+    "date": "2026-08-06",
+    "min": 57,
+    "explicit": true
+   }
+  ]
+ }
+]
