@@ -20,6 +20,8 @@ self.addEventListener('fetch',e=>{
     if((res.ok&&res.status===200)||res.type==='opaque'){const copy=res.clone();caches.open(isTile?MAPS:CACHE).then(c=>c.put(e.request,copy))}
     return res}).catch(()=>isTile?new Response('',{status:404}):caches.match('index.html'))));
 });
+// Tapping a session notification opens the app on Today.
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.length?cs[0].focus():clients.openWindow('./#today')))});
 async function rangeReply(req,range){
   let hit=await caches.match(req.url,{ignoreSearch:true});
   if(!hit){try{return await fetch(req)}catch(err){return new Response('',{status:404})}}

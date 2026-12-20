@@ -87,36 +87,48 @@ function tabChoices(){
   const loc=locateToday();if(loc&&loc.id)add(loc.id,loc.week);add(S.phase,S.week);
   out.push({key:"",label:"Free tab (not in the plan)",t:null});return out;
 }
-let trkPick=null;
+let trkPick=null,trkDraft=null;
+const parsePace=x=>{x=String(x==null?"":x).trim();const m=/^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(x);if(!m)return null;const v=+m[1]+(+(m[2]||0))/60;return v>=5&&v<=40?v:null};
+function trkDefaults(c){const tg=trkTarget(c&&c.t);return {pick:c?c.key:"",kg:tg?String(tg.kg):String(store.get("lastKg","")),cut:tg&&tg.pace?mmss(tg.pace*60):store.get("lastCut","15:00")}}
+function splitsHTML(sp,cut){if(!sp||!sp.length)return "";
+  return `<div class="tbl"><table><thead><tr><th>Mile</th><th>Split</th><th>Total</th></tr></thead><tbody>${sp.map((t,i)=>{const d=(t-(i?sp[i-1]:0))/60000;return `<tr><td class="num">${i+1}</td><td class="num">${mmss(d*60)}${cut&&d>cut?` <span class="pill warn">slow</span>`:""}</td><td class="num">${hms(t)}</td></tr>`}).join("")}</tbody></table></div>`}
 function trkTarget(t){if(!t)return null;const r=paceRange(t.pace);return {kg:t.kg,mi:typeof t.mi==="number"?t.mi:null,pace:r?r[1]:null,paceTxt:paceText(t),test:typeof t.pace==="object"?t.pace.test:null}}
 function renderTrack(){
   const box=$("#trackBox");if(!box)return;
   if(!trk){
     const ch=tabChoices();if(trkPick===null||!ch.some(c=>c.key===trkPick))trkPick=ch[0].key;
-    const last=store.get("lasttrk",null);
+    const last=store.get("lasttrk",null),cc=ch.find(x=>x.key===trkPick);if(!trkDraft||trkDraft.pick!==trkPick)trkDraft=trkDefaults(cc);
     box.innerHTML=`<div class="card"><label for="trkSel" class="muted" style="font-size:.85rem">Which tab?</label><select id="trkSel">${ch.map(c=>`<option value="${c.key}"${c.key===trkPick?" selected":""}>${esc(c.label)}</option>`).join("")}</select>
       ${(()=>{const c=ch.find(x=>x.key===trkPick),tg=trkTarget(c&&c.t);return tg?`<div class="trk-target"><span class="fact">${tg.kg} kg</span>${tg.mi?`<span class="fact">${tg.mi} miles</span>`:""}<span class="fact">${esc(tg.paceTxt)}</span></div>`:""})()}
+      <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="trkKg">Bergen weight (kg)</label><input type="number" id="trkKg" data-trkd="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(trkDraft.kg)}"></div>
+        <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" inputmode="decimal" placeholder="15:00" value="${esc(trkDraft.cut)}"></div></div>
+      <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan tab it starts at the slow end of the target; set it to your course's standard for a test march.</p>
       <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p></div>
       <div class="trk-acts"><button class="btn go" data-trkact="start">Start tab</button></div>
       ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
-      ${last?`<div class="card"><div class="ch"><h3>Last tab</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${(last.ms/60000/last.mi).toFixed(1)}</b><span>min/mile</span></div>`:""}</div>${trackSVG(last.pts)}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${tracksList()}`;
+      ${last?`<div class="card"><div class="ch"><h3>Last tab</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${mmss(last.ms/1000/last.mi)}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${last.splits&&last.splits.length?`<details><summary class="sum">Mile splits</summary>${splitsHTML(last.splits,last.cut)}</details>`:""}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${tracksList()}`;
     return;
   }
   const tg=trk.target,el=trkElapsed(),mi=trk.dist/M_PER_MI,avg=mi>0.05?el/60000/mi:null;
   let cur=null;const rc=trk.recent||[];if(rc.length>1){const a=rc[0],b=rc[rc.length-1],dm=(b[1]-a[1])/M_PER_MI;if(dm>0.03)cur=(b[0]-a[0])/60000/dm}
   let ahead="";if(tg&&tg.pace&&mi>0.1){const diff=mi*tg.pace-el/60000;ahead=`<div><b class="${diff>=0?"ahead":"behind"}">${diff>=0?"+":"−"}${mmss(Math.abs(diff)*60)}</b><span>${diff>=0?"Ahead of":"Behind"} target pace</span></div>`}
   let proj="";if(tg&&tg.mi&&avg)proj=`<div><b>${hm(avg*tg.mi)}</b><span>Finish time for ${tg.mi} mi at this pace</span></div>`;
+  let cutH="";if(trk.cut&&avg&&mi>0.25){const over=avg-trk.cut,goal=tg&&tg.mi&&tg.mi>mi?tg.mi:null,need=goal?(goal*trk.cut-el/60000)/(goal-mi):null;
+    if(over>0)cutH=`<div class="warn cutwarn" role="alert"><b>Slower than cut-off.</b> Average ${mmss(avg*60)} against a cut-off of ${mmss(trk.cut*60)} min/mile.${goal?need>0?` To finish ${goal} mi inside the cut-off, average ${mmss(need*60)} min/mile for the last ${(goal-mi).toFixed(1)} mi.`:` You can't make the cut-off for ${goal} mi now: keep going safely and learn from the splits.`:""}</div>`;
+    else cutH=`<div class="warn ok">Inside the cut-off by ${mmss(-over*60)} min/mile (cut-off ${mmss(trk.cut*60)}).${cur&&cur>trk.cut?" Your last few minutes were slower than cut-off pace, so push on.":""}</div>`}
   const acc=trk.acc;
-  $("#trackBox").innerHTML=`<div class="eyebrow">${esc(trk.label)}${tg?` · target ${esc(tg.paceTxt)}`:""}</div>
+  $("#trackBox").innerHTML=`<div class="eyebrow">${esc(trk.label)}${trk.kg?` · ${fmtKg(trk.kg)} kg`:""}${tg?` · target ${esc(tg.paceTxt)}`:""}</div>
     <div class="gps"><i class="${acc==null?"":acc<=20?"ok":"weak"}"></i>${acc==null?"Waiting for GPS…":`GPS ±${Math.round(acc)} m`}${trk.running?"":" · paused"}</div>
     <div class="trk-big"><div class="main"><b id="trkTime">${hms(el)}</b><span>Time</span></div>
       <div><b>${mi.toFixed(2)}</b><span>Miles${tg&&tg.mi?` of ${tg.mi}`:""}</span></div>
       <div><b>${avg?avg.toFixed(1):"–"}</b><span>Average min/mile</span></div>
       <div><b>${cur?cur.toFixed(1):"–"}</b><span>Current min/mile</span></div>
-      ${ahead||`<div><b>${(trk.dist/1000).toFixed(2)}</b><span>Kilometres</span></div>`}${proj}</div>
+      ${ahead||`<div><b>${(trk.dist/1000).toFixed(2)}</b><span>Kilometres</span></div>`}<div><b>${Math.round(trk.asc||0)} m</b><span>Ascent</span></div>${proj}</div>
+    ${cutH}
     <div class="trk-acts">${trk.running?`<button class="btn" data-trkact="pause">Pause</button>`:`<button class="btn go" data-trkact="resume">Resume</button>`}<button class="btn stop" data-trkact="finish">Finish &amp; save</button></div>
     ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
     ${trk.pts.length>1?trackSVG(trk.pts):""}
+    ${trk.splits&&trk.splits.length?`<h3 style="font-size:1.1rem">Mile splits</h3>${splitsHTML(trk.splits,trk.cut)}`:""}
     <button class="btn" data-trkact="discard" style="justify-self:start">Discard this tab</button>`;
 }
 function trackSVG(pts){
@@ -133,10 +145,12 @@ function watchGPS(on){
 }
 function onPos(p){
   if(!trk)return;const c=p.coords;trk.acc=c.accuracy;trkMsg="";
+  if(trk.running&&c.altitude!=null&&!(c.altitudeAccuracy>25)){const a=c.altitude;if(trk.eref==null)trk.eref=a;else if(a-trk.eref>=4){trk.asc=(trk.asc||0)+a-trk.eref;trk.eref=a}else if(trk.eref-a>=4)trk.eref=a}
   if(trk.running&&c.accuracy<=35){
     const pt=[c.latitude,c.longitude,p.timestamp||Date.now()];
     if(trk.last){const d=hav(trk.last,pt),dt=(pt[2]-trk.last[2])/1000;
-      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
+      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());
+        if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}trk.cutWarn=slow}trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
         const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
     else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
     store.set("trk",trk);
@@ -146,7 +160,8 @@ function onPos(p){
 function trkAction(a){
   if(a==="start"){if(!navigator.geolocation){trkMsg="This browser can't use GPS.";renderTrack();return}
     const c=tabChoices().find(x=>x.key===trkPick)||{key:"",label:"Free tab",t:null};
-    trk={key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
+    const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);store.set("lastCut",dr.cut);
+    trk={kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
     store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
   if(a==="pause"&&trk){trk.elapsed=trkElapsed();trk.running=false;trk.last=null;store.set("trk",trk);watchGPS(false);keepAwake(false)}
   if(a==="resume"&&trk){trk.running=true;trk.runStart=Date.now();trk.last=null;store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
@@ -154,9 +169,9 @@ function trkAction(a){
   if(a==="finish"&&trk){
     if(trk.dist<80){if(!confirmDiscard("Under 0.05 miles recorded, so there's nothing to save. Tap Finish again to close it without saving."))return renderTrack();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);trkMsg="";return renderTrack()}
     const ms=trkElapsed(),mi=trk.dist/M_PER_MI,mins=ms/60000,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`;let saved;
-    if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:old.kg||(trk.target?String(trk.target.kg):""),date:trk.date};saved=`Saved to your log for ${trk.label.split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
-    else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free tab."}
-    const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
+    if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${trk.label.split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
+    else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free tab."}
+    const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],cut:trk.cut};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
     trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
   }
   renderTrack();
@@ -170,9 +185,10 @@ if(trk&&trk.running){watchGPS(true);keepAwake(true);startTrkTick()}
 function icsText(){
   const t=today(),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),[hh,mm]=(S.calTime||"06:30").split(":").map(Number);
   const ymd=d=>isoLocal(d).replace(/-/g,""),e=s=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+  const eve=sum=>{if(!S.calEve)return [];const [a,b]=S.calEve.split(":").map(Number),m=24*60-(a*60+b);if(!(m>0&&m<=12*60))return [];return ["BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:Tomorrow: ${e(sum)}`,`TRIGGER:-PT${Math.floor(m/60)}H${m%60}M`,"END:VALARM"]};
   const fold=l=>{let o="";while(l.length>73){o+=l.slice(0,73)+"\r\n ";l=l.slice(73)}return o+l};
   const ev=(d,uid,sum,desc)=>["BEGIN:VEVENT",`UID:${uid}@bacs-hills-plan`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(addD(d,1))}`,`SUMMARY:${e(sum)}`,`DESCRIPTION:${e(desc)}`,"TRANSP:TRANSPARENT",
-    "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${e(sum)}`,`TRIGGER:PT${hh}H${mm}M`,"END:VALARM","END:VEVENT"];
+    "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${e(sum)}`,`TRIGGER:PT${hh}H${mm}M`,"END:VALARM",...eve(sum),"END:VEVENT"];
   const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bergen Hills and BACs prep//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:Bergen training"];let n=0;
   const p=plan(),end=p.selWeek||p.bacWeek;if(!end)return null;
   for(let d=monday(t);d<=end;d=addD(d,1)){
@@ -184,13 +200,6 @@ function icsText(){
   if(p.bacWeek&&p.bacWeek>=t){L.push(...ev(p.bacWeek,"bacs-start","BACs starts","Good luck."))}
   if(p.selWeek&&p.selWeek>=t){L.push(...ev(p.selWeek,"selection-start","Selection (Hills) starts","Good luck."))}
   L.push("END:VCALENDAR");return {text:L.map(fold).join("\r\n"),n};
-}
-function calCard(){
-  return `<div class="card" id="calCard"><div class="ch"><h3>Calendar reminders</h3></div>
-    <p class="muted" style="font-size:.9rem">Put every session from today to Selection into your phone's calendar, with an alert on the morning of each one. If you change your dates or week layout, delete the old events and add them again.</p>
-    <div class="calrow"><div class="field"><label for="calTime">Alert time</label><input type="time" id="calTime" value="${esc(S.calTime)}"></div>
-    <button class="btn solid" data-ics="open">Add to calendar</button>${navigator.canShare?`<button class="btn" data-ics="share">Share file</button>`:""}</div>
-    <p class="muted" id="calMsg" role="status" style="font-size:.85rem"></p></div>`;
 }
 async function doICS(mode){
   const r=icsText(),msg=$("#calMsg");if(!r){msg.textContent="Add your BACs or Selection date first.";return}
@@ -321,7 +330,7 @@ const KIT=[
  {id:"feetafter",title:"Feet: during and after",items:["Stop and sort a hot spot the moment you feel it","Change into dry socks if your feet get soaked and you can","Wash, dry and air your feet after the tab","Check for blisters, redness and swelling","Cover blisters with a blister plaster and keep the roof on","Pain on the bone that gets worse with load: stop tabbing and get it checked"]},
 ];
 function renderKit(){
-  if($("#fuelBox"))$("#fuelBox").innerHTML=fuelPlanner();
+  if($("#fuelBox"))$("#fuelBox").innerHTML=fuelPlannerR();
   $("#kitBox").innerHTML=KIT.map(l=>{const st=S.kit[l.id]||{},n=l.items.filter((_,i)=>st[i]).length;
     return `<div class="card"><div class="ch"><h3>${esc(l.title)}</h3><span class="muted mono">${n}/${l.items.length}</span></div>
       <div>${l.items.map((it,i)=>`<label><input type="checkbox" data-kit="${l.id}:${i}" ${st[i]?"checked":""}><span>${esc(it)}</span></label>`).join("")}</div>
@@ -349,12 +358,12 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("change",ev=>{
   const t=ev.target;
-  if(t.id==="trkSel"){trkPick=t.value;renderTrack();return}
+  if(t.id==="trkSel"){trkPick=t.value;trkDraft=null;renderTrack();return}
   if(t.id==="calTime"){S.calTime=t.value||"06:30";save();return}
   if(t.dataset.cif){ciDraft[t.dataset.cif]=t.value;return}
   if(t.dataset.kit){const [l,i]=t.dataset.kit.split(":");S.kit[l]=S.kit[l]||{};if(t.checked)S.kit[l][i]=1;else delete S.kit[l][i];save();renderKit();return}
 });
-document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.cif)ciDraft[t.dataset.cif]=t.value});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.cif)ciDraft[t.dataset.cif]=t.value;if(t.dataset.trkd&&trkDraft)trkDraft[t.dataset.trkd]=t.value});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#setsOverlay").hidden)closeSets()});
 runRest();
 
@@ -376,10 +385,9 @@ function fuelHTML(h,heat){
 }
 function fuelPlanner(){
   const h=+(store.get("fuelH",3)),heat=store.get("fuelHeat","cool");
-  return `<div class="card"><div class="ch"><h3>Food &amp; water planner</h3></div>
-    <div class="calrow"><div class="field"><label for="fuelH">Hours on your feet</label><input type="number" id="fuelH" min="0.5" max="24" step="0.5" value="${h}"></div>
+  return `<div class="calrow"><div class="field"><label for="fuelH">Hours on your feet</label><input type="number" id="fuelH" min="0.5" max="24" step="0.5" value="${h}"></div>
     <div class="field" style="flex:0 0 160px"><label for="fuelHeat">Conditions</label><select id="fuelHeat"><option value="cool"${heat==="cool"?" selected":""}>Cool</option><option value="warm"${heat==="warm"?" selected":""}>Warm</option><option value="hot"${heat==="hot"?" selected":""}>Hot (20 °C+)</option></select></div></div>
-    <div id="fuelOut">${fuelHTML(h,heat)}</div></div>`;
+    <div id="fuelOut">${fuelHTML(h,heat)}</div>`;
 }
 
 /* ---------- 1. pacing: mile splits for plan tabs, checkpoint splits for routes ---------- */
@@ -531,10 +539,240 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="fuelH"||t.id==="fuelHeat"){store.set("fuelH",$("#fuelH").value);store.set("fuelHeat",$("#fuelHeat").value);$("#fuelOut").innerHTML=fuelHTML(+$("#fuelH").value,$("#fuelHeat").value)}});
 
 /* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
-const BG={today:"oman",plan:"malaya",demos:"jungle",routes:"malaya",maps:"jungle",podcasts:"cardiff",progress:"oman",guide:"cardiff",track:"oman",drills:"malaya",kit:"jungle",sos:"cardiff",mind:"jungle",tips:"malaya"};
+const BG={recovery:"cardiff",ready:"oman",feet:"jungle",today:"oman",plan:"malaya",demos:"jungle",routes:"malaya",maps:"jungle",podcasts:"cardiff",progress:"oman",guide:"cardiff",track:"oman",drills:"malaya",kit:"jungle",sos:"cardiff",mind:"jungle",tips:"malaya"};
 (function addBanners(){
   for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
     let head=sec.querySelector(":scope > .vhead");
     if(!head){const h2=sec.querySelector(":scope > h2");if(!h2)continue;head=document.createElement("div");head.className="vhead";h2.before(head);head.append(h2);const p=head.nextElementSibling;if(p&&p.tagName==="P")head.append(p)}
     head.classList.add("banner");head.style.setProperty("--bg",`url(img/bg/${img}.jpg)`)}
 })();
+
+/* ================= round 3: load log, foot log, route water planner, readiness, reminders, backup ================= */
+S.feet=store.get("feet",[]);S.ready=store.get("ready",{});S.calEve=store.get("calEve","");S.notif=store.get("notif",false);KEYS.push("feet","ready","calEve","notif");
+const r05=x=>Math.ceil(x*2)/2;
+const twoTap={};function armed(k){if(Date.now()-(twoTap[k]||0)<4000){delete twoTap[k];return true}twoTap[k]=Date.now();return false}
+
+/* ---------- load progression ---------- */
+function carries(){
+  const out=[];
+  Object.entries(S.tablog).forEach(([k,v])=>{if(!v.date)return;const [ph,wk,tk]=k.split(":"),P=BYID[ph],pl=P&&P.tabs[tk]?P.tabs[tk].weeks[wk-1]:null,kg=+v.kg||(pl?pl.kg:0);if(kg>0)out.push({date:v.date,kg,mi:+v.mi||0})});
+  S.freetabs.forEach(v=>{if(+v.kg>0)out.push({date:v.date,kg:+v.kg,mi:+v.mi||0})});return out;
+}
+function loadWeeks(){
+  const W={};carries().forEach(c=>{const k=isoLocal(monday(parseD(c.date))),w=W[k]=W[k]||{wk:k,max:0,mi:0,kgmi:0,n:0};w.max=Math.max(w.max,c.kg);w.mi+=c.mi;w.kgmi+=c.kg*c.mi;w.n++});
+  const ks=Object.keys(W).sort();return ks.map((k,i)=>{const w=W[k],p=i?W[ks[i-1]]:null;w.jump=p&&p.max>0?(w.max-p.max)/p.max:null;w.gap=p?Math.round((parseD(k)-parseD(p.wk))/6048e5):0;return w});
+}
+let ldDraft=null;
+function renderLoad(){
+  const box=$("#loadlog");if(!box)return;const ws=loadWeeks(),last=ws[ws.length-1],recent=ws.slice(-8);
+  ldDraft=ldDraft||{date:isoLocal(today()),kg:store.get("lastKg",""),mi:""};
+  const flags=ws.filter(w=>w.jump>0.1);
+  const nx=tabChoices().find(c=>c.t&&!(S.tablog[c.key]&&S.tablog[c.key].date));
+  let nxt="";if(nx&&last&&last.max>0){const j=(nx.t.kg-last.max)/last.max;nxt=`<div class="warn${j>0.1?"":" ok"}">Next plan tab: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on your heaviest recent carry (${fmtKg(last.max)} kg).${j>0.1?" That's more than a 10% jump. If you missed weeks, build up through the weights in between first.":""}</div>`}
+  box.innerHTML=`<div class="card"><div class="ch"><h3>Load progression</h3><span class="muted mono">heaviest carry per week</span></div>
+    <p class="muted" style="font-size:.9rem">Bergen weight from your logged tabs. Raising the load more than about 10% in a week is a common route to stress fractures and back trouble, so the app flags it.</p>
+    ${nxt}
+    ${recent.length?`<div class="chart">${barChart(recent.map(w=>({lbl:fmtD(parseD(w.wk)),v:w.max})),"kg",v=>fmtKg(v))}</div>`:`<p class="muted">No loaded tabs logged yet. Track one, log one in the Plan, or add one below.</p>`}
+    ${flags.length?`<div class="warns">${flags.slice(-3).reverse().map(w=>`<div class="warn">Week of ${fmtD(parseD(w.wk))}: ${fmtKg(w.max)} kg, up ${Math.round(w.jump*100)}% on the week before${w.gap>1?` (after ${w.gap-1} week${w.gap>2?"s":""} with no loaded tabs)`:""}. Hold that weight for a week or two before adding more.</div>`).join("")}</div>`:""}
+    ${ws.length?`<details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Heaviest</th><th>Change</th><th>Tabs</th><th>Miles</th><th>kg-miles</th></tr></thead><tbody>${ws.slice().reverse().slice(0,16).map(w=>`<tr><td>${fmtD(parseD(w.wk))}</td><td class="num">${fmtKg(w.max)} kg</td><td class="num">${w.jump==null?"–":`${w.jump>0?"+":""}${Math.round(w.jump*100)}%${w.jump>0.1?` <span class="pill warn">jump</span>`:""}`}</td><td class="num">${w.n}</td><td class="num">${w.mi.toFixed(1)}</td><td class="num">${Math.round(w.kgmi)}</td></tr>`).join("")}</tbody></table></div></details>`:""}
+    <details><summary class="sum">Add a carry you didn't track</summary>
+      <div class="ci-grid"><div class="field"><label for="ldDate">Date</label><input type="date" id="ldDate" data-ldd="date" value="${esc(ldDraft.date)}"></div>
+      <div class="field"><label for="ldKg">Bergen (kg)</label><input type="number" id="ldKg" data-ldd="kg" inputmode="decimal" step="0.5" min="1" max="80" value="${esc(ldDraft.kg)}"></div>
+      <div class="field"><label for="ldMi">Miles</label><input type="number" id="ldMi" data-ldd="mi" inputmode="decimal" step="0.1" min="0" max="60" value="${esc(ldDraft.mi)}"></div></div>
+      <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-ldadd>Add carry</button></div><p class="muted" id="ldMsg" role="status" style="font-size:.85rem"></p></details></div>`;
+}
+function addCarry(){const d=ldDraft,m=$("#ldMsg");if(!d.date||!(+d.kg>0)){m.textContent="Enter the date and the bergen weight.";return}
+  S.freetabs.unshift({date:d.date,mi:+(+d.mi||0).toFixed(2),time:"",kg:+d.kg});S.freetabs.sort((a,b)=>a.date<b.date?1:-1);S.freetabs=S.freetabs.slice(0,80);store.set("lastKg",d.kg);save();ldDraft=null;renderLoad();renderWeekly();$("#ldMsg").textContent="Added."}
+
+/* ---------- foot log ---------- */
+const FISS=[["none","No problems"],["hot","Hot spot"],["blister","Blister"],["pain","Pain or swelling"],["nail","Toenail"]];
+const FSPOT=["Heel","Back of heel","Ball of foot","Big toe","Little toe","Toe tips","Between toes","Arch","Ankle","Top of foot"];
+let ftDraft=null;
+function ftNew(){const l=S.feet[0]||{},lt=store.get("lasttrk",null),td=isoLocal(today()),same=lt&&lt.date===td;
+  return {date:td,mi:same?lt.mi.toFixed(1):"",kg:same&&lt.kg?String(lt.kg):"",boots:l.boots||"",socks:l.socks||"",prep:l.prep||"",iss:"none",spots:[],side:"",notes:""}}
+const comboKey=e=>`${(e.boots||"?").trim()} + ${(e.socks||"?").trim()}`;
+function renderFeet(){
+  const box=$("#feetBox");if(!box)return;ftDraft=ftDraft||ftNew();const d=ftDraft;
+  const uniq=f=>[...new Set(S.feet.map(e=>(e[f]||"").trim()).filter(Boolean))];
+  const C={};S.feet.forEach(e=>{const k=comboKey(e),c=C[k]=C[k]||{k,n:0,mi:0,bad:0,bl:0};c.n++;c.mi+=+e.mi||0;if(e.iss!=="none")c.bad++;if(e.iss==="blister")c.bl++});
+  const combos=Object.values(C).sort((a,b)=>a.bad/a.n-b.bad/b.n||b.mi-a.mi),best=combos.find(c=>c.n>=2&&c.bad/c.n<0.34);
+  const spots={};S.feet.forEach(e=>(e.spots||[]).forEach(s=>spots[s]=(spots[s]||0)+1));const top=Object.entries(spots).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  box.innerHTML=`<div class="card"><div class="ch"><h3>Log your feet</h3><span class="muted mono">after each tab</span></div>
+    <div class="ci-grid"><div class="field"><label for="ftDate">Date</label><input type="date" id="ftDate" data-ftd="date" value="${esc(d.date)}"></div>
+      <div class="field"><label for="ftMi">Miles</label><input type="number" id="ftMi" data-ftd="mi" inputmode="decimal" step="0.1" value="${esc(d.mi)}"></div>
+      <div class="field"><label for="ftKg">Bergen (kg)</label><input type="number" id="ftKg" data-ftd="kg" inputmode="decimal" step="0.5" value="${esc(d.kg)}"></div></div>
+    <div class="ci-grid"><div class="field"><label for="ftBoots">Boots</label><input type="text" id="ftBoots" data-ftd="boots" list="ftBootsL" placeholder="e.g. Altberg Defender, size 9" value="${esc(d.boots)}"><datalist id="ftBootsL">${uniq("boots").map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
+      <div class="field"><label for="ftSocks">Socks</label><input type="text" id="ftSocks" data-ftd="socks" list="ftSocksL" placeholder="e.g. liner + Bridgedale wool" value="${esc(d.socks)}"><datalist id="ftSocksL">${uniq("socks").map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
+      <div class="field"><label for="ftPrep">Prevention</label><input type="text" id="ftPrep" data-ftd="prep" placeholder="e.g. taped heels, foot powder" value="${esc(d.prep)}"></div></div>
+    <div class="ci-grid"><div class="field"><label for="ftIss">How were your feet?</label><select id="ftIss" data-ftd="iss">${FISS.map(([v,l])=>`<option value="${v}"${d.iss===v?" selected":""}>${l}</option>`).join("")}</select></div>
+      ${d.iss!=="none"?`<div class="field"><label for="ftSide">Which foot</label><select id="ftSide" data-ftd="side">${[["","–"],["L","Left"],["R","Right"],["B","Both"]].map(([v,l])=>`<option value="${v}"${d.side===v?" selected":""}>${l}</option>`).join("")}</select></div>`:""}</div>
+    ${d.iss!=="none"?`<div class="field"><label>Where</label><div class="chips">${FSPOT.map(s=>`<button data-ftspot="${s}" aria-pressed="${d.spots.includes(s)}">${s}</button>`).join("")}</div></div>`:""}
+    <div class="field"><label for="ftNotes">Notes</label><input type="text" id="ftNotes" data-ftd="notes" placeholder="Wet ground, laces loosened, new insoles…" value="${esc(d.notes)}"></div>
+    <div class="ci-acts"><button class="btn solid" data-ftsave>Save</button></div>
+    ${d.iss==="pain"?`<div class="warn">Pain on the bone that gets worse when you carry weight can be a stress fracture. Don't load it: get it checked by a doctor or physio before your next tab.</div>`:""}</div>
+    ${combos.length?`<div class="card"><div class="ch"><h3>Boot and sock combinations</h3></div>
+      ${best?`<div class="warn ok">Best so far: <b>${esc(best.k)}</b>, ${best.n} tabs and ${best.mi.toFixed(1)} miles with ${best.bad?best.bad+" problem"+(best.bad>1?"s":""):"no problems"}.</div>`:""}
+      ${top.length?`<p class="muted" style="font-size:.9rem">Trouble spots: ${top.map(([s,n])=>`${esc(s)} (${n})`).join(", ")}. Tape these before long tabs.</p>`:""}
+      <div class="tbl"><table><thead><tr><th>Boots + socks</th><th>Tabs</th><th>Miles</th><th>Problems</th><th>Blisters</th></tr></thead><tbody>${combos.map(c=>`<tr><td>${esc(c.k)}</td><td class="num">${c.n}</td><td class="num">${c.mi.toFixed(1)}</td><td class="num">${c.bad}</td><td class="num">${c.bl}</td></tr>`).join("")}</tbody></table></div></div>`:""}
+    ${S.feet.length?`<div class="card"><div class="ch"><h3>History</h3><span class="muted mono">${S.feet.length} entries</span></div>
+      ${S.feet.slice(0,30).map((e,i)=>`<div class="trow"><span><b>${fmtD(parseD(e.date))}</b>${+e.mi?` · ${esc(e.mi)} mi`:""}${+e.kg?` · ${esc(e.kg)} kg`:""} · ${esc((FISS.find(f=>f[0]===e.iss)||["",""])[1])}${e.spots&&e.spots.length?`: ${esc(e.spots.join(", "))}${e.side?` (${{L:"left",R:"right",B:"both"}[e.side]})`:""}`:""}<br><small class="muted">${esc(comboKey(e))}${e.prep?` · ${esc(e.prep)}`:""}${e.notes?` · ${esc(e.notes)}`:""}</small></span><button class="btn" data-ftdel="${i}" aria-label="Delete entry">Delete</button></div>`).join("")}
+      <p class="muted" id="ftMsg" role="status" style="font-size:.85rem"></p></div>`:""}`;
+}
+function ftSave(){const d=ftDraft;if(!d.date)return;if(d.iss==="none"){d.spots=[];d.side=""}S.feet.unshift({...d,spots:[...d.spots]});S.feet.sort((a,b)=>a.date<b.date?1:-1);S.feet=S.feet.slice(0,200);save();ftDraft=null;renderFeet()}
+
+/* ---------- water and food from a route, the forecast and refill points ---------- */
+function legTimes(r,pace){
+  const H=Object.fromEntries(r.cps.map(c=>[c.name,c.h])),straight=r.legs.reduce((a,l)=>a+l.km,0)||1,f=r.path_km/straight;
+  return r.legs.map(l=>{const km=l.km*f,climb=H[l.from]!=null&&H[l.to]!=null?Math.max(0,H[l.to]-H[l.from]):0;return {from:l.from,to:l.to,km,min:km/1.609*pace+climb/100*10}});
+}
+async function fetchWxRec(r){
+  const top=r.cps.reduce((a,c)=>(c.h||0)>(a.h||0)?c:a,r.cps[0]);
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${top.lat}&longitude=${top.lon}${top.h?`&elevation=${top.h}`:""}&daily=${WXV}&wind_speed_unit=mph&timezone=Europe%2FLondon&forecast_days=3`;
+  const d=await (await fetch(u)).json();if(!d.daily)throw 0;const rec={t:Date.now(),d:d.daily};store.set("wx:"+r.id,rec);return rec;
+}
+function wxHeat(r){const rec=store.get("wx:"+r.id,null);if(!rec||Date.now()-rec.t>3*864e5)return null;const td=isoLocal(today()),i=rec.d.time.findIndex(x=>x>=td);if(i<0)return null;
+  const tmax=rec.d.temperature_2m_max[i];return {day:rec.d.time[i],tmax,heat:tmax>=20?"hot":tmax>=14?"warm":"cool"}}
+const RATE={cool:[0.5,0.75],warm:[0.6,0.8],hot:[0.75,1]};
+function routeFuel(r){
+  const pace=+S.pace||15,legs=legTimes(r,pace),wx=wxHeat(r),heat=store.get("fuelHeatR","auto"),hz=heat==="auto"?(wx?wx.heat:"cool"):heat;
+  const ref=new Set(store.get("refill:"+r.id,[])),tot=legs.reduce((a,l)=>a+l.min,0)/60,rt=RATE[hz];
+  const st=[];let cur={from:legs[0].from,min:0,km:0};legs.forEach((l,i)=>{cur.min+=l.min;cur.km+=l.km;cur.to=l.to;if(ref.has(i)&&i<legs.length-1){st.push(cur);cur={from:l.to,min:0,km:0}}});st.push(cur);
+  const carry=st.map(s=>r05(rt[1]*s.min/60+0.25)),mx=Math.max(...carry),carb=tot<1?0:tot<=2.5?[30,60]:[60,90];
+  return `<p class="muted" style="font-size:.88rem">${r.path_km} km at ${pace} min/mile plus climb: about <b>${hm(tot*60)}</b> on your feet. Change your pace on the Routes screen.</p>
+    <div class="calrow"><div class="field" style="flex:1 1 200px"><label for="fuelHeatR">Conditions</label><select id="fuelHeatR"><option value="auto"${heat==="auto"?" selected":""}>From the forecast${wx?`: ${Math.round(wx.tmax)}° high, ${parseD(wx.day).toLocaleDateString("en-GB",{weekday:"short"})}`:" (not loaded)"}</option><option value="cool"${heat==="cool"?" selected":""}>Cool</option><option value="warm"${heat==="warm"?" selected":""}>Warm</option><option value="hot"${heat==="hot"?" selected":""}>Hot (20 °C+)</option></select></div>
+      <button class="btn" data-fuelwx="${r.id}">${wx?"Update forecast":"Get forecast"}</button></div><p class="muted" id="fuelWxMsg" role="status" style="font-size:.85rem"></p>
+    <div class="stat"><div><b>${r05(rt[0]*tot)}–${r05(rt[1]*tot)} L</b><span>Water over the day</span></div><div><b>${mx} L</b><span>Most to carry at once</span></div><div><b>${carb?Math.round(carb[0]*tot)+"–"+Math.round(carb[1]*tot)+" g":"None"}</b><span>Carbs on the move</span></div></div>
+    <h4 style="margin-top:10px">Where can you refill?</h4>
+    <p class="muted" style="font-size:.85rem">These routes have no marked water points. Tick only places you know have water: a support vehicle at a car park, or a stream you've checked on the map and seen running. Filter or treat stream water. High streams can dry up in summer.</p>
+    <div class="refills">${legs.slice(0,-1).map((l,i)=>`<label><input type="checkbox" data-refill="${r.id}:${i}" ${ref.has(i)?"checked":""}><span>${esc(l.to)} <small class="muted">after ${hm(legs.slice(0,i+1).reduce((a,x)=>a+x.min,0))}</small></span></label>`).join("")}</div>
+    <div class="tbl"><table><thead><tr><th>Stretch</th><th>Time</th><th>Carry</th></tr></thead><tbody>${st.map((s,i)=>`<tr><td>${esc(s.from)} → ${esc(s.to)}</td><td class="num">${hm(s.min)}</td><td class="num"><b>${carry[i]} L</b></td></tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:.82rem">Carry is the high end of the drinking range for that stretch plus a 250 ml reserve. ${hz==="hot"?"In heat, put electrolytes in at least half of it.":""}</p>
+    <details><summary class="sum">Food and drink advice for this day</summary>${fuelHTML(tot,hz)}</details>`;
+}
+function fuelPlannerR(){
+  const rid=store.get("fuelRoute",""),r=ROUTES.find(x=>x.id===rid);
+  return `<div class="card"><div class="ch"><h3>Food &amp; water planner</h3></div>
+    <div class="field"><label for="fuelRoute">Plan for</label><select id="fuelRoute"><option value="">Hours I set myself</option>${ROUTES.map(x=>`<option value="${x.id}"${x.id===rid?" selected":""}>${esc(x.name)} (${esc(x.area)})</option>`).join("")}</select></div>
+    <div id="fuelR">${r?routeFuel(r):fuelPlanner()}</div></div>`;
+}
+async function fuelWx(id){const r=ROUTES.find(x=>x.id===id),m=$("#fuelWxMsg");if(!r)return;if(!navigator.onLine){m.textContent="No signal. Try again when you're back online.";return}
+  m.textContent="Loading the forecast…";try{await fetchWxRec(r);store.set("fuelHeatR","auto");renderKit()}catch(e){m.textContent="Couldn't load the forecast. Choose the conditions yourself."}}
+
+/* ---------- morning readiness ---------- */
+let rdDraft=null;
+function rdBase(){const td=isoLocal(today()),h=Object.keys(S.ready).filter(k=>k<td).sort().slice(-14).map(k=>+S.ready[k].rhr).filter(x=>x>25&&x<130);return h.length>=3?h.reduce((a,b)=>a+b,0)/h.length:null}
+function rdVerdict(r,base){
+  const red=[],amb=[],sl=+r.sleep,rhr=+r.rhr;
+  if(r.ill==="y")red.push("You feel ill. Don't train with a fever, chest symptoms or body aches.");
+  if(r.pain==="y")red.push("Pain that changes how you move: rest it and get it looked at if it's still there tomorrow.");
+  if(sl&&sl<5)red.push(`Only ${sl} hours' sleep.`);else if(sl&&sl<6.5)amb.push(`${sl} hours' sleep.`);
+  if(+r.sore>=5)red.push("Very sore.");else if(+r.sore===4)amb.push("Quite sore.");
+  if(+r.qual&&+r.qual<=2)amb.push("Poor sleep quality.");
+  if(+r.mood&&+r.mood<=2)amb.push("Low energy or mood.");
+  if(base&&rhr){const d=rhr-base;if(d>=10)red.push(`Resting heart rate ${Math.round(d)} bpm above your usual ${Math.round(base)}.`);else if(d>=5)amb.push(`Resting heart rate ${Math.round(d)} bpm above your usual ${Math.round(base)}.`)}
+  const v=red.length||amb.length>=3?"back":amb.length?"hold":"push";return {v,why:[...red,...amb]};
+}
+const RDV={push:["Push","Good to go: do today's session as planned."],hold:["Hold","Train, but hold: do the session at the planned load with nothing extra. Take tabs at the slow end of the pace and keep strength sets a rep or two short of failure."],back:["Back off","Back off today: swap it for rest, an easy 30–45 minute walk without weight, or mobility. If it was a key session, use the missed-session help on Today to move it."]};
+function todayTitles(){const t=today(),loc=blockWeekOn(t);if(!loc)return null;const ph=BYID[loc.id],di=(t.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
+  return {rest:day[0].length===1&&day[0][0]==="rest",txt:day[0].map(k=>sessInfo(k,ph,loc.week-1).title).join(day[1]==="or"?" or ":" + "),done:!!S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`]}}
+function renderReady(){
+  const box=$("#readyBox");if(!box)return;const td=isoLocal(today()),saved=S.ready[td],base=rdBase();
+  rdDraft=rdDraft&&rdDraft.date===td?rdDraft:Object.assign({date:td,sleep:"",qual:"",sore:"",mood:"",rhr:"",ill:"n",pain:"n"},saved||{});
+  const scale=(f,lo,hi)=>`<div class="scale" role="group">${[1,2,3,4,5].map(n=>`<button data-rd="${f}:${n}" aria-pressed="${+rdDraft[f]===n}">${n}</button>`).join("")}</div><span class="muted" style="font-size:.75rem;display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></span>`;
+  const yn=(f,l)=>`<div class="field"><label for="rd-${f}">${l}</label><select id="rd-${f}" data-rdf="${f}"><option value="n"${rdDraft[f]!=="y"?" selected":""}>No</option><option value="y"${rdDraft[f]==="y"?" selected":""}>Yes</option></select></div>`;
+  const tt=todayTitles(),vd=saved?rdVerdict(saved,base):null,hist=Object.keys(S.ready).sort().reverse().slice(0,14),rh=Object.keys(S.ready).sort().slice(-30).map(k=>({y:+S.ready[k].rhr,lbl:fmtD(parseD(k))})).filter(p=>p.y>25);
+  box.innerHTML=`${vd?`<div class="card verdict ${vd.v}"><div class="ch"><h3>${RDV[vd.v][0]}</h3><span class="muted mono">${fmtD(today())}</span></div><p>${RDV[vd.v][1]}</p>${tt?`<p class="muted" style="font-size:.9rem">Today: <b>${esc(tt.rest?"Rest":tt.txt)}</b></p>`:""}${vd.why.length?`<ul>${vd.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}</div>`:""}
+    <div class="card"><div class="ch"><h3>Morning check</h3><span class="muted mono">${saved?"saved":"30 seconds"}</span></div>
+    <p class="muted" style="font-size:.9rem">Do it when you wake, before coffee. Take your resting heart rate lying down: count your pulse for 30 seconds and double it, or read it off your watch. After a few days the app knows your normal.</p>
+    <div class="ci-grid"><div class="field"><label for="rdSleep">Sleep (hours)</label><input type="number" id="rdSleep" data-rdf="sleep" inputmode="decimal" step="0.5" min="0" max="14" value="${esc(rdDraft.sleep)}"></div>
+      <div class="field"><label for="rdRhr">Resting heart rate (bpm)</label><input type="number" id="rdRhr" data-rdf="rhr" inputmode="numeric" min="30" max="120" value="${esc(rdDraft.rhr)}"><small class="muted">${base?`Your usual: ${Math.round(base)}`:"Needs 3 days to set your usual"}</small></div></div>
+    <div class="ci-grid"><div class="field"><label>Sleep quality</label>${scale("qual","Awful","Great")}</div><div class="field"><label>Soreness</label>${scale("sore","None","Very sore")}</div><div class="field"><label>Energy and mood</label>${scale("mood","Flat","Great")}</div></div>
+    <div class="ci-grid">${yn("ill","Feeling ill?")}${yn("pain","Pain that changes how you move?")}</div>
+    <div class="ci-acts"><button class="btn solid" data-rdsave>${saved?"Update":"Check"}</button></div>
+    <p class="muted" style="font-size:.8rem">A guide, not medical advice. If something feels wrong, rest and speak to a doctor.</p></div>
+    ${rh.length>1?`<div class="card"><div class="ch"><h3>Resting heart rate</h3></div>${lineChart(rh.map((p,i)=>({o:i,y:p.y,lbl:p.lbl})),"bpm")}<p class="muted" style="font-size:.82rem">A rise of 5–10 bpm over your usual often means you're under-recovered, getting ill or short of sleep.</p></div>`:""}
+    ${hist.length?`<div class="card"><div class="tbl"><table class="stack"><thead><tr><th>Day</th><th>Result</th><th>Sleep</th><th>Quality</th><th>Sore</th><th>Mood</th><th>RHR</th></tr></thead><tbody>${hist.map(k=>{const c=S.ready[k],v=c.v||rdVerdict(c,null).v;return `<tr><td>${fmtD(parseD(k))}</td><td>${RDV[v][0]}</td><td class="num">${esc(c.sleep||"–")}</td><td class="num">${esc(c.qual||"–")}</td><td class="num">${esc(c.sore||"–")}</td><td class="num">${esc(c.mood||"–")}</td><td class="num">${esc(c.rhr||"–")}</td></tr>`}).join("")}</tbody></table></div></div>`:""}`;
+}
+function renderTodayReady(){
+  const box=$("#todayReady");if(!box)return;const s=S.ready[isoLocal(today())];
+  if(!s){box.innerHTML=`<a class="card readycta" href="#ready"><svg aria-hidden="true"><use href="#i-heart"/></svg><span><b>Morning check</b><small>Sleep, soreness and resting heart rate: push, hold or back off today</small></span></a>`;return}
+  const v=rdVerdict(s,rdBase());box.innerHTML=`<a class="card readycta verdict ${v.v}" href="#ready"><svg aria-hidden="true"><use href="#i-heart"/></svg><span><b>Today: ${RDV[v.v][0]}</b><small>${esc(RDV[v.v][1].split(":")[0])}</small></span></a>`;
+}
+
+/* ---------- reminders: calendar alerts, plus a notification when the app is open ---------- */
+function calCard(){
+  const np="Notification" in window?Notification.permission:"none";
+  return `<div class="card" id="calCard"><div class="ch"><h3>Session reminders</h3></div>
+    <p class="muted" style="font-size:.9rem">The dependable way on iPhone: put every session from today to Selection into your phone's calendar, each with alerts. If you change your dates or week layout, delete the old events and add them again.</p>
+    <div class="calrow"><div class="field"><label for="calTime">Morning alert</label><input type="time" id="calTime" value="${esc(S.calTime)}"></div>
+      <div class="field"><label for="calEve">Evening before (optional)</label><input type="time" id="calEve" value="${esc(S.calEve)}"></div></div>
+    <div class="calrow"><button class="btn solid" data-ics="open">Add to calendar</button>${navigator.canShare?`<button class="btn" data-ics="share">Share file</button>`:""}</div>
+    <p class="muted" id="calMsg" role="status" style="font-size:.85rem"></p>
+    ${np==="none"?"":`<label class="tog"><input type="checkbox" id="notifOn" ${S.notif&&np==="granted"?"checked":""}><span>Also show a notification with today's session when I open Bergen after the morning alert time${np==="denied"?" (notifications are blocked for Bergen in Settings)":""}</span></label>
+    <p class="muted" style="font-size:.8rem">Web apps on iPhone can't wake themselves at a set time without a push server, so this one only fires while Bergen is open. Calendar alerts always work.</p>`}</div>`;
+}
+async function notifToggle(on){
+  if(!on){S.notif=false;save();return}
+  try{const p=await Notification.requestPermission();S.notif=p==="granted";save();if(!S.notif)$("#calMsg").textContent="Notifications weren't allowed. You can turn them on in Settings → Notifications → Bergen.";else{store.set("notified","");checkNotify()}}catch(e){S.notif=false;save()}
+  const c=$("#notifOn");if(c)c.checked=S.notif;
+}
+function checkNotify(){
+  try{if(!S.notif||!("Notification" in window)||Notification.permission!=="granted")return;const td=isoLocal(today());if(store.get("notified","")===td)return;
+    const [hh,mm]=(S.calTime||"06:30").split(":").map(Number),now=new Date();if(now.getHours()*60+now.getMinutes()<hh*60+mm)return;
+    const tt=todayTitles();if(!tt||tt.rest||tt.done)return;store.set("notified",td);
+    const body=S.ready[td]?"Details in Bergen.":"Do your morning check first, then get it done.";
+    navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification(`Today: ${tt.txt}`,{body,tag:"bergen-today",icon:"icons/icon-192.png"})).catch(()=>{})}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkNotify()});setInterval(checkNotify,5*60000);setTimeout(checkNotify,3000);
+
+/* ---------- backup to a file ---------- */
+function backupData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("bhp:"))continue;const n=k.slice(4);if(n.startsWith("wx:")||n==="trk"||n==="restEnd"||n==="notified")continue;try{data[n]=JSON.parse(localStorage.getItem(k))}catch(e){}}
+  return {app:"bergen",v:1,saved:new Date().toISOString(),data}}
+function bkSummary(d){const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [[n(d.tablog)+n(d.freetabs),"tabs"],[n(d.log),"lifts"],[n(d.checkin),"check-ins"],[n(d.feet),"foot entries"],[n(d.ready),"morning checks"],[n(d.done),"sessions ticked"]].filter(x=>x[0]).map(x=>x.join(" ")).join(", ")||"no logged training"}
+function bkWhen(){const t=store.get("lastBackup",0);if(!t)return "Never backed up";const d=Math.floor((Date.now()-t)/864e5);return `Last backup ${d<1?"today":d===1?"yesterday":d+" days ago"}`}
+function renderBackup(){const w=$("#bkWhen");if(w)w.textContent=bkWhen()}
+async function saveBackup(){
+  const b=backupData(),name=`bergen-backup-${isoLocal(today())}.json`,file=new File([JSON.stringify(b)],name,{type:"application/json"}),m=$("#dataMsg");
+  const done=()=>{store.set("lastBackup",Date.now());renderBackup()};
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});done();m.textContent="Backup shared. Save it to Files or iCloud Drive.";return}catch(e){if(e&&e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();done();m.textContent=`Saved ${name} (${bkSummary(b.data)}).`;
+}
+let bkPending=null;
+function parseBackup(txt){const o=JSON.parse(txt);if(!o||typeof o!=="object")throw 0;
+  if(o.app==="bergen"&&o.data&&typeof o.data==="object")return {data:o.data,saved:o.saved};
+  if(KEYS.some(k=>k in o))return {data:o,saved:null};throw 0}
+function previewBackup(txt){const m=$("#dataMsg"),p=$("#bkPreview");
+  try{bkPending=parseBackup(txt)}catch(e){bkPending=null;p.innerHTML="";m.textContent="That doesn't look like a Bergen backup.";return}
+  m.textContent="";p.innerHTML=`<div class="warn">Backup${bkPending.saved?` from ${new Date(bkPending.saved).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}`:""}: ${esc(bkSummary(bkPending.data))}. Restoring replaces everything logged on this phone.</div>
+    <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-bk="apply">Replace my data with this backup</button><button class="btn" data-bk="cancel">Cancel</button></div>`;
+}
+function applyBackup(){
+  if(!bkPending)return;if(trk){$("#dataMsg").textContent="Finish or discard the tab you're tracking first.";return}
+  const keep=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("bhp:")&&!k.startsWith("bhp:wx:"))keep.push(k)}keep.forEach(k=>localStorage.removeItem(k));
+  Object.entries(bkPending.data).forEach(([k,v])=>store.set(k,v));store.set("lastBackup",Date.now());location.hash="#progress";location.reload();
+}
+
+/* ---------- events (round 3) ---------- */
+document.addEventListener("click",ev=>{
+  const t=ev.target;
+  if(t.closest("[data-ldadd]")){addCarry();return}
+  const sp=t.closest("[data-ftspot]");if(sp){const s=sp.dataset.ftspot,a=ftDraft.spots;if(a.includes(s))a.splice(a.indexOf(s),1);else a.push(s);sp.setAttribute("aria-pressed",a.includes(s));return}
+  if(t.closest("[data-ftsave]")){ftSave();return}
+  const fd=t.closest("[data-ftdel]");if(fd){const i=+fd.dataset.ftdel;if(!armed("ft"+i)){fd.textContent="Tap again";setTimeout(()=>{if(fd.isConnected)fd.textContent="Delete"},4000);return}S.feet.splice(i,1);save();renderFeet();return}
+  const rd=t.closest("[data-rd]");if(rd){const [f,n]=rd.dataset.rd.split(":");rdDraft[f]=rdDraft[f]===n?"":n;rd.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rd===`${f}:${rdDraft[f]}`));return}
+  if(t.closest("[data-rdsave]")){S.ready[rdDraft.date]={...rdDraft,v:rdVerdict(rdDraft,rdBase()).v};save();renderReady();renderTodayReady();$("#readyBox").scrollIntoView({block:"start"});return}
+  const fw=t.closest("[data-fuelwx]");if(fw){fuelWx(fw.dataset.fuelwx);return}
+  const bk=t.closest("[data-bk]");if(bk){const a=bk.dataset.bk;if(a==="save")saveBackup();if(a==="apply")applyBackup();if(a==="cancel"){bkPending=null;$("#bkPreview").innerHTML=""}return}
+});
+document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.dataset.ldd&&ldDraft){ldDraft[t.dataset.ldd]=t.value;return}
+  if(t.dataset.ftd&&ftDraft){ftDraft[t.dataset.ftd]=t.value;if(t.dataset.ftd==="iss")renderFeet();return}
+  if(t.dataset.rdf&&rdDraft){rdDraft[t.dataset.rdf]=t.value;return}
+  if(t.id==="fuelRoute"){store.set("fuelRoute",t.value);renderKit();return}
+  if(t.id==="fuelHeatR"){store.set("fuelHeatR",t.value);renderKit();return}
+  if(t.dataset.refill){const [id,i]=t.dataset.refill.split(":"),s=new Set(store.get("refill:"+id,[]));if(t.checked)s.add(+i);else s.delete(+i);store.set("refill:"+id,[...s]);renderKit();return}
+  if(t.id==="calEve"){S.calEve=t.value;save();return}
+  if(t.id==="notifOn"){notifToggle(t.checked);return}
+  if(t.id==="bkFile"&&t.files&&t.files[0]){t.files[0].text().then(previewBackup);t.value="";return}
+});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.ldd&&ldDraft)ldDraft[t.dataset.ldd]=t.value;if(t.dataset.ftd&&ftDraft&&t.dataset.ftd!=="iss")ftDraft[t.dataset.ftd]=t.value;if(t.dataset.rdf&&rdDraft)rdDraft[t.dataset.rdf]=t.value});
