@@ -1,11 +1,11 @@
 {
- "name": "BACs & Hills Training Plan",
- "short_name": "BACs & Hills",
+ "name": "Bergen: Hills & BACs prep",
+ "short_name": "Bergen",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
  "background_color": "#f2f5f1",
- "theme_color": "#1e4d5c",
+ "theme_color": "#14201a",
  "icons": [
   {
    "src": "icon-192.png",
