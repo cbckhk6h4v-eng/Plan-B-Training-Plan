@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BACs &amp; Hills Training Plan</title>
-<meta name="claude:search" content="An offline-ready training planner for the BACs and Hills phase of selection: six 8-week phases with day-by-day sessions, working weights from your 5-rep maxes, and a log of lifts and loaded tabs. It includes photo demos of every exercise and checkpoint routes with grid references and GPX files for the Brecon Beacons, Dartmoor and the Lake District. Styled like a map sheet, with orange key sessions and green supporting sessions.">
+<meta name="claude:search" content="An offline-ready training planner for the BACs and Hills phase of selection: six 8-week phases with day-by-day sessions, working weights from your 5-rep maxes, and a log of lifts and loaded tabs. It includes photo demos of every exercise and checkpoint routes with grid references and GPX files for the Brecon Beacons, Dartmoor and the Lake District. Opens on a Today screen with the day's sessions and countdowns, with a bottom tab bar on phones. Styled like a map sheet, with orange key sessions and green supporting sessions.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#1e4d5c">
+<meta name="theme-color" content="#14201a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -25,6 +25,7 @@
   --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(24,36,30,.05),0 4px 14px rgba(24,36,30,.05);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#111714; --surface:#19211d; --ink:#e4ebe5; --muted:#9aa89f; --line:#2c3832; --grid:#1f3038;
@@ -38,29 +39,29 @@
 *{box-sizing:border-box}
 html{scroll-padding-top:72px}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:#14201a}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
-h2{font-size:1.9rem} h3{font-size:1.35rem}
+h2{font-size:clamp(1.7rem,5.5vw,2.1rem)} h3{font-size:1.35rem}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
-input[type=date],input[type=number],input[type=text],select,textarea{font-family:var(--f-mono);font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);width:100%;min-width:0}
-.btn{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:600;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+input[type=date],input[type=number],input[type=text],select,textarea{font-family:var(--f-mono);font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;min-width:0;min-height:44px}
+.btn{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:600;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
 .btn:hover{background:var(--accent-soft)}
 .btn.solid{background:var(--accent);color:var(--paper)}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .pill.now{background:var(--accent);color:var(--paper)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:10px;align-content:start;min-width:0;scroll-margin-top:80px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;display:grid;gap:10px;align-content:start;min-width:0;scroll-margin-top:80px}
 .card.wide{grid-column:1/-1}
 .card .ch{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
 .card p,.card li{font-size:.95rem}
 .card ul,.card ol{margin:0;padding-left:20px;display:grid;gap:3px}
-.tag{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.tag{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .tag.key{background:var(--key-soft);color:var(--key-ink)} .tag.sup{background:var(--sup-soft);color:var(--sup-ink)}
 .tbl{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.92rem}
@@ -78,85 +79,178 @@ td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:n
 <body>
 
 <style>
-header.top{border-bottom:1px solid var(--line);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:56px 56px;background-position:-1px -1px}
-header.top .wrap{padding-block:32px 24px;display:grid;gap:16px}
-header h1{font-size:clamp(2.3rem,6vw,3.6rem);text-transform:uppercase;letter-spacing:.02em}
-header .lede{max-width:66ch;color:var(--muted);font-size:1.05rem}
-.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px}
+/* App bar: slim, dark, with a faint grid like the margin of a map sheet. */
+header.top{background:#14201a;color:#eef2ee;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:28px 28px;background-position:-1px -1px}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0}
+.brand img{width:34px;height:34px;border-radius:8px;flex:none}
+.brand b{font-family:var(--f-display);font-size:1.35rem;text-transform:uppercase;letter-spacing:.04em;line-height:1;white-space:nowrap}
+.brand small{display:block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{display:inline-grid;place-items:center;min-width:44px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;cursor:pointer}
+.iconbtn:hover{background:rgba(255,255,255,.08)}
+.iconbtn svg,.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .field{display:grid;gap:4px;min-width:0}
-.field label{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.status{font-size:.95rem;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--ink);color:var(--paper)}
-nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-nav.tabs a{color:inherit;text-decoration:none;font-family:var(--f-display);font-weight:600;font-size:1.1rem;letter-spacing:.04em;text-transform:uppercase;padding:12px 14px;white-space:nowrap;opacity:.72;border-bottom:3px solid transparent;min-height:44px}
-nav.tabs a[aria-current=page]{opacity:1;border-bottom-color:var(--key)}
-nav.tabs a:hover{opacity:1}
-.view{padding-block:24px 40px}
+.field label{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.status{font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.status:empty{display:none}
+/* Navigation: a top bar on wide screens, a thumb-reach bar at the bottom on phones. */
+nav.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.nav a{color:var(--muted);text-decoration:none;font-family:var(--f-display);font-weight:600;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;padding:12px 12px 9px;white-space:nowrap;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center;gap:7px}
+nav.nav a svg{width:18px;height:18px}
+nav.nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--key)}
+nav.nav a:hover{color:var(--ink)}
+nav.nav a.more{display:none}
+@media (max-width:900px){
+  nav.nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+  nav.nav .wrap{padding:0;display:grid;grid-template-columns:repeat(5,1fr);overflow:visible}
+  nav.nav a{flex-direction:column;justify-content:center;gap:3px;padding:8px 2px 7px;font-family:var(--f-body);font-size:.7rem;font-weight:600;letter-spacing:.02em;text-transform:none;border:0;min-height:58px;position:relative}
+  nav.nav a svg{width:23px;height:23px}
+  nav.nav a[aria-current=page]{color:var(--accent)}
+  nav.nav a[aria-current=page]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--key)}
+  nav.nav a.x{display:none}
+  nav.nav a.more{display:flex}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  html{scroll-padding-top:16px}
+}
+.moremenu{position:fixed;z-index:40;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100vw - 20px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.22);padding:6px;display:grid}
+.moremenu[hidden]{display:none}
+.moremenu a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;min-height:48px}
+.moremenu a:hover,.moremenu a[aria-current=page]{background:var(--accent-soft)}
+.moremenu a small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.moremenu svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.subnav{display:none;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.subnav a{flex:1;text-align:center;padding:9px;border-radius:9px;text-decoration:none;color:var(--muted);font-weight:600;min-height:40px}
+.subnav a[aria-current=page]{background:var(--ink);color:var(--paper)}
+@media (max-width:900px){.subnav{display:flex}}
+.view{padding-block:22px 40px}
 .view[hidden]{display:none}
+.vhead{display:grid;gap:6px;margin-bottom:6px}
+.vhead p{max-width:70ch;color:var(--muted)}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-today" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.8"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-demos" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/></symbol>
+  <symbol id="i-routes" viewBox="0 0 24 24"><path d="M3 20l5.5-11 4 6 3-4.5L21 20z"/><path d="M8.5 9L10 6"/></symbol>
+  <symbol id="i-maps" viewBox="0 0 24 24"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-podcasts" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></symbol>
+  <symbol id="i-progress" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 013 3V20H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+</svg>
 <header class="top">
   <div class="wrap">
-    <div class="eyebrow">Pre-BACs &amp; pre-Hills physical preparation</div>
-    <h1>BACs &amp; Hills Training Plan</h1>
-    <p class="lede">Six 8-week blocks taken from your spreadsheet. Enter your dates and the plan works back from them: 16 weeks before BACs, 24 weeks before the Hills phase of Selection. Add your 5-rep maxes and every lift shows a working weight. Log your sessions as you go, watch each exercise, and practise on real hill routes.</p>
-    <div class="setup">
-      <div class="field"><label for="bacDate">BACs start date</label><input type="date" id="bacDate"></div>
-      <div class="field"><label for="selDate">Selection (Hills) start date</label><input type="date" id="selDate"></div>
-      <div class="field"><label for="bw">Bodyweight (kg)</label><input type="number" id="bw" min="40" max="160" step="0.5" placeholder="e.g. 80"></div>
-    </div>
-    <div class="status" id="status"></div>
+    <a class="brand" href="#today"><img src="icon-192.png" alt=""><span><b>BACs &amp; Hills</b><small>Training plan</small></span></a>
+    <button class="iconbtn" id="setupBtn" aria-label="Your dates and bodyweight" title="Your dates and bodyweight"><svg><use href="#i-cog"/></svg></button>
   </div>
 </header>
 
-<nav class="tabs" aria-label="Sections"><div class="wrap">
-  <a href="#plan" data-view="plan">Plan</a>
-  <a href="#demos" data-view="demos">Exercise demos</a>
-  <a href="#routes" data-view="routes">Hill routes</a>
-  <a href="#maps" data-view="maps">Maps</a>
-  <a href="#podcasts" data-view="podcasts">Podcasts</a>
-  <a href="#progress" data-view="progress">Progress</a>
-  <a href="#guide" data-view="guide">Guide</a>
+<nav class="nav" aria-label="Sections"><div class="wrap">
+  <a href="#today" data-view="today"><svg aria-hidden="true"><use href="#i-today"/></svg>Today</a>
+  <a href="#plan" data-view="plan"><svg aria-hidden="true"><use href="#i-plan"/></svg>Plan</a>
+  <a href="#demos" data-view="demos"><svg aria-hidden="true"><use href="#i-demos"/></svg>Demos</a>
+  <a href="#routes" data-view="routes"><svg aria-hidden="true"><use href="#i-routes"/></svg>Routes</a>
+  <a href="#maps" data-view="maps" class="x"><svg aria-hidden="true"><use href="#i-maps"/></svg>Maps</a>
+  <a href="#podcasts" data-view="podcasts" class="x"><svg aria-hidden="true"><use href="#i-podcasts"/></svg>Podcasts</a>
+  <a href="#progress" data-view="progress" class="x"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress</a>
+  <a href="#guide" data-view="guide" class="x"><svg aria-hidden="true"><use href="#i-guide"/></svg>Guide</a>
+  <a href="#more" class="more" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true"><use href="#i-more"/></svg>More</a>
 </div></nav>
+<div class="moremenu" id="moreMenu" hidden>
+  <a href="#maps" data-more="maps"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
+  <a href="#podcasts" data-more="podcasts"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
+  <a href="#progress" data-more="progress"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Lifts, tabs and backup</small></span></a>
+  <a href="#guide" data-more="guide"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
+</div>
+
+<style>
+/* Today: the screen you open before a session. */
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.hero .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hero h2{font-size:clamp(1.8rem,6vw,2.4rem)}
+.bar{height:8px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.count{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.count div{border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:0}
+.count b{font-family:var(--f-display);font-size:2rem;line-height:1}
+.count span{font-size:.8rem;color:var(--muted)}
+.today-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin-top:16px;align-items:start}
+@media (max-width:900px){.today-grid{grid-template-columns:1fr}}
+.sess{display:grid;gap:10px}
+.sbig{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);cursor:pointer;color:var(--ink)}
+.sbig:hover{border-color:var(--accent)}
+.sbig .dot{width:12px;height:44px;border-radius:6px;background:var(--sup)}
+.sbig.key .dot{background:var(--key)}
+.sbig b{font-family:var(--f-display);font-size:1.4rem;display:block;line-height:1.1}
+.sbig small{color:var(--muted);font-size:.88rem}
+.sbig .go{color:var(--muted);font-size:1.3rem}
+.orjoin{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+.donebtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:14px;border:2px solid var(--accent);color:var(--accent);font-weight:700;cursor:pointer;background:transparent}
+.donebtn input{width:22px;height:22px;accent-color:var(--accent)}
+.donebtn:has(input:checked){background:var(--accent);color:var(--paper)}
+.week7{display:grid;gap:6px}
+.wd{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;font-size:.92rem}
+.wd.now{background:var(--accent-soft)}
+.wd .n{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:1rem}
+.wd .n small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.66rem;color:var(--muted);text-transform:none}
+.wd .ok{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.7rem;color:var(--paper)}
+.wd .ok.y{background:var(--sup);border-color:var(--sup)}
+.wd i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--sup)}
+.wd i.k{background:var(--key)}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick a{display:grid;gap:4px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600}
+.quick a svg{width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quick a small{font-weight:400;color:var(--muted);font-size:.8rem}
+details.setupcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+details.setupcard>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;min-height:52px}
+details.setupcard>summary::-webkit-details-marker{display:none}
+details.setupcard>summary::after{content:"Edit";font-weight:600;font-size:.85rem;color:var(--accent)}
+details.setupcard[open]>summary::after{content:"Close"}
+details.setupcard>div{padding:0 18px 18px;display:grid;gap:12px}
+</style>
 
 <style>
 .tl-rows{display:grid;gap:14px;margin-top:14px}
 .tl-row{display:grid;gap:6px}
 .tl-label{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .tl-track{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch}
-.tl-seg{flex:1 1 140px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:10px 12px;cursor:pointer;display:grid;gap:2px}
+.tl-seg{flex:1 1 140px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:2px}
 .tl-seg:hover{border-color:var(--accent)}
 .tl-seg[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 .tl-seg .n{font-family:var(--f-display);font-weight:700;font-size:1.15rem}
 .tl-seg .d{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
 .tl-seg .pill{justify-self:start;font-size:.66rem;padding:1px 7px}
-.tl-flag{flex:0 1 auto;display:grid;place-items:center;padding:10px 12px;font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:1rem;color:var(--paper);background:var(--ink);border-radius:4px;min-width:96px;text-align:center;line-height:1.1}
+.tl-flag{flex:0 1 auto;display:grid;place-items:center;padding:10px 12px;font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:1rem;color:var(--paper);background:var(--ink);border-radius:12px;min-width:96px;text-align:center;line-height:1.1}
 .tl-flag small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.68rem;text-transform:none;opacity:.8}
 section.phase{padding-top:28px}
 .phase-head{display:grid;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .phase-head p{max-width:72ch;color:var(--muted)}
 .facts{display:flex;flex-wrap:wrap;gap:8px}
-.fact{font-size:.85rem;padding:4px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+.fact{font-size:.85rem;padding:4px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
 .controls{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;padding-block:16px}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:6px 10px;cursor:pointer;min-width:44px;min-height:44px;display:grid;gap:0;text-align:center;line-height:1.15}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 10px;cursor:pointer;min-width:44px;min-height:44px;display:grid;gap:0;text-align:center;line-height:1.15}
 .seg button .s{font-size:.62rem;font-family:var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .seg button[aria-pressed=true] .s{color:var(--paper);opacity:.8}
 .ctl{display:grid;gap:6px}
 .ctl > span{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.weeknote{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 4px 4px 0;font-size:.95rem;max-width:90ch}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.weeknote{background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 16px;border-radius:0 12px 12px 0;font-size:.95rem;max-width:90ch}
+.klegend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.klegend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
-.day{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:10px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0}
 .day.done{opacity:.6}
 .day .dh{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .day .dn{font-family:var(--f-display);font-weight:700;font-size:1.05rem;text-transform:uppercase}
 .day .dd{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
 .slots{display:grid;gap:4px;align-content:start}
-.chip{display:block;width:100%;text-align:left;border:0;border-radius:3px;padding:6px 8px;font-size:.88rem;font-weight:600;cursor:pointer;line-height:1.25}
+.chip{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:7px 9px;font-size:.88rem;font-weight:600;cursor:pointer;line-height:1.25}
 .chip.key{background:var(--key-soft);color:var(--key-ink);box-shadow:inset 3px 0 0 var(--key)}
 .chip.sup{background:var(--sup-soft);color:var(--sup-ink);box-shadow:inset 3px 0 0 var(--sup)}
 .chip .sub{display:block;font-weight:400;font-family:var(--f-mono);font-size:.72rem;opacity:.9;margin-top:2px}
@@ -182,12 +276,26 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 .tablog input{width:92px}
 .routehint{font-size:.88rem}
 .routehint a{color:var(--accent);font-weight:600}
-.rm{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:12px}
+.rm{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;display:grid;gap:12px}
 .rm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.rm-item{display:grid;grid-template-columns:1fr 84px 70px;gap:6px;align-items:end;padding:8px;border:1px solid var(--line);border-radius:4px;min-width:0}
+.rm-item{display:grid;grid-template-columns:1fr 84px 70px;gap:6px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}
 .rm-item .nm{grid-column:1/-1;font-weight:600;font-size:.92rem}
 .rm-item label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:grid;gap:2px}
 .rm-item .out{font-family:var(--f-mono);font-size:.82rem;padding-bottom:9px;color:var(--muted)}
+@media (max-width:600px){
+  #weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%}
+  #weeks button{min-width:0;padding:6px 0}
+  .controls .ctl:first-child{width:100%}
+  .stack.extable tr{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding-block:14px}
+  .stack.extable td{padding:0;padding-inline-start:0}
+  .stack.extable td::before{display:none}
+  .stack.extable td:nth-child(1){grid-column:1/-1}
+  .stack.extable td:nth-child(2){font-size:1.05rem;font-weight:500}
+  .stack.extable td:nth-child(4){grid-column:1/-1}
+  .stack.extable td:nth-child(4):not(:empty){display:flex;align-items:center;gap:10px}
+  .stack.extable td:nth-child(4):not(:empty)::before{display:inline;content:"Top set";float:none;width:auto;margin:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .day{padding:10px 12px}
+}
 @media (max-width:900px){
   .board{grid-template-columns:1fr}
   .day{grid-template-columns:96px 1fr;grid-template-rows:auto auto;align-items:start}
@@ -197,7 +305,34 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 }
 </style>
 <main>
-<section class="view wrap" id="v-plan" aria-label="Plan">
+<section class="view wrap" id="v-today" aria-label="Today">
+  <div id="todayHero"></div>
+  <details class="setupcard" id="setup" style="margin-top:16px">
+    <summary id="setupSum">Your dates and bodyweight</summary>
+    <div>
+      <p class="muted" style="font-size:.95rem">Six 8-week blocks from your spreadsheet. Enter your dates and the plan works back from them: 16 weeks before BACs, 24 weeks before the Hills phase of Selection. Everything you enter stays on this phone.</p>
+      <div class="setup">
+        <div class="field"><label for="bacDate">BACs start date</label><input type="date" id="bacDate"></div>
+        <div class="field"><label for="selDate">Selection (Hills) start date</label><input type="date" id="selDate"></div>
+        <div class="field"><label for="bw">Bodyweight (kg)</label><input type="number" id="bw" min="40" max="160" step="0.5" placeholder="e.g. 80"></div>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+  </details>
+  <div class="today-grid">
+    <div class="sess" id="todaySess"></div>
+    <div style="display:grid;gap:16px">
+      <div class="card" id="todayWeek"></div>
+      <div class="quick">
+        <a href="#demos"><svg aria-hidden="true"><use href="#i-demos"/></svg>Exercise demos<small>Videos and photos</small></a>
+        <a href="#routes"><svg aria-hidden="true"><use href="#i-routes"/></svg>Hill routes<small>Checkpoints and GPX</small></a>
+        <a href="#maps"><svg aria-hidden="true"><use href="#i-maps"/></svg>Offline maps<small>Brecon, Dartmoor, Lakes</small></a>
+        <a href="#progress"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress<small>Your logged lifts and tabs</small></a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="view wrap" id="v-plan" aria-label="Plan" hidden>
   <h2>The road to Selection</h2>
   <div class="tl-rows" id="timeline"></div>
   <section class="phase" id="phase"></section>
@@ -205,10 +340,11 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 
 <style>
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin-block:14px}
+@media (max-width:900px){.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.filters button{flex:none}}
 .filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px;font-weight:600;font-size:.9rem}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.demo{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:grid}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;text-align:left;padding:0;display:grid}
 .demo:hover{border-color:var(--accent)}
 .demo .txt{padding:10px 12px;display:grid;gap:2px}
 .demo b{font-family:var(--f-display);font-size:1.15rem}
@@ -222,7 +358,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.frames.big{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px}.frames.big img{position:static;opacity:1!important}}
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(10,16,13,.6);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 .overlay[hidden]{display:none}
-.sheet{background:var(--surface);border-radius:8px;max-width:760px;width:100%;max-height:100%;overflow:auto;display:grid;gap:12px;padding:16px}
+.sheet{background:var(--surface);border-radius:16px;max-width:760px;width:100%;max-height:100%;overflow:auto;display:grid;gap:12px;padding:16px}
 .sheet .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
 .sheet .x{border:1px solid var(--line);background:var(--paper);border-radius:4px;min-width:44px;min-height:44px;cursor:pointer;font-size:1.2rem}
 .variants{display:flex;flex-wrap:wrap;gap:6px}
@@ -242,13 +378,16 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 </style>
 <section class="view wrap" id="v-demos" aria-label="Exercise demos" hidden>
   <h2>Exercise demos</h2>
-  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan, with step-by-step coaching. Exercises marked <span class="vbadge">▶ Video</span> have a real demonstration video saved in the app, so they play with no signal. The rest show start and finish photos that loop like a short clip. Tap any exercise name in the Plan tab to open its demo there too.</p>
+  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan with step-by-step coaching. <span class="vbadge">▶ Video</span> demos are saved in the app and play with no signal. The rest loop start and finish photos.</p>
   <div class="filters" id="demoFilters"></div>
   <div class="demo-grid" id="demoGrid"></div>
   <p class="credit" style="margin-top:16px">Videos come from <a href="https://commons.wikimedia.org">Wikimedia Commons</a> under the licence named on each one (public domain or Creative Commons), trimmed and re-encoded to play offline. Photos and step text come from the open-source <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a>, which is released into the public domain (Unlicense). The "In this plan" notes are specific to your program.</p>
 </section>
 
 <style>
+details.safe{margin-block:14px;background:var(--warn-soft);border-radius:14px;border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
+details.safe>summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--warn);min-height:48px;display:flex;align-items:center}
+details.safe .safety{margin:0;padding:0 12px 12px}
 .safety{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-block:14px}
 .safety .card{border-left:4px solid var(--warn)}
 .safety a{color:var(--accent);font-weight:600}
@@ -264,13 +403,14 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 @media (max-width:900px){.route{grid-template-columns:1fr}}
 </style>
 <section class="view wrap" id="v-routes" aria-label="Hill routes" hidden>
+  <div class="subnav" role="navigation" aria-label="Routes and maps"><a href="#routes" aria-current="page">Routes</a><a href="#maps">Maps</a></div>
   <h2>Hill routes to practise on</h2>
-  <p class="muted" style="max-width:72ch;margin-top:6px">Seven checkpoint routes on the ground that matters: the Brecon Beacons, Dartmoor and the Lake District. Each one gives you checkpoints with OS grid references, the grid bearing and straight-line distance of every leg, a track on the offline map, and a GPX file for your watch or phone. Navigate between the checkpoints on the ground with map and compass, the way Hills tests it.</p>
-  <div class="safety">
+  <p class="muted" style="max-width:72ch;margin-top:6px">Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lake District, with grid references, leg bearings and a GPX file for your watch. Navigate them with map and compass, the way Hills tests it.</p>
+  <details class="safe"><summary><span>⚠ Before you go: kit, firing ranges, weather</span></summary><div class="safety">
     <div class="card"><h4>Before every route</h4><p>Carry the OS Explorer map named on the route and a compass, and leave your route and expected return time with someone. Each GPX now has a track that follows mapped paths where they exist, and runs straight across pathless ground (much of the north moor on Dartmoor). Don't follow a straight section blindly over crags or bog.</p></div>
     <div class="card"><h4>Dartmoor firing ranges</h4><p>Both Dartmoor routes enter or border live firing ranges. Check the <a href="https://www.gov.uk/government/publications/dartmoor-firing-programme">Dartmoor firing programme</a> before you go, and never cross when red flags are flying.</p></div>
     <div class="card"><h4>Weather and emergencies</h4><p>Check the <a href="https://www.mwis.org.uk">Mountain Weather Information Service</a> or the <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a>. In an emergency call <b>999</b>, ask for <b>Police</b>, then <b>Mountain Rescue</b>, and give your grid reference.</p></div>
-  </div>
+  </div></details>
   <div class="filters" id="areaFilters"></div>
   <div class="paceset"><label for="routePace" class="muted">Time estimates at</label>
     <select id="routePace"><option value="14">14 min/mile</option><option value="15" selected>15 min/mile</option><option value="16">16 min/mile</option><option value="18">18 min/mile</option><option value="20">20 min/mile</option></select>
@@ -283,7 +423,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 <style>
 .mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:10px}
 .mapbar select{width:auto;max-width:100%}
-.mapwrap{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#f6f3e8}
+.mapwrap{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f6f3e8}
 #lmap{height:min(72vh,720px);min-height:360px;width:100%;background:#f6f3e8}
 .mapwrap .leaflet-container{font-family:var(--f-body)}
 .gridref{position:absolute;left:8px;bottom:26px;z-index:500;background:rgba(24,36,30,.86);color:#fff;font-family:var(--f-mono);font-size:.82rem;padding:4px 8px;border-radius:4px;pointer-events:none;max-width:calc(100% - 16px)}
@@ -299,8 +439,9 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 .legend i{display:inline-block;width:22px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:5px}
 </style>
 <section class="view wrap" id="v-maps" aria-label="Maps" hidden>
+  <div class="subnav" role="navigation" aria-label="Routes and maps"><a href="#routes">Routes</a><a href="#maps" aria-current="page">Maps</a></div>
   <h2>Offline maps</h2>
-  <p class="muted" style="max-width:72ch;margin-top:6px">Contour maps of the three training areas on the 1 km National Grid, with paths, tracks, streams, crags and summit heights. Save an area once while you have signal and it works with no signal after that. Tap anywhere for its grid reference, or tap ◎ to see where you are.</p>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Contour maps of the three training areas on the 1 km National Grid. Save an area once with signal and it works offline. Tap the map for a grid reference, or ◎ for your position.</p>
   <div class="mapbar">
     <div class="filters" id="mapAreas" style="margin:0"></div>
     <label for="mapRoute" class="muted">Show route</label><select id="mapRoute"></select>
@@ -316,13 +457,13 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 
 <style>
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-block:14px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:2px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;display:grid;gap:2px}
 .kpi b{font-family:var(--f-mono);font-size:1.8rem;font-weight:500;line-height:1.1}
 .kpi span{font-size:.8rem;color:var(--muted)}
 .charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .chart svg{width:100%;height:150px;display:block}
 .chart svg text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
-.empty{padding:18px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);background:var(--surface)}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);background:var(--surface)}
 textarea{min-height:110px;font-size:13px}
 </style>
 <style>
@@ -705,8 +846,8 @@ function renderPhase(){
   const used=new Set();Object.values(ph.sched).forEach(s=>s.forEach(d=>d[0].forEach(k=>used.add(k))));
   const strCard=k=>{const s=ph[k];const rows=s.ex.map((ex,i)=>`<tr><td><span class="ser">${ex.ser}</span>${exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}</td></tr>`).join("");
     return `<div class="card wide" id="c-${k}"><div class="ch"><h3>${s.title}</h3><span class="tag key">Key session</span></div>
-      <p class="muted">Start with the core circuit. ${ph.id==="spp1"||ph.id==="spp2"?"Do 2a and 2b as a superset.":"Do 1a between your build-up sets for 1b."} Rest ${ph.rest} between sets. Weights are rounded to the nearest 2.5 kg. Tap an exercise to see the demo, and log your heaviest full set on the right.</p>
-      <div class="tbl"><table class="stack"><thead><tr><th>Exercise</th><th>Sets × reps</th><th>Load</th><th>Your top set</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
+      <p class="muted">Start with the core circuit. ${ph.id==="spp1"||ph.id==="spp2"?"Do 2a and 2b as a superset.":"Do 1a between your build-up sets for 1b."} Rest ${ph.rest} between sets. Weights are rounded to the nearest 2.5 kg. Tap an exercise to see the demo, and log your heaviest full set.</p>
+      <div class="tbl"><table class="stack extable"><thead><tr><th>Exercise</th><th>Sets × reps</th><th>Load</th><th>Your top set</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
   let cards="";["strA","strB","str"].forEach(k=>{if(ph[k])cards+=strCard(k)});
   const tabKeys=Object.keys(ph.tabs);
   cards+=`<div class="card" id="c-tab1"><div class="ch"><h3>${tabKeys.length>1?"Tabs":"Tab"}</h3><span class="tag key">Key session</span></div>
@@ -742,7 +883,7 @@ function renderPhase(){
    <div class="controls">
     <div class="ctl"><span>Week${wkStart?` · from ${fmtD(wkStart)}`:""}</span><div class="seg" id="weeks">${weekBtns}</div></div>
     <div class="ctl"><span>Week layout</span><div class="seg" id="opts"><button data-opt="A" aria-pressed="${S.opt==="A"}">Option A<span class="s">Key day Mon</span></button><button data-opt="B" aria-pressed="${S.opt==="B"}">Option B<span class="s">Key day Tue</span></button></div></div>
-    <div class="legend"><span><i style="background:var(--key)"></i>Key session: be consistent</span><span><i style="background:var(--sup)"></i>Supporting: fit in when you can</span></div>
+    <div class="klegend"><span><i style="background:var(--key)"></i>Key session: be consistent</span><span><i style="background:var(--sup)"></i>Supporting: fit in when you can</span></div>
    </div>
    ${note?`<div class="weeknote">${note}</div>`:""}
    <div class="board">${board}</div>
@@ -1026,24 +1167,76 @@ function loadPod(b){
   f.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";b.closest(".acts").before(f);b.remove();
 }
 
+/* ---------- today ---------- */
+const DAYSL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function paceText(t){if(t.pace==="hr")return "easy, heart rate under 150";if(t.pace==="zone")return "3 min on / 3 min off";if(typeof t.pace==="object")return `test: max distance in ${t.pace.test}`;return `${t.pace.replace("-","–")} min/mile`}
+function sessInfo(k,ph,w){
+  const [label,key]=SESS[k];let title=label,sub="";
+  if(k.startsWith("tab")&&ph.tabs[k]){const t=ph.tabs[k].weeks[w];title=ph.tabs[k].title;sub=t?`${t.kg} kg · ${t.mi==="max"?"max distance":t.mi+" miles"} · ${paceText(t)}`:"No tab this week (deload)"}
+  else if(ph[k]&&ph[k].ex){title=ph[k].title;sub=`${ph[k].ex.length} exercises, after the core circuit`}
+  else if(k==="intervals"){const iv=INTERVALS[w];sub=`${iv[2]} rounds: ${iv[0]} hard, ${iv[1]} steady`}
+  else sub={swim:"Pool set for this week",run:"30–45 min at 130–150 bpm",sled:"45–60 min of 20 m shuttles",easyTab:"45–60 min with 15 lb, heart rate under 150",circuit:"30–45 min, one move from each group",rest:"Mobility and foam rolling"}[k]||"";
+  return {title,sub,key};
+}
+function renderToday(){
+  const loc=locateToday(),p=plan(),t=today(),di=(t.getDay()+6)%7;
+  const left=d=>d?Math.ceil((d-t)/864e5):null;
+  const cd=[["BACs",p.bacWeek],["Hills",p.selWeek]].map(([n,d])=>{const x=left(d);
+    return `<div><b>${x==null?"–":x<=0?"✓":x}</b><span>${x==null?`Add your ${n} date`:x<=0?`${n} has started`:`day${x===1?"":"s"} to ${n}`}</span></div>`}).join("");
+  let head,ph=null,wk=1,live=false;
+  if(loc&&loc.id){ph=BYID[loc.id];wk=loc.week;live=true;const tg=weekTag(ph,wk);
+    head=`<div class="ph"><div><div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(ph.name)} · week ${wk}</h2></div>${tg?`<span class="pill warn">${tg} week</span>`:""}</div>
+      <div class="bar" role="img" aria-label="Week ${wk} of 8"><i style="width:${wk/8*100}%"></i></div>`}
+  else if(loc&&loc.event)head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${loc.event} week</h2><p>This is what the training was for. Rest well, eat well, and good luck.</p>`;
+  else if(!S.bac&&!S.sel){ph=BYID.bgpp;head=`<div class="eyebrow">Welcome</div><h2>Add your dates to start</h2><p class="muted">Open <b>Your dates and bodyweight</b> below and enter your BACs and Selection dates. The plan counts back from them, and this screen then shows each day's sessions. Below is week 1 of BACs GPP as a preview.</p>`}
+  else{const first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
+    ph=first?BYID[first[0]]:BYID.bgpp;head=`<div class="eyebrow">Not started yet</div><h2>${first&&t<first[1]?`${esc(ph.name)} starts ${fmtD(first[1])}`:"Between blocks"}</h2><p class="muted">Here's what week 1 looks like.</p>`}
+  $("#todayHero").innerHTML=`<div class="hero">${head}<div class="count">${cd}</div></div>`;
+  if(!ph){$("#todaySess").innerHTML="";$("#todayWeek").innerHTML="";return}
+  const w=wk-1,sched=ph.sched[S.opt],note=weekNote(ph,wk);
+  const line=(k)=>{const s=sessInfo(k,ph,w);return `<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${ph.id}" data-wk="${wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="go" aria-hidden="true">›</span></button>`};
+  const day=sched[live?di:0],dk=`${ph.id}:${wk}:${S.opt}:${live?di:0}`;
+  $("#todaySess").innerHTML=`<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${live?"Today's training":"Day 1"}</h3><span class="muted" style="font-size:.85rem">Tap a session for the details</span></div>
+    ${day[0].map((k,i)=>(i?`<div class="orjoin">${day[1]==="or"?"or":"and"}</div>`:"")+line(k)).join("")}
+    ${live&&day[0][0]!=="rest"?`<label class="donebtn"><input type="checkbox" data-done="${dk}" ${S.done[dk]?"checked":""}> ${S.done[dk]?"Done. Good work.":"Mark today as done"}</label>`:""}
+    ${note?`<div class="weeknote">${note}</div>`:""}`;
+  const rows=sched.map((d,i)=>{const k=`${ph.id}:${wk}:${S.opt}:${i}`,dt=live?addD(t,i-di):null;
+    return `<div class="wd${live&&i===di?" now":""}"><span class="n">${DAYS[i]}${dt?`<small>${fmtD(dt)}</small>`:""}</span><span>${d[0].map(x=>`<i class="${SESS[x][1]?"k":""}"></i>${esc(sessInfo(x,ph,w).title)}`).join(` <span class="muted">${d[1]||""}</span> `)}</span><span class="ok${S.done[k]?" y":""}" aria-label="${S.done[k]?"Done":"Not done"}">${S.done[k]?"✓":""}</span></div>`}).join("");
+  $("#todayWeek").innerHTML=`<div class="ch"><h3>${live?"This week":"Week 1"}</h3><a href="#plan" class="btn" data-openplan="${ph.id}:${wk}">Full plan</a></div><div class="week7">${rows}</div>
+    <p class="muted" style="font-size:.82rem">Week layout: Option ${S.opt}. Change it in the Plan tab. <i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--key)"></i> key session <i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sup);margin-left:6px"></i> supporting</p>`;
+}
+let pendingCard=null;
+function openSetup(){const d=$("#setup");d.open=true;if(location.hash&&location.hash!=="#today")location.hash="#today";setTimeout(()=>{d.scrollIntoView({behavior:"smooth",block:"center"});$("#bacDate").focus({preventScroll:true})},60)}
+function setMore(open){$("#moreMenu").hidden=!open;$("#moreBtn").setAttribute("aria-expanded",open)}
+
 /* ---------- views ---------- */
-const VIEWS=["plan","demos","routes","maps","podcasts","progress","guide"];
+const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide"],EXTRA=["maps","podcasts","progress","guide"];let lastView=null;
 function show(){
-  const h=(location.hash||"#plan").slice(1);let v=VIEWS.includes(h)?h:"plan";let target=null;
+  const h=(location.hash||"#today").slice(1);let v=VIEWS.includes(h)?h:"today";let target=null;setMore(false);
   if(h.startsWith("route-")){v="routes";target=h}
   if(h.startsWith("map-")){v="maps";const r=ROUTES.find(x=>x.id===h.slice(4));if(r){S.marea=r.mapid;S.mroute=r.id;save()}}
   VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==v;const a=document.querySelector(`nav a[data-view="${x}"]`);if(x===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(EXTRA.includes(v))$("#moreBtn").setAttribute("aria-current","page");else $("#moreBtn").removeAttribute("aria-current");
+  document.querySelectorAll("[data-more]").forEach(a=>{if(a.dataset.more===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v==="today")renderToday();
+  if(v==="plan"&&pendingCard){target=pendingCard;pendingCard=null}
+  if(!target&&v!==lastView&&lastView!==null)window.scrollTo(0,0);lastView=v;$("#footer").hidden=v!=="guide";
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
   if(v==="podcasts"&&!$("#podList").children.length)renderPods();
   if(v==="progress")renderProgress();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
-function renderAll(){renderStatus();renderTimeline();renderPhase()}
+function renderAll(){renderStatus();renderTimeline();renderPhase();renderToday()}
 
 /* ---------- events (delegated) ---------- */
 document.addEventListener("click",ev=>{
   const t=ev.target;
+  if(t.closest("#moreBtn")){ev.preventDefault();setMore($("#moreMenu").hidden);return}
+  if(!$("#moreMenu").hidden&&!t.closest("#moreMenu"))setMore(false);
+  if(t.closest("#setupBtn")){openSetup();return}
+  const td=t.closest("[data-today]");if(td){S.phase=td.dataset.ph;S.week=+td.dataset.wk;save();renderAll();const k=td.dataset.today;pendingCard="c-"+(k.startsWith("tab")?"tab1":k);location.hash="#plan";return}
+  const op=t.closest("[data-openplan]");if(op){const [a,b]=op.dataset.openplan.split(":");S.phase=a;S.week=+b;save();renderAll();return}
   const pb=t.closest("[data-pod]");if(pb){loadPod(pb);return}
   const d=t.closest("[data-demo]");if(d){ev.preventDefault();openDemo(d.dataset.demo.split(","),0);return}
   if(t===$("#demoOverlay")){closeDemo();return}
@@ -1067,10 +1260,10 @@ document.addEventListener("click",ev=>{
   if(t.id==="importData"){try{const d=JSON.parse($("#importBox").value);if(typeof d!=="object"||!d)throw 0;KEYS.forEach(k=>{if(k in d)S[k]=d[k]});save();
     $("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll();renderProgress();$("#dataMsg").textContent="Restored."}catch(e){$("#dataMsg").textContent="That doesn't look like a backup from this app. Paste the whole text you copied."}return}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#demoOverlay").hidden)closeDemo()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#demoOverlay").hidden)closeDemo();if(!$("#moreMenu").hidden){setMore(false);$("#moreBtn").focus()}}});
 document.addEventListener("change",ev=>{
   const t=ev.target;
-  if(t.dataset.done){if(t.checked)S.done[t.dataset.done]=1;else delete S.done[t.dataset.done];save();t.closest(".day").classList.toggle("done",t.checked);return}
+  if(t.dataset.done){if(t.checked)S.done[t.dataset.done]=1;else delete S.done[t.dataset.done];save();t.closest(".day")?.classList.toggle("done",t.checked);renderToday();return}
   if(t.dataset.rm){const ph=S.phase,l=t.dataset.rm;S.rm[ph]=S.rm[ph]||{};S.rm[ph][l]=S.rm[ph][l]||{};S.rm[ph][l][t.dataset.f]=t.value;save();rerenderPhaseKeep(t.id);return}
   if(t.dataset.log){const k=t.dataset.log;S.log[k]=Object.assign(S.log[k]||{},{[t.dataset.f]:t.value,date:S.log[k]?.date||isoLocal(today())});if(!S.log[k].kg&&!S.log[k].reps)delete S.log[k];save();return}
   if(t.dataset.tab){const k=t.dataset.tab;S.tablog[k]=Object.assign(S.tablog[k]||{},{[t.dataset.f]:t.value,date:S.tablog[k]?.date||isoLocal(today())});if(!S.tablog[k].mi&&!S.tablog[k].time&&!S.tablog[k].kg)delete S.tablog[k];save();rerenderPhaseKeep(t.id);return}
@@ -1087,6 +1280,7 @@ window.addEventListener("hashchange",show);
 $("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;
 if(!S.phase||!BYID[S.phase]){const loc=locateToday();S.phase=loc&&loc.id?loc.id:"bgpp";S.week=loc&&loc.id?loc.week:1}
 if(!S.week)S.week=1;
+if(!S.bac&&!S.sel)$("#setup").open=true;
 renderAll();renderFooter();show();
 /* installable offline app when hosted; the artifact viewer refuses service workers, which is fine */
 try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
