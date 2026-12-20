@@ -115,6 +115,7 @@ nav.tabs a:hover{opacity:1}
   <a href="#demos" data-view="demos">Exercise demos</a>
   <a href="#routes" data-view="routes">Hill routes</a>
   <a href="#maps" data-view="maps">Maps</a>
+  <a href="#podcasts" data-view="podcasts">Podcasts</a>
   <a href="#progress" data-view="progress">Progress</a>
   <a href="#guide" data-view="guide">Guide</a>
 </div></nav>
@@ -324,6 +325,24 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 .empty{padding:18px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);background:var(--surface)}
 textarea{min-height:110px;font-size:13px}
 </style>
+<style>
+.pods{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:14px}
+.pod h3{font-size:1.4rem}
+.pod .note{color:var(--muted);font-size:.92rem}
+.ep{display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.ep b{font-size:.95rem;line-height:1.3}
+.ep .meta{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.ep .acts{display:flex;flex-wrap:wrap;gap:6px}
+.ep iframe{width:100%;height:152px;border:0;border-radius:12px}
+.etag{font-family:var(--f-mono);font-size:.66rem;border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-left:4px}
+</style>
+<section class="view wrap" id="v-podcasts" aria-label="Podcasts" hidden>
+  <h2>Podcasts</h2>
+  <p class="muted" style="max-width:70ch;margin-top:6px">Long-form interviews with Special Forces veterans and endurance athletes, for the long tabs and hill days. Tap <b>Play here</b> to load Spotify's own player, or <b>Open in Spotify</b> to listen in the app and download episodes for offline use there. Episodes marked <span class="etag">E</span> contain strong language.</p>
+  <div class="pods" id="podList"></div>
+  <p class="credit" style="margin-top:16px">Every episode is streamed by Spotify through its official embed player and links, and belongs to its podcast and speakers. This app doesn't copy, store or cache any audio, so nothing here needs a licence from the rights holders. Listings checked on Spotify in December 2026; an episode can be removed by its publisher at any time.</p>
+</section>
+
 <section class="view wrap" id="v-progress" aria-label="Progress" hidden>
   <h2>Progress</h2>
   <p class="muted" style="max-width:70ch;margin-top:6px">Everything you log in the Plan tab collects here: estimated 1-rep maxes for each lift, and every loaded tab with its pace.</p>
@@ -992,8 +1011,23 @@ function renderFooter(){
   <p>Your dates, maxes, logs and screen scores are saved on this device only. Use Progress → Copy my data to back them up.</p>`;
 }
 
+/* ---------- podcasts ---------- */
+function renderPods(){
+  const ep=e=>`<div class="ep" id="ep-${e.id}"><b>${esc(e.title)}${e.explicit?'<span class="etag" title="Strong language">E</span>':""}</b>
+    <span class="meta">${esc(e.show)} · ${e.min} min · ${esc(e.date.slice(0,4))}</span>
+    <div class="acts"><button class="btn solid" data-pod="episode/${e.id}">Play here</button><a class="btn" href="https://open.spotify.com/episode/${e.id}" target="_blank" rel="noopener">Open in Spotify ↗</a></div></div>`;
+  $("#podList").innerHTML=PODS.map(p=>`<div class="card pod"><h3>${esc(p.name)}</h3><p class="note">${esc(p.note)}</p>
+    ${p.show?`<div class="ep"><b>${esc(p.showName)}</b><span class="meta">Their own podcast</span><div class="acts"><button class="btn solid" data-pod="show/${p.show}">Play here</button><a class="btn" href="https://open.spotify.com/show/${p.show}" target="_blank" rel="noopener">Open in Spotify ↗</a></div></div>`:""}
+    ${p.eps.map(ep).join("")}</div>`).join("");
+}
+function loadPod(b){
+  if(!navigator.onLine){b.textContent="Needs signal";return}
+  const f=document.createElement("iframe");f.src="https://open.spotify.com/embed/"+b.dataset.pod+"?utm_source=generator";f.title="Spotify player";f.loading="lazy";
+  f.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";b.closest(".acts").before(f);b.remove();
+}
+
 /* ---------- views ---------- */
-const VIEWS=["plan","demos","routes","maps","progress","guide"];
+const VIEWS=["plan","demos","routes","maps","podcasts","progress","guide"];
 function show(){
   const h=(location.hash||"#plan").slice(1);let v=VIEWS.includes(h)?h:"plan";let target=null;
   if(h.startsWith("route-")){v="routes";target=h}
@@ -1001,6 +1035,7 @@ function show(){
   VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==v;const a=document.querySelector(`nav a[data-view="${x}"]`);if(x===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
+  if(v==="podcasts"&&!$("#podList").children.length)renderPods();
   if(v==="progress")renderProgress();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
@@ -1009,6 +1044,7 @@ function renderAll(){renderStatus();renderTimeline();renderPhase()}
 /* ---------- events (delegated) ---------- */
 document.addEventListener("click",ev=>{
   const t=ev.target;
+  const pb=t.closest("[data-pod]");if(pb){loadPod(pb);return}
   const d=t.closest("[data-demo]");if(d){ev.preventDefault();openDemo(d.dataset.demo.split(","),0);return}
   if(t===$("#demoOverlay")){closeDemo();return}
   const seg=t.closest(".tl-seg");if(seg){S.phase=seg.dataset.phase;S.week=1;save();renderAll();$("#phase").scrollIntoView({behavior:"smooth",block:"start"});return}
