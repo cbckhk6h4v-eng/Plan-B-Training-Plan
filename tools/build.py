@@ -46,7 +46,7 @@ src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf
 open("index.html", "w", encoding="utf-8").write(src.replace("/*__DATA__*/", data))
 
 core = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "lib/leaflet.js", "lib/leaflet.css"]
-files = core + sorted(glob.glob("img/*.jpg")) + sorted(glob.glob("img/bg/*.jpg")) + sorted(glob.glob("video/*.mp4")) + sorted(glob.glob("video/*.jpg")) + sorted(glob.glob("routes/*.gpx"))
+files = core + sorted(glob.glob("img/*.jpg")) + sorted(glob.glob("img/bg/*.jpg")) + sorted(glob.glob("img/heritage/*.jpg")) + sorted(glob.glob("video/*.mp4")) + sorted(glob.glob("video/*.jpg")) + sorted(glob.glob("routes/*.gpx"))
 import hashlib
 h = hashlib.sha1()
 for f in files[1:]:

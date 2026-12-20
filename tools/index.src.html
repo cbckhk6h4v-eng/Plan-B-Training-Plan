@@ -185,6 +185,7 @@ nav.nav a.more{display:none}
   <a href="#mind" data-view="mind" class="x"><svg aria-hidden="true"><use href="#i-mind"/></svg>Mind</a>
   <a href="#sos" data-view="sos" class="x"><svg aria-hidden="true"><use href="#i-sos"/></svg>SOS</a>
   <a href="#guide" data-view="guide" class="x"><svg aria-hidden="true"><use href="#i-guide"/></svg>Guide</a>
+  <a href="#heritage" data-view="heritage" class="x"><svg aria-hidden="true"><use href="#i-guide"/></svg>Heritage</a>
   <a href="#more" class="more" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true"><use href="#i-more"/></svg>More</a>
 </div></nav>
 <div class="moremenu" id="moreMenu" hidden>
@@ -201,6 +202,7 @@ nav.nav a.more{display:none}
   <a href="#mind" data-more="mind"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
   <a href="#sos" data-more="sos"><svg aria-hidden="true"><use href="#i-sos"/></svg><span>Emergency<small>Grid reference, 999, first aid</small></span></a>
   <a href="#guide" data-more="guide"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
+  <a href="#heritage" data-more="heritage"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Heritage<small>From L Detachment to today, in photos</small></span></a>
 </div>
 
 <style>
@@ -1269,7 +1271,7 @@ function setMore(open){$("#moreMenu").hidden=!open;$("#moreBtn").setAttribute("a
 /*__FEATURES_JS__*/
 
 /* ---------- views ---------- */
-const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery"],EXTRA=["maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery"];let lastView=null;
+const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","heritage"],EXTRA=["maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","heritage"];let lastView=null;
 function show(){
   const h=(location.hash||"#today").slice(1);let v=VIEWS.includes(h)?h:"today";let target=null;setMore(false);
   if(h.startsWith("route-")){v="routes";target=h}
