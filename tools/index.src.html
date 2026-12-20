@@ -167,6 +167,7 @@ nav.nav a.more{display:none}
   <a href="#track" data-view="track" class="x"><svg aria-hidden="true"><use href="#i-track"/></svg>Tracker</a>
   <a href="#progress" data-view="progress" class="x"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress</a>
   <a href="#drills" data-view="drills" class="x"><svg aria-hidden="true"><use href="#i-compass"/></svg>Drills</a>
+  <a href="#tips" data-view="tips" class="x"><svg aria-hidden="true"><use href="#i-kit"/></svg>Tips</a>
   <a href="#kit" data-view="kit" class="x"><svg aria-hidden="true"><use href="#i-kit"/></svg>Kit</a>
   <a href="#mind" data-view="mind" class="x"><svg aria-hidden="true"><use href="#i-mind"/></svg>Mind</a>
   <a href="#sos" data-view="sos" class="x"><svg aria-hidden="true"><use href="#i-sos"/></svg>SOS</a>
@@ -174,6 +175,7 @@ nav.nav a.more{display:none}
   <a href="#more" class="more" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true"><use href="#i-more"/></svg>More</a>
 </div></nav>
 <div class="moremenu" id="moreMenu" hidden>
+  <a href="#tips" data-more="tips"><svg aria-hidden="true"><use href="#i-routes"/></svg><span>Tabbing tips<small>Beginners, PLCE &amp; Virtus bergens, packing</small></span></a>
   <a href="#track" data-more="track"><svg aria-hidden="true"><use href="#i-track"/></svg><span>Tab tracker<small>GPS distance and pace</small></span></a>
   <a href="#maps" data-more="maps"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
   <a href="#podcasts" data-more="podcasts"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
@@ -1245,7 +1247,7 @@ function setMore(open){$("#moreMenu").hidden=!open;$("#moreBtn").setAttribute("a
 /*__FEATURES_JS__*/
 
 /* ---------- views ---------- */
-const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind"],EXTRA=["maps","podcasts","progress","guide","track","drills","kit","sos","mind"];let lastView=null;
+const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips"],EXTRA=["maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips"];let lastView=null;
 function show(){
   const h=(location.hash||"#today").slice(1);let v=VIEWS.includes(h)?h:"today";let target=null;setMore(false);
   if(h.startsWith("route-")){v="routes";target=h}

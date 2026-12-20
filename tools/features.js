@@ -531,7 +531,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="fuelH"||t.id==="fuelHeat"){store.set("fuelH",$("#fuelH").value);store.set("fuelHeat",$("#fuelHeat").value);$("#fuelOut").innerHTML=fuelHTML(+$("#fuelH").value,$("#fuelHeat").value)}});
 
 /* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
-const BG={today:"oman",plan:"malaya",demos:"jungle",routes:"malaya",maps:"jungle",podcasts:"cardiff",progress:"oman",guide:"cardiff",track:"oman",drills:"malaya",kit:"jungle",sos:"cardiff",mind:"jungle"};
+const BG={today:"oman",plan:"malaya",demos:"jungle",routes:"malaya",maps:"jungle",podcasts:"cardiff",progress:"oman",guide:"cardiff",track:"oman",drills:"malaya",kit:"jungle",sos:"cardiff",mind:"jungle",tips:"malaya"};
 (function addBanners(){
   for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
     let head=sec.querySelector(":scope > .vhead");
