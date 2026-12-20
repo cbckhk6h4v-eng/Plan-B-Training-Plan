@@ -1,4 +1,4 @@
-// Offline cache for the BACs & Hills Training Plan.
+// Offline cache for Bergen (Hills & BACs prep).
 // The cache name carries a hash of the app's files (set by tools/build.py), so every published change
 // installs a fresh copy and the open app reloads itself onto it.
 // The app shell, photos, videos and GPX files are cached on install. Map tiles go in a separate

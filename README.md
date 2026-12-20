@@ -1,4 +1,4 @@
-# Plan B: BACs & Hills Training Plan
+# Bergen: Hills & BACs prep
 
 An offline-first web app for the BACs and Hills phase of selection. You can install it on your phone, and once it's loaded it works without signal.
 

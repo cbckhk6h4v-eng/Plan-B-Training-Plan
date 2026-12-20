@@ -173,14 +173,14 @@ function icsText(){
   const fold=l=>{let o="";while(l.length>73){o+=l.slice(0,73)+"\r\n ";l=l.slice(73)}return o+l};
   const ev=(d,uid,sum,desc)=>["BEGIN:VEVENT",`UID:${uid}@bacs-hills-plan`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(addD(d,1))}`,`SUMMARY:${e(sum)}`,`DESCRIPTION:${e(desc)}`,"TRANSP:TRANSPARENT",
     "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${e(sum)}`,`TRIGGER:PT${hh}H${mm}M`,"END:VALARM","END:VEVENT"];
-  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//BACs and Hills Training Plan//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:BACs & Hills training"];let n=0;
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bergen Hills and BACs prep//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:Bergen training"];let n=0;
   const p=plan(),end=p.selWeek||p.bacWeek;if(!end)return null;
   for(let d=monday(t);d<=end;d=addD(d,1)){
     if(d<t)continue;const loc=blockWeekOn(d);if(!loc)continue;const ph=BYID[loc.id],di=(d.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
     if(day[0].length===1&&day[0][0]==="rest")continue;
     const info=day[0].map(k=>sessInfo(k,ph,loc.week-1)),tg=weekTag(ph,loc.week);
     L.push(...ev(d,`${loc.id}-${loc.week}-${di}-${ymd(d)}`,`${info.map(x=>x.title).join(day[1]==="or"?" or ":" + ")}`,
-      `${ph.name}, week ${loc.week}${tg?` (${tg.toLowerCase()} week)`:""}.\n${info.map(x=>`${x.title}: ${x.sub}`).join("\n")}\nDetails in the BACs & Hills app.`));n++}
+      `${ph.name}, week ${loc.week}${tg?` (${tg.toLowerCase()} week)`:""}.\n${info.map(x=>`${x.title}: ${x.sub}`).join("\n")}\nDetails in the Bergen app.`));n++}
   if(p.bacWeek&&p.bacWeek>=t){L.push(...ev(p.bacWeek,"bacs-start","BACs starts","Good luck."))}
   if(p.selWeek&&p.selWeek>=t){L.push(...ev(p.selWeek,"selection-start","Selection (Hills) starts","Good luck."))}
   L.push("END:VCALENDAR");return {text:L.map(fold).join("\r\n"),n};
@@ -195,7 +195,7 @@ function calCard(){
 async function doICS(mode){
   const r=icsText(),msg=$("#calMsg");if(!r){msg.textContent="Add your BACs or Selection date first.";return}
   const name="bacs-hills-plan.ics",file=new File([r.text],name,{type:"text/calendar"});
-  if(mode==="share"&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"BACs & Hills training"});msg.textContent=`${r.n} sessions shared.`}catch(e){}return}
+  if(mode==="share"&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Bergen training"});msg.textContent=`${r.n} sessions shared.`}catch(e){}return}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
   msg.textContent=`${r.n} sessions ready. On iPhone, tap "Add All" when Calendar opens. If nothing happens from the Home Screen app, open the site in Safari and tap Add to calendar there.`;
 }
@@ -441,7 +441,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.
 function gpxFor(rec){
   const t0=rec.id-rec.ms,iso=s=>new Date(s*1000).toISOString();
   const pts=rec.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]?`<time>${iso(p[2])}</time>`:""}</trkpt>`).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="BACs and Hills Training Plan" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(rec.label||"Tab")} ${rec.date}</name><time>${new Date(t0).toISOString()}</time></metadata><trk><name>${esc(rec.label||"Tab")}</name><type>hiking</type><trkseg>${pts}</trkseg></trk></gpx>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bergen: Hills and BACs prep" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(rec.label||"Tab")} ${rec.date}</name><time>${new Date(t0).toISOString()}</time></metadata><trk><name>${esc(rec.label||"Tab")}</name><type>hiking</type><trkseg>${pts}</trkseg></trk></gpx>`;
 }
 function tracksList(){
   const h=store.get("tracks",[]);if(!h.length)return "";
