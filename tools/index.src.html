@@ -143,6 +143,8 @@ nav.nav a.more{display:none}
   <symbol id="i-track" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/></symbol>
   <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-kit" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="13.5" rx="3"/><path d="M9 7V5.5a3 3 0 016 0V7M5 12.5h14M10.5 12.5v2.5h3v-2.5"/></symbol>
+  <symbol id="i-sos" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+  <symbol id="i-mind" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
   <symbol id="i-cog" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
 </svg>
@@ -164,6 +166,8 @@ nav.nav a.more{display:none}
   <a href="#progress" data-view="progress" class="x"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress</a>
   <a href="#drills" data-view="drills" class="x"><svg aria-hidden="true"><use href="#i-compass"/></svg>Drills</a>
   <a href="#kit" data-view="kit" class="x"><svg aria-hidden="true"><use href="#i-kit"/></svg>Kit</a>
+  <a href="#mind" data-view="mind" class="x"><svg aria-hidden="true"><use href="#i-mind"/></svg>Mind</a>
+  <a href="#sos" data-view="sos" class="x"><svg aria-hidden="true"><use href="#i-sos"/></svg>SOS</a>
   <a href="#guide" data-view="guide" class="x"><svg aria-hidden="true"><use href="#i-guide"/></svg>Guide</a>
   <a href="#more" class="more" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true"><use href="#i-more"/></svg>More</a>
 </div></nav>
@@ -173,7 +177,9 @@ nav.nav a.more{display:none}
   <a href="#podcasts" data-more="podcasts"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
   <a href="#progress" data-more="progress"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, lifts, tabs, backup</small></span></a>
   <a href="#drills" data-more="drills"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation drills<small>Grid refs and bearings</small></span></a>
-  <a href="#kit" data-more="kit"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit &amp; foot care<small>Checklists</small></span></a>
+  <a href="#kit" data-more="kit"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit, food &amp; feet<small>Checklists and fuel planner</small></span></a>
+  <a href="#mind" data-more="mind"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
+  <a href="#sos" data-more="sos"><svg aria-hidden="true"><use href="#i-sos"/></svg><span>Emergency<small>Grid reference, 999, first aid</small></span></a>
   <a href="#guide" data-more="guide"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
 </div>
 
@@ -338,6 +344,8 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
         <a href="#routes"><svg aria-hidden="true"><use href="#i-routes"/></svg>Hill routes<small>Checkpoints and GPX</small></a>
         <a href="#maps"><svg aria-hidden="true"><use href="#i-maps"/></svg>Offline maps<small>Brecon, Dartmoor, Lakes</small></a>
         <a href="#progress"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress<small>Your logged lifts and tabs</small></a>
+        <a href="#mind"><svg aria-hidden="true"><use href="#i-mind"/></svg>Mental skills<small>Box breathing</small></a>
+        <a href="#sos"><svg aria-hidden="true"><use href="#i-sos"/></svg>Emergency<small>Grid ref, 999, first aid</small></a>
       </div>
       <div id="calSlot"></div>
     </div>
@@ -389,7 +397,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 </style>
 <section class="view wrap" id="v-demos" aria-label="Exercise demos" hidden>
   <h2>Exercise demos</h2>
-  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan with step-by-step coaching. <span class="vbadge">▶ Video</span> demos are saved in the app and play with no signal. The rest loop start and finish photos.</p>
+  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan with a video and step-by-step coaching. Videos are saved in the app and play with no signal. Where no openly licensed film exists yet, the video is made from the start and finish photos.</p>
   <div class="filters" id="demoFilters"></div>
   <div class="demo-grid" id="demoGrid"></div>
   <p class="credit" style="margin-top:16px">Videos come from <a href="https://commons.wikimedia.org">Wikimedia Commons</a> under the licence named on each one (public domain or Creative Commons), trimmed and re-encoded to play offline. Photos and step text come from the open-source <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a>, which is released into the public domain (Unlicense). The "In this plan" notes are specific to your program.</p>
@@ -420,7 +428,7 @@ details.safe .safety{margin:0;padding:0 12px 12px}
   <details class="safe"><summary><span>⚠ Before you go: kit, firing ranges, weather</span></summary><div class="safety">
     <div class="card"><h4>Before every route</h4><p>Carry the OS Explorer map named on the route and a compass, and leave your route and expected return time with someone. Each GPX now has a track that follows mapped paths where they exist, and runs straight across pathless ground (much of the north moor on Dartmoor). Don't follow a straight section blindly over crags or bog.</p></div>
     <div class="card"><h4>Dartmoor firing ranges</h4><p>Both Dartmoor routes enter or border live firing ranges. Check the <a href="https://www.gov.uk/government/publications/dartmoor-firing-programme">Dartmoor firing programme</a> before you go, and never cross when red flags are flying.</p></div>
-    <div class="card"><h4>Weather and emergencies</h4><p>Check the <a href="https://www.mwis.org.uk">Mountain Weather Information Service</a> or the <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a>. In an emergency call <b>999</b>, ask for <b>Police</b>, then <b>Mountain Rescue</b>, and give your grid reference.</p></div>
+    <div class="card"><h4>Weather and emergencies</h4><p>Check the <a href="https://www.mwis.org.uk">Mountain Weather Information Service</a> or the <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a>. In an emergency call <b>999</b>, ask for <b>Police</b>, then <b>Mountain Rescue</b>, and give your grid reference. The <a href="#sos">Emergency screen</a> reads it from GPS for you.</p></div>
   </div></details>
   <div class="filters" id="areaFilters"></div>
   <div class="paceset"><label for="routePace" class="muted">Time estimates at</label>
@@ -498,6 +506,7 @@ textarea{min-height:110px;font-size:13px}
 <section class="view wrap" id="v-progress" aria-label="Progress" hidden>
   <h2>Progress</h2>
   <p class="muted" style="max-width:70ch;margin-top:6px">Your weekly check-in, plus everything you log: estimated 1-rep maxes for each lift, and every loaded tab with its pace.</p>
+  <div id="weekly" style="margin-top:14px"></div>
   <div id="checkin" style="margin-top:14px"></div>
   <div class="kpis" id="kpis"></div>
   <div id="liftCharts"></div>
@@ -826,6 +835,7 @@ function tabHTML(ph,k,t,title){
     <label for="tl-${id}-time">Time (h:mm)<input type="text" inputmode="numeric" id="tl-${id}-time" data-tab="${lk}" data-f="time" value="${esc(v.time??"")}" placeholder="2:00"></label>
     <label for="tl-${id}-kg">Load kg<input type="number" inputmode="decimal" step="0.5" min="0" id="tl-${id}-kg" data-tab="${lk}" data-f="kg" value="${esc(v.kg??"")}" placeholder="${t.kg}"></label>
     ${v.mi&&parseTime(v.time)?`<span class="mono" style="padding-bottom:10px">${(parseTime(v.time)/v.mi).toFixed(1)} min/mile</span>`:""}</div>
+    ${tabExtras(t)}
     <a class="btn solid" href="#track" data-trk="${lk}" style="justify-self:start">▶ Start tab tracker</a></div>`;
 }
 
@@ -925,7 +935,7 @@ function openDemo(ids,idx){
    ${e.video&&e.video.note?`<p class="muted" style="font-size:.9rem;margin:0">${esc(e.video.note)}</p>`:""}
    ${e.note?`<div class="note"><b>In this plan:</b> ${esc(e.note.replace(/^In this plan: /,""))}</div>`:""}
    <ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
-   ${e.video?`<p class="credit">Video: <a href="${esc(e.video.page)}">"${esc(e.video.title)}"</a> by ${esc(e.video.author)}, ${esc(e.video.license)}, from Wikimedia Commons. Trimmed, sound removed and re-encoded.</p>`:""}
+   ${e.video?(e.video.kind==="photos"?`<p class="credit">Video made from the start and finish photos of "${esc(e.video.title)}", <a href="${esc(e.video.page)}">Free Exercise DB</a> (public domain).</p>`:`<p class="credit">Video: <a href="${esc(e.video.page)}">"${esc(e.video.title)}"</a> by ${esc(e.video.author)}, ${esc(e.video.license)}, from Wikimedia Commons. Trimmed, sound removed and re-encoded.</p>`):""}
    <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain).</p>`;
   $("#demoOverlay").hidden=false;document.body.style.overflow="hidden";$("#demoClose").focus();
   $("#demoClose").onclick=closeDemo;
@@ -980,6 +990,7 @@ function renderRoutes(){
         <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Legs: grid bearings and distances</summary><div class="tbl"><table><thead><tr><th>Leg</th><th>To</th><th>Grid bearing</th><th>Straight</th></tr></thead><tbody>${legs}</tbody></table></div>
           <p class="muted" style="font-size:.82rem;margin-top:6px">These are grid bearings. Adjust for magnetic variation using the figure on your map before you walk on a compass bearing.</p></details>
         <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Checkpoints: grid references and sources</summary><div class="tbl"><table class="stack"><thead><tr><th>Checkpoint</th><th>OS grid ref</th><th>Height</th><th>Lat, long</th><th>Source</th></tr></thead><tbody>${cps}</tbody></table></div></details>
+        ${routeExtras(r,pace)}
       </div></article>`}).join("");
 }
 
@@ -1164,6 +1175,7 @@ function renderFooter(){
    <li>The sheet's Hills SPP 1 and SPP 2 1RM cells were fixed at 0, so those weights never filled in. Here they're calculated like every other phase.</li>
    <li>Some swim sets don't add up as written (450 m as 4 × 75 m; 600 m as 6 × 150 m). They're shown as the sheet has them, so check them with your PTI.</li>
    <li>Dates assume weeks run Monday to Sunday, counted back from the Monday of BACs and Selection week.</li></ul>
+  <p>Background photos, all from Wikimedia Commons, cropped and toned, with every face blurred: "British SAS soldiers in Oman" and "SAS parachutists descending into the jungle, Malaya" (IWM BF 11094), British Army official photographers, Imperial War Museums, public domain; "22 SAS, Malaya, November 1957", British official photographer, public domain; "SAS parachute down to HMS Cardiff", Ken Griffiths, public domain. They're archive images: the MOD doesn't release openly licensed photos of serving UK Special Forces or of Selection.</p>
   <p>Your dates, maxes, logs and screen scores are saved on this device only. Use Progress → Copy my data to back them up.</p>`;
 }
 
@@ -1207,7 +1219,7 @@ function renderToday(){
   else{const first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
     ph=first?BYID[first[0]]:BYID.bgpp;head=`<div class="eyebrow">Not started yet</div><h2>${first&&t<first[1]?`${esc(ph.name)} starts ${fmtD(first[1])}`:"Between blocks"}</h2><p class="muted">Here's what week 1 looks like.</p>`}
   if($("#calSlot")&&!$("#calCard"))$("#calSlot").innerHTML=calCard();
-  $("#todayHero").innerHTML=`<div class="hero">${head}<div class="count">${cd}</div></div>`;
+  $("#todayHero").innerHTML=`<div class="hero photo">${head}<div class="count">${cd}</div></div>`;
   if(!ph){$("#todaySess").innerHTML="";$("#todayWeek").innerHTML="";return}
   const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);
   const line=(k)=>{const s=sessInfo(k,ph,w);return `<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${ph.id}" data-wk="${wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="go" aria-hidden="true">›</span></button>`};
@@ -1231,7 +1243,7 @@ function setMore(open){$("#moreMenu").hidden=!open;$("#moreBtn").setAttribute("a
 /*__FEATURES_JS__*/
 
 /* ---------- views ---------- */
-const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit"],EXTRA=["maps","podcasts","progress","guide","track","drills","kit"];let lastView=null;
+const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind"],EXTRA=["maps","podcasts","progress","guide","track","drills","kit","sos","mind"];let lastView=null;
 function show(){
   const h=(location.hash||"#today").slice(1);let v=VIEWS.includes(h)?h:"today";let target=null;setMore(false);
   if(h.startsWith("route-")){v="routes";target=h}
@@ -1245,7 +1257,7 @@ function show(){
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
   if(v==="podcasts"&&!$("#podList").children.length)renderPods();
-  if(v==="progress"){renderProgress();renderCheckin()}if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
+  if(v==="progress"){renderProgress();renderWeekly();renderCheckin()}if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
 function renderAll(){renderStatus();renderTimeline();renderPhase();renderToday()}
@@ -1304,7 +1316,16 @@ if(!S.week)S.week=1;
 if(!S.bac&&!S.sel)$("#setup").open=true;
 renderAll();renderFooter();show();
 /* installable offline app when hosted; the artifact viewer refuses service workers, which is fine */
-try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+/* updates: each publish changes sw.js, the new worker takes over, and the app reloads onto it (not mid-tab) */
+try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname)){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    const check=()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})};
+    document.addEventListener("visibilitychange",check);setInterval(check,30*60*1000)}).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||reloaded)return;
+    if(store.get("trk",null)){const b=document.createElement("button");b.className="btn solid";b.textContent="Update ready: tap to reload";b.style.cssText="position:fixed;z-index:70;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%)";b.onclick=()=>location.reload();document.body.appendChild(b);return}
+    reloaded=true;location.reload()});
+}}catch(e){}
 }
 </script>
 </body>

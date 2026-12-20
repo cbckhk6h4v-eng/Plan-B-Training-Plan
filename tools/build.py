@@ -46,7 +46,12 @@ src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf
 open("index.html", "w", encoding="utf-8").write(src.replace("/*__DATA__*/", data))
 
 core = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "lib/leaflet.js", "lib/leaflet.css"]
-files = core + sorted(glob.glob("img/*.jpg")) + sorted(glob.glob("video/*.mp4")) + sorted(glob.glob("video/*.jpg")) + sorted(glob.glob("routes/*.gpx"))
-sw = open("tools/sw.src.js", encoding="utf-8").read().replace("/*__FILES__*/[]", json.dumps(files))
+files = core + sorted(glob.glob("img/*.jpg")) + sorted(glob.glob("img/bg/*.jpg")) + sorted(glob.glob("video/*.mp4")) + sorted(glob.glob("video/*.jpg")) + sorted(glob.glob("routes/*.gpx"))
+import hashlib
+h = hashlib.sha1()
+for f in files[1:]:
+    h.update(f.encode()); h.update(open(f, "rb").read())
+ver = h.hexdigest()[:10]
+sw = open("tools/sw.src.js", encoding="utf-8").read().replace("/*__FILES__*/[]", json.dumps(files)).replace("__VER__", ver)
 open("sw.js", "w", encoding="utf-8").write(sw)
-print(f"index.html {os.path.getsize('index.html')//1024} KB, {len(R)} routes, {sum(1 for e in EX.values() if 'video' in e)} videos, sw caches {len(files)} files")
+print(f"version {ver}, index.html {os.path.getsize('index.html')//1024} KB, {len(R)} routes, {sum(1 for e in EX.values() if 'video' in e)} videos, sw caches {len(files)} files")

@@ -99,7 +99,7 @@ function renderTrack(){
       <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p></div>
       <div class="trk-acts"><button class="btn go" data-trkact="start">Start tab</button></div>
       ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
-      ${last?`<div class="card"><div class="ch"><h3>Last tab</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${(last.ms/60000/last.mi).toFixed(1)}</b><span>min/mile</span></div>`:""}</div>${trackSVG(last.pts)}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}`;
+      ${last?`<div class="card"><div class="ch"><h3>Last tab</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${(last.ms/60000/last.mi).toFixed(1)}</b><span>min/mile</span></div>`:""}</div>${trackSVG(last.pts)}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${tracksList()}`;
     return;
   }
   const tg=trk.target,el=trkElapsed(),mi=trk.dist/M_PER_MI,avg=mi>0.05?el/60000/mi:null;
@@ -137,8 +137,8 @@ function onPos(p){
     const pt=[c.latitude,c.longitude,p.timestamp||Date.now()];
     if(trk.last){const d=hav(trk.last,pt),dt=(pt[2]-trk.last[2])/1000;
       if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
-        const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5)])}}
-    else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5)])}
+        const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
+    else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
     store.set("trk",trk);
   }
   if(!$("#v-track").hidden)renderTrack();
@@ -156,7 +156,7 @@ function trkAction(a){
     const ms=trkElapsed(),mi=trk.dist/M_PER_MI,mins=ms/60000,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`;let saved;
     if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:old.kg||(trk.target?String(trk.target.kg):""),date:trk.date};saved=`Saved to your log for ${trk.label.split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
     else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free tab."}
-    store.set("lasttrk",{date:trk.date,mi,time,ms,pts:trk.pts,saved});save();
+    const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
     trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
   }
   renderTrack();
@@ -321,6 +321,7 @@ const KIT=[
  {id:"feetafter",title:"Feet: during and after",items:["Stop and sort a hot spot the moment you feel it","Change into dry socks if your feet get soaked and you can","Wash, dry and air your feet after the tab","Check for blisters, redness and swelling","Cover blisters with a blister plaster and keep the roof on","Pain on the bone that gets worse with load: stop tabbing and get it checked"]},
 ];
 function renderKit(){
+  if($("#fuelBox"))$("#fuelBox").innerHTML=fuelPlanner();
   $("#kitBox").innerHTML=KIT.map(l=>{const st=S.kit[l.id]||{},n=l.items.filter((_,i)=>st[i]).length;
     return `<div class="card"><div class="ch"><h3>${esc(l.title)}</h3><span class="muted mono">${n}/${l.items.length}</span></div>
       <div>${l.items.map((it,i)=>`<label><input type="checkbox" data-kit="${l.id}:${i}" ${st[i]?"checked":""}><span>${esc(it)}</span></label>`).join("")}</div>
@@ -356,3 +357,184 @@ document.addEventListener("change",ev=>{
 document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.cif)ciDraft[t.dataset.cif]=t.value});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#setsOverlay").hidden)closeSets()});
 runRest();
+
+/* ================= round 2: splits, weather & daylight, emergency, fuel, weekly summary, GPX export, mind ================= */
+const tabHours=t=>{if(!t)return null;if(typeof t.pace==="object"){const m=/(\d+)/.exec(t.pace.test);return m?+m[1]:null}
+  const r=paceRange(t.pace),mi=typeof t.mi==="number"?t.mi:null;if(!mi)return null;return mi*(r?r[1]:16)/60};
+
+/* ---------- 4. food and water ---------- */
+function fuelHTML(h,heat){
+  if(!h)return "";const hot=heat==="hot",warm=heat==="warm";
+  const wLo=h*(hot?0.75:warm?0.6:0.5),wHi=h*(hot?1:warm?0.8:0.75),carb=h<1?0:h<=2.5?[30,60]:[60,90];
+  const g=carb?Math.round(carb[0]*h)+"–"+Math.round(carb[1]*h):0;
+  return `<div class="fuel"><div class="stat"><div><b>${wLo.toFixed(1)}–${wHi.toFixed(1)} L</b><span>Water</span></div><div><b>${carb?g+" g":"None"}</b><span>Carbs on the move</span></div><div><b>${h>2||hot?"Yes":"Optional"}</b><span>Electrolytes</span></div></div>
+    <ul><li>Before: a carb-based meal 2–3 hours before you step off, and a drink of water.</li>
+    ${carb?`<li>During: ${carb[0]}–${carb[1]} g of carbs an hour, little and often, starting in the first hour. Roughly 25 g each: a banana, a gel, 5 jelly babies, a slice of malt loaf.</li>`:"<li>During: water is enough for a session this short.</li>"}
+    <li>Drink to thirst, about every 15–20 minutes. ${hot?"In heat, add salt or electrolytes to at least half your water.":"Add electrolytes if it's warm or you sweat heavily."}</li>
+    <li>After: 20–30 g of protein with carbs within an hour, and rehydrate.</li></ul>
+    <p class="muted" style="font-size:.82rem">General sports-nutrition ranges, not a prescription. The plan's load excludes food and water, so carry these on top. Practise your fuelling in training, never for the first time on a test.</p></div>`;
+}
+function fuelPlanner(){
+  const h=+(store.get("fuelH",3)),heat=store.get("fuelHeat","cool");
+  return `<div class="card"><div class="ch"><h3>Food &amp; water planner</h3></div>
+    <div class="calrow"><div class="field"><label for="fuelH">Hours on your feet</label><input type="number" id="fuelH" min="0.5" max="24" step="0.5" value="${h}"></div>
+    <div class="field" style="flex:0 0 160px"><label for="fuelHeat">Conditions</label><select id="fuelHeat"><option value="cool"${heat==="cool"?" selected":""}>Cool</option><option value="warm"${heat==="warm"?" selected":""}>Warm</option><option value="hot"${heat==="hot"?" selected":""}>Hot (20 °C+)</option></select></div></div>
+    <div id="fuelOut">${fuelHTML(h,heat)}</div></div>`;
+}
+
+/* ---------- 1. pacing: mile splits for plan tabs, checkpoint splits for routes ---------- */
+function mileSplits(t){
+  const r=paceRange(t.pace);if(!r||typeof t.mi!=="number")return "";
+  const rows=[];for(let m=1;m<=Math.ceil(t.mi);m++){const d=Math.min(m,t.mi);rows.push(`<tr><td class="num">${d===m?m:d.toFixed(1)}</td><td class="num">${hm(d*r[0])}</td>${r[1]!==r[0]?`<td class="num">${hm(d*r[1])}</td>`:""}</tr>`)}
+  return `<table><thead><tr><th>Mile</th><th>${r[1]!==r[0]?"Fast end":"Time"}</th>${r[1]!==r[0]?"<th>Slow end</th>":""}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+}
+function tabExtras(t){
+  if(!t)return "";const ms=mileSplits(t),h=tabHours(t);
+  return `${ms?`<details><summary class="sum">Pacing: mile splits</summary><div class="tbl">${ms}</div><p class="muted" style="font-size:.82rem">Check your watch at each mile. Within a minute either way is fine; more than that, adjust now rather than chasing it at the end.</p></details>`:""}
+    ${h?`<details><summary class="sum">Food &amp; water for about ${h<1?Math.round(h*60)+" min":h.toFixed(1)+" h"}</summary>${fuelHTML(h,"cool")}</details>`:""}`;
+}
+function routeSplits(r,pace){
+  const H=Object.fromEntries(r.cps.map(c=>[c.name,c.h])),idx=Object.fromEntries(r.cps.map((c,i)=>[c.name,i])),straight=r.legs.reduce((a,l)=>a+l.km,0)||1,f=r.path_km/straight;
+  let tot=0,tkm=0,up=0;const rows=r.legs.map(l=>{const km=l.km*f,climb=H[l.from]!=null&&H[l.to]!=null?Math.max(0,H[l.to]-H[l.from]):0,min=km/1.609*pace+climb/100*10;tot+=min;tkm+=km;up+=climb;
+    return `<tr><td>${idx[l.to]===0?"S":idx[l.to]} ${esc(l.to)}</td><td class="num">${km.toFixed(1)} km</td><td class="num">${climb?"+"+climb+" m":""}</td><td class="num">${hm(min)}</td><td class="num"><b>${hm(tot)}</b></td></tr>`}).join("");
+  return {html:`<div class="tbl"><table><thead><tr><th>To checkpoint</th><th>Leg</th><th>Climb</th><th>Leg time</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="font-size:.82rem">At ${pace} min/mile on the flat plus 10 minutes per 100 m of climb (Naismith). Leg distances are scaled up from straight lines to the ${r.path_km} km on the ground. Climb only counts between checkpoints with a known height, so treat totals as a floor.</p>`,mins:tot};
+}
+
+/* ---------- 2. daylight (offline) and weather (needs signal) ---------- */
+function sunTimes(d,lat,lon){
+  const r=Math.PI/180,jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5+2440587.5,n=Math.round(jd-2451545+0.0008),J=n-lon/360;
+  const M=(357.5291+0.98560028*J)%360,C=1.9148*Math.sin(M*r)+0.02*Math.sin(2*M*r)+0.0003*Math.sin(3*M*r),lam=(M+C+180+102.9372)%360;
+  const Jt=2451545+J+0.0053*Math.sin(M*r)-0.0069*Math.sin(2*lam*r),dec=Math.asin(Math.sin(lam*r)*Math.sin(23.4397*r));
+  const cw=(Math.sin(-0.833*r)-Math.sin(lat*r)*Math.sin(dec))/(Math.cos(lat*r)*Math.cos(dec));if(cw<-1||cw>1)return null;
+  const w=Math.acos(cw)/r/360,toD=j=>new Date((j-2440587.5)*864e5);return {rise:toD(Jt-w),set:toD(Jt+w)};
+}
+const hhmm=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"});
+function daylightHTML(r,mins){
+  const s=sunTimes(today(),r.cps[0].lat,r.cps[0].lon);if(!s)return "";const len=(s.set-s.rise)/60000,startBy=new Date(s.set-mins*60000-30*60000);
+  return `<p class="dl">☀ Today at the start: sunrise <b>${hhmm(s.rise)}</b>, sunset <b>${hhmm(s.set)}</b> (${hm(len)} of daylight). ${mins<len-30?`At this pace, set off by <b>${hhmm(startBy)}</b> to finish with half an hour of light to spare.`:"This route at this pace takes longer than the daylight: plan to start or finish in the dark, with a head torch and spare batteries."}</p>`;
+}
+const WXV="temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset";
+async function loadWx(id){
+  const r=ROUTES.find(x=>x.id===id),box=$("#wx-"+id);if(!r||!box)return;const top=r.cps.reduce((a,c)=>(c.h||0)>(a.h||0)?c:a,r.cps[0]);
+  const cached=store.get("wx:"+id,null);box.innerHTML=cached?wxHTML(cached,top):`<p class="muted">Loading the forecast…</p>`;
+  if(!navigator.onLine){if(!cached)box.innerHTML=`<p class="muted">No signal. The forecast loads when you're back online.</p>`;return}
+  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${top.lat}&longitude=${top.lon}${top.h?`&elevation=${top.h}`:""}&daily=${WXV}&wind_speed_unit=mph&timezone=Europe%2FLondon&forecast_days=3`;
+    const d=await (await fetch(u)).json();if(!d.daily)throw 0;const rec={t:Date.now(),d:d.daily};store.set("wx:"+id,rec);box.innerHTML=wxHTML(rec,top)}
+  catch(e){if(!cached)box.innerHTML=`<p class="muted">Couldn't load the forecast. Try again later, or use the links below.</p>`}
+}
+function wxHTML(rec,top){
+  const d=rec.d,rows=d.time.map((day,i)=>{const warn=[];if(d.wind_gusts_10m_max[i]>=50)warn.push("gusts strong enough to knock you off your feet on ridges");else if(d.wind_gusts_10m_max[i]>=40)warn.push("strong gusts on exposed ground");if(d.apparent_temperature_min[i]<=-5)warn.push("severe wind chill");else if(d.temperature_2m_min[i]<=0)warn.push("freezing on the tops");if(d.precipitation_sum[i]>=10)warn.push("heavy rain, streams may be in spate");
+    return `<tr><td>${parseD(day).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</td><td class="num">${Math.round(d.temperature_2m_min[i])}° to ${Math.round(d.temperature_2m_max[i])}°<br><small class="muted">feels ${Math.round(d.apparent_temperature_min[i])}°</small></td><td class="num">${Math.round(d.wind_speed_10m_max[i])} mph<br><small class="muted">gusts ${Math.round(d.wind_gusts_10m_max[i])}</small></td><td class="num">${d.precipitation_sum[i].toFixed(1)} mm</td><td class="num">${d.sunrise[i].slice(11)}–${d.sunset[i].slice(11)}</td></tr>${warn.length?`<tr><td colspan="5"><span class="pill warn">Care</span> ${warn.join("; ")}.</td></tr>`:""}`}).join("");
+  return `<div class="tbl"><table><thead><tr><th>Day</th><th>Temp</th><th>Wind</th><th>Rain</th><th>Daylight</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="font-size:.8rem">For ${esc(top.name)}${top.h?` at ${top.h} m`:""}. Forecast by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), updated ${new Date(rec.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}. Always check the <a href="https://www.mwis.org.uk">MWIS</a> or <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a> before you go.</p>`;
+}
+function routeExtras(r,pace){
+  const sp=routeSplits(r,pace);
+  return `${daylightHTML(r,sp.mins)}
+    <details><summary class="sum">Pacing: checkpoint splits</summary>${sp.html}</details>
+    <details data-wx="${r.id}"><summary class="sum">Weather on the tops (3 days)</summary><div id="wx-${r.id}"></div></details>`;
+}
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.wx&&d.open)loadWx(d.dataset.wx)},true);
+
+/* ---------- 6. GPX export of tracked tabs ---------- */
+function gpxFor(rec){
+  const t0=rec.id-rec.ms,iso=s=>new Date(s*1000).toISOString();
+  const pts=rec.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]?`<time>${iso(p[2])}</time>`:""}</trkpt>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="BACs and Hills Training Plan" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(rec.label||"Tab")} ${rec.date}</name><time>${new Date(t0).toISOString()}</time></metadata><trk><name>${esc(rec.label||"Tab")}</name><type>hiking</type><trkseg>${pts}</trkseg></trk></gpx>`;
+}
+function tracksList(){
+  const h=store.get("tracks",[]);if(!h.length)return "";
+  return `<div class="card"><div class="ch"><h3>Saved tabs</h3><span class="muted" style="font-size:.85rem">Export to Strava</span></div>
+    ${h.map(x=>`<div class="trow"><span><b>${esc(x.date)}</b> · ${x.mi.toFixed(2)} mi · ${esc(x.time)}<br><small class="muted">${esc((x.label||"").split(" · ").slice(0,2).join(" · "))}</small></span><button class="btn" data-gpx="${x.id}">GPX</button></div>`).join("")}
+    <p class="muted" style="font-size:.82rem">On iPhone, tap GPX, then Save to Files. In Strava on the web: <a href="https://www.strava.com/upload/select">strava.com/upload</a> → File, and choose it. Tracks are kept on this phone (last 15).</p>
+    <p class="muted" id="gpxMsg" role="status" style="font-size:.85rem"></p></div>`;
+}
+async function exportGPX(id){
+  const rec=store.get("tracks",[]).find(x=>String(x.id)===String(id));if(!rec)return;const name=`tab-${rec.date}.gpx`,file=new File([gpxFor(rec)],name,{type:"application/gpx+xml"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();const m=$("#gpxMsg");if(m)m.textContent="Saved "+name+".";
+}
+
+/* ---------- 3. emergency ---------- */
+function renderSOS(){
+  const last=store.get("sosLast",null);
+  $("#sosOut").innerHTML=last?sosResult(last):`<p class="muted">Tap the button to read your position from GPS. It works with no phone signal.</p>`;
+}
+function sosResult(x){
+  const g6=OSGB.ref(x.E,x.N,6),g10=OSGB.ref(x.E,x.N,10);let near=null;
+  ROUTES.forEach(r=>r.cps.forEach(c=>{const d=Math.hypot(c.E-x.E,c.N-x.N);if(!near||d<near.d)near={c,d}}));
+  const b=near?Math.round((Math.atan2(near.c.E-x.E,near.c.N-x.N)*180/Math.PI+360)%360):0;
+  const msg=`EMERGENCY. My grid reference is ${g6} (${x.lat.toFixed(5)}, ${x.lon.toFixed(5)}).`;
+  return `${g6?`<div class="grbig mono">${g6}</div><p class="mono muted">${g10} · ±${Math.round(x.acc)} m · ${new Date(x.t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</p>`:`<p>You're outside the OS National Grid.</p>`}
+    <p class="mono">${x.lat.toFixed(5)}, ${x.lon.toFixed(5)}</p>
+    ${near&&near.d<15000?`<p class="muted">${(near.d/1000).toFixed(1)} km from ${esc(near.c.name)} (grid bearing ${String(b).padStart(3,"0")}° to it).</p>`:""}
+    <div class="acts"><a class="btn" href="sms:&body=${encodeURIComponent(msg)}">Text it</a><button class="btn" data-sos="copy" data-msg="${esc(msg)}">Copy</button></div>`;
+}
+function sosLocate(){
+  const out=$("#sosOut");if(!navigator.geolocation){out.innerHTML="<p>This phone can't read GPS here.</p>";return}
+  out.innerHTML=`<p class="muted">Getting a GPS fix… stay still in the open.</p>`;
+  navigator.geolocation.getCurrentPosition(p=>{const [E,N]=OSGB.fromWGS(p.coords.latitude,p.coords.longitude);const x={E,N,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};store.set("sosLast",x);out.innerHTML=sosResult(x)},
+    e=>{out.innerHTML=`<p>${e.code===1?"Location is blocked. On iPhone: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App.":"No GPS fix yet. Move into the open and try again."}</p>`},{enableHighAccuracy:true,timeout:30000,maximumAge:10000});
+}
+
+/* ---------- 5. weekly summary ---------- */
+function dayDate(key){const [ph,wk,,di]=key.split(":"),s=phaseStart(ph);return s?addD(monday(s),(+wk-1)*7+(+di)):null}
+function barChart(data,unit,fmt){
+  const W=320,H=140,pl=8,pr=8,pt=18,pb=22,n=data.length,max=Math.max(1,...data.map(d=>d.v)),bw=(W-pl-pr)/n,Y=v=>pt+(H-pt-pb)*(1-v/max);
+  const bars=data.map((d,i)=>{const x=pl+i*bw+1,w=bw-2,y=Y(d.v),h=H-pb-y;return `<g><title>${esc(d.lbl)}: ${fmt(d.v)} ${unit}</title>${d.v>0?`<path d="M${x},${H-pb}V${y+Math.min(4,h)}q0,-4 4,-4h${w-8}q4,0 4,4V${H-pb}z" fill="var(--accent)" opacity="${i===n-1?1:.55}"/>`:""}<rect x="${x}" y="${pt}" width="${w}" height="${H-pt-pb}" fill="transparent"/>${i===n-1||i===0?`<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${esc(d.lbl)}</text>`:""}${i===n-1&&d.v>0?`<text x="${x+w/2}" y="${y-5}" text-anchor="middle" style="fill:var(--ink)">${fmt(d.v)}</text>`:""}</g>`}).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(unit)} per week">${`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/>`}${bars}</svg>`;
+}
+function renderWeekly(){
+  const box=$("#weekly");if(!box)return;const m0=monday(today()),weeks=[...Array(8)].map((_,i)=>addD(m0,-7*(7-i))),key=d=>isoLocal(d);
+  const days={},miles=weekMiles(),kgmi={};
+  Object.keys(S.done).forEach(k=>{const d=dayDate(k);if(d){const w=key(monday(d));days[w]=(days[w]||0)+1}});
+  Object.entries(S.tablog).forEach(([k,v])=>{if(!v.date||!(+v.mi>0))return;const [ph,wk,tk]=k.split(":"),P=BYID[ph],pl=P&&P.tabs[tk]?P.tabs[tk].weeks[wk-1]:null,w=key(monday(parseD(v.date)));kgmi[w]=(kgmi[w]||0)+(+v.mi)*(+v.kg||(pl?pl.kg:0))});
+  const cw=key(m0),pw=key(addD(m0,-7)),loc=locateToday();let planned=0;
+  if(loc&&loc.id){const ph=BYID[loc.id];planned=weekSched(ph,loc.week,S.opt).filter(d=>!(d[0].length===1&&d[0][0]==="rest")).length}
+  const lbl=d=>fmtD(d),delta=(a,b)=>b?` <small class="muted">${a>=b?"+":"−"}${Math.abs(a-b).toFixed(1)} vs last week</small>`:"";
+  box.innerHTML=`<div class="card"><div class="ch"><h3>This week</h3><span class="muted mono">from ${fmtD(m0)}</span></div>
+    <div class="stat"><div><b>${days[cw]||0}${planned?` / ${planned}`:""}</b><span>Training days done</span></div><div><b>${(miles[cw]||0).toFixed(1)}</b><span>Loaded miles${delta(miles[cw]||0,miles[pw]||0)}</span></div><div><b>${Math.round(kgmi[cw]||0).toLocaleString("en-GB")}</b><span>kg-miles carried</span></div><div><b>${S.checkin[cw]?"Done":"Not yet"}</b><span>Check-in</span></div></div>
+    <div class="charts" style="margin-top:6px"><div class="chart"><h4>Loaded miles per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:miles[key(d)]||0})),"miles",v=>v.toFixed(1))}</div>
+    <div class="chart"><h4>Training days done per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:days[key(d)]||0})),"days",v=>String(v))}</div></div>
+    <details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Days done</th><th>Loaded miles</th><th>kg-miles</th></tr></thead><tbody>${weeks.slice().reverse().map(d=>`<tr><td>${fmtD(d)}</td><td class="num">${days[key(d)]||0}</td><td class="num">${(miles[key(d)]||0).toFixed(1)}</td><td class="num">${Math.round(kgmi[key(d)]||0)}</td></tr>`).join("")}</tbody></table></div></details></div>`;
+}
+
+/* ---------- 7. mental skills ---------- */
+let breath=null;
+function renderMind(){
+  const b=$("#breathBox");if(!b)return;
+  b.innerHTML=`<div class="breath"><div class="bcirc" id="bcirc"><span id="bcue">Ready</span><small id="bcount"></small></div></div>
+    <div class="calrow" style="justify-content:center"><div class="field" style="flex:0 0 140px"><label for="bRounds">Rounds</label><select id="bRounds"><option>4</option><option selected>6</option><option>10</option></select></div>
+    <div class="field" style="flex:0 0 140px"><label for="bSecs">Seconds per side</label><select id="bSecs"><option>3</option><option selected>4</option><option>5</option></select></div>
+    <button class="btn solid" data-breath="go" id="bGo">${breath?"Stop":"Start"}</button></div>`;
+}
+function breathStart(){
+  if(breath){clearInterval(breath.t);breath=null;renderMind();return}
+  const secs=+$("#bSecs").value,rounds=+$("#bRounds").value,PH=[["Breathe in",1.25],["Hold",1.25],["Breathe out",0.8],["Hold",0.8]];
+  breath={i:0,s:secs,round:1};const c=$("#bcirc");$("#bGo").textContent="Stop";
+  const step=()=>{if(!breath)return;const ph=PH[breath.i];$("#bcue").textContent=ph[0];c.style.transitionDuration=(ph[0]==="Hold"?0.2:secs)+"s";c.style.transform=`scale(${ph[1]})`;
+    let left=secs;$("#bcount").textContent=`${left} · round ${breath.round}/${rounds}`;clearInterval(breath.t);
+    breath.t=setInterval(()=>{left--;if(left>0){$("#bcount").textContent=`${left} · round ${breath.round}/${rounds}`;return}
+      breath.i=(breath.i+1)%4;if(breath.i===0)breath.round++;if(breath.round>rounds){clearInterval(breath.t);breath=null;$("#bcue").textContent="Done";$("#bcount").textContent="Notice how you feel";c.style.transform="scale(1)";$("#bGo").textContent="Start";return}step()},1000)};
+  step();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",ev=>{
+  const t=ev.target;
+  const g=t.closest("[data-gpx]");if(g){exportGPX(g.dataset.gpx);return}
+  const so=t.closest("[data-sos]");if(so){if(so.dataset.sos==="loc")sosLocate();if(so.dataset.sos==="copy")navigator.clipboard.writeText(so.dataset.msg).then(()=>so.textContent="Copied").catch(()=>{});return}
+  if(t.closest("[data-breath]")){breathStart();return}
+});
+document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.id==="fuelH"||t.id==="fuelHeat"){store.set("fuelH",$("#fuelH").value);store.set("fuelHeat",$("#fuelHeat").value);$("#fuelOut").innerHTML=fuelHTML(+$("#fuelH").value,$("#fuelHeat").value)}});
+
+/* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
+const BG={today:"oman",plan:"malaya",demos:"jungle",routes:"malaya",maps:"jungle",podcasts:"cardiff",progress:"oman",guide:"cardiff",track:"oman",drills:"malaya",kit:"jungle",sos:"cardiff",mind:"jungle"};
+(function addBanners(){
+  for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
+    let head=sec.querySelector(":scope > .vhead");
+    if(!head){const h2=sec.querySelector(":scope > h2");if(!h2)continue;head=document.createElement("div");head.className="vhead";h2.before(head);head.append(h2);const p=head.nextElementSibling;if(p&&p.tagName==="P")head.append(p)}
+    head.classList.add("banner");head.style.setProperty("--bg",`url(img/bg/${img}.jpg)`)}
+})();
