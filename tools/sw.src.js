@@ -1,7 +1,7 @@
 // Offline cache for the BACs & Hills Training Plan.
 // The app shell, photos, videos and GPX files are cached on install. Map tiles go in a separate
 // cache ("bhp-maps") when you view them or tap "Save for offline", and survive app updates.
-const CACHE='bhp-v3', MAPS='bhp-maps';
+const CACHE='bhp-v4', MAPS='bhp-maps';
 const FILES=/*__FILES__*/[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==MAPS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

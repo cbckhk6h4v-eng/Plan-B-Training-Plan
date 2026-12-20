@@ -116,7 +116,7 @@ nav.nav a.more{display:none}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   html{scroll-padding-top:16px}
 }
-.moremenu{position:fixed;z-index:40;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100vw - 20px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.22);padding:6px;display:grid}
+.moremenu{max-height:calc(100vh - 110px);overflow:auto;position:fixed;z-index:40;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100vw - 20px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.22);padding:6px;display:grid}
 .moremenu[hidden]{display:none}
 .moremenu a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;min-height:48px}
 .moremenu a:hover,.moremenu a[aria-current=page]{background:var(--accent-soft)}
@@ -140,6 +140,9 @@ nav.nav a.more{display:none}
   <symbol id="i-podcasts" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></symbol>
   <symbol id="i-progress" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
   <symbol id="i-guide" viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 013 3V20H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10.5"/></symbol>
+  <symbol id="i-track" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-kit" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="13.5" rx="3"/><path d="M9 7V5.5a3 3 0 016 0V7M5 12.5h14M10.5 12.5v2.5h3v-2.5"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
   <symbol id="i-cog" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
 </svg>
@@ -157,14 +160,20 @@ nav.nav a.more{display:none}
   <a href="#routes" data-view="routes"><svg aria-hidden="true"><use href="#i-routes"/></svg>Routes</a>
   <a href="#maps" data-view="maps" class="x"><svg aria-hidden="true"><use href="#i-maps"/></svg>Maps</a>
   <a href="#podcasts" data-view="podcasts" class="x"><svg aria-hidden="true"><use href="#i-podcasts"/></svg>Podcasts</a>
+  <a href="#track" data-view="track" class="x"><svg aria-hidden="true"><use href="#i-track"/></svg>Tracker</a>
   <a href="#progress" data-view="progress" class="x"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress</a>
+  <a href="#drills" data-view="drills" class="x"><svg aria-hidden="true"><use href="#i-compass"/></svg>Drills</a>
+  <a href="#kit" data-view="kit" class="x"><svg aria-hidden="true"><use href="#i-kit"/></svg>Kit</a>
   <a href="#guide" data-view="guide" class="x"><svg aria-hidden="true"><use href="#i-guide"/></svg>Guide</a>
   <a href="#more" class="more" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true"><use href="#i-more"/></svg>More</a>
 </div></nav>
 <div class="moremenu" id="moreMenu" hidden>
+  <a href="#track" data-more="track"><svg aria-hidden="true"><use href="#i-track"/></svg><span>Tab tracker<small>GPS distance and pace</small></span></a>
   <a href="#maps" data-more="maps"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
   <a href="#podcasts" data-more="podcasts"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
-  <a href="#progress" data-more="progress"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Lifts, tabs and backup</small></span></a>
+  <a href="#progress" data-more="progress"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, lifts, tabs, backup</small></span></a>
+  <a href="#drills" data-more="drills"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation drills<small>Grid refs and bearings</small></span></a>
+  <a href="#kit" data-more="kit"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit &amp; foot care<small>Checklists</small></span></a>
   <a href="#guide" data-more="guide"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
 </div>
 
@@ -292,8 +301,9 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
   .stack.extable td:nth-child(1){grid-column:1/-1}
   .stack.extable td:nth-child(2){font-size:1.05rem;font-weight:500}
   .stack.extable td:nth-child(4){grid-column:1/-1}
-  .stack.extable td:nth-child(4):not(:empty){display:flex;align-items:center;gap:10px}
-  .stack.extable td:nth-child(4):not(:empty)::before{display:inline;content:"Top set";float:none;width:auto;margin:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .stack.extable td:nth-child(4):not(:empty){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .stack.extable td:nth-child(4) .setbtn{margin:0}
+  .stack.extable td:nth-child(4):has(.logcell)::before{display:inline;content:"Top set";float:none;width:auto;margin:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
   .day{padding:10px 12px}
 }
 @media (max-width:900px){
@@ -329,6 +339,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
         <a href="#maps"><svg aria-hidden="true"><use href="#i-maps"/></svg>Offline maps<small>Brecon, Dartmoor, Lakes</small></a>
         <a href="#progress"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress<small>Your logged lifts and tabs</small></a>
       </div>
+      <div id="calSlot"></div>
     </div>
   </div>
 </section>
@@ -486,7 +497,8 @@ textarea{min-height:110px;font-size:13px}
 
 <section class="view wrap" id="v-progress" aria-label="Progress" hidden>
   <h2>Progress</h2>
-  <p class="muted" style="max-width:70ch;margin-top:6px">Everything you log in the Plan tab collects here: estimated 1-rep maxes for each lift, and every loaded tab with its pace.</p>
+  <p class="muted" style="max-width:70ch;margin-top:6px">Your weekly check-in, plus everything you log: estimated 1-rep maxes for each lift, and every loaded tab with its pace.</p>
+  <div id="checkin" style="margin-top:14px"></div>
   <div class="kpis" id="kpis"></div>
   <div id="liftCharts"></div>
   <div id="tabLog" style="margin-top:20px"></div>
@@ -506,6 +518,7 @@ textarea{min-height:110px;font-size:13px}
 .screen input[type=date]{padding:4px 6px;font-size:.8rem}
 .screen td.note2{font-size:.82rem;color:var(--muted);min-width:220px}
 @media (max-width:900px){.ref-grid{grid-template-columns:1fr}}
+footer[hidden]{display:none}
 footer{padding-block:20px 48px;color:var(--muted);font-size:.85rem;display:grid;gap:8px;max-width:90ch}
 footer ul{margin:0;padding-left:18px}
 </style>
@@ -513,6 +526,7 @@ footer ul{margin:0;padding-left:18px}
   <h2>Every session, every phase</h2>
   <div class="ref-grid" id="refgrid"></div>
 </section>
+<!--__FEATURES_HTML__-->
 </main>
 
 <footer class="wrap" id="footer"></footer>
@@ -811,7 +825,8 @@ function tabHTML(ph,k,t,title){
     <div class="tablog"><label for="tl-${id}-mi">Miles done<input type="number" inputmode="decimal" step="0.1" min="0" id="tl-${id}-mi" data-tab="${lk}" data-f="mi" value="${esc(v.mi??"")}" placeholder="${typeof t.mi==="number"?t.mi:""}"></label>
     <label for="tl-${id}-time">Time (h:mm)<input type="text" inputmode="numeric" id="tl-${id}-time" data-tab="${lk}" data-f="time" value="${esc(v.time??"")}" placeholder="2:00"></label>
     <label for="tl-${id}-kg">Load kg<input type="number" inputmode="decimal" step="0.5" min="0" id="tl-${id}-kg" data-tab="${lk}" data-f="kg" value="${esc(v.kg??"")}" placeholder="${t.kg}"></label>
-    ${v.mi&&parseTime(v.time)?`<span class="mono" style="padding-bottom:10px">${(parseTime(v.time)/v.mi).toFixed(1)} min/mile</span>`:""}</div></div>`;
+    ${v.mi&&parseTime(v.time)?`<span class="mono" style="padding-bottom:10px">${(parseTime(v.time)/v.mi).toFixed(1)} min/mile</span>`:""}</div>
+    <a class="btn solid" href="#track" data-trk="${lk}" style="justify-self:start">▶ Start tab tracker</a></div>`;
 }
 
 /* ---------- phase render ---------- */
@@ -837,14 +852,14 @@ function prevWeek8(ph){ /* week-8 "max" logs from the phase before, mapped to li
     if(v&&+v.kg>0&&+v.reps>0){let l=ex.load.lift;if(!ph.table.includes(l)){if(l==="row"&&ph.table.includes("rowpull"))l="rowpull";else if(l==="rowpull"&&ph.table.includes("row"))l="row";else return}out[l]={w:String(v.kg),r:String(v.reps)}}})});
   return Object.keys(out).length?{prev,out}:null}
 function renderPhase(){
-  const ph=BYID[S.phase],w=S.week-1,start=phaseStart(ph.id),sched=ph.sched[S.opt];
+  const ph=BYID[S.phase],w=S.week-1,start=phaseStart(ph.id),sched=weekSched(ph,S.week,S.opt);
   let weekBtns="";for(let i=1;i<=8;i++){const t=weekTag(ph,i);weekBtns+=`<button data-week="${i}" aria-pressed="${S.week===i}">${i}<span class="s">${t||"&nbsp;"}</span></button>`}
   const wkStart=start?addD(monday(start),w*7):null,note=weekNote(ph,S.week);
   const board=sched.map((day,di)=>{const [items,join]=day,dk=`${ph.id}:${S.week}:${S.opt}:${di}`,done=!!S.done[dk];
     const slots=items.map((k,i)=>(i>0?`<div class="joiner">${join}</div>`:"")+chip(k,ph,w)).join("");
     return `<div class="day${done?" done":""}"><div class="dh"><span class="dn">${DAYS[di]}</span><span class="dd">${wkStart?fmtD(addD(wkStart,di)):""}</span></div><div class="slots">${slots}</div><label class="tick"><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>`}).join("");
   const used=new Set();Object.values(ph.sched).forEach(s=>s.forEach(d=>d[0].forEach(k=>used.add(k))));
-  const strCard=k=>{const s=ph[k];const rows=s.ex.map((ex,i)=>`<tr><td><span class="ser">${ex.ser}</span>${exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}</td></tr>`).join("");
+  const strCard=k=>{const s=ph[k];const rows=s.ex.map((ex,i)=>`<tr><td><span class="ser">${ex.ser}</span>${exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}${ex.load.type==="text"?"":setsBtn(ph,k,i,ex)}</td></tr>`).join("");
     return `<div class="card wide" id="c-${k}"><div class="ch"><h3>${s.title}</h3><span class="tag key">Key session</span></div>
       <p class="muted">Start with the core circuit. ${ph.id==="spp1"||ph.id==="spp2"?"Do 2a and 2b as a superset.":"Do 1a between your build-up sets for 1b."} Rest ${ph.rest} between sets. Weights are rounded to the nearest 2.5 kg. Tap an exercise to see the demo, and log your heaviest full set.</p>
       <div class="tbl"><table class="stack extable"><thead><tr><th>Exercise</th><th>Sets × reps</th><th>Load</th><th>Your top set</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
@@ -1191,26 +1206,32 @@ function renderToday(){
   else if(!S.bac&&!S.sel){ph=BYID.bgpp;head=`<div class="eyebrow">Welcome</div><h2>Add your dates to start</h2><p class="muted">Open <b>Your dates and bodyweight</b> below and enter your BACs and Selection dates. The plan counts back from them, and this screen then shows each day's sessions. Below is week 1 of BACs GPP as a preview.</p>`}
   else{const first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
     ph=first?BYID[first[0]]:BYID.bgpp;head=`<div class="eyebrow">Not started yet</div><h2>${first&&t<first[1]?`${esc(ph.name)} starts ${fmtD(first[1])}`:"Between blocks"}</h2><p class="muted">Here's what week 1 looks like.</p>`}
+  if($("#calSlot")&&!$("#calCard"))$("#calSlot").innerHTML=calCard();
   $("#todayHero").innerHTML=`<div class="hero">${head}<div class="count">${cd}</div></div>`;
   if(!ph){$("#todaySess").innerHTML="";$("#todayWeek").innerHTML="";return}
-  const w=wk-1,sched=ph.sched[S.opt],note=weekNote(ph,wk);
+  const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);
   const line=(k)=>{const s=sessInfo(k,ph,w);return `<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${ph.id}" data-wk="${wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="go" aria-hidden="true">›</span></button>`};
   const day=sched[live?di:0],dk=`${ph.id}:${wk}:${S.opt}:${live?di:0}`;
   $("#todaySess").innerHTML=`<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${live?"Today's training":"Day 1"}</h3><span class="muted" style="font-size:.85rem">Tap a session for the details</span></div>
     ${day[0].map((k,i)=>(i?`<div class="orjoin">${day[1]==="or"?"or":"and"}</div>`:"")+line(k)).join("")}
     ${live&&day[0][0]!=="rest"?`<label class="donebtn"><input type="checkbox" data-done="${dk}" ${S.done[dk]?"checked":""}> ${S.done[dk]?"Done. Good work.":"Mark today as done"}</label>`:""}
+    ${live&&tabsToday.length?tabsToday.map(k=>`<a class="btn solid" style="min-height:52px;border-radius:14px" href="#track" data-trk="${ph.id}:${wk}:${k}">▶ Start tab tracker${tabsToday.length>1?`: ${esc(ph.tabs[k].title)}`:""}</a>`).join(""):""}
+    ${live?missedHTML(ph,wk,di):""}
+    ${live&&di>=5&&!S.checkin[isoLocal(monday(t))]?`<div class="card"><div class="ch"><h3>Weekly check-in</h3></div><p class="muted">Two minutes on sleep, soreness, feet and bodyweight, so the app can warn you if you're building too fast.</p><a class="btn solid" href="#progress" style="justify-self:start">Do this week's check-in</a></div>`:""}
     ${note?`<div class="weeknote">${note}</div>`:""}`;
   const rows=sched.map((d,i)=>{const k=`${ph.id}:${wk}:${S.opt}:${i}`,dt=live?addD(t,i-di):null;
     return `<div class="wd${live&&i===di?" now":""}"><span class="n">${DAYS[i]}${dt?`<small>${fmtD(dt)}</small>`:""}</span><span>${d[0].map(x=>`<i class="${SESS[x][1]?"k":""}"></i>${esc(sessInfo(x,ph,w).title)}`).join(` <span class="muted">${d[1]||""}</span> `)}</span><span class="ok${S.done[k]?" y":""}" aria-label="${S.done[k]?"Done":"Not done"}">${S.done[k]?"✓":""}</span></div>`}).join("");
   $("#todayWeek").innerHTML=`<div class="ch"><h3>${live?"This week":"Week 1"}</h3><a href="#plan" class="btn" data-openplan="${ph.id}:${wk}">Full plan</a></div><div class="week7">${rows}</div>
-    <p class="muted" style="font-size:.82rem">Week layout: Option ${S.opt}. Change it in the Plan tab. <i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--key)"></i> key session <i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sup);margin-left:6px"></i> supporting</p>`;
+    ${live&&(S.moves[`${ph.id}:${wk}:${S.opt}`]||[]).length?`<button class="btn" data-resetmoves style="justify-self:start">Undo this week's changes</button>`:""}<p class="muted" style="font-size:.82rem">Week layout: Option ${S.opt}. Change it in the Plan tab. <i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--key)"></i> key session <i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sup);margin-left:6px"></i> supporting</p>`;
 }
 let pendingCard=null;
 function openSetup(){const d=$("#setup");d.open=true;if(location.hash&&location.hash!=="#today")location.hash="#today";setTimeout(()=>{d.scrollIntoView({behavior:"smooth",block:"center"});$("#bacDate").focus({preventScroll:true})},60)}
 function setMore(open){$("#moreMenu").hidden=!open;$("#moreBtn").setAttribute("aria-expanded",open)}
 
+/*__FEATURES_JS__*/
+
 /* ---------- views ---------- */
-const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide"],EXTRA=["maps","podcasts","progress","guide"];let lastView=null;
+const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit"],EXTRA=["maps","podcasts","progress","guide","track","drills","kit"];let lastView=null;
 function show(){
   const h=(location.hash||"#today").slice(1);let v=VIEWS.includes(h)?h:"today";let target=null;setMore(false);
   if(h.startsWith("route-")){v="routes";target=h}
@@ -1224,7 +1245,7 @@ function show(){
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
   if(v==="podcasts"&&!$("#podList").children.length)renderPods();
-  if(v==="progress")renderProgress();if(v==="guide")renderRef();
+  if(v==="progress"){renderProgress();renderCheckin()}if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
 function renderAll(){renderStatus();renderTimeline();renderPhase();renderToday()}

@@ -42,6 +42,7 @@ for r in R:
 data = ("const EX=" + json.dumps(EX, ensure_ascii=False) + ";\nconst EXCAT=" + json.dumps(CAT) + ";\nconst ROUTES="
         + json.dumps(R, ensure_ascii=False, separators=(",", ":")) + ";\nconst MAPS=" + json.dumps(MAPS, separators=(",", ":")) + ";\nconst PODS=" + json.dumps(PODS, ensure_ascii=False, separators=(",", ":")) + ";\n")
 src = open("tools/index.src.html", encoding="utf-8").read()
+src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf-8").read()).replace("<!--__FEATURES_HTML__-->", open("tools/features.html", encoding="utf-8").read())
 open("index.html", "w", encoding="utf-8").write(src.replace("/*__DATA__*/", data))
 
 core = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "lib/leaflet.js", "lib/leaflet.css"]
