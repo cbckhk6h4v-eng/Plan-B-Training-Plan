@@ -77,9 +77,81 @@
 </section>
 
 <section class="view wrap" id="v-kit" aria-label="Kit and foot care" hidden>
-  <div class="vhead"><h2>Kit &amp; foot care</h2><p>Checklists to run through before you leave. Ticks are saved on this phone; reset a list before the next outing. These are suggestions: your joining instructions and your PTI have the final say.</p></div>
+  <div class="vhead"><h2>Kit, food &amp; feet</h2><p>Checklists to run through before you leave. Ticks are saved on this phone; reset a list before the next outing. These are suggestions: your joining instructions and your PTI have the final say.</p></div>
+  <div id="fuelBox" style="margin-top:14px"></div>
   <div class="kit" id="kitBox"></div>
 </section>
 
 <div class="overlay" id="setsOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="setsTitle"><div class="sheet" id="setsSheet"></div></div>
 <div class="restbar" id="restBar" hidden role="timer" aria-live="polite"><span style="flex:1"><small id="restLbl">Rest</small><b id="restTime">0:00</b></span><button data-rest="-30" aria-label="30 seconds less">−30</button><button data-rest="30" aria-label="30 seconds more">+30</button><button data-rest="skip">Skip</button></div>
+
+<style>
+summary.sum{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.fuel ul{margin:6px 0;padding-left:20px;display:grid;gap:3px;font-size:.92rem}
+.dl{font-size:.9rem;background:var(--accent-soft);padding:8px 12px;border-radius:10px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.chart h4{font-size:1rem;margin-bottom:4px}
+.chart svg text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.sosbig{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:16px;font-size:1.25rem;font-weight:700;text-decoration:none;border:0;cursor:pointer;width:100%}
+.sosbig.red{background:#c0392b;color:#fff}
+.sosbig.loc{background:var(--ink);color:var(--paper)}
+.grbig{font-size:clamp(2rem,9vw,3rem);font-weight:500;letter-spacing:.04em;line-height:1.1}
+.fa details{border-top:1px solid var(--line);padding:4px 0}
+.fa details:first-of-type{border-top:0}
+.fa ul{margin:4px 0 10px;padding-left:20px;display:grid;gap:3px;font-size:.93rem}
+.breath{display:grid;place-items:center;padding:40px 0 30px}
+.bcirc{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--accent-soft),var(--accent));display:grid;place-items:center;align-content:center;color:#fff;transition:transform 4s ease-in-out;text-align:center}
+.bcirc span{font-family:var(--f-display);font-size:1.4rem;font-weight:700}
+.bcirc small{font-family:var(--f-mono);font-size:.72rem;opacity:.9}
+.mind{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+.mind ol,.mind ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:.95rem}
+</style>
+
+<section class="view wrap" id="v-sos" aria-label="Emergency" hidden>
+  <div class="vhead"><h2>Emergency</h2><p>Everything here works with no signal except the call itself. Read it before you need it.</p></div>
+  <div style="display:grid;gap:14px;margin-top:12px;max-width:720px">
+    <a class="sosbig red" href="tel:999">📞 Call 999</a>
+    <div class="card"><div class="ch"><h3>What to say</h3></div><ol style="margin:0;padding-left:20px;display:grid;gap:4px">
+      <li>Ask for <b>Police</b>, then <b>Mountain Rescue</b>.</li><li>Your grid reference (below) and what the place looks like.</li><li>What happened, how many people are hurt, and their injuries.</li><li>Your name and phone number. Then keep your phone on and save its battery.</li></ol>
+      <p class="muted" style="font-size:.88rem">No signal for a call? Mountain rescue teams advise registering for emergencySMS before you need it: text <b>register</b> to <b>999</b>. A call can also get through on another network when yours has no signal.</p></div>
+    <div class="card"><div class="ch"><h3>Your grid reference</h3></div><button class="sosbig loc" data-sos="loc">◎ Get my grid reference</button><div id="sosOut"></div></div>
+    <div class="card"><div class="ch"><h3>Signalling for help</h3></div><p>Six long blasts on a whistle, or six flashes of a torch, then a minute's pause, and repeat. Rescuers answer with three.</p></div>
+    <div class="card fa"><div class="ch"><h3>First aid</h3></div><p class="muted" style="font-size:.88rem">Quick reminders, not a substitute for first-aid training. Call 999 for anything serious, or NHS 111 for advice.</p>
+      <details><summary class="sum">Cold: hypothermia</summary><ul><li>Signs: shivering, pale cold skin, slurred speech, stumbling, confusion. If shivering stops while they're still cold, it's getting worse.</li><li>Get them out of the wind and off the ground, into dry layers, a hat and a survival bag. Share body heat.</li><li>Warm sweet drinks and food if they're alert and can swallow.</li><li>Don't rub their limbs, and handle them gently. Call for help if they're confused or drowsy.</li></ul></details>
+      <details><summary class="sum">Heat: exhaustion and heatstroke</summary><ul><li>Heat exhaustion: headache, dizziness, nausea, heavy sweating, cramps. Shade, lie down with legs raised, cool them with water, and give water or a rehydration drink.</li><li>Heatstroke: hot skin, confusion, collapse or fits, possibly no sweating. Call 999 and cool them as fast as you can.</li></ul></details>
+      <details><summary class="sum">Bleeding</summary><ul><li>Press hard on the wound with a pad or clothing and keep pressing for at least 10 minutes.</li><li>If blood soaks through, add more padding on top and keep pressing. Raise the limb if it doesn't hurt more.</li><li>Severe bleeding: call 999.</li></ul></details>
+      <details><summary class="sum">Sprains and suspected fractures</summary><ul><li>Sprain: rest, cold pack wrapped in cloth, firm support and raise it.</li><li>Possible fracture (deformity, can't bear weight, pain on the bone): support it in the position you found it, don't try to straighten it, keep them warm, and get help.</li></ul></details>
+      <details><summary class="sum">Head injury</summary><ul><li>Call 999 for any loss of consciousness, confusion, repeated vomiting, fits, or clear fluid from the nose or ears.</li><li>Otherwise rest, keep watch, and don't leave them alone.</li></ul></details>
+      <details><summary class="sum">Exhaustion and low blood sugar</summary><ul><li>Weak, shaky, irritable or confused after hours on the hill: stop, get warm, eat something sugary, then something slower-burning.</li><li>Reassess before going on. Turning back early is a skill.</li></ul></details>
+    </div>
+  </div>
+</section>
+
+<section class="view wrap" id="v-mind" aria-label="Mental skills" hidden>
+  <div class="vhead"><h2>Mental skills</h2><p>Short drills to control your breathing, rehearse the hard parts, and keep going when it hurts. Practise them in training so they work under pressure.</p></div>
+  <div class="card" style="margin-top:12px"><div class="ch"><h3>Box breathing</h3><span class="muted" style="font-size:.85rem">In, hold, out, hold</span></div><p class="muted" style="font-size:.9rem">Breathe in through your nose as the circle grows, hold, breathe out slowly as it shrinks, hold. Use it before a test, at a checkpoint, or to settle for sleep.</p><div id="breathBox"></div></div>
+  <div class="mind">
+    <div class="card"><div class="ch"><h3>Visualisation</h3><span class="muted" style="font-size:.85rem">5 minutes</span></div><ol>
+      <li>Sit somewhere quiet and do four rounds of box breathing.</li><li>Picture the start: the kit on your back, the weather, the first climb. See it in detail.</li><li>Run through the route in your head, checkpoint by checkpoint. Feel the pace you want to hold.</li><li>Picture the worst moment (the false summit, the rain, the hot spot) and see yourself handling it calmly: a drink, a bite to eat, a check of the map, the next step.</li><li>See yourself finishing strong. Then open your eyes and set one target for the day.</li></ol></div>
+    <div class="card"><div class="ch"><h3>When it gets hard</h3></div><ul>
+      <li><b>Chunk it.</b> Forget the total. Get to the next checkpoint, the next kilometre, the next fence post.</li><li><b>Cue words.</b> Pick two or three short words that fix your form or mood, like "tall, light, steady", and repeat them in time with your steps.</li><li><b>Talk to yourself like a mate would.</b> "You've done harder than this", not "I can't".</li><li><b>Control the controllables.</b> Food, water, feet, pace, navigation. Let the weather and the instructors be.</li><li><b>Check, don't spiral.</b> Feeling bad? Ask: am I hungry, thirsty, cold or lost? Fix that first.</li></ul></div>
+    <div class="card"><div class="ch"><h3>Before a test</h3></div><ul>
+      <li>Kit packed and checked the night before.</li><li>Same breakfast you've trained on.</li><li>Four rounds of box breathing at the start line.</li><li>One process goal (like "eat every 45 minutes") as well as the outcome you want.</li><li>After: write down one thing that went well and one to fix.</li></ul></div>
+  </div>
+</section>
+<style>
+.banner{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;padding:22px 18px 20px;margin-bottom:14px;min-height:130px;align-content:end;color:#fff;background:#14201a}
+.banner::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bg) center 35%/cover no-repeat;filter:grayscale(.35) contrast(1.05)}
+.banner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,16,13,.45) 0%,rgba(10,16,13,.78) 55%,rgba(10,16,13,.9) 100%)}
+.banner h2{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.banner p,.banner p.muted{color:rgba(255,255,255,.9)!important;margin-top:4px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.banner a{color:#fff}
+.banner .vbadge{text-shadow:none}
+.hero.photo{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:#14201a;border-color:transparent}
+.hero.photo::before{content:"";position:absolute;inset:0;z-index:-2;background:url(img/bg/today.jpg) center 30%/cover no-repeat;filter:grayscale(.35)}
+.hero.photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,16,13,.5),rgba(10,16,13,.88))}
+.hero.photo .eyebrow,.hero.photo .muted,.hero.photo p{color:rgba(255,255,255,.88)}
+.hero.photo .count div{background:rgba(10,16,13,.62);backdrop-filter:blur(4px)}
+.hero.photo .count span{color:rgba(255,255,255,.85)}
+.hero.photo .bar{background:rgba(255,255,255,.25)} .hero.photo .bar i{background:#fff}
+</style>

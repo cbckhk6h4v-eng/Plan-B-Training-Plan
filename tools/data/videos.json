@@ -124,5 +124,205 @@
   "license": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Strength_Training_Circuit-_Forward_Lunge.webm",
   "note": "Shows a forward lunge, a close relative. For the split squat, keep both feet planted and move straight up and down."
+ },
+ "box_jump": {
+  "src": "video/box_jump.mp4",
+  "poster": "video/box_jump.jpg",
+  "kind": "photos",
+  "title": "Front Box Jump",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "front_squat": {
+  "src": "video/front_squat.mp4",
+  "poster": "video/front_squat.jpg",
+  "kind": "photos",
+  "title": "Front Barbell Squat",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "seated_row": {
+  "src": "video/seated_row.mp4",
+  "poster": "video/seated_row.jpg",
+  "kind": "photos",
+  "title": "Seated Cable Rows",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "sl_rdl": {
+  "src": "video/sl_rdl.mp4",
+  "poster": "video/sl_rdl.jpg",
+  "kind": "photos",
+  "title": "Kettlebell One-Legged Deadlift",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "nordic": {
+  "src": "video/nordic.mp4",
+  "poster": "video/nordic.jpg",
+  "kind": "photos",
+  "title": "Natural Glute Ham Raise",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "band_walk": {
+  "src": "video/band_walk.mp4",
+  "poster": "video/band_walk.jpg",
+  "kind": "photos",
+  "title": "Monster Walk",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "lateral_raise": {
+  "src": "video/lateral_raise.mp4",
+  "poster": "video/lateral_raise.jpg",
+  "kind": "photos",
+  "title": "Side Lateral Raise",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "sled_push": {
+  "src": "video/sled_push.mp4",
+  "poster": "video/sled_push.jpg",
+  "kind": "photos",
+  "title": "Sled Push",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "rfess": {
+  "src": "video/rfess.mp4",
+  "poster": "video/rfess.jpg",
+  "kind": "photos",
+  "title": "Split Squat with Dumbbells",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "face_pull": {
+  "src": "video/face_pull.mp4",
+  "poster": "video/face_pull.jpg",
+  "kind": "photos",
+  "title": "Face Pull",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "calf": {
+  "src": "video/calf.mp4",
+  "poster": "video/calf.jpg",
+  "kind": "photos",
+  "title": "Standing Calf Raises",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "ham_curl": {
+  "src": "video/ham_curl.mp4",
+  "poster": "video/ham_curl.jpg",
+  "kind": "photos",
+  "title": "Lying Leg Curls",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "db_bench": {
+  "src": "video/db_bench.mp4",
+  "poster": "video/db_bench.jpg",
+  "kind": "photos",
+  "title": "Dumbbell Bench Press",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "db_incline": {
+  "src": "video/db_incline.mp4",
+  "poster": "video/db_incline.jpg",
+  "kind": "photos",
+  "title": "Incline Dumbbell Press",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "side_plank": {
+  "src": "video/side_plank.mp4",
+  "poster": "video/side_plank.jpg",
+  "kind": "photos",
+  "title": "Side Bridge",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "back_ext": {
+  "src": "video/back_ext.mp4",
+  "poster": "video/back_ext.jpg",
+  "kind": "photos",
+  "title": "Hyperextensions (Back Extensions)",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "step_up": {
+  "src": "video/step_up.mp4",
+  "poster": "video/step_up.jpg",
+  "kind": "photos",
+  "title": "Dumbbell Step Ups",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "renegade": {
+  "src": "video/renegade.mp4",
+  "poster": "video/renegade.jpg",
+  "kind": "photos",
+  "title": "Alternating Renegade Row",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "rdl": {
+  "src": "video/rdl.mp4",
+  "poster": "video/rdl.jpg",
+  "kind": "photos",
+  "title": "Romanian Deadlift",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+ },
+ "reverse_fly": {
+  "src": "video/reverse_fly.mp4",
+  "poster": "video/reverse_fly.jpg",
+  "kind": "photos",
+  "title": "Reverse Flyes",
+  "author": "Free Exercise DB",
+  "license": "public domain (Unlicense)",
+  "page": "https://github.com/yuhonas/free-exercise-db",
+  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
  }
 }
