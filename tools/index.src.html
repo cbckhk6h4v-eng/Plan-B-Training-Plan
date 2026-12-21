@@ -18,7 +18,7 @@
 <script src="lib/leaflet.js" defer></script>
 <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{const t=JSON.parse(localStorage.getItem("bhp:theme")||'"auto"');if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=JSON.parse(localStorage.getItem("bhp:theme")||'"auto"');if(t&&t!=="auto")document.documentElement.dataset.theme=t;const z=JSON.parse(localStorage.getItem("bhp:textSize")||"100");if(z!==100)document.documentElement.style.fontSize=z+"%"}catch(e){}</script>
 <style>
 /* Two typefaces, served from this site so they work offline (SIL Open Font License, see fonts/OFL.txt). */
 @font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-500.woff2) format("woff2")}
@@ -49,7 +49,7 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 html{scroll-padding-top:72px}
-body{font-variant-numeric:tabular-nums;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;overflow-x:clip}
+body{font-variant-numeric:tabular-nums;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:1rem;line-height:1.5;margin:0;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:#14201a}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
@@ -173,6 +173,8 @@ nav.nav a.more{display:none}
   <symbol id="i-night" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
   <symbol id="i-ladder" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7.5h14V12"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
   <symbol id="i-cog" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
 </svg>
@@ -196,6 +198,7 @@ nav.nav a.more{display:none}
   <a href="#drills" data-view="drills" class="x"><svg aria-hidden="true"><use href="#i-compass"/></svg>Drills</a>
   <a href="#ready" data-view="ready" class="x"><svg aria-hidden="true"><use href="#i-heart"/></svg>Ready</a>
   <a href="#feet" data-view="feet" class="x"><svg aria-hidden="true"><use href="#i-foot"/></svg>Feet</a>
+  <a href="#sim" data-view="sim" class="x"><svg aria-hidden="true"><use href="#i-flag"/></svg>Test day</a>
   <a href="#tiers" data-view="tiers" class="x"><svg aria-hidden="true"><use href="#i-ladder"/></svg>Pathway</a>
   <a href="#recovery" data-view="recovery" class="x"><svg aria-hidden="true"><use href="#i-recovery"/></svg>Recovery</a>
   <a href="#tips" data-view="tips" class="x"><svg aria-hidden="true"><use href="#i-tips"/></svg>Tips</a>
@@ -212,8 +215,9 @@ nav.nav a.more{display:none}
   <h4 class="mgrp">Train</h4>
   <a href="#tiers" data-more="tiers" data-k="tiers levels beginner intermediate cambrian patrol sta ranger course test ladder progression"><svg aria-hidden="true"><use href="#i-ladder"/></svg><span>Tabbing pathway<small>Foundation to Cambrian, STA and Ranger</small></span></a>
   <a href="#track" data-more="track" data-k="tracker gps ruck march speed timer voice glove"><svg aria-hidden="true"><use href="#i-track"/></svg><span>Tab recorder<small>GPS distance, ascent, splits, cut-off pace</small></span></a>
+  <a href="#sim" data-more="sim" data-k="fan dance simulator checkpoint times race test day cut-off splits rehearsal"><svg aria-hidden="true"><use href="#i-flag"/></svg><span>Test-day simulator<small>Checkpoint targets against your splits</small></span></a>
   <a href="#ready" data-more="ready" data-k="readiness heart rate sleep sore"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Morning check<small>Push, hold or back off today</small></span></a>
-  <a href="#drills" data-more="drills" data-k="map compass nav"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation drills<small>Grid refs and bearings</small></span></a>
+  <a href="#drills" data-more="drills" data-k="map compass nav pace count beads calibration 100 m night"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation drills<small>Grid refs, bearings, pace count</small></span></a>
   <a href="#mind" data-more="mind" data-k="breathing stress focus"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
   <a href="#podcasts" data-more="podcasts" data-k="music spotify listen motivation"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
   <h4 class="mgrp">Plan</h4>
@@ -371,6 +375,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 <section class="view wrap" id="v-today" aria-label="Today">
   <div id="todayHero"></div>
   <div id="todayNext"></div>
+  <div id="todayCount" style="margin-top:14px"></div>
   <details class="setupcard" id="setup" style="margin-top:16px">
     <summary id="setupSum">Your dates and bodyweight</summary>
     <div>
@@ -382,6 +387,8 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
         <div class="field"><label for="bw">Bodyweight (kg)</label><input type="number" id="bw" min="40" max="160" step="0.5" placeholder="e.g. 80"></div>
       </div>
       <div class="status" id="status"></div>
+      <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="textSize">Text size</label><select id="textSize"><option value="100">Standard</option><option value="112">Large</option><option value="125">Larger</option><option value="140">Largest</option></select></div>
+        <div class="field"><label for="taperOn">Taper before BACs and Selection</label><select id="taperOn"><option value="1">On: ease off for the last 2 weeks</option><option value="0">Off: follow the plan as written</option></select></div></div>
     </div>
   </details>
   <div class="today-grid">
@@ -548,6 +555,7 @@ textarea{min-height:110px;font-size:13px}
 <section class="view wrap" id="v-progress" aria-label="Progress" hidden>
   <h2>Progress</h2>
   <p class="muted" style="max-width:70ch;margin-top:6px">Your weekly check-in, plus everything you log: estimated 1-rep maxes for each lift, and every loaded tab with its pace.</p>
+  <button class="btn solid" data-sumopen style="margin-top:14px;justify-self:start;display:inline-flex;gap:8px;align-items:center"><svg aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><use href="#i-share"/></svg>Weekly summary for your mentor or PTI</button>
   <div id="weekly" style="margin-top:14px"></div>
   <div id="loadlog" style="margin-top:14px"></div>
   <div id="checkin" style="margin-top:14px"></div>
@@ -886,16 +894,17 @@ function tabHTML(ph,k,t,title){
 }
 
 /* ---------- phase render ---------- */
-function weekTag(ph,w){if(w===8)return "Deload";if(ph.id==="spp2"&&w===4)return "Deload";if(w===7&&(ph.group==="hills"||ph.id==="bspp"))return "Test";return ""}
+function weekTag(ph,w){if(w===8)return "Deload";if(ph.id==="spp2"&&w===4)return "Deload";if(w===7&&(ph.id==="spp2"||ph.id==="bspp")&&S.taper!==false)return "Taper";if(w===7&&(ph.group==="hills"||ph.id==="bspp"))return "Test";return ""}
 function weekNote(ph,w){const n=[];
   if(w===8){n.push("Deload week. Do the core circuit twice instead of three times. Lifts drop to a single set: where it says <b>max</b>, do as many clean reps as you can at that weight and log it. The next phase can then use it as your 5-rep max.");
     if(ph.id==="bspp")n.push("BACs starts next week. Keep this week easy.");if(ph.id==="spp2")n.push("Last week before Selection: recover and arrive fresh.")}
   if(ph.id==="spp2"&&w===4)n.push("Mid-block deload. One set of each lift, and tabs are easy-paced with heart rate under 150 bpm.");
-  if(w===7&&ph.group==="hills")n.push("Tab testing week: cover the most ground you can at your best pace in the set time.");
+  if(w===7&&(ph.id==="spp2"||ph.id==="bspp")&&S.taper!==false)n.push(`Taper starts: ${ph.id==="spp2"?"Selection":"BACs"} is two weeks away. Tabs are cut to about 60% of the distance at 85% of the weight, at your target pace, so you arrive fresh and sharp. In the gym, drop one set from each lift but keep the weight. You can switch the taper off in settings.`);
+  else if(w===7&&ph.group==="hills")n.push("Tab testing week: cover the most ground you can at your best pace in the set time.");
   if(w===7&&ph.id==="bspp")n.push("Tab testing week: Tab 1 is max distance in 1 hour, Tab 2 is max distance in 2 hours.");
   return n.join(" ")}
 function chip(k,ph,w){const [label,key]=SESS[k];let sub="";
-  if(k.startsWith("tab")&&ph.tabs[k]){const t=ph.tabs[k].weeks[w];const lbl=k==="tab1"&&ph.tabs.tab2?"Tab 1":label;sub=t?`${t.kg} kg · ${t.mi==="max"?"max":t.mi+" mi"}`:"No tab";
+  if(k.startsWith("tab")&&ph.tabs[k]){const t=tabFor(ph,k,w);const lbl=k==="tab1"&&ph.tabs.tab2?"Tab 1":label;sub=t?`${t.kg} kg · ${t.mi==="max"?"max":t.mi+" mi"}`:"No tab";
     return `<button class="chip key" data-go="${k}">${esc(lbl)}<span class="sub">${sub}</span></button>`}
   if(k==="intervals"){const iv=INTERVALS[w];sub=`${iv[2]} × ${iv[0]} on`}
   if(k==="swim")sub=`Weeks ${w<2?"1–2":w<4?"3–4":w<6?"5–6":"7–8"} set`;
@@ -922,7 +931,7 @@ function renderPhase(){
   let cards="";["strA","strB","str"].forEach(k=>{if(ph[k])cards+=strCard(k)});
   const tabKeys=Object.keys(ph.tabs);
   cards+=`<div class="card" id="c-tab1"><div class="ch"><h3>${tabKeys.length>1?"Tabs":"Tab"}</h3><span class="tag key">Key session</span></div>
-    ${tabKeys.map(k=>tabHTML(ph,k,ph.tabs[k].weeks[w],ph.tabs[k].title)).join("")}
+    ${tabKeys.map(k=>tabHTML(ph,k,tabFor(ph,k,w),ph.tabs[k].title)).join("")}
     <p class="muted">Load excludes food and water. Use undulating routes that mix road, track and cross-country${ph.group==="hills"?", and get to Brecon as often as you can":""}. Short on time? Walk on an inclined treadmill with the same load. Do a post-tab resistance option afterwards.</p></div>`;
   if(ph.easyTab)cards+=`<div class="card" id="c-easyTab"><div class="ch"><h3>Easy tab</h3><span class="tag sup">Supporting</span></div><p>45–60 min on a stair-master, a long walk, or a treadmill at 4% incline, carrying a 15 lb weighted vest or pack.</p><p class="muted">Keep heart rate under 150 bpm, or RPE no higher than 5/10.</p></div>`;
   if(ph.intervals){const iv=INTERVALS[w];cards+=`<div class="card" id="c-intervals"><div class="ch"><h3>Interval run</h3><span class="tag key">Key session</span></div><div class="stat"><div><b>${iv[2]} ×</b><span>Rounds</span></div><div><b>${iv[0]}</b><span>Zone 4 · RPE 8</span></div><div><b>${iv[1]}</b><span>Zone 3 · RPE 6</span></div></div><p class="muted">Each round is ${iv[0]} hard then ${iv[1]} steady, with no full stops.</p></div>`}
@@ -1242,10 +1251,14 @@ function loadPod(b){
 
 /* ---------- today ---------- */
 const DAYSL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+/* Taper: the two weeks before BACs or Selection cut tab distance and weight (switch off in settings). */
+function tabFor(ph,k,w){const t=ph.tabs[k]&&ph.tabs[k].weeks[w];if(!t||S.taper===false||!(ph.id==="spp2"||ph.id==="bspp")||w!==6)return t;
+  if(typeof t.pace==="object"){const h=+((/(\d+)/.exec(t.pace.test)||[0,2])[1]);return {...t,kg:Math.round(t.kg*0.85),mi:Math.max(4,Math.round(h*1.5)),pace:"15",taper:true}}
+  return {...t,kg:Math.round(t.kg*0.85),mi:typeof t.mi==="number"?Math.max(3,Math.round(t.mi*0.6)):t.mi,taper:true}}
 function paceText(t){if(t.pace==="hr")return "easy, heart rate under 150";if(t.pace==="zone")return "3 min on / 3 min off";if(typeof t.pace==="object")return `test: max distance in ${t.pace.test}`;return `${t.pace.replace("-","–")} min/mile`}
 function sessInfo(k,ph,w){
   const [label,key]=SESS[k];let title=label,sub="";
-  if(k.startsWith("tab")&&ph.tabs[k]){const t=ph.tabs[k].weeks[w];title=ph.tabs[k].title;sub=t?`${t.kg} kg · ${t.mi==="max"?"max distance":t.mi+" miles"} · ${paceText(t)}`:"No tab this week (deload)"}
+  if(k.startsWith("tab")&&ph.tabs[k]){const t=tabFor(ph,k,w);title=ph.tabs[k].title;sub=t?`${t.kg} kg · ${t.mi==="max"?"max distance":t.mi+" miles"} · ${paceText(t)}${t.taper?" · taper":""}`:"No tab this week (deload)"}
   else if(ph[k]&&ph[k].ex){title=ph[k].title;sub=`${ph[k].ex.length} exercises, after the core circuit`}
   else if(k==="intervals"){const iv=INTERVALS[w];sub=`${iv[2]} rounds: ${iv[0]} hard, ${iv[1]} steady`}
   else sub={swim:"Pool set for this week",run:"30–45 min at 130–150 bpm",sled:"45–60 min of 20 m shuttles",easyTab:"45–60 min with 15 lb, heart rate under 150",circuit:"30–45 min, one move from each group",rest:"Mobility and foam rolling"}[k]||"";
@@ -1269,6 +1282,7 @@ function renderToday(){
   renderTodayReady();
   $("#todayHero").innerHTML=`<div class="hero photo">${head}${S.bac||S.sel?`<div class="count">${cd}</div>`:""}</div>`;
   $("#todayNext").innerHTML=nextActionHTML(ph,wk,di,!!(loc&&loc.id));
+  $("#todayCount").innerHTML=countdownHTML();
   if(!ph){$("#todaySess").innerHTML=S.tier&&TIER[S.tier.id]&&!(loc&&loc.event)?tierWeekCard():"";$("#todayWeek").innerHTML="";$("#todayWeek").style.display="none";return}
   $("#todayWeek").style.display="";
   const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);
@@ -1292,7 +1306,7 @@ function setMore(open){$("#moreMenu").hidden=!open;$("#moreBtn").setAttribute("a
 /*__FEATURES_JS__*/
 
 /* ---------- views ---------- */
-const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","heritage","tiers"],EXTRA=["maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","heritage","tiers"];let lastView=null;
+const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","heritage","tiers","sim"],EXTRA=["maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","heritage","tiers","sim"];let lastView=null;
 function show(){
   const h=(location.hash||"#today").slice(1);let v=VIEWS.includes(h)?h:"today";let target=null;setMore(false);
   if(h.startsWith("route-")){v="routes";target=h}
@@ -1306,7 +1320,7 @@ function show(){
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
   if(v==="podcasts"&&!$("#podList").children.length)renderPods();
-  if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin();renderBackup()}if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="feet")renderFeet();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
+  if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin();renderBackup()}if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="sim")renderSim();if(v==="drills")renderPaceCal();if(v==="feet")renderFeet();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
 function renderAll(){renderStatus();renderTimeline();renderPhase();renderToday()}

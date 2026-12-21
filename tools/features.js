@@ -82,7 +82,7 @@ const M_PER_MI=1609.344;
 function hav(a,b){const R=6371000,r=Math.PI/180,dla=(b[0]-a[0])*r,dlo=(b[1]-a[1])*r;const x=Math.sin(dla/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 const trkElapsed=()=>trk?trk.elapsed+(trk.running?Date.now()-trk.runStart:0):0;
 function tabChoices(){
-  const out=[],seen=new Set(),add=(id,wk)=>{const ph=BYID[id];if(!ph)return;Object.keys(ph.tabs).forEach(k=>{const t=ph.tabs[k].weeks[wk-1],key=`${id}:${wk}:${k}`;if(!t||seen.has(key))return;seen.add(key);
+  const out=[],seen=new Set(),add=(id,wk)=>{const ph=BYID[id];if(!ph)return;Object.keys(ph.tabs).forEach(k=>{const t=tabFor(ph,k,wk-1),key=`${id}:${wk}:${k}`;if(!t||seen.has(key))return;seen.add(key);
     out.push({key,label:`${ph.name} wk ${wk} · ${ph.tabs[k].title} · ${t.kg} kg, ${t.mi==="max"?"max distance":t.mi+" mi"}`,t})})};
   const loc=locateToday();if(loc&&loc.id)add(loc.id,loc.week);if(S.phase&&BYID[S.phase]&&(S.bac||S.sel||!S.tier))add(S.phase,S.week);
   if(typeof S.tier!=="undefined"&&S.tier&&TIER[S.tier.id]){const w=tierWeek();tierTabs(w).forEach(x=>{if(!seen.has(x.key)){seen.add(x.key);out.push(x)}});if(w===TIER[S.tier.id].weeks){const tt=tierTestChoice();out.push(tt)}}
@@ -611,7 +611,7 @@ window.addEventListener("hashchange",()=>{if(location.hash==="#heritage")renderH
 if(location.hash==="#heritage")renderHeritage();
 
 /* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
-const BG={tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
+const BG={sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
 (function addBanners(){
   for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
     let head=sec.querySelector(":scope > .vhead");
@@ -940,7 +940,7 @@ function nextAction(ph,wk,di,live){
   const t=today(),td=isoLocal(t),day=weekSched(ph,wk,S.opt)[di],rest=day[0].length===1&&day[0][0]==="rest",dk=`${ph.id}:${wk}:${S.opt}:${di}`;
   if(!S.ready[td]&&new Date().getHours()<12)return {t:"Do your morning check",s:"30 seconds: push, hold or back off today",href:"#ready",ic:"i-heart"};
   if(!rest&&!S.done[dk]){const tab=day[0].find(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[wk-1]);
-    if(tab){const x=ph.tabs[tab].weeks[wk-1];return {t:`Start ${ph.tabs[tab].title}`,s:`${x.kg} kg, ${x.mi==="max"?"max distance":x.mi+" miles"}, ${paceText(x)}`,href:"#track",attr:`data-trk="${ph.id}:${wk}:${tab}"`,ic:"i-track"}}
+    if(tab){const x=tabFor(ph,tab,wk-1);return {t:`Start ${ph.tabs[tab].title}`,s:`${x.kg} kg, ${x.mi==="max"?"max distance":x.mi+" miles"}, ${paceText(x)}`,href:"#track",attr:`data-trk="${ph.id}:${wk}:${tab}"`,ic:"i-track"}}
     const s=sessInfo(day[0][0],ph,wk-1);return {t:`Start ${s.title}${day[0].length>1?` ${day[1]==="or"?"or":"+"} ${sessInfo(day[0][1],ph,wk-1).title}`:""}`,s:s.sub,attr:`data-today="${day[0][0]}" data-ph="${ph.id}" data-wk="${wk}"`,ic:"i-plan"}}
   if(di>=5&&!S.checkin[isoLocal(monday(t))])return {t:"Do this week's check-in",s:"Two minutes on sleep, soreness, feet and bodyweight",href:"#progress",ic:"i-progress"};
   if(S.done[dk]&&day[0].some(k=>k.startsWith("tab"))&&!S.feet.some(e=>e.date===td))return {t:"Log your feet",s:"Boots, socks and any hot spots from today's tab",href:"#feet",ic:"i-foot"};
@@ -1064,3 +1064,127 @@ function tierWeekCard(){const T=TIER[S.tier.id],w=tierWeek(),tabs=tierTabs(w);
   return `<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>This week's tabs</h3><a href="#tiers" class="muted" style="font-size:.85rem">Pathway</a></div>
     ${tabs.map(x=>`<div class="ttab card"><label><input type="checkbox" data-tierdone="${x.key}" ${S.tier.done[x.key]?"checked":""}><span><b>${x.t.mi} miles · ${x.t.kg} kg · ${x.t.pace} min/mile</b><small>${esc(x.t.what)}</small></span></label><a class="btn" href="#track" data-trk="${x.key}">Record</a></div>`).join("")}
     ${w===T.weeks?`<div class="ttab card test"><span><b>Test: ${esc(T.test.title)}</b><small>${esc(T.test.how)}</small></span><a class="btn solid" href="#track" data-trk="tiertest:${T.id}">Record test</a></div>`:""}`}
+
+/* ================= round 6: test-day simulator, taper countdown, pace count, weekly summary, text size ================= */
+S.taper=store.get("taper",true);S.pacecal=store.get("pacecal",{});KEYS.push("taper","pacecal");
+
+/* ---------- test-day simulator ---------- */
+let simSt=null;
+const hmS=m=>m==null?"–":`${Math.floor(m/60)}:${String(Math.round(m%60)).padStart(2,"0")}`;
+function simMatch(r,tr){/* when a recorded track passed each checkpoint, in order (within 250 m) */
+  const pts=tr.pts||[];if(pts.length<2)return [];const t0=pts[0][2],C=Object.fromEntries(r.cps.map(c=>[c.name,c])),names=[r.legs[0].from,...r.legs.map(l=>l.to)];let j=0;
+  return names.map((n,i)=>{if(i===0)return 0;const c=C[n];if(!c)return null;let best=1e9,bj=-1;for(let k=j;k<pts.length;k++){const d=hav([c.lat,c.lon],pts[k]);if(d<best){best=d;bj=k}if(best<60&&d>best+400)break}
+    if(best>250||bj<0)return null;j=bj;return (pts[bj][2]-t0)/60})}
+function renderSim(){
+  const box=$("#simBox");if(!box)return;const st=simSt=simSt||{route:store.get("simRoute","fan-dance"),target:store.get("simTarget",""),track:"",manual:{}};
+  const r=ROUTES.find(x=>x.id===st.route)||ROUTES[0],pace=+S.pace||15,legs=legTimes(r,pace),base=legs.reduce((a,l)=>a+l.min,0),tgt=parseHM(st.target)||Math.round(base),f=tgt/base;
+  const names=[legs[0].from,...legs.map(l=>l.to)],cum=[0];legs.forEach(l=>cum.push(cum[cum.length-1]+l.min*f));
+  const tracks=store.get("tracks",[]),tr=tracks.find(x=>String(x.id)===st.track),auto=tr?simMatch(r,tr):[];
+  const act=names.map((n,i)=>i===0?0:auto[i]!=null?auto[i]:parseHM(st.manual[i]));
+  const rows=names.map((n,i)=>{const a=act[i],d=a!=null&&i>0?cum[i]-a:null;
+    return `<tr><td>${i===0?"Start":i===names.length-1?"Finish":i}. ${esc(n)}</td><td class="num"><b>${hmS(cum[i])}</b></td><td class="num">${i===0?"0:00":tr&&auto[i]!=null?hmS(a):`<input type="text" inputmode="decimal" data-simman="${i}" placeholder="h:mm" value="${esc(st.manual[i]||"")}" aria-label="Your time at ${esc(n)}">`}</td><td class="num ${d==null?"":d>=0?"ahead":"behind"}">${d==null?"":`${d>=0?"+":"−"}${hmS(Math.abs(d))}`}</td></tr>`}).join("");
+  const last=act[act.length-1],done=act.filter((a,i)=>i>0&&a!=null).length;let verdict="";
+  if(last!=null){const d=tgt-last;verdict=`<div class="warn${d>=0?" ok":""}">${d>=0?`Inside your target by ${hmS(d)}.`:`Over your target by ${hmS(-d)}.`} ${(()=>{let worst=null;for(let i=1;i<names.length;i++){if(act[i]==null||act[i-1]==null)continue;const lost=(act[i]-act[i-1])-(cum[i]-cum[i-1]);if(!worst||lost>worst.lost)worst={i,lost}}return worst&&worst.lost>2?`You lost most time between ${esc(names[worst.i-1])} and ${esc(names[worst.i])} (${hmS(worst.lost)} over the target for that leg).`:""})()}</div>`}
+  else if(done)verdict=`<p class="muted">${done} of ${names.length-1} checkpoints compared so far.</p>`;
+  box.innerHTML=`<div class="card"><div class="simrow">
+      <div class="field"><label for="simRoute">Route</label><select id="simRoute">${ROUTES.map(x=>`<option value="${x.id}"${x.id===r.id?" selected":""}>${esc(x.name)} (${esc(x.area)})</option>`).join("")}</select></div>
+      <div class="field"><label for="simTarget">Target finish (h:mm)</label><input type="text" id="simTarget" inputmode="decimal" placeholder="${hmS(base)}" value="${esc(st.target)}"></div>
+      <div class="field"><label for="simTrack">Compare with</label><select id="simTrack"><option value="">Times I type in</option>${tracks.map(x=>`<option value="${x.id}"${String(x.id)===st.track?" selected":""}>Recorded tab ${esc(x.date)} · ${x.mi.toFixed(1)} mi</option>`).join("")}</select></div></div>
+    <p class="muted" style="font-size:.85rem">${r.path_km} km. Leave the target blank to use your pace of ${pace} min/mile plus 10 minutes per 100 m of climb (${hmS(base)}); a target time spreads the same way across the legs, so climbs get more time. Selection and course cut-offs aren't published, so set the time you're training for.</p></div>
+    <div class="card sim"><div class="ch"><h3>Checkpoint targets</h3><span class="muted mono">finish ${hmS(tgt)}</span></div>
+      <div class="tbl"><table><thead><tr><th>Checkpoint</th><th>Target</th><th>You</th><th>+/−</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${tr&&auto.filter((a,i)=>i>0&&a==null).length?`<p class="muted" style="font-size:.85rem">Your recorded tab didn't pass within 250 m of ${auto.filter((a,i)=>i>0&&a==null).length} checkpoint(s), so they're blank.</p>`:""}
+      ${verdict}
+      <div class="ci-acts"><a class="btn" href="#track">Record a rehearsal</a><a class="btn" href="#routes">Route details</a></div></div>`;
+}
+
+/* ---------- countdown and taper card on Today ---------- */
+function countdownHTML(){const p=plan(),t=today(),ev=[["Selection",p.selWeek],["BACs",p.bacWeek]].filter(x=>x[1]&&x[1]>t).sort((a,b)=>a[1]-b[1])[0];if(!ev)return "";
+  const days=Math.ceil((ev[1]-t)/864e5);if(days>28)return "";const tap=S.taper!==false&&days<=14,start=addD(ev[1],-14);
+  return `<div class="card countdown"><b>${days}</b><span><b style="font-size:1.2rem;font-family:var(--f-display)">day${days===1?"":"s"} to ${ev[0]}</b><br><small class="muted">${S.taper===false?"Taper is off in settings.":tap?`Taper: week ${days>7?1:2} of 2. Shorter, lighter tabs at target pace; sleep, eat and look after your feet.`:`Your taper starts ${fmtD(start)}: two weeks of shorter, lighter tabs so you arrive fresh.`}</small></span></div>`}
+
+/* ---------- pace count ---------- */
+const PCOND=[["flat","Flat, no bergen"],["flatb","Flat, with bergen"],["up","Uphill, with bergen"],["down","Downhill, with bergen"],["night","At night, with bergen"]];
+let pcm=null,pcDist=store.get("pcDist","500");
+function renderPaceCal(){const box=$("#paceCal");if(!box)return;const c=S.pacecal,dist=+pcDist||0;
+  box.innerHTML=`<div class="card pc"><div class="ch"><h3>Pace count</h3><span class="muted mono">paces per 100 m</span></div>
+    <p class="muted" style="font-size:.9rem">Walk a measured 100 m and count a pace each time your left foot lands. Do it in each condition below: your count changes with load, slope and darkness. Then use it to measure distance on the hill when you can't see your next feature.</p>
+    <div class="tbl"><table><thead><tr><th>Condition</th><th>Paces per 100 m</th><th>${dist?`${dist} m`:"Distance"}</th></tr></thead><tbody>${PCOND.map(([k,l])=>`<tr><td>${l}</td><td><input type="number" inputmode="numeric" min="30" max="150" data-pc="${k}" value="${esc(c[k]||"")}" aria-label="Paces per 100 m, ${l}"></td><td class="num">${+c[k]&&dist?`<b>${Math.round(c[k]*dist/100)}</b> paces`:"–"}</td></tr>`).join("")}</tbody></table></div>
+    <div class="calrow"><div class="field"><label for="pcDist">Distance to walk (m)</label><input type="number" id="pcDist" inputmode="numeric" min="10" step="10" value="${esc(pcDist)}"></div></div>
+    <details><summary class="sum">No measured 100 m? Use GPS</summary>
+      <p class="muted" style="font-size:.88rem">Stand in the open with a clear sky and start counting as you tap Start. Your phone buzzes at 100 m. GPS is only accurate to a few metres, so do it twice and average, or use a running track (one lap of lane 1 is 400 m).</p>
+      <div class="pcmeter" id="pcMeter">${pcm?Math.round(pcm.d)+" m":"0 m"}</div>
+      <div class="ci-acts" style="justify-content:center"><button class="btn solid" data-pcgps>${pcm?"Stop":"Start 100 m"}</button></div><p class="muted" id="pcMsg" role="status" style="text-align:center;font-size:.85rem"></p></details>
+    <details><summary class="sum">Tips</summary><ul class="tlist">
+      <li>Use pacing beads: slide one down every 100 m, and one of the top set every kilometre.</li>
+      <li>Add paces for tussocks, bog, snow, wind and tiredness. Your uphill and night counts already allow for some of this.</li>
+      <li>Check your count again whenever your load changes a lot, and after new boots.</li>
+      <li>Pace count works best on legs under about 1 km. On longer legs, use timing as well (Test-day simulator and route splits).</li></ul></details></div>`}
+function pcGPS(){if(pcm){navigator.geolocation.clearWatch(pcm.w);pcm=null;renderPaceCal();return}
+  if(!navigator.geolocation){$("#pcMsg").textContent="This browser can't use GPS.";return}
+  pcm={d:0,last:null,w:null};unlockAudio();
+  pcm.w=navigator.geolocation.watchPosition(p=>{if(!pcm)return;const c=p.coords;if(c.accuracy>20){$("#pcMsg").textContent=`Waiting for a better GPS fix (±${Math.round(c.accuracy)} m)…`;return}
+    const pt=[c.latitude,c.longitude];if(pcm.last){const d=hav(pcm.last,pt);if(d>=2){pcm.d+=d;pcm.last=pt}}else pcm.last=pt;const m=$("#pcMeter");if(m)m.textContent=Math.round(pcm.d)+" m";$("#pcMsg").textContent="";
+    if(pcm.d>=100){beep();navigator.geolocation.clearWatch(pcm.w);pcm=null;$("#pcMsg").textContent="100 m. Enter your count in the table above.";const b=document.querySelector("[data-pcgps]");if(b)b.textContent="Start 100 m"}},
+    e=>{$("#pcMsg").textContent=e.code===1?"Location is blocked for Bergen in Settings.":"No GPS fix yet."},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  const b=document.querySelector("[data-pcgps]");if(b)b.textContent="Stop"}
+
+/* ---------- one-page weekly summary ---------- */
+let sumWk=0;
+function sumData(off){const m=addD(monday(today()),-7*off),e=addD(m,6),k=isoLocal(m),inW=d=>d&&d>=k&&d<=isoLocal(e),loc=blockWeekOn(m);
+  const d={m,e,k,loc,days:[],tabs:[],ready:[],feet:S.feet.filter(f=>inW(f.date)),ci:S.checkin[k]||null};
+  if(loc){const ph=BYID[loc.id],sc=weekSched(ph,loc.week,S.opt);d.ph=ph;d.week=loc.week;d.tag=weekTag(ph,loc.week);
+    d.days=sc.map((x,i)=>({day:DAYS[i],txt:x[0].map(q=>sessInfo(q,ph,loc.week-1).title).join(x[1]==="or"?" or ":" + "),rest:x[0].length===1&&x[0][0]==="rest",done:!!S.done[`${ph.id}:${loc.week}:${S.opt}:${i}`]}))}
+  Object.entries(S.tablog).forEach(([key,v])=>{if(inW(v.date)){const [ph,wk,tk]=key.split(":"),P=BYID[ph];d.tabs.push({date:v.date,what:P&&P.tabs[tk]?P.tabs[tk].title:"Tab",mi:+v.mi||0,kg:+v.kg||0,time:v.time||""})}});
+  S.freetabs.forEach(v=>{if(inW(v.date))d.tabs.push({date:v.date,what:"Other tab",mi:+v.mi||0,kg:+v.kg||0,time:v.time||""})});
+  d.tabs.sort((a,b)=>a.date<b.date?-1:1);Object.keys(S.ready).filter(inW).sort().forEach(x=>d.ready.push({date:x,...S.ready[x]}));
+  const wm=weekMiles();d.miles=wm[k]||0;d.prevMiles=wm[isoLocal(addD(m,-7))]||0;const lw=loadWeeks().find(w=>w.wk===k);d.maxKg=lw?lw.max:0;d.jump=lw?lw.jump:null;return d}
+function paceOf(t){const mins=parseHM(t.time);return mins&&t.mi>0?mmss(mins/t.mi*60):""}
+function sumHTML(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(x=>x.done).length,rd=d.ready,v={push:0,hold:0,back:0};rd.forEach(r=>{const x=r.v||rdVerdict(r,null).v;v[x]++});
+  const rh=rd.map(r=>+r.rhr).filter(x=>x>25),ci=d.ci;
+  return `<div class="sumdoc"><div><div class="eyebrow">Bergen weekly summary</div><h3>Week of ${fmtD(d.m)} to ${fmtD(d.e)}</h3>${d.ph?`<p>${esc(d.ph.name)}, week ${d.week} of 8${d.tag?` (${d.tag.toLowerCase()} week)`:""}</p>`:""}</div>
+    <div class="stat"><div><b>${d.ph?`${done}/${planned.length}`:"–"}</b><span>Training days done</span></div><div><b>${d.miles.toFixed(1)}</b><span>Loaded miles (last week ${d.prevMiles.toFixed(1)})</span></div><div><b>${d.maxKg?fmtKg(d.maxKg)+" kg":"–"}</b><span>Heaviest carry${d.jump!=null?` (${d.jump>0?"+":""}${Math.round(d.jump*100)}%)`:""}</span></div></div>
+    ${d.days.length?`<h4>Sessions</h4><table><tbody>${d.days.map(x=>`<tr><td>${x.day}</td><td>${esc(x.txt)}</td><td>${x.rest?"Rest":x.done?"Done":"Not done"}</td></tr>`).join("")}</tbody></table>`:""}
+    <h4>Tabs</h4>${d.tabs.length?`<table><thead><tr><th>Date</th><th>Tab</th><th>Miles</th><th>kg</th><th>Time</th><th>Pace</th></tr></thead><tbody>${d.tabs.map(t=>`<tr><td>${fmtD(parseD(t.date))}</td><td>${esc(t.what)}</td><td>${t.mi.toFixed(1)}</td><td>${t.kg||"–"}</td><td>${esc(t.time||"–")}</td><td>${paceOf(t)||"–"}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No tabs logged.</p>`}
+    <h4>Recovery</h4><ul>${ci?`<li>Check-in: ${ci.bw?`${esc(ci.bw)} kg, `:""}${ci.sleep?`${esc(ci.sleep)} h sleep, `:""}soreness ${esc(ci.sore||"–")}/5, energy ${esc(ci.energy||"–")}/5, feet: ${esc((FEET.find(f=>f[0]===ci.feet)||["",""])[1]||"–")}${ci.notes?`. Notes: ${esc(ci.notes)}`:""}</li>`:"<li>No weekly check-in.</li>"}
+      <li>Morning checks: ${rd.length?`${rd.length} done (push ${v.push}, hold ${v.hold}, back off ${v.back})${rh.length?`, resting heart rate ${Math.min(...rh)}–${Math.max(...rh)} bpm`:""}`:"none"}.</li>
+      <li>Feet: ${d.feet.length?d.feet.map(f=>`${fmtD(parseD(f.date))} ${(FISS.find(x=>x[0]===f.iss)||["",""])[1].toLowerCase()}${f.spots&&f.spots.length?` (${f.spots.join(", ").toLowerCase()})`:""}`).join("; "):"nothing logged"}.</li></ul>
+    ${sumWk===0&&checkinWarnings().length?`<h4>Flags</h4><ul>${checkinWarnings().map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
+    <p class="muted" style="font-size:.8rem">Made with Bergen on ${fmtD(today())}.</p></div>`}
+function sumText(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(x=>x.done).length,L=[`Bergen weekly summary: ${fmtD(d.m)} to ${fmtD(d.e)}`];
+  if(d.ph)L.push(`${d.ph.name}, week ${d.week} of 8${d.tag?` (${d.tag.toLowerCase()} week)`:""}. Training days done: ${done}/${planned.length}.`);
+  L.push(`Loaded miles: ${d.miles.toFixed(1)} (last week ${d.prevMiles.toFixed(1)}). Heaviest carry: ${d.maxKg?fmtKg(d.maxKg)+" kg":"none"}.`);
+  if(d.days.length){L.push("","Sessions:");d.days.forEach(x=>L.push(`- ${x.day}: ${x.txt}: ${x.rest?"rest":x.done?"done":"not done"}`))}
+  L.push("","Tabs:");if(d.tabs.length)d.tabs.forEach(t=>L.push(`- ${fmtD(parseD(t.date))}: ${t.what}, ${t.mi.toFixed(1)} mi${t.kg?`, ${t.kg} kg`:""}${t.time?`, ${t.time}`:""}${paceOf(t)?` (${paceOf(t)} min/mile)`:""}`));else L.push("- none logged");
+  const ci=d.ci;L.push("","Recovery:",ci?`- Check-in: ${ci.bw?ci.bw+" kg, ":""}${ci.sleep?ci.sleep+" h sleep, ":""}soreness ${ci.sore||"-"}/5, energy ${ci.energy||"-"}/5${ci.notes?`, notes: ${ci.notes}`:""}`:"- No weekly check-in");
+  L.push(`- Morning checks: ${d.ready.length}`);if(d.feet.length)L.push(`- Feet: ${d.feet.map(f=>`${fmtD(parseD(f.date))} ${(FISS.find(x=>x[0]===f.iss)||["",""])[1].toLowerCase()}`).join("; ")}`);
+  if(sumWk===0){const w=checkinWarnings();if(w.length){L.push("","Flags:");w.forEach(x=>L.push("- "+x))}}return L.join("\n")}
+function sumOpen(){let o=$("#sumOverlay");if(!o){o=document.createElement("div");o.id="sumOverlay";o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Weekly summary");o.innerHTML=`<div class="sheet sumsheet" id="sumSheet"></div>`;document.body.append(o)}
+  o.hidden=false;document.body.style.overflow="hidden";sumRender()}
+function sumRender(){const d=sumData(sumWk);$("#sumSheet").innerHTML=`<div class="filters" style="margin:0"><button data-sumwk="0" aria-pressed="${sumWk===0}">This week</button><button data-sumwk="1" aria-pressed="${sumWk===1}">Last week</button><button data-sumclose style="margin-left:auto" aria-label="Close">Close</button></div>${sumHTML(d)}
+  <div class="sumacts">${navigator.share?`<button class="btn solid" data-sumact="share">Share</button>`:""}<button class="btn${navigator.share?"":" solid"}" data-sumact="copy">Copy text</button><button class="btn" data-sumact="print">Print or save as PDF</button><span class="muted" id="sumMsg" role="status" style="align-self:center;font-size:.85rem"></span></div>`}
+async function sumAct(a){const d=sumData(sumWk),txt=sumText(d),m=$("#sumMsg");
+  if(a==="share"){try{await navigator.share({title:`Bergen summary, week of ${fmtD(d.m)}`,text:txt})}catch(e){}return}
+  if(a==="copy"){try{await navigator.clipboard.writeText(txt);m.textContent="Copied. Paste it into a message or email."}catch(e){m.textContent="Copy was blocked: use Share or Print instead."}return}
+  if(a==="print"){document.body.classList.add("printsum");window.print();setTimeout(()=>document.body.classList.remove("printsum"),500)}}
+function sumClose(){$("#sumOverlay").hidden=true;document.body.style.overflow=""}
+
+/* ---------- settings: text size and taper ---------- */
+(function(){const z=$("#textSize"),tp=$("#taperOn");if(z)z.value=String(store.get("textSize",100));if(tp)tp.value=S.taper===false?"0":"1"})();
+
+document.addEventListener("click",ev=>{const t=ev.target;
+  if(t.closest("[data-pcgps]")){pcGPS();return}
+  if(t.closest("[data-sumopen]")){sumWk=0;sumOpen();return}
+  const sw=t.closest("[data-sumwk]");if(sw){sumWk=+sw.dataset.sumwk;sumRender();return}
+  if(t.closest("[data-sumclose]")||t===$("#sumOverlay")){sumClose();return}
+  const sa=t.closest("[data-sumact]");if(sa){sumAct(sa.dataset.sumact);return}});
+document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.id==="simRoute"){simSt.route=t.value;simSt.manual={};simSt.track="";store.set("simRoute",t.value);renderSim();return}
+  if(t.id==="simTarget"){simSt.target=t.value;store.set("simTarget",t.value);setTimeout(renderSim);return}
+  if(t.id==="simTrack"){simSt.track=t.value;renderSim();return}
+  if(t.dataset.simman){simSt.manual[t.dataset.simman]=t.value;setTimeout(renderSim);return}
+  if(t.dataset.pc){S.pacecal[t.dataset.pc]=t.value;save();setTimeout(renderPaceCal);return}
+  if(t.id==="pcDist"){pcDist=t.value;store.set("pcDist",t.value);setTimeout(renderPaceCal);return}
+  if(t.id==="textSize"){const z=+t.value||100;store.set("textSize",z);document.documentElement.style.fontSize=z===100?"":z+"%";return}
+  if(t.id==="taperOn"){S.taper=t.value==="1";save();renderAll();return}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sumOverlay")&&!$("#sumOverlay").hidden)sumClose()});
