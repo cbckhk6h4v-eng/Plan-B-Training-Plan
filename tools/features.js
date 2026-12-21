@@ -84,7 +84,8 @@ const trkElapsed=()=>trk?trk.elapsed+(trk.running?Date.now()-trk.runStart:0):0;
 function tabChoices(){
   const out=[],seen=new Set(),add=(id,wk)=>{const ph=BYID[id];if(!ph)return;Object.keys(ph.tabs).forEach(k=>{const t=ph.tabs[k].weeks[wk-1],key=`${id}:${wk}:${k}`;if(!t||seen.has(key))return;seen.add(key);
     out.push({key,label:`${ph.name} wk ${wk} · ${ph.tabs[k].title} · ${t.kg} kg, ${t.mi==="max"?"max distance":t.mi+" mi"}`,t})})};
-  const loc=locateToday();if(loc&&loc.id)add(loc.id,loc.week);add(S.phase,S.week);
+  const loc=locateToday();if(loc&&loc.id)add(loc.id,loc.week);if(S.phase&&BYID[S.phase]&&(S.bac||S.sel||!S.tier))add(S.phase,S.week);
+  if(typeof S.tier!=="undefined"&&S.tier&&TIER[S.tier.id]){const w=tierWeek();tierTabs(w).forEach(x=>{if(!seen.has(x.key)){seen.add(x.key);out.push(x)}});if(w===TIER[S.tier.id].weeks){const tt=tierTestChoice();out.push(tt)}}
   out.push({key:"",label:"Free tab (not in the plan)",t:null});return out;
 }
 let trkPick=null,trkDraft=null;
@@ -176,7 +177,12 @@ function trkAction(a){
   if(a==="finish"&&trk){
     if(trk.dist<80){if(!confirmDiscard("Under 0.05 miles recorded, so there's nothing to save. Tap Finish again to close it without saving."))return renderTrack();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);trkMsg="";return renderTrack()}
     const ms=trkElapsed(),mi=trk.dist/M_PER_MI,mins=ms/60000,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`;let saved;
-    if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${trk.label.split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
+    if(trk.key&&trk.key.startsWith("tier")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);
+      if(trk.key.startsWith("tiertest:")&&S.tier){const id=trk.key.split(":")[1],pass=id===S.tier.id&&id!=="patrol"?recordTest(id,mi,trk.kg||0,mins,trk.date):false;
+        saved=id==="patrol"?"Saved. Enter the result on the Pathway screen once you've done the second day.":pass?`Test passed. ${nextTierId(id)?TIER[nextTierId(id)].name+" is unlocked on the Pathway screen.":"You're at the top of the ladder."}`:`Saved. That wasn't a pass yet: the standard is ${TIER[id].test.title}.`;
+        if(id==="patrol"){tierRec={mi:mi.toFixed(1),kg:String(trk.kg||""),time:`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`,date:trk.date,d2:false}}}
+      else{if(S.tier)S.tier.done[trk.key]=1;saved="Saved and ticked off on your Pathway."}}
+    else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${trk.label.split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
     else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free tab."}
     const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],cut:trk.cut};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
     trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
@@ -567,7 +573,7 @@ window.addEventListener("hashchange",()=>{if(location.hash==="#heritage")renderH
 if(location.hash==="#heritage")renderHeritage();
 
 /* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
-const BG={recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
+const BG={tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
 (function addBanners(){
   for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
     let head=sec.querySelector(":scope > .vhead");
@@ -785,6 +791,9 @@ function applyBackup(){
 document.addEventListener("click",ev=>{
   const t=ev.target;
   if(t.closest("#themeBtn")){cycleTheme();return}
+  const tsx=t.closest("[data-tierset]");if(tsx){const id=tsx.dataset.tierset,was=S.tier&&S.tier.id;setTier(id);tierMsg=was?`Moved to ${TIER[id].name}. Week 1 starts this week.`:"";renderTiers();renderToday();window.scrollTo({top:0});return}
+  const tfx=t.closest("[data-tierforce]");if(tfx){if(!armed("tf"+tfx.dataset.tierforce)){tfx.textContent="Tap again to start";return}setTier(tfx.dataset.tierforce,{unlocked:rung(tfx.dataset.tierforce)});tierMsg=`Started ${TIER[tfx.dataset.tierforce].name}. If the first weeks feel too hard, drop back a tier.`;renderTiers();renderToday();window.scrollTo({top:0});return}
+  if(t.closest("[data-tiertest]")){saveTierTest();return}
   if(t.closest("#moreBtn")){const q=$("#moreQ");if(q&&q.value){q.value="";filterMore("")}}
   const obb=t.closest("[data-ob]");if(obb){obAction(obb.dataset.ob);return}
   if(t.closest("[data-onboard]")){ev.preventDefault();obOpen();return}
@@ -805,12 +814,15 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="fuelHeatR"){store.set("fuelHeatR",t.value);renderKit();return}
   if(t.dataset.refill){const [id,i]=t.dataset.refill.split(":"),s=new Set(store.get("refill:"+id,[]));if(t.checked)s.add(+i);else s.delete(+i);store.set("refill:"+id,[...s]);renderKit();return}
   if(t.id==="calEve"){S.calEve=t.value;save();return}
+  if(t.dataset.obf&&ob){ob[t.dataset.obf]=t.value;return}
   if(t.id==="notifOn"){notifToggle(t.checked);return}
+  if(t.dataset.tierdone&&S.tier){if(t.checked)S.tier.done[t.dataset.tierdone]=1;else delete S.tier.done[t.dataset.tierdone];save();return}
+  if(t.dataset.trf&&tierRec){tierRec[t.dataset.trf]=t.type==="checkbox"?t.checked:t.value;return}
   if(t.id==="trkGlove"){store.set("glove",t.checked);return}
   if(t.id==="trkVoice"){store.set("voice",t.checked);if(t.checked)say("Spoken updates on");return}
   if(t.id==="bkFile"&&t.files&&t.files[0]){t.files[0].text().then(previewBackup);t.value="";return}
 });
-document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="moreQ")filterMore(t.value);if(t.dataset.obf&&ob)ob[t.dataset.obf]=t.value;if(t.dataset.ldd&&ldDraft)ldDraft[t.dataset.ldd]=t.value;if(t.dataset.ftd&&ftDraft&&t.dataset.ftd!=="iss")ftDraft[t.dataset.ftd]=t.value;if(t.dataset.rdf&&rdDraft)rdDraft[t.dataset.rdf]=t.value});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="moreQ")filterMore(t.value);if(t.dataset.obf&&ob)ob[t.dataset.obf]=t.value;if(t.dataset.trf&&tierRec&&t.type!=="checkbox")tierRec[t.dataset.trf]=t.value;if(t.dataset.ldd&&ldDraft)ldDraft[t.dataset.ldd]=t.value;if(t.dataset.ftd&&ftDraft&&t.dataset.ftd!=="iss")ftDraft[t.dataset.ftd]=t.value;if(t.dataset.rdf&&rdDraft)rdDraft[t.dataset.rdf]=t.value});
 
 /* ================= round 4: display modes, grouped More with search, first-time setup, Today ring/streak/next, glove mode & voice ================= */
 /* ---------- display: auto, light, dark, red night mode ---------- */
@@ -830,40 +842,50 @@ function filterMore(q){q=q.trim().toLowerCase();let any=false;const items=[...do
 
 /* ---------- first-time setup ---------- */
 let ob=null;
-function obOpen(){ob={step:0,bac:S.bac,sel:S.sel,bw:S.bw,kg:String(store.get("startKg","")),pace:String(store.get("startPace","")),msg:""};let o=$("#obOverlay");
+function obOpen(){ob={step:0,goal:store.get("goal",""),exp:"0",bac:S.bac,sel:S.sel,bw:S.bw,kg:String(store.get("startKg","")),pace:String(store.get("startPace","")),msg:""};let o=$("#obOverlay");
   if(!o){o=document.createElement("div");o.id="obOverlay";o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","obTitle");o.innerHTML=`<div class="sheet ob" id="obSheet"></div>`;document.body.append(o)}
   o.hidden=false;document.body.style.overflow="hidden";obRender()}
 function obClose(){$("#obOverlay").hidden=true;document.body.style.overflow="";store.set("onboarded",1);ob=null}
 function obFirstTab(){const p=plan(),first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];if(!first)return null;const ph=BYID[first[0]],tk=Object.keys(ph.tabs)[0];return {ph,start:first[1],t:ph.tabs[tk].weeks[0],title:ph.tabs[tk].title}}
+const GOALS=[["selection","SAS/SBS Selection (Hills) and BACs","The main 6-block plan, built back from your dates"],["cambrian","Cambrian Patrol","Team patrol over about 48 hours"],["sta","STA Patrols Course","Long solo navigation with a heavy bergen"],["ranger","Ranger Qualification Course","Speed marches and 25 kg bergen marches"],["general","Getting fit to tab","No course in mind yet"]];
+const EXP=[["0","New to tabbing, or I carry under 10 kg"],["1","I tab now and then with 10–20 kg"],["2","I can tab 8 miles with 20 kg in under 2 hours"],["3","I can tab 12 miles with 25 kg in under 3 hours"]];
+function obPlace(){const e=+ob.exp,g=ob.goal;let id=["foundation","intermediate","patrol","specialist"][e]||"foundation";const kg=+ob.kg;
+  if(e>=1&&kg>0&&kg<10)id="foundation";if(id==="specialist")id=g==="sta"?"sta":g==="ranger"?"ranger":"patrol";
+  if(id==="patrol"&&g==="general")id="intermediate";return id}
 function obRender(){
-  const o=ob,steps=4,dots=`<div class="obdots" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<=o.step?"on":""}"></i>`).join("")}</div>`,nav=(next,back=true)=>`<div class="obnav">${back&&o.step?`<button class="btn" data-ob="back">Back</button>`:`<button class="btn" data-ob="skip">Skip for now</button>`}<button class="btn solid" data-ob="next">${next}</button></div>`;
+  const o=ob,steps=5,dots=`<div class="obdots" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<=o.step?"on":""}"></i>`).join("")}</div>`,nav=(next,back=true)=>`<div class="obnav">${back&&o.step?`<button class="btn" data-ob="back">Back</button>`:`<button class="btn" data-ob="skip">Skip for now</button>`}<button class="btn solid" data-ob="next">${next}</button></div>`,err=o.msg?`<p class="warn">${esc(o.msg)}</p>`:"";
   let body="";
-  if(o.step===0)body=`<div class="eyebrow">Welcome to Bergen</div><h2 id="obTitle">Let's set up your plan</h2><p>Bergen builds your training back from your test dates: six 8-week blocks of strength, conditioning and loaded tabs. Three quick questions and you're ready. Everything stays on this phone.</p>${nav("Start",false)}`;
-  if(o.step===1)body=`<div class="eyebrow">Step 1 of ${steps-1}</div><h2 id="obTitle">When are your tests?</h2><p class="muted">Add at least one. You can change them any time with the settings button at the top.</p>
+  if(o.step===0)body=`<div class="eyebrow">Welcome to Bergen</div><h2 id="obTitle">Let's set up your training</h2><p>Bergen takes you from your first tab to selection courses: a tabbing pathway in four tiers, and a full plan for Selection built back from your dates. Four quick questions. Everything stays on this phone.</p>${nav("Start",false)}`;
+  if(o.step===1)body=`<div class="eyebrow">Step 1 of ${steps-1}</div><h2 id="obTitle">What are you training for?</h2>
+    <div class="obgoals" role="radiogroup">${GOALS.map(([v,l,sm])=>`<label class="tog"><input type="radio" name="obGoal" value="${v}" data-obf="goal" ${o.goal===v?"checked":""}><span><b>${l}</b><br><small class="muted">${sm}</small></span></label>`).join("")}</div>${err}${nav("Next")}`;
+  if(o.step===2){const sel=o.goal==="selection";body=`<div class="eyebrow">Step 2 of ${steps-1}</div><h2 id="obTitle">${sel?"When are your tests?":"Any dates?"}</h2><p class="muted">${sel?"Add at least one. The plan counts back from them.":"Optional. If you also have BACs or Selection dates, add them and Bergen builds that plan too."} You can change these any time with the settings button.</p>
     <div class="field"><label for="obBac">BACs start date</label><input type="date" id="obBac" data-obf="bac" value="${esc(o.bac)}"></div>
-    <div class="field"><label for="obSel">Selection (Hills) start date</label><input type="date" id="obSel" data-obf="sel" value="${esc(o.sel)}"></div>${o.msg?`<p class="warn">${esc(o.msg)}</p>`:""}${nav("Next")}`;
-  if(o.step===2)body=`<div class="eyebrow">Step 2 of ${steps-1}</div><h2 id="obTitle">Where are you starting from?</h2>
-    <div class="field"><label for="obBw">Bodyweight (kg)</label><input type="number" id="obBw" data-obf="bw" inputmode="decimal" min="40" max="160" step="0.5" value="${esc(o.bw)}" placeholder="e.g. 80"></div>
-    <div class="field"><label for="obKg">Bergen weight you can carry for an hour today (kg)</label><input type="number" id="obKg" data-obf="kg" inputmode="decimal" min="0" max="60" step="0.5" value="${esc(o.kg)}" placeholder="0 if you haven't tabbed yet"></div>
-    <div class="field"><label for="obPace">Your pace with it on the flat (min/mile)</label><input type="text" id="obPace" data-obf="pace" inputmode="decimal" value="${esc(o.pace)}" placeholder="e.g. 15:00 (optional)"></div>
-    <p class="muted" style="font-size:.88rem">Bodyweight sets your strength numbers. Starting load and pace set the tab recorder, route times and the warnings if the plan jumps ahead of you.</p>${nav("Next")}`;
-  if(o.step===3){const f=obFirstTab(),kg=+o.kg,pc=parsePace(o.pace);let adv="";
-    if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.1?`The plan's first tab is <b>${f.t.kg} kg</b>, more than 10% above what you carry now. Start at about <b>${fmtKg(Math.round(kg*1.1*2)/2)} kg</b> and add 1–2 kg a week until you reach the plan's weight. The load log on Progress will keep an eye on it.`
-      :!(kg>0)?`You haven't tabbed yet, so spend your first two weeks at 10–12 kg on flat routes before you move to the plan's <b>${f.t.kg} kg</b>.`:`Your starting load is close to the plan's first tab of <b>${f.t.kg} kg</b>. You're good to follow it as written.`}
-    body=`<div class="eyebrow">All set</div><h2 id="obTitle">Your plan</h2>
-      ${f?`<div class="stat"><div><b>${fmtD(f.start)}</b><span>${esc(f.ph.name)} starts</span></div><div><b>${f.t.kg} kg</b><span>First ${esc(f.title.toLowerCase())}</span></div>${pc?`<div><b>${mmss(pc*60)}</b><span>Your pace, min/mile</span></div>`:""}</div><p>${adv}</p>`:`<p>Your dates are saved.</p>`}
-      <p class="muted" style="font-size:.88rem">Next: open <b>Today</b> each morning. It shows one clear next step, starting with a 30-second morning check.</p>
+    <div class="field"><label for="obSel">Selection (Hills) start date</label><input type="date" id="obSel" data-obf="sel" value="${esc(o.sel)}"></div>${err}${nav("Next")}`}
+  if(o.step===3)body=`<div class="eyebrow">Step 3 of ${steps-1}</div><h2 id="obTitle">Where are you starting from?</h2>
+    <div class="field"><label for="obExp">Which is closest to you today?</label><select id="obExp" data-obf="exp">${EXP.map(([v,l])=>`<option value="${v}"${o.exp===v?" selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="ci-grid"><div class="field"><label for="obBw">Bodyweight (kg)</label><input type="number" id="obBw" data-obf="bw" inputmode="decimal" min="40" max="160" step="0.5" value="${esc(o.bw)}" placeholder="e.g. 80"></div>
+    <div class="field"><label for="obKg">Bergen you can carry for an hour (kg)</label><input type="number" id="obKg" data-obf="kg" inputmode="decimal" min="0" max="60" step="0.5" value="${esc(o.kg)}" placeholder="0 if none"></div></div>
+    <div class="field"><label for="obPace">Your pace with it on the flat (min/mile)</label><input type="text" id="obPace" data-obf="pace" inputmode="decimal" value="${esc(o.pace)}" placeholder="e.g. 15:00 (optional)"></div>${nav("Next")}`;
+  if(o.step===4){const tid=obPlace(),T=TIER[tid],f=(S.bac||S.sel)?obFirstTab():null,kg=+o.kg,pc=parsePace(o.pace);let adv="";
+    if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.1?` Its first tab is <b>${f.t.kg} kg</b>, more than 10% above what you carry now, so work up through the pathway first or start at about ${fmtKg(Math.round(kg*1.1*2)/2)} kg.`:!(kg>0)?` Its first tab is ${f.t.kg} kg: get there through the Foundation tier first.`:""}
+    body=`<div class="eyebrow">All set</div><h2 id="obTitle">Your starting point</h2>
+      <div class="rung cur"><span class="rn">${rung(tid)+1}</span><span><b>${esc(T.name)}</b><small>${esc(T.sub)} · ${T.weeks} weeks, ending with a test: ${esc(T.test.title)}</small></span></div>
+      <p>${esc(T.goal)}</p>
+      ${f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtD(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the tab recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
+      <p class="muted" style="font-size:.88rem">Open <b>Today</b> each day: it shows one clear next step. Your tiers are under More → Tabbing pathway.</p>
       <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="done">Start training</button></div>`}
-  $("#obSheet").innerHTML=dots+body;const f=$("#obSheet input");if(f)f.focus({preventScroll:true});
+  $("#obSheet").innerHTML=dots+body;
 }
 function obApply(){S.bac=ob.bac||"";S.sel=ob.sel||"";if(+ob.bw>0)S.bw=ob.bw;if(ob.kg!==""){store.set("startKg",+ob.kg||0);if(+ob.kg>0&&!store.get("lastKg",""))store.set("lastKg",String(ob.kg))}
   const pc=parsePace(ob.pace);if(pc){store.set("startPace",ob.pace);S.pace=String(Math.round(pc));store.set("lastCut",store.get("lastCut","")||mmss(pc*60))}
-  save();$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll()}
+  store.set("goal",ob.goal);save();$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll()}
 function obAction(a){
   if(a==="skip"){obClose();return}
   if(a==="back"){ob.step=Math.max(0,ob.step-1);ob.msg="";obRender();return}
-  if(a==="next"){if(ob.step===1&&!ob.bac&&!ob.sel){ob.msg="Add your BACs or Selection date to build the plan, or tap Skip for now.";obRender();return}ob.msg="";ob.step++;if(ob.step===3)obApply();obRender();return}
-  if(a==="done"){obApply();obClose();location.hash="#today";show()}
+  if(a==="next"){if(ob.step===1&&!ob.goal){ob.msg="Pick one to continue.";obRender();return}
+    if(ob.step===2&&ob.goal==="selection"&&!ob.bac&&!ob.sel){ob.msg="Add your BACs or Selection date to build the plan, or go back and pick another goal.";obRender();return}
+    ob.msg="";ob.step++;if(ob.step===4)obApply();obRender();return}
+  if(a==="done"){obApply();const tid=obPlace();setTier(tid,{unlocked:rung(tid),spec:ob.goal==="sta"?"sta":"ranger"});obClose();location.hash="#today";show();renderToday()}
 }
 if(!S.bac&&!S.sel&&!store.get("onboarded",0))setTimeout(obOpen,400);
 
@@ -875,6 +897,7 @@ function heroStats(ph,wk){const r=weekRing(ph,wk),st=streakDays(),C=2*Math.PI*24
   return `<div class="hstats"><div class="hring"><svg viewBox="0 0 60 60" role="img" aria-label="${r.done} of ${r.n} training days done this week"><circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle cx="30" cy="30" r="24" fill="none" stroke="var(--ring)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 30 30)"/></svg><span><b>${r.done}/${r.n}</b><small>this week</small></span></div>
     <div class="hstreak"><b>${st}</b><small>${st===1?"session":"sessions"} in a row</small></div></div>`}
 function nextAction(ph,wk,di,live){
+  if(!live&&S.tier&&TIER[S.tier.id])return tierToday();
   if(!live)return !S.bac&&!S.sel?{t:"Set up your plan",s:"Your test dates, bodyweight and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:null;
   const t=today(),td=isoLocal(t),day=weekSched(ph,wk,S.opt)[di],rest=day[0].length===1&&day[0][0]==="rest",dk=`${ph.id}:${wk}:${S.opt}:${di}`;
   if(!S.ready[td]&&new Date().getHours()<12)return {t:"Do your morning check",s:"30 seconds: push, hold or back off today",href:"#ready",ic:"i-heart"};
@@ -886,7 +909,7 @@ function nextAction(ph,wk,di,live){
   const nd=addD(t,1),nl=blockWeekOn(nd);let nx="rest";if(nl){const p2=BYID[nl.id],d2=weekSched(p2,nl.week,S.opt)[(nd.getDay()+6)%7];nx=d2[0].map(k=>sessInfo(k,p2,nl.week-1).title).join(d2[1]==="or"?" or ":" + ")}
   return {t:rest?"Rest day: recover well":"Done for today. Good work.",s:`Tomorrow: ${nx}. Tap for recovery tips.`,href:"#recovery",ic:"i-recovery",calm:true};
 }
-function nextActionHTML(ph,wk,di,live){const a=ph?nextAction(ph,wk,di,live):null;if(!a)return "";const inner=`<svg aria-hidden="true"><use href="#${a.ic}"/></svg><span><small>${a.calm?"Today":"Next"}</small><b>${esc(a.t)}</b><em>${esc(a.s)}</em></span><span class="go" aria-hidden="true">›</span>`;
+function nextActionHTML(ph,wk,di,live){const a=ph||(!live&&S.tier)?nextAction(ph,wk,di,live):null;if(!a)return "";const inner=`<svg aria-hidden="true"><use href="#${a.ic}"/></svg><span><small>${a.calm?"Today":"Next"}</small><b>${esc(a.t)}</b><em>${esc(a.s)}</em></span><span class="go" aria-hidden="true">›</span>`;
   return a.href?`<a class="nextact${a.calm?" calm":""}" href="${a.href}" ${a.attr||""}>${inner}</a>`:`<button class="nextact${a.calm?" calm":""}" ${a.attr||""}>${inner}</button>`}
 
 /* ---------- tab recorder: glove mode and spoken updates ---------- */
@@ -896,3 +919,110 @@ function announceSplit(){if(!trk||!trk.voice)return;const sp=trk.splits,n=sp.len
   const tg=trk.target;if(tg&&tg.pace){const diff=n*tg.pace-el/60000;msg+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`}
   if(trk.cut&&avg>trk.cut)msg+=" Slower than cut-off.";say(msg)}
 document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();location.hash=a.getAttribute("href")}}});
+
+/* ================= round 5: tabbing pathway (Foundation → Intermediate → Patrol → Specialist) ================= */
+/* Weeks list each tab as [miles, kg, pace min/mile, what]. The last week ends with the tier's test tab. */
+const ARMY_RANGER="https://www.army.mod.uk/learn-and-explore/about-the-army/corps-regiments-and-units/the-ranger-regiment/";
+const TIERS=[
+ {id:"foundation",name:"Foundation",sub:"Start tabbing",weeks:6,
+  goal:"Walk with a light bergen, get your boots, feet and packing sorted, and build the habit of two tabs a week.",
+  plan:[[[3,8,"17:00","Flat, steady"],[4,6,"18:00","Easy, flat or rolling"]],[[3,10,"16:30","Flat"],[5,8,"18:00","Rolling ground"]],[[4,10,"16:00","Flat"],[5,10,"17:30","Include a hill"]],
+   [[3,10,"16:00","Easy week"],[4,8,"17:00","Easy week"]],[[4,12,"15:30","Flat"],[6,10,"17:00","Hills"]],[[3,8,"16:00","Easy, early in the week"]]],
+  skills:["Boots broken in, socks tested, feet taped where you rub (Tabbing tips, Foot log)","Bergen fitted and packed with the heavy kit close to your back","A steady walking pace without running","Two tabs a week for six weeks"],
+  test:{mi:4,kg:12,min:60,title:"4 miles with 12 kg in under 1 hour",how:"Flat or rolling ground, walking pace only, water on top of the 12 kg.",basis:"Bergen's own entry standard: 15 minutes a mile with a light load, the pace you need before loads go up."}},
+ {id:"intermediate",name:"Intermediate",sub:"Regular tabs, heavier loads",weeks:8,
+  goal:"Tab regularly against a set pace while the weight rises steadily from 12 to 20 kg, including hills.",
+  plan:[[[4,12,"15:30","Flat"],[6,12,"16:30","Hills"]],[[5,14,"15:30","Flat"],[7,12,"16:30","Rolling"]],[[5,15,"15:00","Flat"],[8,14,"16:30","Hills"]],[[4,12,"15:00","Easy week"],[6,12,"16:00","Easy week"]],
+   [[6,16,"15:00","Flat"],[8,16,"16:00","Hills"]],[[6,18,"14:45","Flat"],[9,16,"16:00","Rolling"]],[[6,20,"15:00","Flat"],[10,18,"16:00","Hills"]],[[4,15,"15:00","Easy, early in the week"]]],
+  skills:["Hold 15:00 min/mile with 20 kg","Shuffle short stretches on the flat to stay on pace","Admin at a halt in under 5 minutes: drink, eat, feet","Read the ground ahead and pace hills"],
+  test:{mi:8,kg:20,min:120,title:"8 miles with 20 kg in under 2 hours",how:"Mixed ground, as a steady group pace if you can. Weight excludes water.",basis:"Modelled on the Army's old Combat Fitness Test: 8 miles in 2 hours with 15–25 kg depending on role.",src:[["Forces News, 2019","https://www.forcesnews.com/services/army/all-you-need-know-about-british-armys-fitness-standards"]]}},
+ {id:"patrol",name:"Patrol",sub:"Cambrian Patrol",weeks:10,
+  goal:"Longer tabs on the hill with navigation, back-to-back days and time in the dark, carrying a patrol load.",
+  plan:[[[6,20,"15:00","Flat"],[10,20,"17:00","Hills, navigate it yourself"]],[[6,20,"14:45","Flat"],[12,20,"17:00","Hills and navigation"]],[[7,22,"15:00","Flat"],[8,22,"17:00","Hills, Saturday"],[6,20,"17:00","Back-to-back, Sunday"]],
+   [[5,18,"15:00","Easy week"],[8,18,"17:00","Easy week"]],[[7,22,"14:45","Flat"],[14,22,"18:00","Hills and navigation, finish in the dark"]],[[8,24,"15:00","Flat"],[10,24,"17:30","Hills, Saturday"],[8,22,"17:30","Back-to-back, Sunday"]],
+   [[7,25,"15:00","Flat"],[16,24,"18:00","Hills, start before dawn"]],[[5,20,"15:00","Easy week"],[10,22,"17:30","Easy week"]],[[8,25,"15:00","Flat"],[12,25,"18:00","Hills, Saturday"],[10,25,"18:00","Back-to-back, Sunday"]],[[5,20,"15:00","Easy, early in the week"]]],
+  skills:["Navigate by map and compass on the hill, by day and night","Back-to-back days with sore feet and little sleep","Patrol admin: hide routine, kit checks, eating on the move","Team pace: the patrol moves at the speed of its slowest member"],
+  test:{mi:12,kg:25,min:240,title:"12 miles of hill with 25 kg in under 4 hours, then 8 miles the next morning",how:"Navigate it yourself. Tick the second day below when you've done it too.",basis:"Bergen's own standard, built from the course itself: Cambrian Patrol is up to about 40 miles over about 48 hours in patrols of eight, carrying kit and rifle of about 25 kg.",src:[["Forces News, 2026","https://www.forcesnews.com/services/army/more-patrols-more-phases-more-pressure-ex-cambrian-patrol-kicks-bigger-ever"],["Soldier magazine, Nov 2025","https://soldier.army.mod.uk/issues/november-2025/update/cambrian-patrol"]]}},
+ {id:"ranger",name:"Specialist: Ranger",sub:"Ranger Qualification Course",weeks:10,track:"specialist",
+  goal:"Speed marches in webbing and a daysack, plus heavy bergen marches, to the published Ranger course standards.",
+  plan:[[[2,18,"10:00","Speed march, webbing and daysack"],[9,22,"15:30","Bergen, mixed ground"]],[[3,18,"11:30","Speed march"],[10,22,"15:00","Bergen"]],[[2,18,"9:30","Speed march"],[9.3,25,"15:00","15 km, bergen"]],
+   [[3,15,"11:30","Easy week"],[8,20,"15:30","Easy week"]],[[2,18,"9:00","Speed march"],[12,25,"15:00","Bergen"]],[[3,18,"11:00","Speed march"],[9.3,25,"14:30","15 km rehearsal: 3-minute stops at miles 3 and 6"]],
+   [[2,18,"8:45","Speed march"],[12,25,"15:00","12 miles: aim for under 3 hours"]],[[3,15,"11:00","Easy week"],[8,22,"15:00","Easy week"]],[[2,18,"9:00","Speed march"],[9.3,25,"14:00","15 km, fast"]],[[3,15,"12:00","Easy, early in the week"]]],
+  skills:["2 miles (3.2 km) with 18.2 kg webbing and daysack in under 18 minutes","3 miles (4.8 km) with 18.2 kg in under 33 minutes","12 miles (19.3 km) with a 25 kg bergen in under 3 hours","Rope hangs: 25 seconds with arms only, 15 seconds with 30 kg using legs","Level 7 on every part of the Soldier Conditioning Assessment"],
+  test:{mi:9.3,kg:25,min:135,title:"15 km with 25 kg in under 2 hours 15",how:"Weight excludes water. Take 3-minute stops at miles 3 and 6, as the course does.",basis:"The published day-one standard of the Ranger Qualification Course (Initial Assessment). Failing it on the course means a return to unit. The skills list above is the full course standard.",src:[["British Army: The Ranger Regiment","https://www.army.mod.uk/learn-and-explore/about-the-army/corps-regiments-and-units/the-ranger-regiment/"]]}},
+ {id:"sta",name:"Specialist: STA patrols",sub:"STA Patrols Course",weeks:10,track:"specialist",
+  goal:"Long navigation days on the hill, often alone, with a heavy bergen and the endurance to repeat them.",
+  plan:[[[6,20,"15:00","Flat"],[8,22,"18:00","Hill navigation, on your own"]],[[6,20,"14:45","Flat"],[10,22,"18:00","Hill navigation"]],[[7,22,"14:30","Flat"],[12,22,"18:00","Hill navigation, Saturday"],[6,22,"17:00","Back-to-back, Sunday"]],
+   [[5,20,"15:00","Easy week"],[8,20,"17:30","Easy week"]],[[10,20,"15:00","Best effort"],[12.5,22,"18:00","20 km hill navigation"]],[[7,22,"14:30","Flat"],[13.7,22,"19:00","22 km hill navigation"]],
+   [[8,22,"14:30","Flat"],[11,24,"17:00","Hills, Saturday"],[8,22,"17:00","Back-to-back, Sunday"]],[[5,20,"15:00","Easy week"],[8,20,"17:30","Easy week"]],[[10,22,"14:30","Best effort"],[14,24,"19:00","Hill navigation"]],[[4,18,"15:00","Easy, early in the week"]]],
+  skills:["Navigate 20 km or more of open hill alone with accurate timings","A 10-mile best effort with about 20 kg","Recover overnight and go again the next day","Observation and patience: practise staying still and alert (Mental skills)"],
+  test:{mi:13.7,kg:22,min:270,title:"22 km of hill navigation with 22 kg in about 4½ hours",how:"On your own, on open hill, visiting checkpoints you've planned on the map.",basis:"The Army doesn't publish STA patrols standards. The Patrols Course (18 weeks, any cap badge, run by 4/73 Special Observation Post Battery) starts with an endurance and navigation module. These figures come from one first-hand account of 2012–14 courses, so treat them as a guide, not the standard.",src:[["Army Jobs answer, 2020","https://ask.jobs.army.mod.uk/discussions/what-route-would-i-need-to-take-to-become-a-sta-patrols-special-observer"],["Boot Camp & Military Fitness Institute","https://bootcampmilitaryfitnessinstitute.com/elite-special-forces/uk-elite-special-forces/473-sphinx-special-observation-post-battery-royal-artillery/"]]}}];
+const TIER=Object.fromEntries(TIERS.map(t=>[t.id,t]));
+const LADDER=["foundation","intermediate","patrol","specialist"];
+const rung=id=>id==="ranger"||id==="sta"?3:LADDER.indexOf(id);
+S.tier=store.get("tier",null);KEYS.push("tier");
+function tierWeek(){if(!S.tier)return 1;const T=TIER[S.tier.id],d=Math.floor((today()-parseD(S.tier.start))/6048e5)+1;return Math.max(1,Math.min(T.weeks,d))}
+function setTier(id,opts={}){const prev=S.tier||{};S.tier={id,start:isoLocal(monday(today())),done:prev.id===id?prev.done||{}:{},tests:prev.tests||{},spec:id==="ranger"||id==="sta"?id:prev.spec||opts.spec||"ranger",unlocked:Math.max(prev.unlocked||0,rung(id),opts.unlocked||0)};save()}
+const tierKey=(w,i)=>`tier:${S.tier.id}:${w}:${i}`;
+function tierTabs(w){const T=TIER[S.tier.id];return T.plan[w-1].map(([mi,kg,pace,what],i)=>({key:tierKey(w,i),t:{mi,kg,pace,what},label:`${T.name} wk ${w} · ${what} · ${kg} kg, ${mi} mi`}))}
+function tierTestChoice(){const T=TIER[S.tier.id],x=T.test;return {key:`tiertest:${T.id}`,label:`${T.name} test · ${x.title}`,t:{mi:x.mi,kg:x.kg,pace:mmss(x.min/x.mi*60)}}}
+function testPassed(id){const r=S.tier&&S.tier.tests[id];return !!(r&&r.pass)}
+function recordTest(id,mi,kg,mins,date){const x=TIER[id].test,pass=mi>=x.mi-0.05&&kg>=x.kg&&mins<=x.min;S.tier.tests[id]={date,mi:+(+mi).toFixed(2),kg:+kg,min:Math.round(mins),pass};if(pass)S.tier.unlocked=Math.max(S.tier.unlocked||0,rung(id)+1);save();return pass}
+function nextTierId(id){const r=rung(id);if(r===2)return S.tier.spec||"ranger";if(r>=3)return null;return LADDER[r+1]}
+let tierMsg="",tierRec=null;
+function renderTiers(){
+  const box=$("#tierBox");if(!box)return;
+  if(!S.tier){box.innerHTML=`<div class="card"><h3>Find your starting tier</h3><p>Pick the tier that matches what you can do now. Each one ends with a test tab; pass it to move up.</p>
+    <div class="tierpick">${TIERS.map(T=>`<button class="btn" data-tierset="${T.id}"><b>${esc(T.name)}</b><small>${esc(T.sub)}</small></button>`).join("")}</div>
+    <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never tabbed or carry under 10 kg, and Intermediate if you already tab with 10–20 kg.</p></div>${tierLadder()}`;return}
+  const T=TIER[S.tier.id],w=tierWeek(),r=S.tier.tests[T.id],nx=nextTierId(T.id);
+  const weeks=T.plan.map((wk,wi)=>{const n=wi+1,last=n===T.weeks;
+    return `<details class="tweek"${n===w?" open":""}><summary><b>Week ${n}</b>${n===w?` <span class="tag key">This week</span>`:""}<span class="muted">${wk.map(x=>`${x[0]} mi`).join(" · ")}${last?" · test":""}</span></summary>
+      ${wk.map(([mi,kg,pace,what],i)=>{const k=tierKey(n,i),d=S.tier.done[k];return `<div class="ttab"><label><input type="checkbox" data-tierdone="${k}" ${d?"checked":""}><span><b>${mi} miles · ${kg} kg · ${pace} min/mile</b><small>${esc(what)}</small></span></label><a class="btn" href="#track" data-trk="${k}" aria-label="Record this tab">Record</a></div>`}).join("")}
+      ${last?`<div class="ttab test"><span><b>Test: ${esc(T.test.title)}</b><small>${esc(T.test.how)}</small></span><a class="btn solid" href="#track" data-trk="tiertest:${T.id}">Record test</a></div>`:""}</details>`}).join("");
+  const rx=tierRec||{mi:String(T.test.mi),kg:String(T.test.kg),time:"",date:isoLocal(today()),d2:false};tierRec=rx;
+  box.innerHTML=`<div class="card tiernow"><div class="ch"><h3>${esc(T.name)}</h3><span class="muted mono">week ${w} of ${T.weeks}</span></div>
+    <p>${esc(T.goal)}</p>
+    <div class="bar" role="img" aria-label="Week ${w} of ${T.weeks}"><i style="width:${w/T.weeks*100}%"></i></div>
+    <h4>By the end of this tier</h4><ul class="tlist">${T.skills.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+    ${T.id==="foundation"?`<p class="muted" style="font-size:.9rem">New to this? Read <a href="#tips">Tabbing tips</a> before your first tab.</p>`:""}</div>
+    ${tierMsg?`<div class="warn${tierMsg.startsWith("Passed")?" ok":""}">${esc(tierMsg)}</div>`:""}
+    <div class="card"><div class="ch"><h3>Tabs</h3><span class="muted" style="font-size:.85rem">Tick each one or record it with GPS</span></div>${weeks}
+      <p class="muted" style="font-size:.82rem">Weights are the bergen without food and water. Paces are a guide: on steep or rough ground, effort matters more than the watch. Easy weeks are on purpose, so take them.</p></div>
+    <div class="card testcard"><div class="ch"><h3>Tier test</h3>${r?`<span class="tag ${r.pass?"sup":"key"}">${r.pass?"Passed":"Not yet"}</span>`:""}</div>
+      <p><b>${esc(T.test.title)}.</b> ${esc(T.test.how)}</p>
+      <p class="muted" style="font-size:.88rem">${esc(T.test.basis)}${T.test.src?` Sources: ${T.test.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}.`:""}</p>
+      ${r?`<p>Last attempt ${fmtD(parseD(r.date))}: ${r.mi} mi, ${r.kg} kg, ${hm(r.min)}.</p>`:""}
+      <details${r?"":" open"}><summary class="sum">Enter a test result</summary>
+        <div class="ci-grid"><div class="field"><label for="trDate">Date</label><input type="date" id="trDate" data-trf="date" value="${esc(rx.date)}"></div>
+        <div class="field"><label for="trMi">Miles</label><input type="number" id="trMi" data-trf="mi" inputmode="decimal" step="0.1" value="${esc(rx.mi)}"></div>
+        <div class="field"><label for="trKg">Bergen (kg)</label><input type="number" id="trKg" data-trf="kg" inputmode="decimal" step="0.5" value="${esc(rx.kg)}"></div>
+        <div class="field"><label for="trTime">Time (h:mm)</label><input type="text" id="trTime" data-trf="time" inputmode="decimal" placeholder="${Math.floor(T.test.min/60)}:${String(T.test.min%60).padStart(2,"0")}" value="${esc(rx.time)}"></div></div>
+        ${T.id==="patrol"?`<label class="tog"><input type="checkbox" data-trf="d2" ${rx.d2?"checked":""}><span>I did the 8 miles the next morning too</span></label>`:""}
+        <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-tiertest>Save result</button></div></details>
+      ${testPassed(T.id)&&nx?`<button class="btn solid" data-tierset="${nx}" style="justify-self:start">Move up to ${esc(TIER[nx].name)}</button>`:""}</div>
+    ${tierLadder()}`;
+}
+function tierLadder(){
+  const cur=S.tier?S.tier.id:null,un=S.tier?S.tier.unlocked||0:0;
+  const row=(T)=>{const r=rung(T.id),open=r<=un,isCur=T.id===cur,p=testPassed(T.id);
+    return `<div class="rung${isCur?" cur":""}${open?"":" locked"}"><span class="rn">${r+1}</span><span><b>${esc(T.name)}</b><small>${esc(T.sub)} · ${T.weeks} weeks · test: ${esc(T.test.title)}</small></span>
+      ${isCur?`<span class="tag key">Current</span>`:p?`<span class="tag sup">Passed</span>`:open?`<button class="btn" data-tierset="${T.id}">Switch</button>`:`<button class="btn" data-tierforce="${T.id}" title="Pass the tier below first, or start here if you're sure">Start anyway</button>`}</div>`};
+  return `<div class="card"><div class="ch"><h3>The ladder</h3></div>
+    ${TIERS.filter(t=>!t.track).map(row).join("")}<div class="rungsplit"><small class="muted">Tier 4 splits by course</small>${TIERS.filter(t=>t.track).map(row).join("")}</div>
+    <div class="rung"><span class="rn">★</span><span><b>Selection (Hills)</b><small>The main 6-block plan on Today and Plan, built back from your test dates</small></span><a class="btn" href="#plan">Plan</a></div>
+    ${tierMsg&&tierMsg.startsWith("Tap")?"":""}<p class="muted" style="font-size:.82rem">Pass each tier's test to unlock the next. You can start higher if you can already pass the tier below's test: tap Start anyway twice.</p></div>`;
+}
+function parseHM(x){x=String(x||"").trim();let m=/^(\d+):(\d{1,2})$/.exec(x);if(m)return +m[1]*60+ +m[2];m=/^(\d+(?:\.\d+)?)$/.exec(x);return m?+m[1]:null}
+function saveTierTest(){const T=TIER[S.tier.id],rx=tierRec,mins=parseHM(rx.time);if(!(mins>0)||!(+rx.mi>0)){tierMsg="Enter the miles and your time as h:mm.";renderTiers();return}
+  if(T.id==="patrol"&&!rx.d2){tierMsg="Day 1 saved. The Patrol test also needs the 8-mile tab the next morning: tick it when it's done, then save again.";S.tier.tests[T.id]={date:rx.date,mi:+rx.mi,kg:+rx.kg,min:mins,pass:false};save();renderTiers();return}
+  const pass=recordTest(T.id,+rx.mi,+rx.kg,mins,rx.date);tierMsg=pass?`Passed. ${nextTierId(T.id)?`${TIER[nextTierId(T.id)].name} is unlocked.`:"That's the top of the ladder: you're ready for the course."}`:`Not yet: the standard is ${T.test.title}. Repeat the last two weeks and try again.`;tierRec=null;renderTiers()}
+/* Today: the pathway tab when there's no Selection plan */
+function tierToday(){if(!S.tier)return null;const T=TIER[S.tier.id],w=tierWeek(),tabs=tierTabs(w),nx=tabs.find(x=>!S.tier.done[x.key]);
+  if(nx)return {t:`${T.name} week ${w}: ${nx.t.mi} miles with ${nx.t.kg} kg`,s:`${nx.t.what}, ${nx.t.pace} min/mile`,href:"#track",attr:`data-trk="${nx.key}"`,ic:"i-track"};
+  if(w===T.weeks&&!testPassed(T.id))return {t:`${T.name} test: ${T.test.title}`,s:T.test.how,href:"#track",attr:`data-trk="tiertest:${T.id}"`,ic:"i-track"};
+  return {t:`${T.name}: this week's tabs are done`,s:"Rest, stretch and look after your feet.",href:"#tiers",ic:"i-recovery",calm:true}}
+function tierWeekCard(){const T=TIER[S.tier.id],w=tierWeek(),tabs=tierTabs(w);
+  return `<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>This week's tabs</h3><a href="#tiers" class="muted" style="font-size:.85rem">Pathway</a></div>
+    ${tabs.map(x=>`<div class="ttab card"><label><input type="checkbox" data-tierdone="${x.key}" ${S.tier.done[x.key]?"checked":""}><span><b>${x.t.mi} miles · ${x.t.kg} kg · ${x.t.pace} min/mile</b><small>${esc(x.t.what)}</small></span></label><a class="btn" href="#track" data-trk="${x.key}">Record</a></div>`).join("")}
+    ${w===T.weeks?`<div class="ttab card test"><span><b>Test: ${esc(T.test.title)}</b><small>${esc(T.test.how)}</small></span><a class="btn solid" href="#track" data-trk="tiertest:${T.id}">Record test</a></div>`:""}`}
