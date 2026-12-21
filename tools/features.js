@@ -1751,7 +1751,7 @@ document.addEventListener("click",ev=>{const t=ev.target;
 document.addEventListener("change",ev=>{if(ev.target.id==="sqName"){store.set("sqName",ev.target.value.trim().slice(0,30));renderSquad()}});
 
 /* ---------- feedback: a GitHub issue (public) or an email, with optional device details ---------- */
-const FEEDBACK_EMAIL="",FEEDBACK_REPO="https://github.com/cbckhk6h4v-eng/Plan-B-Training-Plan";
+const FEEDBACK_EMAIL="gigi2549@proton.me",FEEDBACK_REPO="https://github.com/cbckhk6h4v-eng/Plan-B-Training-Plan";
 let fbDraft=store.get("fbDraft",{kind:"bug",msg:"",dev:true}),fbMsg="";
 function fbDevice(){const st=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;return `Device: ${navigator.userAgent}\nScreen: ${screen.width}×${screen.height}, ${st?"installed app":"browser"}\nScreen open: ${(location.hash||"#today").slice(1)}\nPathway: ${S.tier&&TIER[S.tier.id]?TIER[S.tier.id].name:"not set"}\nDate: ${isoLocal(today())}`}
 function fbBody(){return `${fbDraft.msg.trim()}${fbDraft.dev?`\n\n---\n${fbDevice()}`:""}`}

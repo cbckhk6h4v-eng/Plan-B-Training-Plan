@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6urbMuEKfDqSHHuoYPNPTWUFMRQbOAPOqmxLFzgZEe8=' 'sha256-fo5+LsypEF32PeV7yYpL9+zes++VUziQwSaUOSZL1v0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6urbMuEKfDqSHHuoYPNPTWUFMRQbOAPOqmxLFzgZEe8=' 'sha256-xUjyou96I+Al44JGoXQBk2Zs2m8IT4zXxGxGVJBZerA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: TAB Prep</title>
 <meta name="apple-mobile-web-app-title" content="Bergen">
@@ -3743,7 +3743,7 @@ document.addEventListener("click",ev=>{const t=ev.target;
 document.addEventListener("change",ev=>{if(ev.target.id==="sqName"){store.set("sqName",ev.target.value.trim().slice(0,30));renderSquad()}});
 
 /* ---------- feedback: a GitHub issue (public) or an email, with optional device details ---------- */
-const FEEDBACK_EMAIL="",FEEDBACK_REPO="https://github.com/cbckhk6h4v-eng/Plan-B-Training-Plan";
+const FEEDBACK_EMAIL="gigi2549@proton.me",FEEDBACK_REPO="https://github.com/cbckhk6h4v-eng/Plan-B-Training-Plan";
 let fbDraft=store.get("fbDraft",{kind:"bug",msg:"",dev:true}),fbMsg="";
 function fbDevice(){const st=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;return `Device: ${navigator.userAgent}\nScreen: ${screen.width}×${screen.height}, ${st?"installed app":"browser"}\nScreen open: ${(location.hash||"#today").slice(1)}\nPathway: ${S.tier&&TIER[S.tier.id]?TIER[S.tier.id].name:"not set"}\nDate: ${isoLocal(today())}`}
 function fbBody(){return `${fbDraft.msg.trim()}${fbDraft.dev?`\n\n---\n${fbDevice()}`:""}`}
