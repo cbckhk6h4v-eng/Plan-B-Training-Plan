@@ -1009,8 +1009,70 @@ function testPassed(id){const r=S.tier&&S.tier.tests[id];return !!(r&&r.pass)}
 function recordTest(id,mi,kg,mins,date){const x=TIER[id].test,pass=mi>=x.mi-0.05&&kg>=x.kg&&mins<=x.min;S.tier.tests[id]={date,mi:+(+mi).toFixed(2),kg:+kg,min:Math.round(mins),pass};if(pass)S.tier.unlocked=Math.max(S.tier.unlocked||0,rung(id)+1);save();return pass}
 function nextTierId(id){const r=rung(id);if(r===2)return S.tier.spec||"ranger";if(r>=3)return null;return LADDER[r+1]}
 let tierMsg="",tierRec=null;
+
+/* ================= course prep plans: Ranger Qualification Course and STA Patrols Course ================= */
+/* 16 weeks in three blocks (base, specific, peak and taper), easy weeks 4, 8 and 12. Each week is built from a template plus per-week figures. */
+const CP_STR=w=>w<=6?"4 × 6 at a weight that leaves 2 reps in reserve":w<=12?"4 × 4, heavier, 1–2 reps in reserve":w<=14?"3 × 3, heavy but crisp":"2 × 3 at about 70%, stay fresh";
+const CP_EASY=w=>[4,8,12].includes(w);
+const CPLAN={
+ ranger:{name:"Ranger Qualification Course",short:"Ranger",
+  intro:"Start with the Ranger Preparation Course (RPC), which explains the route through the Ranger Qualification Course (Initial Assessment), RQC(IA), and the full Ranger Qualification Course (RQC). This plan is built to the published standards: the day-one 15 km march with 25 kg in under 2:15, solo speed marches of 2 miles in 18 minutes and 3 miles in 33 minutes with 18.2 kg, 12 miles with a 25 kg bergen in under 3 hours, the rope hangs (25 s arms only; 15 s carrying 30 kg using legs), and Level 7 on the Soldier Conditioning Assessment.",
+  src:[["British Army: The Ranger Regiment","https://www.army.mod.uk/learn-and-explore/about-the-army/corps-regiments-and-units/the-ranger-regiment/"]],
+  blocks:[{n:"Base",w:[1,6],f:"Strength, running engine and your first speed marches. Loads stay below course weight."},{n:"Specific",w:[7,12],f:"Course loads and paces: 18.2 kg speed marches and 25 kg bergen marches, with weighted rope hangs."},{n:"Peak and taper",w:[13,16],f:"Test every standard in weeks 13 and 14, then cut the volume so you arrive fresh."}],
+  ints:["6 × 400 m, 90 s rest","7 × 400 m","8 × 400 m","5 × 400 m, relaxed","6 × 600 m, 2 min rest","5 × 800 m","6 × 800 m","4 × 600 m, relaxed","5 × 1 km, 2 min rest","6 × 800 m, faster","5 × 1 km","4 × 600 m, relaxed","6 × 400 m fast","5 × 400 m","4 × 400 m","4 × 100 m strides"],
+  sm:[[2,16,"10:30"],[2,16,"10:00"],[3,18,"11:30"],[2,15,"11:00"],[2,18,"9:45"],[3,18,"11:30"],[2,18.2,"9:30"],[2,15,"10:30"],[3,18.2,"11:15"],[2,18.2,"9:15"],[3,18.2,"11:00"],[2,15,"10:30"],[2,18.2,"9:00","Test: 2 miles in 18:00 or less"],[3,18.2,"11:00","Test: 3 miles in 33:00 or less"],[2,15,"10:00"],[1.5,12,"10:30"]],
+  berg:[[6,18,"15:30"],[7,20,"15:30"],[8,20,"15:15"],[6,18,"15:30"],[8,22,"15:00"],[9.3,22,"15:00"],[10,24,"15:00"],[7,20,"15:30"],[9.3,25,"14:45","15 km rehearsal: 3-minute stops at miles 3 and 6"],[11,25,"15:00"],[12,25,"15:00","12 miles: aim for under 3 hours"],[8,22,"15:00"],[9.3,25,"14:30","Test: the day-one 15 km in under 2:15"],[12,25,"14:45","Test: 12 miles in under 3 hours"],[7,22,"15:00"],[4,18,"15:30","Short and easy, early in the week"]],
+  week(w){const e=CP_EASY(w),sm=this.sm[w-1],b=this.berg[w-1],arm=Math.min(30,10+(w-1)*3),enc=w<5?0:Math.min(30,10+(w-5)*3);
+   return [
+    {d:"Mon",t:"Strength A",x:[`Trap bar deadlift or back squat: ${CP_STR(w)}`,`Weighted pull-ups: ${CP_STR(w)}`,"Push press 3 × 5, farmer carry 4 × 40 m",`Rope or bar hang, arms only, feet raised: 3 × ${w>=15?20:arm} s`]},
+    {d:"Tue",t:"Run intervals",x:[this.ints[w-1],"10 min easy warm-up and cool-down"]},
+    {d:"Wed",k:1,t:`Speed march: ${sm[0]} miles, ${sm[1]} kg webbing and daysack`,x:[sm[3]||`Target ${sm[2]} min/mile, on your own`,"Shuffle the flats, walk hard up hills. Weight excludes rifle and helmet."]},
+    {d:"Thu",t:"Strength B",x:["Rear-foot-elevated split squat 3 × 8 each leg, Romanian deadlift 3 × 8","Bent-over row 3 × 8, loaded step-ups 3 × 10 each leg",enc?`Rope hang with legs, carrying ${enc} kg (vest or bergen): 3 × ${w>=12?15:10} s`:"Core: side plank and leg raises, 3 rounds",w>=9&&w<=14?"Soldier Conditioning Assessment practice: run through each element and note your level":"Calf raises 3 × 15, slow on the way down"]},
+    {d:"Fri",t:e||w>=15?"Recovery":"Easy run",x:[e||w>=15?"20–30 min easy walk or swim, mobility, check your feet":"30–40 min easy, conversational pace"]},
+    {d:"Sat",k:1,t:`Bergen march: ${b[0]} miles, ${b[1]} kg`,x:[b[3]||`About ${b[2]} min/mile on mixed ground`,"Weight excludes water. Practise drinking and eating on the move."]},
+    {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
+ sta:{name:"Surveillance and Reconnaissance Patrols Course (SRPC)",short:"STA patrols (SRPC)",
+  intro:"STA patrols are selected on the Surveillance and Reconnaissance Patrols Course (SRPC). In the Army Reserve it's run by the Honourable Artillery Company as a two-phase, arduous course open to all arms, with a pass rate of about 10%; passing gives the Special Observer qualification. Older published accounts of the HAC course list swimming tests, navigation tests, long marches over rough ground with heavy loads, a ten-day final exercise, and a Brecon Beacons march of about 45 km in 13 hours with a 25 kg (55 lb) bergen. The Regular course at 4/73 Battery has been described as 18 weeks, starting with endurance and navigation. Neither publishes current standards, so this plan builds long solo days on the hill, back-to-back days, swimming, and the patience for observation work, and peaks with a 32 km day.",
+  src:[["HAC Regiment: SRPC","https://x.com/HACRegiment/status/1847604497452876138"],["Wikipedia: Honourable Artillery Company","https://en.wikipedia.org/wiki/Honourable_Artillery_Company"],["ARRSEpedia: HAC","https://www.arrse.co.uk/wiki/Honourable_Artillery_Company"],["Army Jobs answer, 2019–20","https://ask.jobs.army.mod.uk/discussions/is-there-any-other-information-on-gunner-sta-patrols-special-observer-that-would-help-me-prepare-thanks"],["Army Jobs: route to STA patrols","https://ask.jobs.army.mod.uk/discussions/what-route-would-i-need-to-take-to-become-a-sta-patrols-special-observer"]],
+  blocks:[{n:"Base",w:[1,6],f:"Aerobic base, strength for load carriage, and confident map reading on easy hill days."},{n:"Specific",w:[7,12],f:"Long solo navigation days with a heavy bergen, back-to-back weekends, finishing in the dark, building to a 32 km day."},{n:"Peak and taper",w:[13,16],f:"A 22 km navigation test and a 10-mile best effort, then taper to arrive fresh for a long, arduous course."}],
+  run:["30 min easy + 6 × 20 s strides","5 × 3 min hard, 2 min easy","35 min steady","30 min easy","6 × 3 min hard","20 min tempo","8 × 60 s hill reps","30 min easy","10-mile best effort tab, about 20 kg","40 min steady","8 × 90 s hill reps","30 min easy","10-mile best effort tab, about 20 kg","5 × 3 min","20 min easy + strides","20 min easy"],
+  long:[[12,18],[14,20],[16,20],[12,18],[18,20],[20,22],[22,22],[14,20],[24,22],[28,24,"Start before dawn or finish in the dark"],[32,25,"Long-march rehearsal: steady all-day pace, finish in the dark"],[16,20],[22,22,"Test: 22 km of navigation with 22 kg in about 4½ hours"],[20,24],[14,20],[8,18]],
+  b2b:{3:[10,20],6:[12,20],7:[12,22],10:[14,22],11:[14,22],14:[12,22]},
+  obs:[20,20,30,20,30,40,45,30,60,60,75,45,90,60,45,30],
+  week(w){const e=CP_EASY(w),L=this.long[w-1],bb=this.b2b[w],run=this.run[w-1],be=run.startsWith("10-mile");
+   return [
+    {d:"Mon",t:"Strength A",x:[`Back squat or trap bar deadlift: ${CP_STR(w)}`,`Pull-ups: ${CP_STR(w)}`,"Loaded step-ups 3 × 10 each leg, farmer carry 4 × 40 m","Calf raises 3 × 15, slow on the way down"]},
+    {d:"Tue",k:be?1:0,t:be?"Best-effort tab":"Run",x:[run,be?"Flat or rolling, on your own, as fast as you can hold. Note your time.":"Warm up and cool down for 10 min"]},
+    {d:"Wed",t:"Map and observation",x:[`Plan next weekend's route at home: grid references, bearings, legs, timings and escape routes`,`Observation drill: stay still and alert for ${this.obs[w-1]} min, logging everything you see (Mental skills)`,"Optional: 45 min easy run or bike"]},
+    {d:"Thu",t:"Strength B",x:["Romanian deadlift 3 × 8, split squat 3 × 8 each leg","Bent-over row 3 × 8, push press 3 × 5","Core: side plank, leg raises and back extensions, 3 rounds","Foot and ankle work: single-leg balance 3 × 30 s each side"]},
+    {d:"Fri",t:bb?"Rest":"Swim",r:bb?1:0,x:[bb?"Rest before a long weekend: pack, check kit, sort your feet":`Swim ${Math.min(40,20+w*2)} min continuous, any stroke, then 5 min treading water${w>=7?" in clothes if your pool allows":""}`]},
+    {d:"Sat",k:1,t:`Solo hill navigation: ${L[0]} km, ${L[1]} kg`,x:[L[2]||(e?"Easy week: steady, no time pressure":"On open hill, visiting the checkpoints you planned"),"Log your timing at each checkpoint against the plan. Use a route from Hill routes or Maps."]},
+    {d:"Sun",k:bb?1:0,r:bb?0:1,t:bb?`Back-to-back: ${bb[0]} km, ${bb[1]} kg`:"Rest",x:[bb?"The morning after the long day, on tired legs. Navigate it yourself.":"Rest, stretch and dry your kit"]}]}}
+};
+S.cprep=store.get("cprep",{c:"ranger",date:"",done:{},wk:1});KEYS.push("cprep");
+function cpWeekNow(){const d=parseD(S.cprep.date);if(!d)return null;const start=new Date(d.getTime()-16*6048e5),w=Math.floor((today()-monday(start))/6048e5)+1;return w>=1&&w<=16?w:w<1?0:17}
+function renderCprep(){const box=$("#cprepBox");if(!box)return;const P=CPLAN[S.cprep.c],now=cpWeekNow();
+  if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
+  const start=parseD(S.cprep.date)?new Date(parseD(S.cprep.date).getTime()-16*6048e5):null;
+  const days=P.week(w).map((x,i)=>{const k=`${S.cprep.c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(y)}</li>`).join("")}</ul></div></div>`}).join("");
+  box.innerHTML=`<div class="card"><div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.short)}</button>`).join("")}</div>
+    <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
+    <div class="field" style="max-width:260px"><label for="cpDate">${esc(P.short)} course start date</label><input type="date" id="cpDate" value="${esc(S.cprep.date)}"></div>
+    <p class="muted" style="font-size:.88rem">${now===null?"Add your start date to put the weeks on a calendar.":now===0?`The plan starts on ${fmtD(monday(start))}. Until then, keep working through your current tier.`:now>16?"Your course has started. Good luck.":`This is week ${now} of 16.`}</p></div>
+   <div class="tl-track">${P.blocks.map(b=>`<button class="cp-seg" data-cpwk="${b.w[0]}" aria-pressed="${b===B}"><span class="n">${esc(b.n)}</span><span class="d">Weeks ${b.w[0]}–${b.w[1]}</span></button>`).join("")}</div>
+   <div class="card"><div class="ch"><h3>${esc(B.n)}: week ${w}${CP_EASY(w)?" (easy week)":""}</h3></div><p class="muted">${esc(B.f)}</p>
+    <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:16},(_,i)=>`<button data-cpwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
+    <div class="cp-days" style="margin-top:12px">${days}</div>
+    <p class="muted" style="font-size:.82rem;margin-top:10px">Orange = key session, green = supporting session, as in the main plan. Swap days to fit your week, but keep a day between the two key sessions. Easy weeks are on purpose. Stop and get checked if anything hurts sharply. See <a href="#demos">Exercise demos</a> for the lifts and <a href="#tips">Tabbing tips</a> for loads and feet.</p></div>`}
+document.addEventListener("click",ev=>{const t=ev.target;
+  const c=t.closest("[data-cpc]");if(c){S.cprep.c=c.dataset.cpc;S.cprep.pinned=false;save();renderCprep();return}
+  const wk=t.closest("[data-cpwk]");if(wk){S.cprep.wk=+wk.dataset.cpwk;S.cprep.pinned=true;save();renderCprep();return}});
+document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.id==="cpDate"){S.cprep.date=t.value;S.cprep.pinned=false;save();renderCprep();return}
+  if(t.dataset.cpdone){if(t.checked)S.cprep.done[t.dataset.cpdone]=1;else delete S.cprep.done[t.dataset.cpdone];save();t.closest(".cp-day").classList.toggle("done",t.checked)}});
+
 function renderTiers(){
-  const box=$("#tierBox");if(!box)return;
+  const box=$("#tierBox");if(!box)return;renderCprep();
   if(!S.tier){box.innerHTML=`<div class="card"><h3>Find your starting tier</h3><p>Pick the tier that matches what you can do now. Each one ends with a test tab; pass it to move up.</p>
     <div class="tierpick">${TIERS.map(T=>`<button class="btn" data-tierset="${T.id}"><b>${esc(T.name)}</b><small>${esc(T.sub)}</small></button>`).join("")}</div>
     <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never tabbed or carry under 10 kg, and Intermediate if you already tab with 10–20 kg.</p></div>${tierLadder()}`;return}

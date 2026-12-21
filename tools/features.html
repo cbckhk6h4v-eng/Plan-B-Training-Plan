@@ -482,9 +482,30 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 <section class="view wrap" id="v-tiers" aria-label="Tabbing pathway" hidden>
   <div class="vhead"><h2>Tabbing pathway</h2><p>Four tiers from your first tab to course standard: Foundation, Intermediate, Patrol for the Cambrian Patrol, then Specialist for the STA Patrols Course or the Ranger Qualification Course. Each tier ends with a test tab; pass it to move up.</p></div>
   <div id="tierBox" style="display:grid;gap:14px;margin-top:12px"></div>
+  <h2 style="margin-top:28px" id="cprep">Course prep plans: Ranger and STA patrols</h2>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Full 16-week plans for the two specialist courses, in three blocks like the BACs and Hills plan: strength, running, speed marches or hill navigation, and bergen work, day by day. Enter your course start date and the plan counts back from it.</p>
+  <div id="cprepBox" style="display:grid;gap:14px;margin-top:12px"></div>
 </section>
 
 <style>
+/* ---------- course prep plans ---------- */
+.cp-days{display:grid;gap:8px}
+.cp-seg{flex:1 1 140px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:2px;color:var(--ink)}
+.cp-seg:hover{border-color:var(--accent)}
+.cp-seg[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.cp-seg .n{font-family:var(--f-display);font-weight:700;font-size:1.15rem}.cp-seg .d{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.cp-day{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sup);border-radius:10px;padding:10px 12px}
+.cp-day.key{border-left-color:var(--key)}
+.cp-day.rest{border-left-color:var(--line);opacity:.85}
+.cp-day.done{opacity:.6}
+.cp-day input{width:22px;height:22px;margin-top:3px}
+.cp-day b{display:block}
+.cp-day .dn{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.cp-day ul{margin:4px 0 0;padding-left:18px;font-size:.92rem;display:grid;gap:2px}
+.cp-weeks{display:flex;flex-wrap:wrap;gap:4px}
+.cp-weeks button{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;font-family:var(--f-mono)}
+.cp-weeks button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cp-weeks button.now{box-shadow:inset 0 -3px 0 var(--key)}
 /* ---------- test-day simulator ---------- */
 .simrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .sim td.ahead{color:var(--sup-ink);font-weight:700}.sim td.behind{color:var(--key-ink);font-weight:700}
