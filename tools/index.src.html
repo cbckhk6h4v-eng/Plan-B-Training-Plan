@@ -180,12 +180,14 @@ nav.nav a.more{display:none}
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7.5h14V12"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17.2h.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
   <symbol id="i-cog" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
 </svg>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#today"><img src="icon-192.png" alt=""><span><b>Bergen</b><small>Hills &amp; BACs prep</small></span></a>
-    <span style="display:flex;gap:8px"><button class="iconbtn" id="themeBtn" aria-label="Display: automatic" title="Display: automatic"><svg><use href="#i-auto"/></svg></button>
+    <span style="display:flex;gap:8px"><button class="iconbtn" id="tourBtn" data-tour aria-label="Take the tour of the app" title="Take the tour"><svg><use href="#i-help"/></svg></button><button class="iconbtn" id="themeBtn" aria-label="Display: automatic" title="Display: automatic"><svg><use href="#i-auto"/></svg></button>
     <button class="iconbtn" id="setupBtn" aria-label="Your dates and bodyweight" title="Your dates and bodyweight"><svg><use href="#i-cog"/></svg></button></span>
   </div>
 </header>
@@ -235,6 +237,7 @@ nav.nav a.more{display:none}
   <h4 class="mgrp">Learn</h4>
   <a href="#tips" data-more="tips" data-k="bergen bergan rucksack plce virtus pack fit beginner"><svg aria-hidden="true"><use href="#i-tips"/></svg><span>Tabbing tips<small>Beginners, PLCE &amp; Virtus bergens, packing</small></span></a>
   <a href="#heritage" data-more="heritage" data-k="history sas sbs photos"><svg aria-hidden="true"><use href="#i-heritage"/></svg><span>Heritage<small>From L Detachment to today, in photos</small></span></a>
+  <a href="#tour" data-more="tour" data-tour data-k="tour help how to use walkthrough features intro demonstration show me around"><svg aria-hidden="true"><use href="#i-help"/></svg><span>Take the tour<small>A quick walk round every feature</small></span></a>
   <h4 class="mgrp">Share</h4>
   <a href="download.html" data-more="share" data-k="share download install qr code friend link send add home screen"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Share Bergen<small>QR code and install steps for a mate</small></span></a>
   <p class="mnone muted" id="moreNone" hidden>No screen matches that. Try “feet”, “map” or “load”.</p>
@@ -386,7 +389,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
   <details class="setupcard" id="setup" style="margin-top:16px">
     <summary id="setupSum">Your dates and bodyweight</summary>
     <div>
-      <button class="btn" data-onboard style="justify-self:start;margin-bottom:8px">Run the first-time setup again</button>
+      <span style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"><button class="btn" data-onboard>Run the first-time setup again</button><button class="btn" data-tour>Take the tour</button></span>
       <p class="muted" style="font-size:.95rem">Six 8-week blocks from your spreadsheet. Enter your dates and the plan works back from them: 16 weeks before BACs, 24 weeks before the Hills phase of Selection. Everything you enter stays on this phone.</p>
       <div class="setup">
         <div class="field"><label for="bacDate">BACs start date</label><input type="date" id="bacDate"></div>

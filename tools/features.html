@@ -63,6 +63,21 @@
 .kit label:first-of-type{border-top:0}
 .kit input{width:22px;height:22px;flex:none;accent-color:var(--sup);margin-top:1px}
 .kit label:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+/* guided tour */
+.tour{position:fixed;inset:0;z-index:80}
+.tour[hidden]{display:none}
+.tour-hole{position:fixed;border-radius:var(--r,14px);box-shadow:0 0 0 2px var(--key),0 0 0 9999px rgba(8,13,10,.68);transition:top .25s,left .25s,width .25s,height .25s;pointer-events:none}
+.tour-hole[hidden]{display:block;width:0!important;height:0!important;top:50%!important;left:50%!important}
+.tour-card{position:fixed;width:min(380px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r,14px);box-shadow:0 14px 44px rgba(0,0,0,.35);padding:14px 16px 16px;display:grid;gap:8px;transition:top .25s,left .25s}
+.tour-card:focus{outline:none}
+.tour-card h3{font-size:1.55rem;line-height:1.1}
+.tour-card p{font-size:.98rem}
+.tour-card .tour-w{font-size:.85rem}
+.tour-top{display:flex;justify-content:space-between;align-items:center}
+.tour-card .tour-x{border-color:var(--line);min-width:40px;min-height:40px;margin:-6px -8px -6px 0}
+.tour-card .obnav{margin-top:4px}
+.tour-card .obdots{gap:3px}
+html.touring .moremenu{display:none}
 </style>
 
 <section class="view wrap" id="v-track" aria-label="Tab recorder" hidden>

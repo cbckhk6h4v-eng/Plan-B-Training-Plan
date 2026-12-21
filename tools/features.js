@@ -914,7 +914,8 @@ function obRender(){
       <p>${esc(T.goal)}</p>
       ${f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtD(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the tab recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
       <p class="muted" style="font-size:.88rem">Open <b>Today</b> each day: it shows one clear next step. Your tiers are under More → Tabbing pathway.</p>
-      <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="done">Start training</button></div>`}
+      <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="done">Start training</button></div>
+      <button class="btn" data-ob="tour" style="justify-self:center">Start and show me around the app</button>`}
   $("#obSheet").innerHTML=dots+body;
 }
 function obApply(){S.bac=ob.bac||"";S.sel=ob.sel||"";if(+ob.bw>0)S.bw=ob.bw;if(ob.kg!==""){store.set("startKg",+ob.kg||0);if(+ob.kg>0&&!store.get("lastKg",""))store.set("lastKg",String(ob.kg))}
@@ -926,6 +927,7 @@ function obAction(a){
   if(a==="next"){if(ob.step===1&&!ob.goal){ob.msg="Pick one to continue.";obRender();return}
     if(ob.step===2&&ob.goal==="selection"&&!ob.bac&&!ob.sel){ob.msg="Add your BACs or Selection date to build the plan, or go back and pick another goal.";obRender();return}
     ob.msg="";ob.step++;if(ob.step===4)obApply();obRender();return}
+  if(a==="tour"){obAction("done");tourStart();return}
   if(a==="done"){obApply();const tid=obPlace();setTier(tid,{unlocked:rung(tid),spec:ob.goal==="sta"?"sta":"ranger"});obClose();location.hash="#today";show();renderToday()}
 }
 if(!S.bac&&!S.sel&&!store.get("onboarded",0))setTimeout(obOpen,400);
@@ -1269,3 +1271,83 @@ function privAct(a,b){const m=$("#privMsg");
     location.hash="";location.reload()}}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-priv]");if(b)privAct(b.dataset.priv,b)});
 document.addEventListener("change",ev=>{if(ev.target.id==="gpsLog"){S.gpslog=ev.target.value==="1";save();$("#privMsg").textContent=S.gpslog?"Tab routes will be saved.":"New tabs will save time and distance only. Use Delete saved GPS routes to clear old ones."}});
+
+/* ================= guided tour: walks through every screen with a spotlight; start any time from the ? button, More → Take the tour, settings, or #tour ================= */
+const TOUR=[
+  {t:"Welcome to Bergen",c:"A quick walk round every part of the app, about two minutes. Use Next and Back, or the arrow keys. Leave whenever you like: the ? button at the top brings the tour back any time."},
+  {v:"today",s:"#todayHero",t:"Today",c:"Your home screen. Where you are in the plan, how many of this week's sessions you've done, and your streak."},
+  {v:"today",s:"#todayNext",t:"Your next step",c:"One clear thing to do now: the morning check, today's session, or a test when it's due."},
+  {v:"today",s:"#todaySess",t:"Today's sessions",c:"Tap a session to open it in the plan with the weights, reps and coaching."},
+  {s:"#themeBtn",t:"Display",c:"Switch between automatic, light, dark and a red night mode that keeps your night vision on early starts."},
+  {s:"#setupBtn",t:"Your dates and settings",c:"Test dates, bodyweight, text size and the taper week. You can also run the first-time setup again from here."},
+  {v:"plan",s:"#timeline",t:"The plan",c:"Six 8-week blocks worked back from your BACs and Selection dates. Tap a block to open it."},
+  {v:"plan",s:"#weeks",t:"Weeks and options",c:"Pick a week and a schedule option. The plan below changes to match."},
+  {v:"plan",s:"#c-strA",t:"Session cards",c:"Every lift with its sets and reps. Log your weights and reps here, tick the day off, and tap a lift's name to watch its demo."},
+  {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"A video or photo sequence for every lift, with step-by-step coaching. They're saved in the app and play with no signal."},
+  {v:"routes",s:"#routeList>*",t:"Hill routes",c:"Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lakes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
+  {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps on the 1 km National Grid. Save an area once with signal and it works offline. Tap the map for a grid reference."},
+  {v:"tiers",s:"#tierBox",t:"Tabbing pathway",c:"Four tiers from Foundation to Cambrian Patrol, STA or Ranger. Each ends in a test, and passing it opens the next tier.",w:"More → Train"},
+  {v:"tiers",s:"#cprepBox",t:"Course prep plans",c:"16-week plans for the Ranger and STA courses, counted back from your course date.",w:"More → Train → Tabbing pathway"},
+  {v:"track",s:"#trackBox",t:"Tab recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons; spoken updates read your splits out.",w:"More → Train"},
+  {v:"sim",s:"#simBox",t:"Test-day simulator",c:"Checkpoint target times for a test route, set against your own recorded splits.",w:"More → Train"},
+  {v:"ready",s:"#readyBox",t:"Morning check",c:"Thirty seconds on sleep, resting heart rate and soreness tells you to push, hold or back off today.",w:"More → Train"},
+  {v:"drills",s:"#drillBox",t:"Navigation drills",c:"Practise grid references and bearings, and calibrate your pace count.",w:"More → Train"},
+  {v:"mind",s:"#breathBox",t:"Mental skills",c:"A guided box-breathing timer, plus visualisation and self-talk for the hard moments.",w:"More → Train"},
+  {v:"podcasts",s:"#podList>*",t:"Podcasts",c:"Long interviews for long tabs. They play through Spotify.",w:"More → Train"},
+  {v:"progress",s:"#v-progress .vhead",t:"Progress",c:"Weekly check-in, training load, lift and tab charts, a weekly summary to share, and backup. Your privacy settings are here too.",w:"More → Plan"},
+  {v:"kit",s:"#fuelBox",t:"Kit, food and water",c:"Plan food and water for a route, including refill points and hot days, then work through the kit checklists.",w:"More → Plan"},
+  {v:"guide",s:"#refgrid",t:"Guide",c:"Every session and every phase explained, plus your fitness screen results.",w:"More → Plan"},
+  {v:"recovery",s:"#v-recovery .vhead",t:"Recovery and injuries",c:"How to avoid the common training injuries, and what to do if one starts.",w:"More → Recover"},
+  {v:"feet",s:"#feetBox",t:"Foot log",c:"Log hot spots and blisters against your boots, socks and prep, so you learn what works for your feet.",w:"More → Recover"},
+  {v:"tips",s:"#v-tips .vhead",t:"Tabbing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start tabbing.",w:"More → Learn"},
+  {v:"heritage",s:"#v-heritage .vhead",t:"Heritage",c:"The story of UK Special Forces from 1941 to today, in photos, with lessons to take into training.",w:"More → Learn"},
+  {v:"sos",s:"#v-sos .vhead",t:"Emergency",c:"Your grid reference to read out to 999, and first aid for bleeding, heat and cold. It's at the top of the More menu.",w:"More"},
+  {s:"#moreBtn",alt:"nav a[data-view=maps]",t:"More",c:"Everything that isn't in the bottom bar is here, in groups, with a search box. Type something like “feet” or “map”."},
+  {s:"#tourBtn",t:"That's the tour",c:"Tap ? at the top any time to take it again. It's also under More → Learn, and in your settings."}];
+let tourI=-1,tourFrom="today",tourRaf=0;
+function tourEl(){let o=$("#tourLayer");if(o)return o;o=document.createElement("div");o.id="tourLayer";o.className="tour";o.hidden=true;
+  o.innerHTML=`<div class="tour-hole" id="tourHole"></div><div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourT" aria-describedby="tourC" tabindex="-1"></div>`;document.body.append(o);return o}
+function tourStart(){const h=(location.hash||"#today").slice(1);tourFrom=VIEWS.includes(h)?h:"today";setMore(false);const d=$("#demoOverlay");if(d&&!d.hidden)closeDemo();
+  if(ob)obClose();tourEl().hidden=false;document.documentElement.classList.add("touring");tourGo(0)}
+function tourEnd(){tourI=-1;$("#tourLayer").hidden=true;document.documentElement.classList.remove("touring");store.set("toured",1);
+  if(location.hash.slice(1)!==tourFrom){location.hash="#"+tourFrom}else show();window.scrollTo(0,0);setTimeout(()=>{const b=$("#tourBtn");if(b)b.focus({preventScroll:true})},50)}
+function tourTarget(st){for(const s of [st.s,st.alt].filter(Boolean)){const e=document.querySelector(s);if(e&&e.getClientRects().length&&e.offsetWidth)return e}return null}
+function tourGo(i){if(i<0||i>=TOUR.length)return;tourI=i;const st=TOUR[i],h=(location.hash||"#today").slice(1);
+  if(st.v&&h!==st.v){location.hash="#"+st.v;show()}
+  const card=$("#tourCard"),n=TOUR.length;
+  card.innerHTML=`<div class="tour-top"><span class="eyebrow">${i?`${i} of ${n-1}`:"Tour"}</span><button class="iconbtn tour-x" data-tour-act="end" aria-label="Close the tour"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="obdots" aria-hidden="true">${TOUR.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
+    <h3 id="tourT">${esc(st.t)}</h3><p id="tourC">${esc(st.c)}</p>${st.w?`<p class="muted tour-w">Find it: ${esc(st.w)}</p>`:""}
+    <div class="obnav">${i?`<button class="btn" data-tour-act="back">Back</button>`:`<button class="btn" data-tour-act="end">Not now</button>`}<button class="btn solid" data-tour-act="${i===n-1?"end":"next"}">${i===0?"Start the tour":i===n-1?"Done":"Next"}</button></div>`;
+  const e=tourTarget(st);if(e){const r=e.getBoundingClientRect(),ins=tourInsets(),room=innerHeight-ins.top-ins.bot;
+    const y=r.height<room*.5?scrollY+r.top-ins.top-(room*.5-r.height)/2-room*.12:scrollY+r.top-ins.top-12;
+    if(getComputedStyle(e).position!=="fixed"&&!e.closest("header,nav"))window.scrollTo(0,Math.max(0,y));else if(e.closest("header"))window.scrollTo(0,0)}
+  else if(!st.s)window.scrollTo(0,0);
+  tourPlace();requestAnimationFrame(tourPlace);setTimeout(tourPlace,250);
+  const f=card.querySelector(".obnav .solid");if(f)f.focus({preventScroll:true})}
+function tourInsets(){const nv=document.querySelector("nav.nav").getBoundingClientRect();return nv.top>innerHeight/2?{top:8,bot:innerHeight-nv.top+8}:{top:Math.max(8,nv.bottom+8),bot:8}}
+function tourPlace(){if(tourI<0)return;const st=TOUR[tourI],e=st.s?tourTarget(st):null,hole=$("#tourHole"),card=$("#tourCard"),ins=tourInsets(),pad=6,vw=innerWidth,vh=innerHeight,ch=card.offsetHeight,cw=card.offsetWidth;
+  if(!e){hole.hidden=true;card.style.left=Math.max(12,(vw-cw)/2)+"px";card.style.top=Math.max(12,(vh-ch)/2)+"px";return}
+  const r=e.getBoundingClientRect(),inChrome=!!e.closest("header,nav"),lo=inChrome?0:ins.top,hi=inChrome?vh:vh-ins.bot;
+  let top=Math.max(r.top-pad,lo),bot=Math.min(r.bottom+pad,hi);const gap=12,need=ch+gap+8;
+  const left=Math.max(4,r.left-pad),right=Math.min(vw-4,r.right+pad);let cy;
+  if(hi-bot>=need)cy=bot+gap;else if(top-lo>=need)cy=top-gap-ch;
+  else{bot=Math.max(top+Math.min(90,bot-top),hi-need);if(hi-bot>=need-8)cy=bot+gap;else cy=hi-ch-8}
+  hole.hidden=false;Object.assign(hole.style,{top:top+"px",left:left+"px",width:Math.max(0,right-left)+"px",height:Math.max(0,bot-top)+"px"});
+  cy=Math.min(Math.max(8,cy),vh-ch-8);
+  const cx=Math.min(Math.max(12,(left+right)/2-cw/2),vw-cw-12);card.style.left=cx+"px";card.style.top=cy+"px"}
+function tourAct(a){if(a==="next")tourGo(tourI+1);if(a==="back")tourGo(tourI-1);if(a==="end")tourEnd()}
+document.addEventListener("click",ev=>{const t=ev.target;
+  const ta=t.closest("[data-tour-act]");if(ta){ev.preventDefault();ev.stopPropagation();tourAct(ta.dataset.tourAct);return}
+  if(tourI>=0&&t.closest("#tourLayer")){ev.preventDefault();ev.stopPropagation();return}
+  if(t.closest("[data-tour]")){ev.preventDefault();ev.stopPropagation();tourStart()}},true);
+document.addEventListener("keydown",e=>{if(tourI<0)return;
+  if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();tourEnd();return}
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  if(e.key==="ArrowRight"){e.preventDefault();tourGo(Math.min(tourI+1,TOUR.length-1))}if(e.key==="ArrowLeft"){e.preventDefault();tourGo(Math.max(tourI-1,0))}
+  if(e.key==="Tab"){const f=[...$("#tourCard").querySelectorAll("button")];if(!f.length)return;const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!$("#tourCard").contains(document.activeElement)){e.preventDefault();a.focus()}}},true);
+const tourRe=()=>{if(tourI<0)return;cancelAnimationFrame(tourRaf);tourRaf=requestAnimationFrame(tourPlace)};
+addEventListener("resize",tourRe);addEventListener("scroll",tourRe,{passive:true});
+window.addEventListener("hashchange",()=>{if(location.hash==="#tour"){history.replaceState(null,"","#today");show();tourStart()}});
+if(location.hash==="#tour"){history.replaceState(null,"","#today");setTimeout(tourStart,500)}

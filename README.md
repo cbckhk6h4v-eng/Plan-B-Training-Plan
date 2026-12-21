@@ -14,6 +14,8 @@ Turn on **GitHub Pages** (Settings → Pages → Deploy from a branch → `main`
 
 To run it on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 
+New to the app? Tap **?** at the top for a guided tour of every screen. It's also under More → Learn → Take the tour, in the settings card, and at `index.html#tour`.
+
 ## Files
 
 | Path | What it is |
