@@ -958,7 +958,7 @@ function say(txt){try{if(!("speechSynthesis" in window))return;const u=new Speec
 function announceSplit(){if(!trk||!trk.voice)return;const sp=trk.splits,n=sp.length,el=sp[n-1],split=(el-(n>1?sp[n-2]:0))/60000,avg=el/60000/n;let msg=`Mile ${n}. Split ${spk(split)}. Average ${spk(avg)} a mile.`;
   const tg=trk.target;if(tg&&tg.pace){const diff=n*tg.pace-el/60000;msg+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`}
   if(trk.cut&&avg>trk.cut)msg+=" Slower than cut-off.";say(msg)}
-document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();location.hash=a.getAttribute("href")}}});
+document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();const h=a.getAttribute("href");if(h[0]==="#")location.hash=h;else location.href=h}}});
 
 /* ================= round 5: tabbing pathway (Foundation → Intermediate → Patrol → Specialist) ================= */
 /* Weeks list each tab as [miles, kg, pace min/mile, what]. The last week ends with the tier's test tab. */
