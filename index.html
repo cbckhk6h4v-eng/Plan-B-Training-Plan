@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-LaPH63OQ0wu2XWJeN61jbW9mdcGSNxZ+4Z1UH4Eq7aA=' 'sha256-vcyYLRH5StwgOnU7dqQR3mWhsBlP5nasaEoWJDohvTY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-LaPH63OQ0wu2XWJeN61jbW9mdcGSNxZ+4Z1UH4Eq7aA=' 'sha256-I7XjnW7eK1kbjqCfbDOvCaTqQsMegY46PThG1r2fdTE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: Hills &amp; BACs prep</title>
 <meta name="apple-mobile-web-app-title" content="Bergen">
@@ -2366,9 +2366,9 @@ async function loadWx(id){
 }
 function wxHTML(rec,top){
   const d=rec.d,rows=d.time.map((day,i)=>{const warn=[];if(d.wind_gusts_10m_max[i]>=50)warn.push("gusts strong enough to knock you off your feet on ridges");else if(d.wind_gusts_10m_max[i]>=40)warn.push("strong gusts on exposed ground");if(d.apparent_temperature_min[i]<=-5)warn.push("severe wind chill");else if(d.temperature_2m_min[i]<=0)warn.push("freezing on the tops");if(d.precipitation_sum[i]>=10)warn.push("heavy rain, streams may be in spate");
-    return `<tr><td>${parseD(day).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</td><td class="num">${Math.round(d.temperature_2m_min[i])}° to ${Math.round(d.temperature_2m_max[i])}°<br><small class="muted">feels ${Math.round(d.apparent_temperature_min[i])}°</small></td><td class="num">${Math.round(d.wind_speed_10m_max[i])} mph<br><small class="muted">gusts ${Math.round(d.wind_gusts_10m_max[i])}</small></td><td class="num">${d.precipitation_sum[i].toFixed(1)} mm</td><td class="num">${d.sunrise[i].slice(11)}–${d.sunset[i].slice(11)}</td></tr>${warn.length?`<tr><td colspan="5"><span class="pill warn">Care</span> ${warn.join("; ")}.</td></tr>`:""}`}).join("");
+    return `<tr><td>${parseD(day).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</td><td class="num">${Math.round(d.temperature_2m_min[i])}° to ${Math.round(d.temperature_2m_max[i])}°<br><small class="muted">feels ${Math.round(d.apparent_temperature_min[i])}°</small></td><td class="num">${Math.round(d.wind_speed_10m_max[i])} mph<br><small class="muted">gusts ${d.gust_est?"about ":""}${Math.round(d.wind_gusts_10m_max[i])}</small></td><td class="num">${d.precipitation_sum[i].toFixed(1)} mm</td><td class="num">${d.sunrise[i].slice(11)}–${d.sunset[i].slice(11)}</td></tr>${warn.length?`<tr><td colspan="5"><span class="pill warn">Care</span> ${warn.join("; ")}.</td></tr>`:""}`}).join("");
   return `<div class="tbl"><table><thead><tr><th>Day</th><th>Temp</th><th>Wind</th><th>Rain</th><th>Daylight</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="muted" style="font-size:.8rem">For ${esc(top.name)}${top.h?` at ${top.h} m`:""}. Forecast from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), adjusted for height; daylight worked out on the phone, updated ${new Date(rec.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}. Always check the <a href="https://www.mwis.org.uk">MWIS</a> or <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a> before you go.</p>`;
+    <p class="muted" style="font-size:.8rem">For ${esc(top.name)}${top.h?` at ${top.h} m`:""}. Forecast from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), adjusted for height${rec.d.gust_est?"; gusts estimated at 1.5 times the wind speed":""}; daylight worked out on the phone, updated ${new Date(rec.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}. Always check the <a href="https://www.mwis.org.uk">MWIS</a> or <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a> before you go.</p>`;
 }
 function routeExtras(r,pace){
   const sp=routeSplits(r,pace);
@@ -3334,16 +3334,16 @@ async function wxFetch(top){
   const u=`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${(+top.lat).toFixed(4)}&lon=${(+top.lon).toFixed(4)}${top.h?`&altitude=${Math.round(top.h)}`:""}`;
   const j=await (await fetchT(u)).json(),ts=j&&j.properties&&j.properties.timeseries;if(!ts||!ts.length)throw 0;return metDaily(ts,top)}
 function metDaily(ts,top){
-  const ld=s=>new Date(s).toLocaleDateString("en-CA",{timeZone:"Europe/London"}),MPH=2.23694,D={},order=[];let covered=0;
+  const ld=s=>new Date(s).toLocaleDateString("en-CA",{timeZone:"Europe/London"}),MPH=2.23694,D={},order=[];let covered=0,est=false;
   ts.forEach(e=>{const t=Date.parse(e.time),k=ld(e.time),x=(e.data&&e.data.instant&&e.data.instant.details)||{};if(x.air_temperature==null)return;
     if(!D[k]){D[k]={tmax:-99,tmin:99,fmin:99,p:0,w:0,g:0};order.push(k)}const d=D[k],T=x.air_temperature,kmh=(x.wind_speed||0)*3.6;
-    const feel=T<=10&&kmh>4.8?13.12+0.6215*T-11.37*Math.pow(kmh,0.16)+0.3965*T*Math.pow(kmh,0.16):T;
-    d.tmax=Math.max(d.tmax,T);d.tmin=Math.min(d.tmin,T);d.fmin=Math.min(d.fmin,feel);d.w=Math.max(d.w,(x.wind_speed||0)*MPH);d.g=Math.max(d.g,(x.wind_speed_of_gust!=null?x.wind_speed_of_gust:x.wind_speed||0)*MPH);
+    const feel=x.apparent_air_temperature!=null?x.apparent_air_temperature:T<=10&&kmh>4.8?13.12+0.6215*T-11.37*Math.pow(kmh,0.16)+0.3965*T*Math.pow(kmh,0.16):T;
+    d.tmax=Math.max(d.tmax,T);d.tmin=Math.min(d.tmin,T);d.fmin=Math.min(d.fmin,feel);d.w=Math.max(d.w,(x.wind_speed||0)*MPH);if(x.wind_speed_of_gust==null)est=true;d.g=Math.max(d.g,(x.wind_speed_of_gust!=null?x.wind_speed_of_gust:(x.wind_speed||0)*1.5)*MPH);
     const n1=e.data.next_1_hours,n6=e.data.next_6_hours;
     if(n1&&n1.details){d.p+=n1.details.precipitation_amount||0;covered=t+36e5}else if(n6&&n6.details&&t>=covered){d.p+=n6.details.precipitation_amount||0;covered=t+216e5}});
   const days=order.filter(k=>k>=isoLocal(today())).slice(0,3),st=k=>sunTimes(parseD(k),top.lat,top.lon);
   return {time:days,temperature_2m_max:days.map(k=>D[k].tmax),temperature_2m_min:days.map(k=>D[k].tmin),apparent_temperature_min:days.map(k=>D[k].fmin),
-    precipitation_sum:days.map(k=>D[k].p),wind_speed_10m_max:days.map(k=>D[k].w),wind_gusts_10m_max:days.map(k=>D[k].g),
+    precipitation_sum:days.map(k=>D[k].p),gust_est:est,wind_speed_10m_max:days.map(k=>D[k].w),wind_gusts_10m_max:days.map(k=>D[k].g),
     sunrise:days.map(k=>{const s=st(k);return `${k}T${s?hhmm(s.rise):"--:--"}`}),sunset:days.map(k=>{const s=st(k);return `${k}T${s?hhmm(s.set):"--:--"}`})};
 }
 
