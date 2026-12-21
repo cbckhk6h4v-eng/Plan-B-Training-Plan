@@ -946,6 +946,13 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .hist .yr{position:absolute;left:10px;top:10px;background:var(--key);color:#fff;font-family:var(--f-display);font-weight:700;font-size:1.2rem;padding:2px 10px;border-radius:6px;letter-spacing:.03em}
 .hist .txt{padding:14px 16px;display:grid;gap:6px;align-content:start}
 .hist h3{font-size:1.3rem;margin:0}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.story{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start;border-top:4px solid var(--accent)}
+.story.sbs{border-top-color:#2f6fd0}.story.sas{border-top-color:var(--key)}
+.story .meta{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.story h3{font-size:1.2rem;margin:0}
+.story p{margin:0;font-size:.95rem}
+.story .lesson{background:var(--sup-soft);border-left:3px solid var(--sup);padding:6px 10px;border-radius:0 6px 6px 0;font-size:.9rem}
 .hist p{margin:0}
 .hist .credit{font-size:.78rem}
 @media (max-width:700px){.hist .era{grid-template-columns:1fr}.hist img{max-height:260px}}
@@ -953,6 +960,13 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 <section class="view wrap" id="v-heritage" aria-label="Heritage" hidden>
   <div class="vhead"><h2>Heritage: who went before</h2><p>From L Detachment in the desert in 1941 to the Special Forces Support Group today. Every photo here is in the public domain, either because its Crown copyright has expired or because it was taken by US forces. Faces of soldiers from 1970 onwards are blurred.</p></div>
   <div class="hist" id="histList"></div>
+  <h2 style="margin-top:28px">Stories from the SAS and SBS</h2>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Short accounts of operations that shaped both units, each with what it means for your own preparation. They're written in our own words from the public historical record.</p>
+  <div class="filters" id="storyFilters" role="group" aria-label="Show stories from"></div>
+  <div class="stories" id="storyList"></div>
+  <h2 style="margin-top:28px">Known veterans</h2>
+  <p class="muted" style="max-width:72ch;margin-top:6px">People whose service is on the public record, through official histories, honours lists or their own books and television work. There are no photos of living veterans, because none are openly licensed.</p>
+  <div class="stories" id="vetList"></div>
   <p class="credit" style="margin-top:16px">All photos come from Wikimedia Commons, with their original sources named on each one. British official photos taken before 1 June 1957 are out of Crown copyright. Photos taken by US service members on duty are US government works, with no copyright. The UK MOD doesn't release openly licensed photos of serving UK Special Forces, which is why recent images are few and come from exercises with US forces. This app isn't affiliated with or endorsed by the MOD or any UK Special Forces unit.</p>
 </section>
 
@@ -2375,7 +2389,45 @@ const HIST=[
  {y:"2001",img:"sas2001",t:"Training with allies",c:"A soldier from 22 SAS, Hereford, with an Italian special forces officer during a multinational exercise in 2001.",cr:"US Department of Defense, via the US National Archives and DPLA.",l:"Public domain (US government work)",u:"https://commons.wikimedia.org/wiki/File:A_British_Special_Forces_member_from_the_22nd_Special_Air_Service_(SAS)_at_Hereford,_England_and_Lieutenant_Stefano_Frumento_a_Special_Forces_Officer_for_the_Communications_Submarin_-_DPLA_-_e89309a1eaa2bd47d1c7bfca2a82e0ee.jpeg"},
  {y:"2014",img:"sfsg2014",t:"Special Forces Support Group",c:"A member of the Special Forces Support Group jumps from a US Navy MH-53E Sea Dragon during a mine countermeasures exercise in the Gulf, May 2014.",cr:"US Navy photo, 140515-N-NI474-069.",l:"Public domain (US government work)",u:"https://commons.wikimedia.org/wiki/File:Mine_countermeasures_jump_140515-N-NI474-069.jpg"}
 ];
-function renderHeritage(){const box=$("#histList");if(!box||box.dataset.done)return;box.dataset.done=1;
+
+/* stories and veterans: original text summarising the public historical record */
+const STORIES=[
+ {u:"SAS",y:"1941",t:"Operation Squatter: the failure that taught everything",c:"The first SAS operation, in November 1941, was a parachute raid on Axis airfields in Libya. It went badly wrong: a storm scattered the drop, most of the 55 men were killed or captured, and only around a third made it back. Stirling decided parachutes were the wrong way in, and from then on the SAS travelled by vehicle, guided by the Long Range Desert Group.",l:"A bad first attempt isn't the end. Review it honestly, change the method and go again."},
+ {u:"SAS",y:"1942",t:"Sidi Haneish: the jeep raid",c:"In July 1942 a column of around 18 armed jeeps drove onto Sidi Haneish airfield at night in two lines, firing outwards as they went, and destroyed dozens of German aircraft on the ground. The navigation across open desert to find the airfield in the dark was as important as the raid itself.",l:"Navigation gets you to the fight. Practise it until it's automatic, tired and in the dark."},
+ {u:"SAS",y:"1944",t:"Behind the lines in France",c:"After D-Day, SAS parties parachuted deep into occupied France to work with the Resistance, ambush convoys and cut railways. On Operation Loyton in the Vosges many were captured and murdered under Hitler's order to execute commandos. After the war the Regiment sent its own investigators to find out what had happened to its men.",l:"Look after each other. The Regiment's loyalty to its own goes back to its earliest days."},
+ {u:"SAS",y:"1959",t:"Jebel Akhdar, Oman",c:"Two SAS squadrons climbed the Jebel Akhdar, a mountain plateau rebels thought couldn't be taken, carrying heavy loads up steep slopes at night in January 1959. They reached the top by dawn and the rebellion collapsed. It's one of the purest examples of hill fitness and load carrying deciding an operation.",l:"This is why Hills exists. Weight on your back, steep ground and darkness are the job."},
+ {u:"SAS",y:"1972",t:"The Battle of Mirbat",c:"On 19 July 1972, nine SAS soldiers in a small fort at Mirbat in Oman, with local forces, held off an attack by around 250 rebel fighters for several hours until reinforcements arrived. Fijian Corporal Talaiasi Labalaba fought a field gun almost single-handed and was killed; a statue of him now stands at Hereford.",l:"Small teams, outnumbered, holding together under pressure. Mental robustness is trained like everything else."},
+ {u:"SAS",y:"1980",t:"Iranian Embassy siege",c:"On 5 May 1980, after six days of siege, SAS teams abseiled and blasted their way into the Iranian Embassy in London on live television. The assault, Operation Nimrod, lasted about 17 minutes and freed the remaining hostages. Overnight the SAS went from little known to world famous.",l:"Long periods of waiting, then minutes of maximum effort. Train for both."},
+ {u:"SAS",y:"1982",t:"Pebble Island, Falklands",c:"In May 1982 D Squadron landed on Pebble Island at night and destroyed 11 Argentine aircraft on the airstrip, echoing the desert airfield raids of 1942. Earlier in the campaign the Regiment lost 18 men when a Sea King helicopter crashed while moving between ships, its worst single loss since the Second World War.",l:"Old lessons still work. Know the history of the job you want."},
+ {u:"SAS",y:"1991",t:"Gulf War: Scud hunting",c:"In the 1991 Gulf War, SAS patrols operated deep in western Iraq hunting Scud missile launchers. One eight-man patrol, Bravo Two Zero, was compromised: three died, four were captured, and one, Chris Ryan, escaped on foot to Syria, covering well over 100 miles in freezing desert. Others drove fighting columns of vehicles behind the lines for weeks.",l:"Weather and terrain can be the biggest threat. Cold, wet and exhausted is when good drills matter most."},
+ {u:"SAS",y:"2000",t:"Operation Barras, Sierra Leone",c:"In September 2000, British soldiers held hostage by the West Side Boys militia were rescued in a dawn assault by the SAS, with SBS support and a company of 1 PARA. Observation teams had watched the camp for days from the jungle beforehand.",l:"Patience and observation come before action. So does the fitness to sit in cover for days."},
+ {u:"SBS",y:"1940",t:"Folbots and the first boat section",c:"Roger Courtney, a canoeist, convinced commanders of the value of raiders in folding canoes (folbots) by paddling out to a ship in the Clyde at night and coming aboard unseen. His Folbot Section became the origin of the Special Boat Section, which later served alongside and within the SAS in the Mediterranean.",l:"Prove an idea by doing it. Quiet competence persuades more than talk."},
+ {u:"SBS",y:"1942",t:"Operation Frankton: the Cockleshell Heroes",c:"In December 1942, ten Royal Marines of a small raiding unit paddled five canoes more than 70 miles up the Gironde estuary to attack German ships at Bordeaux with limpet mines. Only two, Major 'Blondie' Hasler and Marine Bill Sparks, survived to escape to Spain. The raid helped shape the Royal Marines tradition that the modern SBS comes from.",l:"Endurance is often about the long approach, not the final action."},
+ {u:"SBS",y:"1943–45",t:"Raiding the Aegean islands",c:"Under George Jellicoe, the Special Boat Squadron raided German garrisons across the Greek islands from small boats and caiques, often lying up in caves by day. Danish officer Anders Lassen became its most famous raider and was awarded a posthumous Victoria Cross for an attack at Lake Comacchio in Italy in April 1945.",l:"Small teams far from help need self-reliance: navigation, first aid and looking after your own feet."},
+ {u:"SBS",y:"1982",t:"South Georgia and the Falklands",c:"SBS teams were among the first ashore in the Falklands campaign, landing by boat and helicopter to watch Argentine positions and find landing sites before the main force arrived, in some of the harshest weather British forces had worked in.",l:"Reconnaissance work means long, cold, uncomfortable hours. Practise being wet and cold safely and know your limits."},
+ {u:"SBS",y:"2001",t:"Qala-i-Jangi, Afghanistan",c:"In November 2001, a small SBS team was among the forces caught up in a prisoner uprising at the Qala-i-Jangi fortress near Mazar-i-Sharif and fought through days of heavy fighting alongside US and Afghan allies.",l:"Plans change instantly. Fitness gives you the capacity to adapt when they do."}
+];
+const VETS=[
+ {n:"David Stirling",u:"SAS founder",c:"Scots Guards officer who pitched the idea of small raiding parties directly to senior commanders in Cairo in 1941 and founded L Detachment. Captured in Tunisia in 1943, he spent the rest of the war as a prisoner, including at Colditz."},
+ {n:"Blair 'Paddy' Mayne",u:"SAS",c:"Irish rugby international and one of the original officers. He led many of the desert airfield raids, commanded 1 SAS in Europe and was awarded the DSO four times."},
+ {n:"Jock Lewes",u:"SAS",c:"Training officer of L Detachment who designed its tough early fitness and navigation training and invented the Lewes bomb, a light explosive charge for destroying aircraft. He was killed in December 1941."},
+ {n:"Mike Sadler",u:"SAS",c:"Navigator who joined from the Long Range Desert Group and guided SAS patrols across hundreds of miles of desert using the stars and dead reckoning. He was one of the last surviving original members."},
+ {n:"Anders Lassen VC",u:"SBS",c:"Danish volunteer and raider in the Aegean. Awarded the Victoria Cross after he was killed leading an attack at Lake Comacchio in 1945."},
+ {n:"George Jellicoe",u:"SBS",c:"Commanded the Special Boat Squadron in the Mediterranean from 1943, later a senior politician in the House of Lords."},
+ {n:"Talaiasi Labalaba",u:"SAS",c:"Fijian soldier killed defending Mirbat in 1972. A bronze statue of him was unveiled at the Regiment's home in Hereford in 2018."},
+ {n:"Peter de la Billière",u:"SAS",c:"Served with the SAS from the 1950s, commanded 22 SAS, and later commanded all British forces in the 1991 Gulf War."},
+ {n:"Andy McNab and Chris Ryan",u:"SAS",c:"Both served on the Bravo Two Zero patrol in 1991 and later became best-selling authors under these pen names, writing about that patrol and their wider careers."},
+ {n:"Mark 'Billy' Billingham",u:"SAS",c:"Former SAS soldier awarded the MBE, later a bodyguard and television presenter, including as a chief instructor on Channel 4's SAS: Who Dares Wins."},
+ {n:"Jason Fox",u:"SBS",c:"Former Royal Marines Commando and SBS operator who left in 2012 and has spoken publicly about mental health after service. Known from SAS: Who Dares Wins and his own books."}
+];
+let storyU=store.get("storyU","All");
+function renderStories(){const f=$("#storyFilters");if(!f)return;
+  f.innerHTML=["All","SAS","SBS"].map(x=>`<button data-storyu="${x}" aria-pressed="${storyU===x}">${x==="All"?"All stories":x}</button>`).join("");
+  $("#storyList").innerHTML=STORIES.filter(s=>storyU==="All"||s.u===storyU).map(s=>`<article class="story ${s.u.toLowerCase()}"><span class="meta">${esc(s.u)} · ${esc(s.y)}</span><h3>${esc(s.t)}</h3><p>${esc(s.c)}</p><p class="lesson"><b>For your training:</b> ${esc(s.l)}</p></article>`).join("");
+  $("#vetList").innerHTML=VETS.map(v=>`<article class="story ${v.u.startsWith("SBS")?"sbs":"sas"}"><span class="meta">${esc(v.u)}</span><h3>${esc(v.n)}</h3><p>${esc(v.c)}</p></article>`).join("")+
+   `<p class="credit" style="grid-column:1/-1">Summaries of public information. Book and TV titles are named for reference only; nothing is quoted from them.</p>`}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-storyu]");if(b){storyU=b.dataset.storyu;store.set("storyU",storyU);renderStories()}});
+function renderHeritage(){const box=$("#histList");if(!box||box.dataset.done)return;box.dataset.done=1;renderStories();
   box.innerHTML=HIST.map(h=>`<article class="era"><figure><img src="img/${h.img.startsWith("bg/")?h.img:"heritage/"+h.img}.jpg" alt="${esc(h.t)}, ${esc(h.y)}" loading="lazy"><span class="yr">${esc(h.y)}</span></figure>
     <div class="txt"><h3>${esc(h.t)}</h3><p>${esc(h.c)}</p><p class="credit">${esc(h.cr)} ${esc(h.l)}. <a href="${esc(h.u)}">Source</a></p></div></article>`).join("")}
 window.addEventListener("hashchange",()=>{if(location.hash==="#heritage")renderHeritage()});
