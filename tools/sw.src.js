@@ -1,4 +1,4 @@
-// Offline cache for Bergen (Hills & BACs prep).
+// Offline cache for Bergen (TAB prep).
 // The cache name carries a hash of the app's files (set by tools/build.py), so every published change
 // installs a fresh copy and the open app reloads itself onto it.
 // The app shell (page, fonts, banners, GPX files) is cached on install under a name that changes with

@@ -2,15 +2,15 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yoVCx/1NHMR+Hhndfd7qan9/hGwfmbhmYuqN9U0V0IA=' 'sha256-e2UlrbrjJMYF8B4GmoscYvEd8usfpI9R9ufXzSy2Rg8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yoVCx/1NHMR+Hhndfd7qan9/hGwfmbhmYuqN9U0V0IA=' 'sha256-NSEwY/ts282PbE0xUTKXAQ79ey/YWdB80CA9hbxEF84='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Get Bergen: Hills &amp; BACs prep</title>
+<title>Get Bergen: TAB prep</title>
 <meta name="description" content="Free, offline training planner for the Hills and BACs phase. Scan the code or open the link on your phone, then add it to your Home Screen.">
 <meta name="theme-color" content="#14201a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:title" content="Get Bergen: Hills &amp; BACs prep">
+<meta property="og:title" content="Get Bergen: TAB prep">
 <meta property="og:description" content="Free, offline training planner for the Hills and BACs phase. No account, no app store.">
 <meta property="og:image" content="https://cbckhk6h4v-eng.github.io/Plan-B-Training-Plan/icon-512.png">
 <meta property="og:url" content="https://cbckhk6h4v-eng.github.io/Plan-B-Training-Plan/download.html">
@@ -74,7 +74,7 @@ kbd{font:inherit;font-weight:700}
   <symbol id="i-plus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
 </svg>
 <header><div class="wrap">
-  <div class="brand"><img src="icon-192.png" alt="" width="72" height="72"><div><h1>Bergen</h1><p class="tag">Hills &amp; BACs prep</p></div></div>
+  <div class="brand"><img src="icon-192.png" alt="" width="72" height="72"><div><h1>Bergen</h1><p class="tag">TAB prep</p></div></div>
   <p class="lede">A free training planner for the Hills and BACs phase: day-by-day sessions, loaded tabs, routes with GPX, maps and demos. It works offline once it's on your phone. No app store, no account, and your log stays on your device.</p>
 </div></header>
 <main><div class="wrap grid">
@@ -152,7 +152,7 @@ function pick(id){tabs.forEach(t=>{const on=t.id===id;t.setAttribute("aria-selec
 tabs.forEach((t,i)=>{t.onclick=()=>pick(t.id);t.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=tabs[(i+d+tabs.length)%tabs.length];pick(n.id);n.focus()}}});
 pick(isIOS?"t-ios":isAnd?"t-and":"t-pc");
 // Share and copy.
-const shareData={title:"Bergen: Hills & BACs prep",text:"Free training planner for Hills and BACs. Works offline, no app store needed.",url:URL_};
+const shareData={title:"Bergen: TAB prep",text:"Free tabbing planner for selection courses: UKSF, P Company, commando, Ranger and more. Works offline, no app store needed.",url:URL_};
 if(navigator.share){$("#share").hidden=false;$("#share").onclick=()=>navigator.share(shareData).catch(()=>{})}
 $("#copy").onclick=async()=>{const s=$("#copy span");try{await navigator.clipboard.writeText(URL_);s.textContent="Link copied"}catch(e){prompt("Copy this link",URL_);return}setTimeout(()=>s.textContent="Copy link",2000)};
 // Android and desktop Chrome/Edge: offer a one-tap install button.
