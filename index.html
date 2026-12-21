@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-LaPH63OQ0wu2XWJeN61jbW9mdcGSNxZ+4Z1UH4Eq7aA=' 'sha256-CZGFgv6g6j/qWRbfj0VcU/o4m/4HvK+1xrsbzJAPxJQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-LaPH63OQ0wu2XWJeN61jbW9mdcGSNxZ+4Z1UH4Eq7aA=' 'sha256-g+8szYMC7UdCZSYwtj8tYggIzJH4sgfkyKQ4jFWZ7wo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: Hills &amp; BACs prep</title>
 <meta name="apple-mobile-web-app-title" content="Bergen">
@@ -412,7 +412,8 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
   </div>
 </section>
 <section class="view wrap" id="v-plan" aria-label="Plan" hidden>
-  <h2>The road to Selection</h2>
+  <h2 id="planTitle">The road to Selection</h2>
+  <div id="pathPlan"></div>
   <div class="tl-rows" id="timeline"></div>
   <section class="phase" id="phase"></section>
 </section>
@@ -1142,6 +1143,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 <style>
 /* ---------- course prep plans ---------- */
 .cp-days{display:grid;gap:8px}
+#pathPlan .cp-seg .pill{justify-self:start}#pathPlan .tl-track+.card,#pathPlan .tl-track+p{margin-top:12px}
 .cp-seg{flex:1 1 140px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:2px;color:var(--ink)}
 .cp-seg:hover{border-color:var(--accent)}
 .cp-seg[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
@@ -2808,7 +2810,7 @@ function obOpen(){ob={step:0,goal:store.get("goal",""),exp:"0",bac:S.bac,sel:S.s
   o.hidden=false;document.body.style.overflow="hidden";obRender()}
 function obClose(){$("#obOverlay").hidden=true;document.body.style.overflow="";store.set("onboarded",1);ob=null}
 function obFirstTab(){const p=plan(),first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];if(!first)return null;const ph=BYID[first[0]],tk=Object.keys(ph.tabs)[0];return {ph,start:first[1],t:ph.tabs[tk].weeks[0],title:ph.tabs[tk].title}}
-const GOALS=[["selection","SAS/SBS Selection (Hills) and BACs","The main 6-block plan, built back from your dates"],["cambrian","Cambrian Patrol","Team patrol over about 48 hours"],["sta","STA Patrols Course","Long solo navigation with a heavy bergen"],["ranger","Ranger Qualification Course","Speed marches and 25 kg bergen marches"],["pcoy","P Company","Parachute Regiment and Airborne Forces selection"],["rm","Royal Marines recruit training","Getting ready for Lympstone"],["aacc","All Arms Commando Course","The commando course for serving soldiers"],["general","Getting fit to tab","No course in mind yet"]];
+const GOALS=[["selection","UKSF Selection: BACs and the Hills","SAS, SBS and SRR selection: the 6-block plan built back from your dates"],["cambrian","Cambrian Patrol","Team patrol over about 48 hours"],["sta","STA Patrols Course","Long solo navigation with a heavy bergen"],["ranger","Ranger Qualification Course","Speed marches and 25 kg bergen marches"],["pcoy","P Company","Parachute Regiment and Airborne Forces selection"],["rm","Royal Marines recruit training","Getting ready for Lympstone"],["aacc","All Arms Commando Course","The commando course for serving soldiers"],["general","Getting fit to tab","No course in mind yet"]];
 const EXP=[["0","New to tabbing, or I carry under 10 kg"],["1","I tab now and then with 10–20 kg"],["2","I can tab 8 miles with 20 kg in under 2 hours"],["3","I can tab 12 miles with 25 kg in under 3 hours"]];
 function obPlace(){const e=+ob.exp,g=ob.goal;let id=["foundation","intermediate","patrol","specialist"][e]||"foundation";const kg=+ob.kg;
   if(e>=1&&kg>0&&kg<10)id="foundation";if(id==="specialist")id=SPEC.has(g)?g:g==="selection"?"bac":"patrol";
@@ -2942,14 +2944,14 @@ const TIERS=[
    [[9,14,"10:00","9-mile rehearsal: even pace, aim for 90 minutes"],[18,18,"15:30","Long day"]],[[5,12,"11:00","Easy week"],[10,15,"16:00","Easy week"]],[[8,14,"9:45","Speed march"],[20,18,"15:30","Long day as a small group, sharing extra kit"]],[[4,10,"11:00","Easy, early in the week"]]],
   skills:["PCPA: 1.5 miles in under 11:30","PCPA in 15 lb webbing: two 30 ft rope climbs, the bottom field assault course in 5 minutes, a 200 m fireman's carry in 90 seconds","RM swim test: 40 m in clothing, 3 minutes treading water, entry from 3 m","Commando tests with 9.6 kg and a weapon: endurance course 6 miles in 73 min, Tarzan assault course 13 min, 9-mile speed march 90 min, 30 miles on Dartmoor in 8 hours"],
   test:{mi:9,kg:14,min:90,title:"9 miles with 14 kg in under 90 minutes",how:"Webbing and daysack, at an even pace. The real test carries 9.6 kg of equipment plus a weapon: 14 kg stands in for both.",basis:"The 9-mile speed march, one of the four published commando tests. The course is 13 weeks, after a 4-week preparation course, and you need the PCPA and swim test to start.",src:[["Royal Navy: All Arms Commando Course","https://www.royalnavy.mod.uk/international-defence-training/onsite-courses/royal-marines/all-arms-commando"]]}},
- {id:"bac",name:"UKSF Selection: BAC",sub:"UKSF Briefing Course",weeks:8,track:"uksf",
+ {id:"bac",name:"UKSF Selection: BACs",sub:"UKSF Briefing Course",weeks:8,track:"uksf",
   goal:"Pass the entry tests for the six-day UKSF Briefing Course and arrive able to show a hill navigation march and a pace march with 15 kg, before you go on to the Hills phase.",
   plan:[[[5,12,"15:00","Flat"],[6,12,"16:30","Hills"]],[[6,14,"14:45","Flat"],[7,14,"16:30","Hills, carry a map and check your position"]],[[6,15,"14:30","Flat"],[7.5,15,"16:30","12 km hill navigation, with a group if you can"]],
    [[4,12,"15:00","Easy week"],[6,12,"16:00","Easy week"]],[[8,15,"15:00","12.8 km assurance march rehearsal: under 2 hours"],[7.5,16,"16:00","12 km hill navigation"]],[[6,16,"14:00","Fast, flat"],[8,16,"15:30","Rolling hills"]],
    [[8,15,"14:30","12.8 km, aim for 1:55"],[7.8,15,"15:00","12.5 km pace march rehearsal: steady, as a group"]],[[4,12,"15:00","Easy, early in the week"]]],
   skills:["12.8 km with 15 kg in under 2 hours (the entry assurance march, led by a PTI)","UKSF swim test: 10 m high entry, 3 m entry in webbing with a weapon, 3 minutes treading water, 200 m in under 10 minutes, and a brick recovered from underwater","Navigation theory: grid references, bearings, contours and timings (Drills, Hill routes)","12 km over hilly ground in a group with 15 kg, navigating","12.5 km with 15 kg at a set pace (4 km/h for 22 SAS and SBS candidates, 3 km/h for the Reserve units)"],
   test:{mi:8,kg:15,min:120,title:"12.8 km with 15 kg in under 2 hours",how:"Flat or rolling ground. On the real thing a PTI leads it. Weight excludes water. Do a swim test rehearsal in the same week.",basis:"The published entry standard for the UKSF Briefing Course, together with the swim test and a navigation theory cadre. The course itself tests a navigation march, a pace march, physical and cognitive screening, and ends in one of three grades: continue, come back, or unsuitable.",src:[["Soldier magazine, Jan 2025","https://soldier.army.mod.uk/issues/january-2025/soldier-life/the-pinnacle-of-soldiering-what-you-might-not-know-about-joining-uk-special-forces"]]}},
- {id:"hills",name:"UKSF Selection: Hills",sub:"Aptitude phase",weeks:12,track:"uksf",
+ {id:"hills",name:"UKSF Selection: the Hills",sub:"Aptitude phase",weeks:12,track:"uksf",
   goal:"Get ready for about four weeks of solo loaded navigation in the Brecon Beacons: the Fan Dance at the end of week one, marches that get longer and harder, and the Long Drag (Endurance) at the end.",
   plan:[[[8,18,"15:00","Flat or rolling"],[10,18,"17:00","Hill navigation, on your own"]],[[8,20,"15:00","Flat"],[12,20,"17:00","Hill navigation"]],[[9,20,"14:45","Flat"],[12,20,"17:00","Hills, Saturday"],[8,20,"17:00","Back-to-back, Sunday"]],
    [[6,18,"15:00","Easy week"],[10,18,"17:30","Easy week"]],[[9,22,"14:45","Flat"],[15,22,"17:30","Fan Dance route, steady: Storey Arms, Pen y Fan, Torpantau and back"]],[[10,22,"14:30","Flat"],[16,22,"18:00","Hill navigation with only a compass and a hand-drawn sketch map"],[8,22,"17:00","Back-to-back, Sunday"]],
@@ -3044,13 +3046,15 @@ const CPLAN={
 };
 S.cprep=store.get("cprep",{c:"ranger",date:"",done:{},wk:1});KEYS.push("cprep");
 function cpWeekNow(){const d=parseD(S.cprep.date);if(!d)return null;const start=new Date(d.getTime()-16*6048e5),w=Math.floor((today()-monday(start))/6048e5)+1;return w>=1&&w<=16?w:w<1?0:17}
-function renderCprep(){const box=$("#cprepBox");if(!box)return;const P=CPLAN[S.cprep.c],now=cpWeekNow();
+function renderCprep(){const box=$("#cprepBox");if(box)box.innerHTML=cprepHTML(S.cprep.c,true,"cpDate")}
+/* pick: show the course buttons (Pathway screen); the Plan tab fixes the course to the pathway */
+function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
   const start=parseD(S.cprep.date)?new Date(parseD(S.cprep.date).getTime()-16*6048e5):null;
-  const days=P.week(w).map((x,i)=>{const k=`${S.cprep.c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(y)}</li>`).join("")}</ul></div></div>`}).join("");
-  box.innerHTML=`<div class="card"><div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.short)}</button>`).join("")}</div>
+  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(y)}</li>`).join("")}</ul></div></div>`}).join("");
+  return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.short)}</button>`).join("")}</div>`:""}
     <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
-    <div class="field" style="max-width:260px"><label for="cpDate">${esc(P.short)} course start date</label><input type="date" id="cpDate" value="${esc(S.cprep.date)}"></div>
+    <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
     <p class="muted" style="font-size:.88rem">${now===null?"Add your start date to put the weeks on a calendar.":now===0?`The plan starts on ${fmtD(monday(start))}. Until then, keep working through your current tier.`:now>16?"Your course has started. Good luck.":`This is week ${now} of 16.`}</p></div>
    <div class="tl-track">${P.blocks.map(b=>`<button class="cp-seg" data-cpwk="${b.w[0]}" aria-pressed="${b===B}"><span class="n">${esc(b.n)}</span><span class="d">Weeks ${b.w[0]}–${b.w[1]}</span></button>`).join("")}</div>
    <div class="card"><div class="ch"><h3>${esc(B.n)}: week ${w}${CP_EASY(w)?" (easy week)":""}</h3></div><p class="muted">${esc(B.f)}</p>
@@ -3059,9 +3063,9 @@ function renderCprep(){const box=$("#cprepBox");if(!box)return;const P=CPLAN[S.c
     <p class="muted" style="font-size:.82rem;margin-top:10px">Orange = key session, green = supporting session, as in the main plan. Swap days to fit your week, but keep a day between the two key sessions. Easy weeks are on purpose. Stop and get checked if anything hurts sharply. See <a href="#demos">Exercise demos</a> for the lifts and <a href="#tips">Tabbing tips</a> for loads and feet.</p></div>`}
 document.addEventListener("click",ev=>{const t=ev.target;
   const c=t.closest("[data-cpc]");if(c){S.cprep.c=c.dataset.cpc;S.cprep.pinned=false;save();renderCprep();return}
-  const wk=t.closest("[data-cpwk]");if(wk){S.cprep.wk=+wk.dataset.cpwk;S.cprep.pinned=true;save();renderCprep();return}});
+  const wk=t.closest("[data-cpwk]");if(wk){S.cprep.wk=+wk.dataset.cpwk;S.cprep.pinned=true;save();renderCprep();renderPathPlan();return}});
 document.addEventListener("change",ev=>{const t=ev.target;
-  if(t.id==="cpDate"){S.cprep.date=t.value;S.cprep.pinned=false;save();renderCprep();return}
+  if(t.dataset.cpdate!==undefined){S.cprep.date=t.value;S.cprep.pinned=false;save();renderCprep();renderPathPlan();return}
   if(t.dataset.cpdone){if(t.checked)S.cprep.done[t.dataset.cpdone]=1;else delete S.cprep.done[t.dataset.cpdone];save();t.closest(".cp-day").classList.toggle("done",t.checked)}});
 
 function renderTiers(){
@@ -3105,8 +3109,8 @@ function tierLadder(){
       ${isCur?`<span class="tag key">Current</span>`:p?`<span class="tag sup">Passed</span>`:open?`<button class="btn" data-tierset="${T.id}">Switch</button>`:`<button class="btn" data-tierforce="${T.id}" title="Pass the tier below first, or start here if you're sure">Start anyway</button>`}</div>`};
   return `<div class="card"><div class="ch"><h3>The ladder</h3></div>
     ${TIERS.filter(t=>!t.track).map(row).join("")}<div class="rungsplit"><small class="muted">Tier 4 splits by course</small>${TIERS.filter(t=>t.track==="specialist").map(row).join("")}</div>
-    <div class="rungsplit"><small class="muted">Tier 5: UKSF Selection, the BAC then the Hills (aptitude) phase. Open once you've passed Patrol</small>${TIERS.filter(t=>t.track==="uksf").map(row).join("")}</div>
-    <div class="rung"><span class="rn">★</span><span><b>BACs and Hills day by day</b><small>The main 6-block plan on Today and Plan, built back from your BACs and Selection dates</small></span><a class="btn" href="#plan">Plan</a></div>
+    <div class="rungsplit"><small class="muted">Tier 5: UKSF Selection, BACs (the Briefing Course) then the Hills (the aptitude phase). Open once you've passed Patrol</small>${TIERS.filter(t=>t.track==="uksf").map(row).join("")}</div>
+    <div class="rung"><span class="rn">★</span><span><b>Day by day on the Plan tab</b><small>The Plan tab follows your course: BACs and the Hills for UKSF Selection, or the prep plan for P Company, commando, Ranger or STA</small></span><a class="btn" href="#plan">Plan</a></div>
     ${tierMsg&&tierMsg.startsWith("Tap")?"":""}<p class="muted" style="font-size:.82rem">Pass each tier's test to unlock the next. You can start higher if you can already pass the tier below's test: tap Start anyway twice.</p></div>`;
 }
 function parseHM(x){x=String(x||"").trim();let m=/^(\d+):(\d{1,2})$/.exec(x);if(m)return +m[1]*60+ +m[2];m=/^(\d+(?:\.\d+)?)$/.exec(x);return m?+m[1]:null}
@@ -3122,6 +3126,82 @@ function tierWeekCard(){const T=TIER[S.tier.id],w=tierWeek(),tabs=tierTabs(w);
   return `<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>This week's tabs</h3><a href="#tiers" class="muted" style="font-size:.85rem">Pathway</a></div>
     ${tabs.map(x=>`<div class="ttab card"><label><input type="checkbox" data-tierdone="${x.key}" ${S.tier.done[x.key]?"checked":""}><span><b>${x.t.mi} miles · ${x.t.kg} kg · ${x.t.pace} min/mile${x.t.eased?" · eased":""}</b><small>${esc(x.t.what)}</small></span></label><a class="btn" href="#track" data-trk="${x.key}">Record</a></div>`).join("")}
     ${w===T.weeks?`<div class="ttab card test"><span><b>Test: ${esc(T.test.title)}</b><small>${esc(T.test.how)}</small></span><a class="btn solid" href="#track" data-trk="tiertest:${T.id}">Record test</a></div>`:""}`}
+
+/* ================= Plan tab by pathway ================= */
+/* The Plan tab follows the course you're training for. "BACs and the Hills" is the everyday name for UKSF Selection only,
+   so the BACs/Hills 6-block plan shows only on that pathway; every other course gets its own name and its own plan.
+   Names come from open sources: Soldier magazine and Wikipedia (UKSF), army.mod.uk (Ranger, Cambrian), Wikipedia (P Company),
+   royalnavy.mod.uk (Royal Marines, AACC), HAC and Army Jobs (STA). */
+const PATHS={
+ uksf:{name:"UKSF Selection",road:"The road to Selection: BACs and the Hills",stages:["foundation","intermediate","patrol","bac","hills"],
+  aka:"Known as BACs and the Hills. BACs is the UKSF Briefing Course, the six-day entry course. The Hills is the aptitude phase in the Brecon Beacons, with the Fan Dance at the end of week one and the Long Drag at the end."},
+ ranger:{name:"Ranger Qualification Course",road:"The road to the Ranger Regiment",stages:["foundation","intermediate","patrol","ranger"],cp:"ranger",
+  aka:"Known as the RQC. You start with the Ranger Preparation Course (RPC), then the Initial Assessment, RQC(IA), with its day-one 15 km march, then the full Ranger Qualification Course."},
+ sta:{name:"STA Patrols Course",road:"The road to STA patrols",stages:["foundation","intermediate","patrol","sta"],cp:"sta",
+  aka:"Known as the Patrols Course, or the SRPC (Surveillance and Reconnaissance Patrols Course) in the Reserve. Passing makes you a Special Observer."},
+ pcoy:{name:"P Company",road:"The road to P Company",stages:["foundation","intermediate","patrol","pcoy"],cp:"pcoy",
+  aka:"Pegasus Company, also called P Coy, Pre-Parachute Selection or Test Week: the 10-miler, the trainasium, the log race, the steeplechase, the 2-miler, the 20-miler, the stretcher race and milling."},
+ rm:{name:"Royal Marines commando training",road:"The road to the Green Beret",stages:["foundation","intermediate","rm"],cp:"cdo",
+  aka:"32 weeks at Lympstone (CTCRM), after the PJFT+ and a Candidate Preparation Course. It ends with the four commando tests: the endurance course, the Tarzan assault course, the 9-mile speed march and the 30-miler on Dartmoor."},
+ aacc:{name:"All Arms Commando Course",road:"The road to the All Arms Commando Course",stages:["foundation","intermediate","patrol","aacc"],cp:"cdo",
+  aka:"Known as the AACC. You need the PCPA (Potential Commando Physical Assessment) and the swim test to start, then the same four commando tests as Royal Marines recruits, for the Green Beret."},
+ cambrian:{name:"Exercise Cambrian Patrol",road:"The road to Cambrian Patrol",stages:["foundation","intermediate","patrol"],
+  aka:"Known as Ex Cambrian Patrol, or just Cambrian: the Army's long-distance patrolling test over the Welsh hills, about 48 hours as a patrol of eight."},
+ general:{name:"Getting fit to tab",road:"The road to tabbing fitness",stages:["foundation","intermediate","patrol"],
+  aka:"No course in mind yet. These tiers build the base every course needs; pick a course when you're ready and this plan follows it."}};
+const PATH_ORDER=["uksf","pcoy","rm","aacc","ranger","sta","cambrian","general"];
+const STAGE_NAME={foundation:"Foundation",intermediate:"Intermediate",patrol:"Patrol",ranger:"Ranger course prep",sta:"STA patrols prep",pcoy:"P Company prep",rm:"Commando prep",aacc:"AACC prep",bac:"BACs",hills:"Hills"};
+function pathId(){const t=S.tier&&S.tier.id,g=store.get("goal","");
+  if(t==="bac"||t==="hills")return "uksf";if(t&&SPEC.has(t))return t;
+  if(g==="selection")return "uksf";if(PATHS[g])return g;
+  if(S.bac||S.sel||!t)return "uksf";return "general"}
+function setPath(pid){store.set("goal",pid==="uksf"?"selection":pid);const P=PATHS[pid],t=S.tier&&S.tier.id;
+  if(S.tier&&!P.stages.includes(t)){const r=rung(t),pick=P.stages.find(id=>rung(id)>=Math.min(r,3))||P.stages[P.stages.length-1];setTier(pick)}
+  else if(S.tier&&SPEC.has(pid)){S.tier.spec=pid;save()}
+  planStage=null}
+let planStage=null,planSeen=null,planWk=null;
+const P_STR={foundation:[["Goblet squat 3 × 10","Press-ups 3 × 10, band or inverted rows 3 × 10","Step-ups 3 × 10 each leg, farmer carry 3 × 30 m"],["Romanian deadlift 3 × 10, split squat 3 × 8 each leg","Plank 3 × 30 s, side plank 3 × 20 s each side","Calf raises 3 × 15, slow on the way down"]],
+ intermediate:[["Back squat or trap bar deadlift 4 × 6","Pull-ups 4 × 5 (band if you need it), push press 3 × 6","Loaded step-ups 3 × 10 each leg, farmer carry 4 × 40 m"],["Romanian deadlift 3 × 8, rear-foot-elevated split squat 3 × 8 each leg","Bent-over row 3 × 8, press-ups 3 × max","Core: leg raises, side plank and back extensions, 3 rounds"]],
+ patrol:[["Trap bar deadlift or back squat 4 × 5","Weighted pull-ups 4 × 5, push press 3 × 5","Loaded step-ups 3 × 10 each leg, farmer carry 4 × 40 m"],["Romanian deadlift 3 × 8, split squat 3 × 8 each leg","Bent-over row 3 × 8, press-ups 3 × max","Core and calves: side plank, back extensions, slow calf raises, 3 rounds"]]};
+function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tierTabs(w):T.plan[w-1].map(([mi,kg,pace,what],i)=>({key:null,t:{mi,kg,pace,what}})),
+  easy=tabs.some(x=>/^Easy/.test(x.t.what)),last=w===T.weeks,str=P_STR[id]||P_STR.patrol,mins=x=>{const r=paceRange(x.t.pace);return r?` · about ${hm(x.t.mi*r[0])}`:""};
+  const tab=(d,x)=>({d,k:1,t:`Tab: ${x.t.mi} miles with ${x.t.kg} kg`,x:[`${x.t.what}${x.t.eased?" (eased)":""}`,`${x.t.pace} min/mile${mins(x)}. Weight excludes food and water.`],key:x.key});
+  const days=[{d:"Mon",t:"Strength A",x:easy?["One easy set of each, then mobility",...str[0].slice(0,1)]:str[0]},tab("Tue",tabs[0]),
+   {d:"Wed",t:id==="foundation"?"Easy walk or run":"Easy run",x:[id==="foundation"?"20–30 min, conversational pace":"30–40 min, conversational pace","Check your feet and boots afterwards"]},
+   {d:"Thu",t:last||easy?"Mobility and core":"Strength B",x:last||easy?["20 min mobility, then leg raises, side plank and back extensions, 2 rounds"]:str[1]},
+   {d:"Fri",r:1,t:"Rest",x:["Rest, sort your feet and pack for the weekend"]}];
+  if(last)days.push({d:"Sat",k:1,t:`Test: ${T.test.title}`,x:[T.test.how],key:`tiertest:${id}`,test:1});else if(tabs[1])days.push(tab("Sat",tabs[1]));else days.push({d:"Sat",t:"Easy walk",x:["45 min, no load"]});
+  days.push(tabs[2]?tab("Sun",tabs[2]):{d:"Sun",r:1,t:"Rest",x:["Rest, stretch, and plan next week's routes"]});return {T,days,cur}}
+function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cur?tierWeek():0,start=cur?parseD(S.tier.start):null;
+  const rows=days.map((x,i)=>{const dn=x.key&&!x.test&&cur&&S.tier.done[x.key];const tick=x.key&&!x.test&&cur?`<input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`:"<span></span>";
+   const rec=x.key&&cur?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
+   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(y)}</li>`).join("")}</ul>${rec}</div></div>`}).join("");
+  return `<div class="card"><div class="ch"><h3>${esc(T.name)}: week ${w} of ${T.weeks}</h3>${cur?`<span class="tag key">Your tier</span>`:`<a class="btn" href="#tiers">Pathway</a>`}</div><p class="muted">${esc(T.goal)}</p>
+    <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:T.weeks},(_,i)=>`<button data-pwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
+    <div class="cp-days" style="margin-top:12px">${rows}</div>
+    <p class="muted" style="font-size:.82rem;margin-top:10px">${cur?"Ticks here and on the Pathway screen are the same.":"This is a preview: you're not on this tier yet. Switch on the Pathway screen."} Orange = key session, green = supporting. Swap days to fit your week, but keep a day between the two tabs. Pass the test at the end to move up.</p></div>`}
+function renderPathPlan(){const box=$("#pathPlan");if(!box)return;const pid=pathId(),P=PATHS[pid],st=P.stages,cur=S.tier&&S.tier.id;
+  if(planSeen!==cur){planSeen=cur;planStage=null}
+  if(!planStage||!st.includes(planStage)){planStage=st.includes(cur)?cur:pid==="uksf"?(BYID[S.phase]&&BYID[S.phase].group==="hills"?"hills":"bac"):st[st.length-1];planWk=null;
+    if(pid==="uksf"&&(cur==="bac"||cur==="hills")&&!S.bac&&!S.sel&&(BYID[S.phase].group==="hills")!==(cur==="hills")){S.phase=cur==="hills"?"hgpp":"bgpp";S.week=1;save();renderTimeline();renderPhase()}}
+  const main=pid==="uksf"&&(planStage==="bac"||planStage==="hills");if(main&&BYID[S.phase]&&S.phase!=="maint")planStage=BYID[S.phase].group==="hills"?"hills":"bac";const T=TIER[planStage];
+  if(!planWk)planWk=planStage===cur?tierWeek():1;
+  $("#planTitle").textContent=P.road;$("#timeline").hidden=!main;$("#phase").hidden=!main;
+  const seg=id=>`<button class="cp-seg" data-pstage="${id}" aria-pressed="${id===planStage}">${id===cur?'<span class="pill now">You</span>':""}<span class="n">${esc(STAGE_NAME[id])}</span><span class="d">${id==="bac"?"16 weeks to BACs":id==="hills"?"24 weeks to the Hills":SPEC.has(id)&&P.cp?"16 weeks to the course":`${TIER[id].weeks} weeks`}</span></button>`;
+  let body="";
+  if(main)body=`<p class="muted" style="font-size:.9rem;margin:6px 0 0">Six 8-week blocks worked back from your BACs and Hills dates${S.bac||S.sel?"":" (add them under Today → Your dates)"}. Tap a block to open it.</p>`;
+  else if(SPEC.has(planStage)&&P.cp)body=cprepHTML(P.cp,false,"cpDatePl")+`<p class="muted" style="font-size:.85rem">The ${T.weeks}-week tier tabs and the ${esc(T.test.title.toLowerCase())} test are on the <a href="#tiers">Pathway</a> screen.</p>`;
+  else if(T)body=tierPlanHTML(planStage);
+  box.innerHTML=`<p style="max-width:72ch;margin-top:4px">${esc(P.aka)}</p>
+   <div class="field" style="max-width:320px"><label for="pathPick">Training for</label><select id="pathPick">${PATH_ORDER.map(k=>`<option value="${k}"${k===pid?" selected":""}>${esc(PATHS[k].name)}</option>`).join("")}</select></div>
+   <div class="tl-track" role="group" aria-label="Stages" style="margin-top:12px">${st.map(seg).join("")}</div>${body}`;
+}
+document.addEventListener("click",ev=>{const t=ev.target;
+  const ps=t.closest("[data-pstage]");if(ps){planStage=ps.dataset.pstage;planWk=null;
+    if(pathId()==="uksf"&&(planStage==="bac"||planStage==="hills")){S.phase=planStage==="hills"?"hgpp":"bgpp";S.week=1;save();renderTimeline();renderPhase()}renderPathPlan();return}
+  const pw=t.closest("[data-pwk]");if(pw){planWk=+pw.dataset.pwk;renderPathPlan();return}});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="pathPick"){setPath(t.value);renderPathPlan();renderToday();return}
+  if(t.dataset.tierdone&&t.closest("#pathPlan"))t.closest(".cp-day").classList.toggle("done",t.checked)});
 
 /* ================= round 6: test-day simulator, taper countdown, pace count, weekly summary, text size ================= */
 S.taper=store.get("taper",true);S.pacecal=store.get("pacecal",{});KEYS.push("taper","pacecal");
@@ -3516,8 +3596,8 @@ const TOUR=[
   {v:"today",s:"#todaySess",t:"Today's sessions",c:"Tap a session to open it in the plan with the weights, reps and coaching."},
   {s:"#themeBtn",t:"Display",c:"Switch between automatic, light, dark and a red night mode that keeps your night vision on early starts."},
   {s:"#setupBtn",t:"Your dates and settings",c:"Test dates, bodyweight, text size and the taper week. You can also run the first-time setup again from here."},
-  {v:"plan",s:"#timeline",t:"The plan",c:"Six 8-week blocks worked back from your BACs and Selection dates. Tap a block to open it."},
-  {v:"plan",s:"#weeks",t:"Weeks and options",c:"Pick a week and a schedule option. The plan below changes to match."},
+  {v:"plan",s:"#pathPlan",t:"The plan",c:"The Plan tab follows the course you're training for: change it under Training for, and tap a stage to see it day by day. For UKSF Selection it's BACs and the Hills, six 8-week blocks worked back from your dates."},
+  {v:"plan",s:"#weeks",alt:"#pathPlan .cp-weeks",t:"Weeks and options",c:"Pick a week and a schedule option. The plan below changes to match."},
   {v:"plan",s:"#c-strA",t:"Session cards",c:"Every lift with its sets and reps. Log your weights and reps here, tick the day off, and tap a lift's name to watch its demo."},
   {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"A video or photo sequence for every lift, with step-by-step coaching. They're saved in the app and play with no signal."},
   {v:"routes",s:"#routeList>*",t:"Hill routes",c:"Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lakes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
@@ -3602,7 +3682,7 @@ function show(){
   if(EXTRA.includes(v))$("#moreBtn").setAttribute("aria-current","page");else $("#moreBtn").removeAttribute("aria-current");
   document.querySelectorAll("[data-more]").forEach(a=>{if(a.dataset.more===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(v==="today")renderToday();
-  if(v==="plan"&&pendingCard){target=pendingCard;pendingCard=null}
+  if(v==="plan"){renderPathPlan();if(pendingCard){target=pendingCard;pendingCard=null}}
   if(!target&&v!==lastView&&lastView!==null)window.scrollTo(0,0);lastView=v;$("#footer").hidden=v!=="guide";
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
@@ -3610,7 +3690,7 @@ function show(){
   if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin();renderBackup()}if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="sim")renderSim();if(v==="drills")renderPaceCal();if(v==="feet")renderFeet();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
-function renderAll(){renderStatus();renderTimeline();renderPhase();renderToday()}
+function renderAll(){renderStatus();renderTimeline();renderPhase();renderPathPlan();renderToday()}
 
 /* ---------- events (delegated) ---------- */
 document.addEventListener("click",ev=>{

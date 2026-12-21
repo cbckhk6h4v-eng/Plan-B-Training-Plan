@@ -411,7 +411,8 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
   </div>
 </section>
 <section class="view wrap" id="v-plan" aria-label="Plan" hidden>
-  <h2>The road to Selection</h2>
+  <h2 id="planTitle">The road to Selection</h2>
+  <div id="pathPlan"></div>
   <div class="tl-rows" id="timeline"></div>
   <section class="phase" id="phase"></section>
 </section>
@@ -1346,7 +1347,7 @@ function show(){
   if(EXTRA.includes(v))$("#moreBtn").setAttribute("aria-current","page");else $("#moreBtn").removeAttribute("aria-current");
   document.querySelectorAll("[data-more]").forEach(a=>{if(a.dataset.more===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(v==="today")renderToday();
-  if(v==="plan"&&pendingCard){target=pendingCard;pendingCard=null}
+  if(v==="plan"){renderPathPlan();if(pendingCard){target=pendingCard;pendingCard=null}}
   if(!target&&v!==lastView&&lastView!==null)window.scrollTo(0,0);lastView=v;$("#footer").hidden=v!=="guide";
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
@@ -1354,7 +1355,7 @@ function show(){
   if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin();renderBackup()}if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="sim")renderSim();if(v==="drills")renderPaceCal();if(v==="feet")renderFeet();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
-function renderAll(){renderStatus();renderTimeline();renderPhase();renderToday()}
+function renderAll(){renderStatus();renderTimeline();renderPhase();renderPathPlan();renderToday()}
 
 /* ---------- events (delegated) ---------- */
 document.addEventListener("click",ev=>{
