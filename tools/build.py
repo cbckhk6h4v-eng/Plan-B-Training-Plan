@@ -45,7 +45,7 @@ src = open("tools/index.src.html", encoding="utf-8").read()
 src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf-8").read()).replace("<!--__FEATURES_HTML__-->", open("tools/features.html", encoding="utf-8").read())
 open("index.html", "w", encoding="utf-8").write(src.replace("/*__DATA__*/", data))
 
-core = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "lib/leaflet.js", "lib/leaflet.css"]
+core = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "lib/leaflet.js", "lib/leaflet.css", "download.html", "qr.svg", "qr.png"]
 shell = core + sorted(glob.glob("fonts/*.woff2")) + sorted(glob.glob("img/bg/*.jpg")) + sorted(glob.glob("routes/*.gpx"))
 media = sorted(glob.glob("img/*.jpg")) + sorted(glob.glob("img/heritage/*.jpg")) + sorted(glob.glob("video/*.mp4")) + sorted(glob.glob("video/*.jpg"))
 files = shell + media

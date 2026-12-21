@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Get Bergen: Hills &amp; BACs prep</title>
+<meta name="description" content="Free, offline training planner for the Hills and BACs phase. Scan the code or open the link on your phone, then add it to your Home Screen.">
+<meta name="theme-color" content="#14201a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Get Bergen: Hills &amp; BACs prep">
+<meta property="og:description" content="Free, offline training planner for the Hills and BACs phase. No account, no app store.">
+<meta property="og:image" content="https://cbckhk6h4v-eng.github.io/Plan-B-Training-Plan/icon-512.png">
+<meta property="og:url" content="https://cbckhk6h4v-eng.github.io/Plan-B-Training-Plan/download.html">
+<script>try{const t=JSON.parse(localStorage.getItem("bhp:theme")||'"auto"');if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:200 900;font-display:swap;src:url(fonts/source-sans-3.woff2) format("woff2")}
+:root{--paper:#f2f5f1;--surface:#fff;--ink:#18241e;--muted:#5a685f;--line:#d3dbd3;--grid:#c9d8de;--key:#bf5418;--key-soft:#fbe6d9;--accent:#1e4d5c;--accent-soft:#dde9ed;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;--r:16px;--r-sm:12px;
+  --shadow:0 1px 2px rgba(24,36,30,.05),0 4px 14px rgba(24,36,30,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111714;--surface:#19211d;--ink:#e4ebe5;--muted:#9aa89f;--line:#2c3832;--grid:#1f3038;--key:#ec8a4f;--key-soft:#3a2416;--accent:#7fb7c9;--accent-soft:#1c2f36;color-scheme:dark}}
+:root[data-theme="dark"],:root[data-theme="night"]{--paper:#111714;--surface:#19211d;--ink:#e4ebe5;--muted:#9aa89f;--line:#2c3832;--grid:#1f3038;--key:#ec8a4f;--key-soft:#3a2416;--accent:#7fb7c9;--accent-soft:#1c2f36;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 var(--f-body);-webkit-text-size-adjust:100%}
+header{background:#14201a;color:#e9efe9;padding:calc(28px + env(safe-area-inset-top)) 20px 64px;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:880px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{width:72px;height:72px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+h1{font:700 3rem/1 var(--f-display);margin:0;letter-spacing:.01em;text-transform:uppercase}
+.tag{margin:4px 0 0;color:#b9c7bd;font-size:1.05rem}
+.lede{margin:22px 0 0;max-width:36em;font-size:1.1rem;color:#dfe7e0}
+main{padding:0 16px calc(40px + env(safe-area-inset-bottom));margin-top:-40px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:760px){.grid{grid-template-columns:320px 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+h2{font:700 1.5rem/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;margin:0 0 12px}
+.qr{text-align:center}
+.qr img{width:100%;max-width:260px;aspect-ratio:1;display:block;margin:0 auto;border-radius:var(--r-sm);border:1px solid var(--line);background:#fff}
+.url{margin:12px 0 0;font-size:.92rem;color:var(--muted);word-break:break-all}
+.btns{display:grid;gap:8px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 1rem var(--f-body);text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--key);border-color:var(--key);color:#fff}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{flex:1;min-height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 .95rem var(--f-body);cursor:pointer;padding:0 12px}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+ol{margin:0;padding:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding:2px 0 14px 44px}
+ol li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--key-soft);color:var(--key);font:700 1.05rem/30px var(--f-display);text-align:center}
+.note{margin:12px 0 0;padding:10px 12px;border-radius:var(--r-sm);background:var(--accent-soft);font-size:.95rem}
+.done{display:none}
+.installed .done{display:block}
+.installed .todo{display:none}
+ul.pts{margin:0;padding-left:1.1em}
+ul.pts li{margin:4px 0}
+.muted{color:var(--muted)}
+footer{text-align:center;font-size:.9rem;color:var(--muted);margin-top:22px}
+footer a{color:inherit}
+kbd{font:inherit;font-weight:700}
+@media print{header{background:none;color:#000;padding:0 0 12px}.tag,.lede{color:#333}main{margin:0}.btns,.tabs,footer,#how .note{display:none}.card{box-shadow:none;break-inside:avoid}[role="tabpanel"][hidden]{display:block!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7.5h14V12"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0013.5 4h-7A2.5 2.5 0 004 6.5v7A2.5 2.5 0 006.5 16H8"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+</svg>
+<header><div class="wrap">
+  <div class="brand"><img src="icon-192.png" alt="" width="72" height="72"><div><h1>Bergen</h1><p class="tag">Hills &amp; BACs prep</p></div></div>
+  <p class="lede">A free training planner for the Hills and BACs phase: day-by-day sessions, loaded tabs, routes with GPX, maps and demos. It works offline once it's on your phone. No app store, no account, and your log stays on your device.</p>
+</div></header>
+<main><div class="wrap grid">
+  <section class="card qr" aria-labelledby="qrh">
+    <h2 id="qrh">Scan to get it</h2>
+    <img src="qr.svg" alt="QR code that opens this page on your phone" width="260" height="260">
+    <p class="url" id="url"></p>
+    <div class="btns">
+      <button class="btn pri" id="share" type="button" hidden><svg aria-hidden="true"><use href="#i-share"/></svg>Share Bergen</button>
+      <button class="btn" id="copy" type="button"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy link</span></button>
+      <a class="btn" href="qr.png" download="bergen-qr.png"><svg aria-hidden="true"><use href="#i-save"/></svg>Save QR image</a>
+    </div>
+  </section>
+
+  <section class="card" id="how" aria-labelledby="howh">
+    <h2 id="howh">Put it on your phone</h2>
+    <div class="done"><p><strong>Bergen is installed on this device.</strong> Open it from your Home Screen, or carry on below to pass it on.</p></div>
+    <div class="todo">
+      <button class="btn pri" id="install" type="button" hidden style="margin-bottom:14px;width:100%"><svg aria-hidden="true"><use href="#i-plus"/></svg>Install Bergen</button>
+      <div class="tabs" role="tablist" aria-label="Your device">
+        <button role="tab" id="t-ios" aria-controls="p-ios" aria-selected="true">iPhone / iPad</button>
+        <button role="tab" id="t-and" aria-controls="p-and" aria-selected="false">Android</button>
+        <button role="tab" id="t-pc" aria-controls="p-pc" aria-selected="false">Computer</button>
+      </div>
+      <div role="tabpanel" id="p-ios" aria-labelledby="t-ios">
+        <ol>
+          <li>Open this page in <strong>Safari</strong> (scan the code with the Camera app).</li>
+          <li>Tap the <strong>Share</strong> button <svg width="18" height="18" style="vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8" aria-label="share icon"><use href="#i-share"/></svg> at the bottom of the screen (top right on iPad).</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+          <li>Open Bergen from its icon and let it load once on Wi-Fi so the videos and maps are saved for use with no signal.</li>
+        </ol>
+        <p class="note">If you opened the link inside WhatsApp, Instagram or another app, tap its menu and choose <strong>Open in Safari</strong> first. Chrome on iPhone works too: Share, then Add to Home Screen.</p>
+      </div>
+      <div role="tabpanel" id="p-and" aria-labelledby="t-and" hidden>
+        <ol>
+          <li>Open this page in <strong>Chrome</strong> (scan the code with the camera or Google Lens).</li>
+          <li>Tap <strong>Install Bergen</strong> above if you see it. Otherwise tap the three-dot menu, then <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+          <li>Confirm with <strong>Install</strong>.</li>
+          <li>Open Bergen from its icon and let it load once on Wi-Fi so the videos and maps are saved for use with no signal.</li>
+        </ol>
+        <p class="note">Samsung Internet works as well: tap the menu, then <strong>Add page to</strong> and <strong>Home screen</strong>.</p>
+      </div>
+      <div role="tabpanel" id="p-pc" aria-labelledby="t-pc" hidden>
+        <ol>
+          <li>The easiest way is to scan the code with your phone's camera.</li>
+          <li>To use it on this computer, open it in <strong>Chrome</strong> or <strong>Edge</strong> and click the install icon at the right of the address bar, or use it straight from the browser.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="btns"><a class="btn" href="./"><svg aria-hidden="true"><use href="#i-open"/></svg>Open Bergen in the browser</a></div>
+  </section>
+
+  <section class="card" aria-labelledby="whyh" style="grid-column:1/-1">
+    <h2 id="whyh">Good to know</h2>
+    <ul class="pts">
+      <li>It's a web app, so it isn't in the App Store or Google Play. Adding it to your Home Screen gives you a full-screen app with its own icon.</li>
+      <li>Updates arrive by themselves the next time you open it with a signal.</li>
+      <li>Your plan, logs and settings are saved only on your phone. Use Progress, then Backup, to move them to a new phone.</li>
+      <li>Training content is a guide, not medical advice. Build up gradually and stop if something hurts.</li>
+    </ul>
+  </section>
+</div>
+<footer><p><a href="./">Open Bergen</a></p></footer>
+</main>
+<script>
+const URL_="https://cbckhk6h4v-eng.github.io/Plan-B-Training-Plan/download.html";
+const $=s=>document.querySelector(s);
+$("#url").textContent=URL_.replace(/^https:\/\//,"");
+// Installed already (opened from the Home Screen icon)?
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.body.classList.add("installed");
+// Pick the right instructions for this device.
+const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isAnd=/Android/.test(ua);
+const tabs=[...document.querySelectorAll('[role="tab"]')];
+function pick(id){tabs.forEach(t=>{const on=t.id===id;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1;$("#"+t.getAttribute("aria-controls")).hidden=!on})}
+tabs.forEach((t,i)=>{t.onclick=()=>pick(t.id);t.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=tabs[(i+d+tabs.length)%tabs.length];pick(n.id);n.focus()}}});
+pick(isIOS?"t-ios":isAnd?"t-and":"t-pc");
+// Share and copy.
+const shareData={title:"Bergen: Hills & BACs prep",text:"Free training planner for Hills and BACs. Works offline, no app store needed.",url:URL_};
+if(navigator.share){$("#share").hidden=false;$("#share").onclick=()=>navigator.share(shareData).catch(()=>{})}
+$("#copy").onclick=async()=>{const s=$("#copy span");try{await navigator.clipboard.writeText(URL_);s.textContent="Link copied"}catch(e){prompt("Copy this link",URL_);return}setTimeout(()=>s.textContent="Copy link",2000)};
+// Android and desktop Chrome/Edge: offer a one-tap install button.
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("#install").hidden=false});
+$("#install").onclick=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;deferred=null;$("#install").hidden=true;if(r.outcome==="accepted")document.body.classList.add("installed")};
+addEventListener("appinstalled",()=>document.body.classList.add("installed"));
+// Same service worker as the app, so the browser treats this page as part of an installable app.
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
