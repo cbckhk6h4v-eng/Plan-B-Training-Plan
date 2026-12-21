@@ -1152,7 +1152,7 @@ function renderCprep(){const box=$("#cprepBox");if(box)box.innerHTML=cprepHTML(S
 function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
   const start=parseD(S.cprep.date)?new Date(parseD(S.cprep.date).getTime()-16*6048e5):null;
-  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(y)}</li>`).join("")}</ul></div></div>`}).join("");
+  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(eqText(y))}</li>`).join("")}</ul></div></div>`}).join("");
   return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.short)}</button>`).join("")}</div>`:""}
     <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
     <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
@@ -1276,7 +1276,7 @@ function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tie
 function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cur?tierWeek():0,start=cur?parseD(S.tier.start):null;
   const rows=days.map((x,i)=>{const dn=x.key&&!x.test&&cur&&S.tier.done[x.key];const tick=x.key&&!x.test&&cur?`<input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`:"<span></span>";
    const rec=x.key&&cur?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
-   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(y)}</li>`).join("")}</ul>${rec}</div></div>`}).join("");
+   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(eqText(y))}</li>`).join("")}</ul>${rec}</div></div>`}).join("");
   return `<div class="card"><div class="ch"><h3>${esc(T.name)}: week ${w} of ${T.weeks}</h3>${cur?`<span class="tag key">Your tier</span>`:`<a class="btn" href="#tiers">Pathway</a>`}</div><p class="muted">${esc(T.goal)}</p>
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:T.weeks},(_,i)=>`<button data-pwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${rows}</div>
@@ -1294,7 +1294,7 @@ function renderPathPlan(){const box=$("#pathPlan");if(!box)return;const pid=path
   else if(SPEC.has(planStage)&&P.cp)body=cprepHTML(P.cp,false,"cpDatePl")+`<p class="muted" style="font-size:.85rem">The ${T.weeks}-week tier tabs and the ${esc(T.test.title.toLowerCase())} test are on the <a href="#tiers">Pathway</a> screen.</p>`;
   else if(T)body=tierPlanHTML(planStage);
   box.innerHTML=`<p style="max-width:72ch;margin-top:4px">${esc(P.aka)}</p>
-   <div class="field" style="max-width:320px"><label for="pathPick">Training for</label><select id="pathPick">${PATH_ORDER.map(k=>`<option value="${k}"${k===pid?" selected":""}>${esc(PATHS[k].name)}</option>`).join("")}</select></div>
+   <div class="field" style="max-width:320px"><label for="pathPick">Training for</label><select id="pathPick">${PATH_ORDER.map(k=>`<option value="${k}"${k===pid?" selected":""}>${esc(PATHS[k].name)}</option>`).join("")}</select></div>${equipSeg()}
    <div class="tl-track" role="group" aria-label="Stages" style="margin-top:12px">${st.map(seg).join("")}</div>${body}`;
 }
 document.addEventListener("click",ev=>{const t=ev.target;
@@ -1698,6 +1698,7 @@ function myCard(){const m0=monday(today()),k=isoLocal(m0),inW=d=>d&&isoLocal(mon
   const days=new Set();Object.keys(S.done).forEach(x=>{const d=dayDate(x);if(d&&d<=today()&&isoLocal(monday(d))===k)days.add(isoLocal(d))});
   [...Object.values(S.tablog),...S.freetabs].forEach(v=>{if(inW(v.date)&&+v.mi>0)days.add(v.date)});
   if(S.tier)Object.values(S.tier.done||{}).forEach(d=>{if(typeof d==="string"&&inW(d))days.add(d)});
+  (S.extra||[]).forEach(a=>{if(inW(a.date))days.add(a.date)});
   const since=isoLocal(addD(today(),-28));let best=null;
   [...Object.values(S.tablog),...S.freetabs].forEach(v=>{const mi=+v.mi,mins=parseHM(v.time);if(v.date>=since&&mi>=4&&mins){const p=mins/mi;if(p>=7&&(!best||p<best.p))best={p:+p.toFixed(2),mi:+mi.toFixed(1),kg:+v.kg||0}}});
   const hist=[...Array(4)].map((_,i)=>+(wm[isoLocal(addD(m0,-7*(3-i)))]||0).toFixed(1));
@@ -1773,6 +1774,85 @@ document.addEventListener("input",ev=>{if(ev.target.id==="fbText"){fbDraft.msg=e
 document.addEventListener("change",ev=>{if(ev.target.id==="fbDev"){fbDraft.dev=ev.target.checked;store.set("fbDraft",fbDraft);renderFeedback()}});
 function onExtraView(){if(sqOpenLink()){renderSquad();return}const h=location.hash;if(h==="#squad")renderSquad();if(h==="#feedback")renderFeedback()}
 window.addEventListener("hashchange",onExtraView);setTimeout(onExtraView,0);
+
+/* ================= equipment: gym, minimal kit or bergen only ================= */
+S.equip=store.get("equip","gym");KEYS.push("equip");
+const EQ=[["gym","Gym","Barbells, machines"],["min","Minimal kit","Dumbbells or a kettlebell, bar, band"],["none","Bergen only","Bodyweight, bergen, a bar or branch"]];
+/* Longer phrases first. [pattern, minimal kit, bergen only]; null keeps the original. */
+const EQSW=[
+ [/back squat or trap bar deadlift|trap bar deadlift or back squat/gi,"Goblet squat or dumbbell deadlift","Bergen squat or bergen deadlift"],
+ [/back squat \/ front squat|back squat \(4 s lower, 1 s up\)|back squat|front squat/gi,"Goblet squat, 3 s lower","Bergen squat (loaded bergen on), 3 s lower"],
+ [/trap bar jump deadlift/gi,"Dumbbell jump squat (light)","Squat jump"],
+ [/trap bar deadlift/gi,"Kettlebell or dumbbell deadlift","Bergen deadlift (lift it by the grab handle)"],
+ [/romanian deadlift/gi,"Dumbbell Romanian deadlift","Single-leg Romanian deadlift holding the bergen"],
+ [/bench press \/ incline bench press|dumbbell bench \/ dumbbell incline bench|incline bench press|bench press/gi,"Dumbbell floor press","Press-ups, feet raised or bergen on"],
+ [/shoulder press \/ push press|push press|shoulder press/gi,"Dumbbell push press","Pike press-ups (or a bergen push press)"],
+ [/seated row \/ bent-over row \/ weighted pull-up|seated row \/ bent-over row|bent-over barbell row|bent-over row|seated cable row|seated row/gi,"One-arm dumbbell row","Bergen bent-over row"],
+ [/weighted pull-up \/ lat pull-down|weighted pull-ups|weighted pull-up|lat pull-down/gi,"Pull-ups (a dumbbell between your feet once you can do 10)","Pull-ups on a bar or branch (bergen on once you can do 10)"],
+ [/20 m sled push|sled push/gi,"20 m bergen drag on grass","20 m bergen drag on grass"],
+ [/face pulls/gi,"Band face pulls","Y-T-W raises lying face down"],
+ [/hamstring curls?/gi,"Single-leg glute bridge","Single-leg glute bridge"],
+ [/4-way band walk/gi,null,"4-way lateral lunge walk"],
+ [/lateral raises/gi,"Dumbbell lateral raises","Plank shoulder taps"],
+ [/farmer carry/gi,"Dumbbell or kettlebell farmer carry","Bergen bear-hug carry"],
+ [/kettlebell swing/gi,null,"Hip thrust with the bergen across your hips"]];
+function eqText(s){if(S.equip==="gym"||!s)return s;const col=S.equip==="min"?1:2;let o=String(s);
+  EQSW.forEach(r=>{const rep=r[col];if(rep)o=o.replace(r[0],(m,off)=>{const first=/(^|[.:(]\s*)$/.test(o.slice(0,off).trimEnd()+(off?" ":""))||!o.slice(0,off).trim();return first?rep:rep[0].toLowerCase()+rep.slice(1)})});return o}
+function equipSeg(){return `<div class="ctl eqctl"><span>Equipment</span><div class="seg" role="group" aria-label="Equipment">${EQ.map(([k,l,s])=>`<button data-equip="${k}" aria-pressed="${S.equip===k}">${l}<span class="s">${s}</span></button>`).join("")}</div>
+  ${S.equip!=="gym"?`<p class="muted" style="font-size:.85rem;margin:6px 0 0">Gym lifts are swapped for ${S.equip==="min"?"dumbbell, kettlebell and pull-up bar":"bodyweight and loaded-bergen"} versions. Keep the sets and reps. When every set feels easy, ${S.equip==="min"?"go heavier, or slow the lowering to 3–4 seconds":"add weight to the bergen, or slow the lowering to 3–4 seconds"}. The tabs don't change.</p>`:""}</div>`}
+function eqLoadNote(){return S.equip==="min"?"The heaviest weight you can lift for every rep with 1–2 left in the tank":"Bodyweight or the bergen: add weight or slow the lowering when it gets easy"}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-equip]");if(!b)return;S.equip=b.dataset.equip;save();renderAll();renderPathPlan();if(typeof renderCprep==="function")renderCprep();renderTodayDay()});
+
+/* ================= Today: any date's plan, plus extra activity ================= */
+S.extra=store.get("extra",[]);KEYS.push("extra");
+let dayOff=0,xaDraft=null;
+const XA=[["run","Run"],["tab","Tab or ruck"],["walk","Walk or hike"],["gym","Gym or circuit"],["swim","Swim"],["bike","Bike"],["sport","Sport"],["mobility","Mobility or yoga"],["other","Other"]];
+function dayPlanFor(d){const di=(d.getDay()+6)%7,pid=pathId(),P=PATHS[pid];
+  if(pid==="uksf"&&(S.bac||S.sel)){const loc=blockWeekOn(d);if(loc){const ph=BYID[loc.id];return {kind:"uksf",title:`${ph.name}, week ${loc.week}`,ph,wk:loc.week,day:weekSched(ph,loc.week,S.opt)[di],dk:`${ph.id}:${loc.week}:${S.opt}:${di}`}}}
+  const sd=parseD(S.cprep.date),c=P&&P.cp;
+  if(sd&&c&&CPLAN[c]){const start=monday(new Date(sd.getTime()-16*6048e5)),w=Math.floor((d-start)/6048e5)+1;if(w>=1&&w<=16)return {kind:"cp",title:`${CPLAN[c].short} prep, week ${w} of 16`,x:CPLAN[c].week(w)[di],dk:`${c}:${w}:${di}`}}
+  if(S.tier&&TIER[S.tier.id]){const T=TIER[S.tier.id],w=Math.floor((d-parseD(S.tier.start))/6048e5)+1;if(w>=1&&w<=T.weeks)return {kind:"tier",title:`${T.name}, week ${w} of ${T.weeks}`,x:tierDays(S.tier.id,w).days[di],w}}
+  return null}
+function dayItemHTML(dp,isToday){
+  if(dp.kind==="uksf"){const w=dp.wk-1,rest=dp.day[0].length===1&&dp.day[0][0]==="rest";
+    return dp.day[0].map((k,i)=>{const s=sessInfo(k,dp.ph,w);return (i?`<div class="orjoin">${dp.day[1]==="or"?"or":"and"}</div>`:"")+`<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${dp.ph.id}" data-wk="${dp.wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(eqText(s.sub))}</small></span><span class="go" aria-hidden="true">›</span></button>`}).join("")
+      +(rest?"":`<label class="donebtn"><input type="checkbox" data-done="${dp.dk}" ${S.done[dp.dk]?"checked":""}> ${S.done[dp.dk]?"Done":"Mark as done"}</label>`)}
+  const x=dp.x;let tick="<span></span>",dn=false;
+  if(dp.kind==="cp"&&!x.r){dn=!!S.cprep.done[dp.dk];tick=`<input type="checkbox" data-cpdone="${dp.dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}">`}
+  if(dp.kind==="tier"&&x.key&&!x.test){dn=!!S.tier.done[x.key];tick=`<input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}">`}
+  const rec=dp.kind==="tier"&&x.key&&isToday?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
+  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(eqText(y))}</li>`).join("")}</ul>${rec}</div></div></div>`}
+function xaLine(a){const lbl=(XA.find(x=>x[0]===a.type)||XA[XA.length-1])[1];
+  return `<li><span><b>${esc(lbl)}</b>${a.min?` · ${a.min} min`:""}${+a.mi>0?` · ${(+a.mi).toFixed(1)} mi`:""}${+a.kg>0?` · ${fmtKg(+a.kg)} kg`:""}${a.rpe?` · effort ${a.rpe}/10`:""}${a.note?`<small>${esc(a.note)}</small>`:""}</span><button class="btn" data-xadel="${a.id}" aria-label="Delete this ${esc(lbl.toLowerCase())}">Delete</button></li>`}
+function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(today(),dayOff),ds=isoLocal(d),di=(d.getDay()+6)%7,dp=dayPlanFor(d),isToday=dayOff===0;
+  const sess=$("#todaySess");if(sess)sess.hidden=!isToday;
+  const nm=isToday?"Today":dayOff===1?"Tomorrow":dayOff===-1?"Yesterday":DAYSL[di];
+  const showPlan=!(isToday&&dp&&dp.kind==="uksf"),xs=S.extra.filter(a=>a.date===ds);
+  xaDraft=xaDraft&&xaDraft.date===ds?xaDraft:{date:ds,type:"run",min:"",mi:"",kg:"",rpe:"",note:""};
+  box.innerHTML=`<div class="card dayplan"><div class="daynav"><button class="btn" data-dayoff="-1" aria-label="Previous day">‹</button><div><b>${nm}</b><small>${DAYSL[di]} ${fmtD(d)}</small></div><button class="btn" data-dayoff="1" aria-label="Next day">›</button></div>
+    ${isToday?"":`<button class="btn" data-dayoff="0" style="justify-self:center">Back to today</button>`}
+    ${showPlan?(dp?`<div class="eyebrow">${esc(dp.title)}</div>${dayItemHTML(dp,isToday)}`:`<p class="muted">Nothing in your plan for this date. ${S.tier||S.bac||S.sel?"It's outside your current plan's dates.":`Pick a pathway on the <a href="#tiers">Pathway</a> screen, or add your dates below.`}</p>`):""}
+    ${xs.length?`<h4 class="xah">Extra activity</h4><ul class="xalist">${xs.map(xaLine).join("")}</ul>`:""}
+    ${dayOff>0?"":`<details class="xaform"><summary class="sum">Log extra activity${isToday?"":` for ${fmtD(d)}`}</summary>
+      <div class="ci-grid"><div class="field"><label for="xaType">What</label><select id="xaType" data-xa="type">${XA.map(([k,l])=>`<option value="${k}"${xaDraft.type===k?" selected":""}>${l}</option>`).join("")}</select></div>
+      <div class="field"><label for="xaMin">Minutes</label><input type="number" id="xaMin" data-xa="min" inputmode="numeric" min="1" max="1440" value="${esc(xaDraft.min)}"></div>
+      <div class="field"><label for="xaMi">Miles (optional)</label><input type="number" id="xaMi" data-xa="mi" inputmode="decimal" step="0.1" min="0" max="100" value="${esc(xaDraft.mi)}"></div>
+      <div class="field"><label for="xaKg">Bergen kg (optional)</label><input type="number" id="xaKg" data-xa="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(xaDraft.kg)}"></div>
+      <div class="field"><label for="xaRpe">Effort, 1–10</label><input type="number" id="xaRpe" data-xa="rpe" inputmode="numeric" min="1" max="10" value="${esc(xaDraft.rpe)}"></div>
+      <div class="field" style="grid-column:1/-1"><label for="xaNote">Note (optional)</label><input type="text" id="xaNote" data-xa="note" maxlength="120" value="${esc(xaDraft.note)}"></div></div>
+      <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-xaadd>Save for ${isToday?"today":fmtD(d)}</button></div>
+      <p class="muted" id="xaMsg" role="status" style="font-size:.85rem"></p>
+      <p class="muted" style="font-size:.8rem">A tab or walk with a bergen weight and miles also counts towards your loaded miles and load warnings.</p></details>`}</div>`}
+document.addEventListener("click",ev=>{const t=ev.target;
+  const o=t.closest("[data-dayoff]");if(o){const v=+o.dataset.dayoff;dayOff=v===0?0:Math.max(-60,Math.min(60,dayOff+v));renderTodayDay();return}
+  if(t.closest("[data-xaadd]")){const x=xaDraft,m=$("#xaMsg"),min=Math.round(+x.min||0),mi=+x.mi||0,kg=+x.kg||0;
+    if(!(min>0)&&!(mi>0)){if(m)m.textContent="Add the minutes, or the miles.";return}
+    const a={id:Date.now(),date:x.date,type:x.type,min:min||"",mi:mi?+mi.toFixed(2):"",kg:kg||"",rpe:Math.min(10,Math.max(0,Math.round(+x.rpe||0)))||"",note:String(x.note||"").trim().slice(0,120)};
+    if(mi>0&&kg>0&&(x.type==="tab"||x.type==="walk")){S.freetabs.unshift({date:a.date,mi:a.mi,time:min?`${Math.floor(min/60)}:${String(min%60).padStart(2,"0")}`:"",kg,asc:0,xa:a.id});S.freetabs=S.freetabs.slice(0,80)}
+    S.extra.unshift(a);S.extra=S.extra.slice(0,400);save();xaDraft=null;renderTodayDay();const mm=$("#xaMsg");if(mm)mm.textContent="Saved.";return}
+  const del=t.closest("[data-xadel]");if(del){const id=+del.dataset.xadel;S.extra=S.extra.filter(a=>a.id!==id);S.freetabs=S.freetabs.filter(f=>f.xa!==id);save();renderTodayDay();return}});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=t.value});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=t.value;if(t.id==="xaType")return});
 
 /* ================= guided tour: walks through every screen with a spotlight; start any time from the ? button, More → Take the tour, settings, or #tour ================= */
 const TOUR=[

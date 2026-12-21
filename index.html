@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6urbMuEKfDqSHHuoYPNPTWUFMRQbOAPOqmxLFzgZEe8=' 'sha256-atB57vsoq+cI3vcE+nL6dRoHLcA0g/iZr6ulimG0KVM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6urbMuEKfDqSHHuoYPNPTWUFMRQbOAPOqmxLFzgZEe8=' 'sha256-fo5+LsypEF32PeV7yYpL9+zes++VUziQwSaUOSZL1v0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: TAB Prep</title>
 <meta name="apple-mobile-web-app-title" content="Bergen">
@@ -336,19 +336,20 @@ section.phase{padding-top:28px}
 .day .dn{font-family:var(--f-display);font-weight:700;font-size:1.05rem;text-transform:uppercase}
 .day .dd{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
 .slots{display:grid;gap:4px;align-content:start}
-.chip{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:7px 9px;font-size:.88rem;font-weight:600;cursor:pointer;line-height:1.25}
+.chip{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:7px 9px;font-size:.88rem;font-weight:600;cursor:pointer;line-height:1.25;min-height:44px}
 .chip.key{background:var(--key-soft);color:var(--key-ink);box-shadow:inset 3px 0 0 var(--key)}
 .chip.sup{background:var(--sup-soft);color:var(--sup-ink);box-shadow:inset 3px 0 0 var(--sup)}
 .chip .sub{display:block;font-weight:400;font-family:var(--f-mono);font-size:.72rem;opacity:.9;margin-top:2px}
 .joiner{font-family:var(--f-mono);font-size:.68rem;text-transform:uppercase;color:var(--muted);text-align:center;letter-spacing:.1em}
-.tick{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer;min-height:32px}
+.tick{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer;min-height:44px}
+.tick input,.donebtn input{width:22px;height:22px}
 .tick input{width:18px;height:18px;accent-color:var(--accent)}
 .details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
 .card.flash{animation:flash 1.2s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 td .ser{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);margin-right:6px}
 td .focus{display:block;font-size:.75rem;color:var(--muted)}
-.exname{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.exname{background:none;border:0;padding:6px 0;min-height:40px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-align:left;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .exname:hover{text-decoration-color:var(--accent)}
 .play{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--paper);font-size:.6rem;margin-right:6px;vertical-align:1px}
 .kg{font-weight:600} .kg small{font-weight:400;color:var(--muted);margin-left:4px}
@@ -412,7 +413,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
     </div>
   </details>
   <div class="today-grid">
-    <div class="sess" id="todaySess"></div>
+    <div style="display:grid;gap:16px;align-content:start"><div id="todayDay"></div><div class="sess" id="todaySess"></div></div>
     <div style="display:grid;gap:16px">
       <div id="todayReady"></div>
       <div class="card" id="todayWeek"></div>
@@ -638,7 +639,7 @@ footer ul{margin:0;padding-left:18px}
 .gps i.ok{background:var(--sup)} .gps i.weak{background:var(--warn)}
 .trk-svg{width:100%;height:auto;max-height:300px;background:var(--paper);border-radius:12px;border:1px solid var(--line)}
 /* ---------- sets sheet + rest timer ---------- */
-.setbtn{margin-top:6px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:99px;padding:4px 12px;font-weight:600;font-size:.8rem;cursor:pointer;min-height:36px}
+.setbtn{margin-top:6px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:99px;padding:4px 12px;font-weight:600;font-size:.8rem;cursor:pointer;min-height:44px}
 .setbtn.full{background:var(--sup);border-color:var(--sup);color:#fff}
 .setrow{display:grid;grid-template-columns:56px 1fr auto 1fr 56px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .setrow .n{font-family:var(--f-display);font-weight:700;font-size:1.1rem}
@@ -1244,11 +1245,16 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .sqhist span{display:grid;grid-template-rows:1fr auto;height:100%;gap:4px;text-align:center}
 .sqhist i{align-self:end;height:max(var(--h),3px);background:var(--accent);opacity:.55;border-radius:6px 6px 2px 2px}
 .sqhist span:last-child i{opacity:1}.sqhist small{font-size:.72rem;color:var(--muted)}
-.sqboard{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.sqboard,.card .sqboard{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .sqboard li{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm)}
 .sqboard li.you{border-color:var(--accent);background:var(--accent-soft)}.sqboard .rk{font-family:var(--f-display);font-weight:700;font-size:1.2rem;color:var(--muted)}
 .sqboard b{font-size:1.15rem}.sqin{border-color:var(--accent)}.sqmate{border-top:1px solid var(--line);padding-top:6px}.sqmate>*:not(summary){margin-top:8px}
 .fbdev{white-space:pre-wrap;word-break:break-word;font-size:.8rem;background:var(--accent-soft);padding:10px;border-radius:var(--r-sm);margin:6px 0 0}
+.dayplan{display:grid;gap:10px}.daynav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;text-align:center}
+.daynav .btn{min-height:48px;padding:0;font-size:1.4rem;justify-content:center}.daynav b{display:block;font-family:var(--f-display);font-size:1.4rem;text-transform:uppercase;letter-spacing:.02em}.daynav small{color:var(--muted)}
+.xah{margin:6px 0 0;font-size:1rem}.xalist,.card .xalist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.xalist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm)}.xalist small{display:block;color:var(--muted)}
+.eqctl{margin-top:12px}.eqctl .seg button{text-align:left}
 #fbText{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);resize:vertical}
 </style>
 
@@ -1593,7 +1599,7 @@ function renderPhase(){
     const slots=items.map((k,i)=>(i>0?`<div class="joiner">${join}</div>`:"")+chip(k,ph,w)).join("");
     return `<div class="day${done?" done":""}"><div class="dh"><span class="dn">${DAYS[di]}</span><span class="dd">${wkStart?fmtD(addD(wkStart,di)):""}</span></div><div class="slots">${slots}</div><label class="tick"><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>`}).join("");
   const used=new Set();Object.values(ph.sched).forEach(s=>s.forEach(d=>d[0].forEach(k=>used.add(k))));
-  const strCard=k=>{const s=ph[k];const rows=s.ex.map((ex,i)=>`<tr><td><span class="ser">${ex.ser}</span>${exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}${ex.load.type==="text"?"":setsBtn(ph,k,i,ex)}</td></tr>`).join("");
+  const strCard=k=>{const s=ph[k];const rows=s.ex.map((ex,i)=>{const sw=eqText(ex.name),swp=sw!==ex.name;return `<tr><td><span class="ser">${ex.ser}</span>${swp?`<b>${esc(sw)}</b><span class="focus">Instead of ${exBtn(ex.name)}</span>`:exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${swp?`<span class="muted" style="font-size:.85rem">${eqLoadNote()}</span>`:loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}${ex.load.type==="text"?"":setsBtn(ph,k,i,ex)}</td></tr>`}).join("");
     return `<div class="card wide" id="c-${k}"><div class="ch"><h3>${s.title}</h3><span class="tag key">Key session</span></div>
       <p class="muted">Start with the core circuit. ${ph.id==="spp1"||ph.id==="spp2"?"Do 2a and 2b as a superset.":"Do 1a between your build-up sets for 1b."} Rest ${ph.rest} between sets. Weights are rounded to the nearest 2.5 kg. Tap an exercise to see the demo, and log your heaviest full set.</p>
       <div class="tbl"><table class="stack extable"><thead><tr><th>Exercise</th><th>Sets × reps</th><th>Load</th><th>Your top set</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
@@ -1605,7 +1611,8 @@ function renderPhase(){
   if(ph.easyTab)cards+=`<div class="card" id="c-easyTab"><div class="ch"><h3>Easy tab</h3><span class="tag sup">Supporting</span></div><p>45–60 min on a stair-master, a long walk, or a treadmill at 4% incline, carrying a 15 lb weighted vest or pack.</p><p class="muted">Keep heart rate under 150 bpm, or RPE no higher than 5/10.</p></div>`;
   if(ph.intervals){const iv=INTERVALS[w];cards+=`<div class="card" id="c-intervals"><div class="ch"><h3>Interval run</h3><span class="tag key">Key session</span></div><div class="stat"><div><b>${iv[2]} ×</b><span>Rounds</span></div><div><b>${iv[0]}</b><span>Zone 4 · RPE 8</span></div><div><b>${iv[1]}</b><span>Zone 3 · RPE 6</span></div></div><p class="muted">Each round is ${iv[0]} hard then ${iv[1]} steady, with no full stops.</p></div>`}
   if(used.has("run"))cards+=`<div class="card" id="c-run"><div class="ch"><h3>Easy run</h3><span class="tag sup">Supporting</span></div><p>30–45 min at 130–150 bpm (RPE 5 or below).</p></div>`;
-  if(used.has("sled"))cards+=`<div class="card" id="c-sled"><div class="ch"><h3>Sled</h3><span class="tag sup">Supporting</span></div><p>20 m shuttles with a sled at half bodyweight${S.bw?` (${fmtKg(r25(S.bw/2))} kg)`:""} for 45–60 min. <button class="exname" data-demo="sled_push"><span class="play" aria-hidden="true">▶</span>Demo</button></p><p class="muted">Heart rate 130–150 bpm, RPE 5 or below.</p></div>`;
+  if(used.has("sled")&&S.equip!=="gym")cards+=`<div class="card" id="c-sled"><div class="ch"><h3>Sled (no sled)</h3><span class="tag sup">Supporting</span></div><p>Bergen hill repeats instead: walk hard up a short hill with a heavy bergen, easy back down, for 45–60 min. Or drag the bergen 20 m across grass on a rope or strap, walk back, and repeat.</p><p class="muted">Heart rate 130–150 bpm, RPE 5 or below.</p></div>`;
+  else if(used.has("sled"))cards+=`<div class="card" id="c-sled"><div class="ch"><h3>Sled</h3><span class="tag sup">Supporting</span></div><p>20 m shuttles with a sled at half bodyweight${S.bw?` (${fmtKg(r25(S.bw/2))} kg)`:""} for 45–60 min. <button class="exname" data-demo="sled_push"><span class="play" aria-hidden="true">▶</span>Demo</button></p><p class="muted">Heart rate 130–150 bpm, RPE 5 or below.</p></div>`;
   if(used.has("swim")){const set=SWIM[ph.id==="maint"?"bgpp":ph.id][Math.floor(w/2)];
     cards+=`<div class="card" id="c-swim"><div class="ch"><h3>Swim · weeks ${Math.floor(w/2)*2+1}–${Math.floor(w/2)*2+2}</h3><span class="tag sup">Supporting</span></div><ul>${set.map(s=>`<li>${esc(s)}</li>`).join("")}</ul><p class="muted">${esc(ph.swimDress)}</p></div>`}
   if(ph.circuit)cards+=`<div class="card" id="c-circuit"><div class="ch"><h3>Circuit</h3><span class="tag sup">Supporting</span></div>
@@ -1705,7 +1712,7 @@ function renderRoutes(){
     const cps=r.cps.map((c,i)=>`<tr><td><b>${i===0?"S":i}</b> ${esc(c.name)}</td><td class="num">${esc(c.gr)}</td><td class="num">${c.h?c.h+" m":""}</td><td class="num">${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}</td><td class="muted" style="font-size:.8rem">${esc(c.src)}</td></tr>`).join("");
     return `<article class="card route" id="route-${r.id}">
       <div class="mapbox">${mapSVG(r)}<span class="muted" style="font-size:.78rem">Sketch on the 1 km National Grid, north up. S is the start. The solid line follows mapped paths; dashed parts cross pathless ground in a straight line.</span>
-        <div class="acts"><button class="btn" data-copygpx="${r.id}">Copy GPX</button><a class="btn" href="routes/${r.id}.gpx" download="${r.id}.gpx">Download GPX</a><a class="btn solid" href="#map-${r.id}">Offline map</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${r.cps[0].lat}&amp;mlon=${r.cps[0].lon}#map=13/${r.cps[0].lat}/${r.cps[0].lon}">OpenStreetMap ↗</a></div>
+        <div class="acts"><button class="btn" data-copygpx="${r.id}">Copy GPX</button><button class="btn" data-dlgpx="${r.id}">Download GPX</button><a class="btn solid" href="#map-${r.id}">Offline map</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${r.cps[0].lat}&amp;mlon=${r.cps[0].lon}#map=13/${r.cps[0].lat}/${r.cps[0].lon}">OpenStreetMap ↗</a></div>
         <span class="muted" style="font-size:.78rem" id="gpxmsg-${r.id}" role="status"></span></div>
       <div style="display:grid;gap:10px;min-width:0;align-content:start">
         <div class="eyebrow">${esc(r.area)} · ${esc(r.map)}</div><h3>${esc(r.name)}</h3>
@@ -1949,7 +1956,7 @@ function renderToday(){
   else{const first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
     ph=first?BYID[first[0]]:BYID.bgpp;head=`<div class="eyebrow">Not started yet</div><h2>${first&&t<first[1]?`${esc(ph.name)} starts ${fmtD(first[1])}`:"Between blocks"}</h2><p class="muted">Here's what week 1 looks like.</p>`}
   if($("#calSlot")&&!$("#calCard"))$("#calSlot").innerHTML=calCard();
-  renderTodayReady();
+  renderTodayReady();renderTodayDay();
   $("#todayHero").innerHTML=`<div class="hero photo">${head}${S.bac||S.sel?`<div class="count">${cd}</div>`:""}</div>`;
   $("#todayNext").innerHTML=nextActionHTML(ph,wk,di,!!(loc&&loc.id));
   $("#todayCount").innerHTML=countdownHTML()+easeHTML()+injuryHTML()+(readyTarget()?readyCard(readyTarget(),true):"");
@@ -3137,7 +3144,7 @@ function renderCprep(){const box=$("#cprepBox");if(box)box.innerHTML=cprepHTML(S
 function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
   const start=parseD(S.cprep.date)?new Date(parseD(S.cprep.date).getTime()-16*6048e5):null;
-  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(y)}</li>`).join("")}</ul></div></div>`}).join("");
+  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(eqText(y))}</li>`).join("")}</ul></div></div>`}).join("");
   return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.short)}</button>`).join("")}</div>`:""}
     <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
     <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
@@ -3261,7 +3268,7 @@ function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tie
 function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cur?tierWeek():0,start=cur?parseD(S.tier.start):null;
   const rows=days.map((x,i)=>{const dn=x.key&&!x.test&&cur&&S.tier.done[x.key];const tick=x.key&&!x.test&&cur?`<input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`:"<span></span>";
    const rec=x.key&&cur?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
-   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(y)}</li>`).join("")}</ul>${rec}</div></div>`}).join("");
+   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(eqText(y))}</li>`).join("")}</ul>${rec}</div></div>`}).join("");
   return `<div class="card"><div class="ch"><h3>${esc(T.name)}: week ${w} of ${T.weeks}</h3>${cur?`<span class="tag key">Your tier</span>`:`<a class="btn" href="#tiers">Pathway</a>`}</div><p class="muted">${esc(T.goal)}</p>
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:T.weeks},(_,i)=>`<button data-pwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${rows}</div>
@@ -3279,7 +3286,7 @@ function renderPathPlan(){const box=$("#pathPlan");if(!box)return;const pid=path
   else if(SPEC.has(planStage)&&P.cp)body=cprepHTML(P.cp,false,"cpDatePl")+`<p class="muted" style="font-size:.85rem">The ${T.weeks}-week tier tabs and the ${esc(T.test.title.toLowerCase())} test are on the <a href="#tiers">Pathway</a> screen.</p>`;
   else if(T)body=tierPlanHTML(planStage);
   box.innerHTML=`<p style="max-width:72ch;margin-top:4px">${esc(P.aka)}</p>
-   <div class="field" style="max-width:320px"><label for="pathPick">Training for</label><select id="pathPick">${PATH_ORDER.map(k=>`<option value="${k}"${k===pid?" selected":""}>${esc(PATHS[k].name)}</option>`).join("")}</select></div>
+   <div class="field" style="max-width:320px"><label for="pathPick">Training for</label><select id="pathPick">${PATH_ORDER.map(k=>`<option value="${k}"${k===pid?" selected":""}>${esc(PATHS[k].name)}</option>`).join("")}</select></div>${equipSeg()}
    <div class="tl-track" role="group" aria-label="Stages" style="margin-top:12px">${st.map(seg).join("")}</div>${body}`;
 }
 document.addEventListener("click",ev=>{const t=ev.target;
@@ -3683,6 +3690,7 @@ function myCard(){const m0=monday(today()),k=isoLocal(m0),inW=d=>d&&isoLocal(mon
   const days=new Set();Object.keys(S.done).forEach(x=>{const d=dayDate(x);if(d&&d<=today()&&isoLocal(monday(d))===k)days.add(isoLocal(d))});
   [...Object.values(S.tablog),...S.freetabs].forEach(v=>{if(inW(v.date)&&+v.mi>0)days.add(v.date)});
   if(S.tier)Object.values(S.tier.done||{}).forEach(d=>{if(typeof d==="string"&&inW(d))days.add(d)});
+  (S.extra||[]).forEach(a=>{if(inW(a.date))days.add(a.date)});
   const since=isoLocal(addD(today(),-28));let best=null;
   [...Object.values(S.tablog),...S.freetabs].forEach(v=>{const mi=+v.mi,mins=parseHM(v.time);if(v.date>=since&&mi>=4&&mins){const p=mins/mi;if(p>=7&&(!best||p<best.p))best={p:+p.toFixed(2),mi:+mi.toFixed(1),kg:+v.kg||0}}});
   const hist=[...Array(4)].map((_,i)=>+(wm[isoLocal(addD(m0,-7*(3-i)))]||0).toFixed(1));
@@ -3758,6 +3766,85 @@ document.addEventListener("input",ev=>{if(ev.target.id==="fbText"){fbDraft.msg=e
 document.addEventListener("change",ev=>{if(ev.target.id==="fbDev"){fbDraft.dev=ev.target.checked;store.set("fbDraft",fbDraft);renderFeedback()}});
 function onExtraView(){if(sqOpenLink()){renderSquad();return}const h=location.hash;if(h==="#squad")renderSquad();if(h==="#feedback")renderFeedback()}
 window.addEventListener("hashchange",onExtraView);setTimeout(onExtraView,0);
+
+/* ================= equipment: gym, minimal kit or bergen only ================= */
+S.equip=store.get("equip","gym");KEYS.push("equip");
+const EQ=[["gym","Gym","Barbells, machines"],["min","Minimal kit","Dumbbells or a kettlebell, bar, band"],["none","Bergen only","Bodyweight, bergen, a bar or branch"]];
+/* Longer phrases first. [pattern, minimal kit, bergen only]; null keeps the original. */
+const EQSW=[
+ [/back squat or trap bar deadlift|trap bar deadlift or back squat/gi,"Goblet squat or dumbbell deadlift","Bergen squat or bergen deadlift"],
+ [/back squat \/ front squat|back squat \(4 s lower, 1 s up\)|back squat|front squat/gi,"Goblet squat, 3 s lower","Bergen squat (loaded bergen on), 3 s lower"],
+ [/trap bar jump deadlift/gi,"Dumbbell jump squat (light)","Squat jump"],
+ [/trap bar deadlift/gi,"Kettlebell or dumbbell deadlift","Bergen deadlift (lift it by the grab handle)"],
+ [/romanian deadlift/gi,"Dumbbell Romanian deadlift","Single-leg Romanian deadlift holding the bergen"],
+ [/bench press \/ incline bench press|dumbbell bench \/ dumbbell incline bench|incline bench press|bench press/gi,"Dumbbell floor press","Press-ups, feet raised or bergen on"],
+ [/shoulder press \/ push press|push press|shoulder press/gi,"Dumbbell push press","Pike press-ups (or a bergen push press)"],
+ [/seated row \/ bent-over row \/ weighted pull-up|seated row \/ bent-over row|bent-over barbell row|bent-over row|seated cable row|seated row/gi,"One-arm dumbbell row","Bergen bent-over row"],
+ [/weighted pull-up \/ lat pull-down|weighted pull-ups|weighted pull-up|lat pull-down/gi,"Pull-ups (a dumbbell between your feet once you can do 10)","Pull-ups on a bar or branch (bergen on once you can do 10)"],
+ [/20 m sled push|sled push/gi,"20 m bergen drag on grass","20 m bergen drag on grass"],
+ [/face pulls/gi,"Band face pulls","Y-T-W raises lying face down"],
+ [/hamstring curls?/gi,"Single-leg glute bridge","Single-leg glute bridge"],
+ [/4-way band walk/gi,null,"4-way lateral lunge walk"],
+ [/lateral raises/gi,"Dumbbell lateral raises","Plank shoulder taps"],
+ [/farmer carry/gi,"Dumbbell or kettlebell farmer carry","Bergen bear-hug carry"],
+ [/kettlebell swing/gi,null,"Hip thrust with the bergen across your hips"]];
+function eqText(s){if(S.equip==="gym"||!s)return s;const col=S.equip==="min"?1:2;let o=String(s);
+  EQSW.forEach(r=>{const rep=r[col];if(rep)o=o.replace(r[0],(m,off)=>{const first=/(^|[.:(]\s*)$/.test(o.slice(0,off).trimEnd()+(off?" ":""))||!o.slice(0,off).trim();return first?rep:rep[0].toLowerCase()+rep.slice(1)})});return o}
+function equipSeg(){return `<div class="ctl eqctl"><span>Equipment</span><div class="seg" role="group" aria-label="Equipment">${EQ.map(([k,l,s])=>`<button data-equip="${k}" aria-pressed="${S.equip===k}">${l}<span class="s">${s}</span></button>`).join("")}</div>
+  ${S.equip!=="gym"?`<p class="muted" style="font-size:.85rem;margin:6px 0 0">Gym lifts are swapped for ${S.equip==="min"?"dumbbell, kettlebell and pull-up bar":"bodyweight and loaded-bergen"} versions. Keep the sets and reps. When every set feels easy, ${S.equip==="min"?"go heavier, or slow the lowering to 3–4 seconds":"add weight to the bergen, or slow the lowering to 3–4 seconds"}. The tabs don't change.</p>`:""}</div>`}
+function eqLoadNote(){return S.equip==="min"?"The heaviest weight you can lift for every rep with 1–2 left in the tank":"Bodyweight or the bergen: add weight or slow the lowering when it gets easy"}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-equip]");if(!b)return;S.equip=b.dataset.equip;save();renderAll();renderPathPlan();if(typeof renderCprep==="function")renderCprep();renderTodayDay()});
+
+/* ================= Today: any date's plan, plus extra activity ================= */
+S.extra=store.get("extra",[]);KEYS.push("extra");
+let dayOff=0,xaDraft=null;
+const XA=[["run","Run"],["tab","Tab or ruck"],["walk","Walk or hike"],["gym","Gym or circuit"],["swim","Swim"],["bike","Bike"],["sport","Sport"],["mobility","Mobility or yoga"],["other","Other"]];
+function dayPlanFor(d){const di=(d.getDay()+6)%7,pid=pathId(),P=PATHS[pid];
+  if(pid==="uksf"&&(S.bac||S.sel)){const loc=blockWeekOn(d);if(loc){const ph=BYID[loc.id];return {kind:"uksf",title:`${ph.name}, week ${loc.week}`,ph,wk:loc.week,day:weekSched(ph,loc.week,S.opt)[di],dk:`${ph.id}:${loc.week}:${S.opt}:${di}`}}}
+  const sd=parseD(S.cprep.date),c=P&&P.cp;
+  if(sd&&c&&CPLAN[c]){const start=monday(new Date(sd.getTime()-16*6048e5)),w=Math.floor((d-start)/6048e5)+1;if(w>=1&&w<=16)return {kind:"cp",title:`${CPLAN[c].short} prep, week ${w} of 16`,x:CPLAN[c].week(w)[di],dk:`${c}:${w}:${di}`}}
+  if(S.tier&&TIER[S.tier.id]){const T=TIER[S.tier.id],w=Math.floor((d-parseD(S.tier.start))/6048e5)+1;if(w>=1&&w<=T.weeks)return {kind:"tier",title:`${T.name}, week ${w} of ${T.weeks}`,x:tierDays(S.tier.id,w).days[di],w}}
+  return null}
+function dayItemHTML(dp,isToday){
+  if(dp.kind==="uksf"){const w=dp.wk-1,rest=dp.day[0].length===1&&dp.day[0][0]==="rest";
+    return dp.day[0].map((k,i)=>{const s=sessInfo(k,dp.ph,w);return (i?`<div class="orjoin">${dp.day[1]==="or"?"or":"and"}</div>`:"")+`<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${dp.ph.id}" data-wk="${dp.wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(eqText(s.sub))}</small></span><span class="go" aria-hidden="true">›</span></button>`}).join("")
+      +(rest?"":`<label class="donebtn"><input type="checkbox" data-done="${dp.dk}" ${S.done[dp.dk]?"checked":""}> ${S.done[dp.dk]?"Done":"Mark as done"}</label>`)}
+  const x=dp.x;let tick="<span></span>",dn=false;
+  if(dp.kind==="cp"&&!x.r){dn=!!S.cprep.done[dp.dk];tick=`<input type="checkbox" data-cpdone="${dp.dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}">`}
+  if(dp.kind==="tier"&&x.key&&!x.test){dn=!!S.tier.done[x.key];tick=`<input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}">`}
+  const rec=dp.kind==="tier"&&x.key&&isToday?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
+  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(eqText(y))}</li>`).join("")}</ul>${rec}</div></div></div>`}
+function xaLine(a){const lbl=(XA.find(x=>x[0]===a.type)||XA[XA.length-1])[1];
+  return `<li><span><b>${esc(lbl)}</b>${a.min?` · ${a.min} min`:""}${+a.mi>0?` · ${(+a.mi).toFixed(1)} mi`:""}${+a.kg>0?` · ${fmtKg(+a.kg)} kg`:""}${a.rpe?` · effort ${a.rpe}/10`:""}${a.note?`<small>${esc(a.note)}</small>`:""}</span><button class="btn" data-xadel="${a.id}" aria-label="Delete this ${esc(lbl.toLowerCase())}">Delete</button></li>`}
+function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(today(),dayOff),ds=isoLocal(d),di=(d.getDay()+6)%7,dp=dayPlanFor(d),isToday=dayOff===0;
+  const sess=$("#todaySess");if(sess)sess.hidden=!isToday;
+  const nm=isToday?"Today":dayOff===1?"Tomorrow":dayOff===-1?"Yesterday":DAYSL[di];
+  const showPlan=!(isToday&&dp&&dp.kind==="uksf"),xs=S.extra.filter(a=>a.date===ds);
+  xaDraft=xaDraft&&xaDraft.date===ds?xaDraft:{date:ds,type:"run",min:"",mi:"",kg:"",rpe:"",note:""};
+  box.innerHTML=`<div class="card dayplan"><div class="daynav"><button class="btn" data-dayoff="-1" aria-label="Previous day">‹</button><div><b>${nm}</b><small>${DAYSL[di]} ${fmtD(d)}</small></div><button class="btn" data-dayoff="1" aria-label="Next day">›</button></div>
+    ${isToday?"":`<button class="btn" data-dayoff="0" style="justify-self:center">Back to today</button>`}
+    ${showPlan?(dp?`<div class="eyebrow">${esc(dp.title)}</div>${dayItemHTML(dp,isToday)}`:`<p class="muted">Nothing in your plan for this date. ${S.tier||S.bac||S.sel?"It's outside your current plan's dates.":`Pick a pathway on the <a href="#tiers">Pathway</a> screen, or add your dates below.`}</p>`):""}
+    ${xs.length?`<h4 class="xah">Extra activity</h4><ul class="xalist">${xs.map(xaLine).join("")}</ul>`:""}
+    ${dayOff>0?"":`<details class="xaform"><summary class="sum">Log extra activity${isToday?"":` for ${fmtD(d)}`}</summary>
+      <div class="ci-grid"><div class="field"><label for="xaType">What</label><select id="xaType" data-xa="type">${XA.map(([k,l])=>`<option value="${k}"${xaDraft.type===k?" selected":""}>${l}</option>`).join("")}</select></div>
+      <div class="field"><label for="xaMin">Minutes</label><input type="number" id="xaMin" data-xa="min" inputmode="numeric" min="1" max="1440" value="${esc(xaDraft.min)}"></div>
+      <div class="field"><label for="xaMi">Miles (optional)</label><input type="number" id="xaMi" data-xa="mi" inputmode="decimal" step="0.1" min="0" max="100" value="${esc(xaDraft.mi)}"></div>
+      <div class="field"><label for="xaKg">Bergen kg (optional)</label><input type="number" id="xaKg" data-xa="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(xaDraft.kg)}"></div>
+      <div class="field"><label for="xaRpe">Effort, 1–10</label><input type="number" id="xaRpe" data-xa="rpe" inputmode="numeric" min="1" max="10" value="${esc(xaDraft.rpe)}"></div>
+      <div class="field" style="grid-column:1/-1"><label for="xaNote">Note (optional)</label><input type="text" id="xaNote" data-xa="note" maxlength="120" value="${esc(xaDraft.note)}"></div></div>
+      <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-xaadd>Save for ${isToday?"today":fmtD(d)}</button></div>
+      <p class="muted" id="xaMsg" role="status" style="font-size:.85rem"></p>
+      <p class="muted" style="font-size:.8rem">A tab or walk with a bergen weight and miles also counts towards your loaded miles and load warnings.</p></details>`}</div>`}
+document.addEventListener("click",ev=>{const t=ev.target;
+  const o=t.closest("[data-dayoff]");if(o){const v=+o.dataset.dayoff;dayOff=v===0?0:Math.max(-60,Math.min(60,dayOff+v));renderTodayDay();return}
+  if(t.closest("[data-xaadd]")){const x=xaDraft,m=$("#xaMsg"),min=Math.round(+x.min||0),mi=+x.mi||0,kg=+x.kg||0;
+    if(!(min>0)&&!(mi>0)){if(m)m.textContent="Add the minutes, or the miles.";return}
+    const a={id:Date.now(),date:x.date,type:x.type,min:min||"",mi:mi?+mi.toFixed(2):"",kg:kg||"",rpe:Math.min(10,Math.max(0,Math.round(+x.rpe||0)))||"",note:String(x.note||"").trim().slice(0,120)};
+    if(mi>0&&kg>0&&(x.type==="tab"||x.type==="walk")){S.freetabs.unshift({date:a.date,mi:a.mi,time:min?`${Math.floor(min/60)}:${String(min%60).padStart(2,"0")}`:"",kg,asc:0,xa:a.id});S.freetabs=S.freetabs.slice(0,80)}
+    S.extra.unshift(a);S.extra=S.extra.slice(0,400);save();xaDraft=null;renderTodayDay();const mm=$("#xaMsg");if(mm)mm.textContent="Saved.";return}
+  const del=t.closest("[data-xadel]");if(del){const id=+del.dataset.xadel;S.extra=S.extra.filter(a=>a.id!==id);S.freetabs=S.freetabs.filter(f=>f.xa!==id);save();renderTodayDay();return}});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=t.value});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=t.value;if(t.id==="xaType")return});
 
 /* ================= guided tour: walks through every screen with a spotlight; start any time from the ? button, More → Take the tour, settings, or #tour ================= */
 const TOUR=[
@@ -3892,6 +3979,7 @@ document.addEventListener("click",ev=>{
   const rm=t.closest("[data-rmmap]");if(rm){removeMap(rm.dataset.rmmap);return}
   if(t.closest("#locBtn")){toggleLocate();return}
   if(t.closest("#fitBtn")){fitView();return}
+  const dg=t.closest("[data-dlgpx]");if(dg){saveGpx(ROUTES.find(x=>x.id===dg.dataset.dlgpx));return}
   const cg=t.closest("[data-copygpx]");if(cg){const r=ROUTES.find(x=>x.id===cg.dataset.copygpx),msg=$("#gpxmsg-"+r.id);
     navigator.clipboard.writeText(r.gpx).then(()=>{msg.textContent="GPX copied. Paste it into a file named "+r.id+".gpx, or straight into a mapping app that accepts GPX text."}).catch(()=>{msg.textContent="Copy was blocked here. Use Download GPX instead."});return}
   if(t.id==="copyData"){const data=JSON.stringify(backupData());navigator.clipboard.writeText(data).then(()=>$("#dataMsg").textContent="Copied. Paste it somewhere safe, such as a note or an email to yourself.").catch(()=>{$("#importBox").value=data;$("#importBox").select();$("#dataMsg").textContent="Copy was blocked, so your data is in the box above. Select it all and copy it yourself."});return}
@@ -3911,6 +3999,10 @@ document.addEventListener("change",ev=>{
 });
 [["#bacDate","bac"],["#selDate","sel"],["#bw","bw"]].forEach(([sel,k])=>$(sel).addEventListener("change",e=>{S[k]=e.target.value;
   if(k!=="bw"){const loc=locateToday();if(loc&&loc.id){S.phase=loc.id;S.week=loc.week}}save();renderAll()}));
+/* Save a route's GPX without leaving the app: the share sheet where there is one (Save to Files, or open it in a map app), otherwise a normal download. Linking straight to the file strands an installed iPhone app on a page with no way back. */
+async function saveGpx(r){if(!r)return;const name=r.id+".gpx",msg=$("#gpxmsg-"+r.id),file=new File([r.gpx],name,{type:"application/gpx+xml"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:r.name||name});if(msg)msg.textContent="GPX shared. Choose Save to Files, or open it in your map or watch app.";return}catch(e){if(e&&e.name==="AbortError")return}}
+  const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(msg)msg.textContent=`Saved ${name} to your downloads.`}
 window.addEventListener("hashchange",show);
 
 /* ---------- boot ---------- */

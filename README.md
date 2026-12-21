@@ -1,12 +1,19 @@
 # Bergen: TAB Prep
 
-An offline-first web app for the BACs and Hills phase of selection. You can install it on your phone, and once it's loaded it works without signal.
+An offline-first training app for loaded marching (tabbing), from your first tab to selection courses. You install it on your phone from the web, and once it's loaded it works without signal. There's no account: everything you log stays on your phone.
 
-- **Plan:** six 8-week phases (BACs GPP, BACs SPP, Maintenance, Hills GPP, Hills SPP 1 and 2), dated backwards from your BACs and Selection start dates. Each week is laid out day by day, with working weights worked out from your 5-rep maxes.
-- **Exercise demos:** demonstration videos (saved in the app, with a slow-motion option) for the main lifts, and start and finish photos that loop like a short clip for the rest, with step-by-step coaching for every lift in the plan.
-- **Hill routes:** seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lake District. Each has OS grid references, grid bearings for every leg, a track that follows mapped paths where they exist, and a GPX file in `routes/`.
-- **Offline maps:** contour maps of all three areas on the 1 km National Grid, with paths, streams, crags, summit heights and the Dartmoor firing range boundaries. Save an area once and it works with no signal. Tap for an 8-figure grid reference, or show your GPS position as a 10-figure grid reference.
-- **Progress:** log your top sets and your tabs to chart your estimated 1-rep maxes and your tab pace. Your data stays on your device, and you can back it up by copying it out.
+## What's in it
+
+- **Pathway:** five tiers from Foundation to course level, each ending in a test tab. Tier 4 covers the Ranger, STA, P Company, Royal Marines and AACC courses; Tier 5 is UKSF Selection (BACs, then the Hills).
+- **Plans:** day-by-day plans for each tier, 16-week course prep plans, and for UKSF Selection six 8-week blocks dated back from your BACs and Selection dates, with working weights from your 5-rep maxes. Each plan works with a full gym, minimal kit (dumbbells or a kettlebell, a pull-up bar, a band) or just a bergen.
+- **Today:** that day's sessions, with arrows to step to any other day in the plan, and a log for extra activity (runs, swims, gym, extra tabs).
+- **Tab recorder:** GPS distance, pace against target and cut-off, ascent and mile splits, with spoken updates every mile, half mile or kilometre, warnings when you drop behind target, glove mode, and GPX import and export.
+- **Routes and maps:** checkpoint routes in the Brecon Beacons, Dartmoor and the Lake District with OS grid references, bearings and GPX files, and offline contour maps on the National Grid.
+- **Exercise demos:** videos and photo clips with coaching steps for every lift.
+- **Look after yourself:** morning readiness check, load and injury warnings, foot log, recovery and injury guidance, training guidance for women, heat and cold first aid, and an emergency screen with your grid reference.
+- **Learn:** tabbing and packing tips, navigation drills, mental skills, course admin lists and the history of UK Special Forces in photos.
+- **Coach & buddies:** send your week to a coach or a mate as a link (the numbers travel in the link; nothing goes through a server), and compare in a weekly challenge. A fuller one-page weekly summary can be shared or printed.
+- **Feedback:** a screen to report bugs or ask for features.
 
 ## Use it
 
@@ -30,6 +37,9 @@ New to the app? Tap **?** at the top for a guided tour of every screen. It's als
 | `tools/` | Source, data and build script (see below) |
 
 ## Rebuild
+
+Every pull request and push to `main` runs `.github/workflows/check.yml`: it rebuilds the app, fails if the committed `index.html`, `sw.js` or `routes/` don't match the source, checks the script parses, and opens every screen in a headless phone browser (`node tools/smoke.js`, which needs Playwright).
+
 
 `tools/index.src.html` is the app source and `tools/sw.src.js` is the service worker source. The content lives in `tools/data/`: `exercises.json`, `categories.json`, `videos.json`, `routes.json`, `tracks.json` (path-following route tracks in National Grid metres) and `maps.json` (map extents and tile counts). Run `python3 tools/build.py` from the repository root (it needs `pyproj`) to rebuild `index.html`, the GPX files and `sw.js`.
 

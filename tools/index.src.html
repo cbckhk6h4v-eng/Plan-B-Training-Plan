@@ -335,19 +335,20 @@ section.phase{padding-top:28px}
 .day .dn{font-family:var(--f-display);font-weight:700;font-size:1.05rem;text-transform:uppercase}
 .day .dd{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
 .slots{display:grid;gap:4px;align-content:start}
-.chip{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:7px 9px;font-size:.88rem;font-weight:600;cursor:pointer;line-height:1.25}
+.chip{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:7px 9px;font-size:.88rem;font-weight:600;cursor:pointer;line-height:1.25;min-height:44px}
 .chip.key{background:var(--key-soft);color:var(--key-ink);box-shadow:inset 3px 0 0 var(--key)}
 .chip.sup{background:var(--sup-soft);color:var(--sup-ink);box-shadow:inset 3px 0 0 var(--sup)}
 .chip .sub{display:block;font-weight:400;font-family:var(--f-mono);font-size:.72rem;opacity:.9;margin-top:2px}
 .joiner{font-family:var(--f-mono);font-size:.68rem;text-transform:uppercase;color:var(--muted);text-align:center;letter-spacing:.1em}
-.tick{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer;min-height:32px}
+.tick{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);cursor:pointer;min-height:44px}
+.tick input,.donebtn input{width:22px;height:22px}
 .tick input{width:18px;height:18px;accent-color:var(--accent)}
 .details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
 .card.flash{animation:flash 1.2s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 td .ser{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);margin-right:6px}
 td .focus{display:block;font-size:.75rem;color:var(--muted)}
-.exname{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.exname{background:none;border:0;padding:6px 0;min-height:40px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-align:left;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .exname:hover{text-decoration-color:var(--accent)}
 .play{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--paper);font-size:.6rem;margin-right:6px;vertical-align:1px}
 .kg{font-weight:600} .kg small{font-weight:400;color:var(--muted);margin-left:4px}
@@ -411,7 +412,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
     </div>
   </details>
   <div class="today-grid">
-    <div class="sess" id="todaySess"></div>
+    <div style="display:grid;gap:16px;align-content:start"><div id="todayDay"></div><div class="sess" id="todaySess"></div></div>
     <div style="display:grid;gap:16px">
       <div id="todayReady"></div>
       <div class="card" id="todayWeek"></div>
@@ -954,7 +955,7 @@ function renderPhase(){
     const slots=items.map((k,i)=>(i>0?`<div class="joiner">${join}</div>`:"")+chip(k,ph,w)).join("");
     return `<div class="day${done?" done":""}"><div class="dh"><span class="dn">${DAYS[di]}</span><span class="dd">${wkStart?fmtD(addD(wkStart,di)):""}</span></div><div class="slots">${slots}</div><label class="tick"><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>`}).join("");
   const used=new Set();Object.values(ph.sched).forEach(s=>s.forEach(d=>d[0].forEach(k=>used.add(k))));
-  const strCard=k=>{const s=ph[k];const rows=s.ex.map((ex,i)=>`<tr><td><span class="ser">${ex.ser}</span>${exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}${ex.load.type==="text"?"":setsBtn(ph,k,i,ex)}</td></tr>`).join("");
+  const strCard=k=>{const s=ph[k];const rows=s.ex.map((ex,i)=>{const sw=eqText(ex.name),swp=sw!==ex.name;return `<tr><td><span class="ser">${ex.ser}</span>${swp?`<b>${esc(sw)}</b><span class="focus">Instead of ${exBtn(ex.name)}</span>`:exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${swp?`<span class="muted" style="font-size:.85rem">${eqLoadNote()}</span>`:loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}${ex.load.type==="text"?"":setsBtn(ph,k,i,ex)}</td></tr>`}).join("");
     return `<div class="card wide" id="c-${k}"><div class="ch"><h3>${s.title}</h3><span class="tag key">Key session</span></div>
       <p class="muted">Start with the core circuit. ${ph.id==="spp1"||ph.id==="spp2"?"Do 2a and 2b as a superset.":"Do 1a between your build-up sets for 1b."} Rest ${ph.rest} between sets. Weights are rounded to the nearest 2.5 kg. Tap an exercise to see the demo, and log your heaviest full set.</p>
       <div class="tbl"><table class="stack extable"><thead><tr><th>Exercise</th><th>Sets × reps</th><th>Load</th><th>Your top set</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
@@ -966,7 +967,8 @@ function renderPhase(){
   if(ph.easyTab)cards+=`<div class="card" id="c-easyTab"><div class="ch"><h3>Easy tab</h3><span class="tag sup">Supporting</span></div><p>45–60 min on a stair-master, a long walk, or a treadmill at 4% incline, carrying a 15 lb weighted vest or pack.</p><p class="muted">Keep heart rate under 150 bpm, or RPE no higher than 5/10.</p></div>`;
   if(ph.intervals){const iv=INTERVALS[w];cards+=`<div class="card" id="c-intervals"><div class="ch"><h3>Interval run</h3><span class="tag key">Key session</span></div><div class="stat"><div><b>${iv[2]} ×</b><span>Rounds</span></div><div><b>${iv[0]}</b><span>Zone 4 · RPE 8</span></div><div><b>${iv[1]}</b><span>Zone 3 · RPE 6</span></div></div><p class="muted">Each round is ${iv[0]} hard then ${iv[1]} steady, with no full stops.</p></div>`}
   if(used.has("run"))cards+=`<div class="card" id="c-run"><div class="ch"><h3>Easy run</h3><span class="tag sup">Supporting</span></div><p>30–45 min at 130–150 bpm (RPE 5 or below).</p></div>`;
-  if(used.has("sled"))cards+=`<div class="card" id="c-sled"><div class="ch"><h3>Sled</h3><span class="tag sup">Supporting</span></div><p>20 m shuttles with a sled at half bodyweight${S.bw?` (${fmtKg(r25(S.bw/2))} kg)`:""} for 45–60 min. <button class="exname" data-demo="sled_push"><span class="play" aria-hidden="true">▶</span>Demo</button></p><p class="muted">Heart rate 130–150 bpm, RPE 5 or below.</p></div>`;
+  if(used.has("sled")&&S.equip!=="gym")cards+=`<div class="card" id="c-sled"><div class="ch"><h3>Sled (no sled)</h3><span class="tag sup">Supporting</span></div><p>Bergen hill repeats instead: walk hard up a short hill with a heavy bergen, easy back down, for 45–60 min. Or drag the bergen 20 m across grass on a rope or strap, walk back, and repeat.</p><p class="muted">Heart rate 130–150 bpm, RPE 5 or below.</p></div>`;
+  else if(used.has("sled"))cards+=`<div class="card" id="c-sled"><div class="ch"><h3>Sled</h3><span class="tag sup">Supporting</span></div><p>20 m shuttles with a sled at half bodyweight${S.bw?` (${fmtKg(r25(S.bw/2))} kg)`:""} for 45–60 min. <button class="exname" data-demo="sled_push"><span class="play" aria-hidden="true">▶</span>Demo</button></p><p class="muted">Heart rate 130–150 bpm, RPE 5 or below.</p></div>`;
   if(used.has("swim")){const set=SWIM[ph.id==="maint"?"bgpp":ph.id][Math.floor(w/2)];
     cards+=`<div class="card" id="c-swim"><div class="ch"><h3>Swim · weeks ${Math.floor(w/2)*2+1}–${Math.floor(w/2)*2+2}</h3><span class="tag sup">Supporting</span></div><ul>${set.map(s=>`<li>${esc(s)}</li>`).join("")}</ul><p class="muted">${esc(ph.swimDress)}</p></div>`}
   if(ph.circuit)cards+=`<div class="card" id="c-circuit"><div class="ch"><h3>Circuit</h3><span class="tag sup">Supporting</span></div>
@@ -1066,7 +1068,7 @@ function renderRoutes(){
     const cps=r.cps.map((c,i)=>`<tr><td><b>${i===0?"S":i}</b> ${esc(c.name)}</td><td class="num">${esc(c.gr)}</td><td class="num">${c.h?c.h+" m":""}</td><td class="num">${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}</td><td class="muted" style="font-size:.8rem">${esc(c.src)}</td></tr>`).join("");
     return `<article class="card route" id="route-${r.id}">
       <div class="mapbox">${mapSVG(r)}<span class="muted" style="font-size:.78rem">Sketch on the 1 km National Grid, north up. S is the start. The solid line follows mapped paths; dashed parts cross pathless ground in a straight line.</span>
-        <div class="acts"><button class="btn" data-copygpx="${r.id}">Copy GPX</button><a class="btn" href="routes/${r.id}.gpx" download="${r.id}.gpx">Download GPX</a><a class="btn solid" href="#map-${r.id}">Offline map</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${r.cps[0].lat}&amp;mlon=${r.cps[0].lon}#map=13/${r.cps[0].lat}/${r.cps[0].lon}">OpenStreetMap ↗</a></div>
+        <div class="acts"><button class="btn" data-copygpx="${r.id}">Copy GPX</button><button class="btn" data-dlgpx="${r.id}">Download GPX</button><a class="btn solid" href="#map-${r.id}">Offline map</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${r.cps[0].lat}&amp;mlon=${r.cps[0].lon}#map=13/${r.cps[0].lat}/${r.cps[0].lon}">OpenStreetMap ↗</a></div>
         <span class="muted" style="font-size:.78rem" id="gpxmsg-${r.id}" role="status"></span></div>
       <div style="display:grid;gap:10px;min-width:0;align-content:start">
         <div class="eyebrow">${esc(r.area)} · ${esc(r.map)}</div><h3>${esc(r.name)}</h3>
@@ -1310,7 +1312,7 @@ function renderToday(){
   else{const first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
     ph=first?BYID[first[0]]:BYID.bgpp;head=`<div class="eyebrow">Not started yet</div><h2>${first&&t<first[1]?`${esc(ph.name)} starts ${fmtD(first[1])}`:"Between blocks"}</h2><p class="muted">Here's what week 1 looks like.</p>`}
   if($("#calSlot")&&!$("#calCard"))$("#calSlot").innerHTML=calCard();
-  renderTodayReady();
+  renderTodayReady();renderTodayDay();
   $("#todayHero").innerHTML=`<div class="hero photo">${head}${S.bac||S.sel?`<div class="count">${cd}</div>`:""}</div>`;
   $("#todayNext").innerHTML=nextActionHTML(ph,wk,di,!!(loc&&loc.id));
   $("#todayCount").innerHTML=countdownHTML()+easeHTML()+injuryHTML()+(readyTarget()?readyCard(readyTarget(),true):"");
@@ -1392,6 +1394,7 @@ document.addEventListener("click",ev=>{
   const rm=t.closest("[data-rmmap]");if(rm){removeMap(rm.dataset.rmmap);return}
   if(t.closest("#locBtn")){toggleLocate();return}
   if(t.closest("#fitBtn")){fitView();return}
+  const dg=t.closest("[data-dlgpx]");if(dg){saveGpx(ROUTES.find(x=>x.id===dg.dataset.dlgpx));return}
   const cg=t.closest("[data-copygpx]");if(cg){const r=ROUTES.find(x=>x.id===cg.dataset.copygpx),msg=$("#gpxmsg-"+r.id);
     navigator.clipboard.writeText(r.gpx).then(()=>{msg.textContent="GPX copied. Paste it into a file named "+r.id+".gpx, or straight into a mapping app that accepts GPX text."}).catch(()=>{msg.textContent="Copy was blocked here. Use Download GPX instead."});return}
   if(t.id==="copyData"){const data=JSON.stringify(backupData());navigator.clipboard.writeText(data).then(()=>$("#dataMsg").textContent="Copied. Paste it somewhere safe, such as a note or an email to yourself.").catch(()=>{$("#importBox").value=data;$("#importBox").select();$("#dataMsg").textContent="Copy was blocked, so your data is in the box above. Select it all and copy it yourself."});return}
@@ -1411,6 +1414,10 @@ document.addEventListener("change",ev=>{
 });
 [["#bacDate","bac"],["#selDate","sel"],["#bw","bw"]].forEach(([sel,k])=>$(sel).addEventListener("change",e=>{S[k]=e.target.value;
   if(k!=="bw"){const loc=locateToday();if(loc&&loc.id){S.phase=loc.id;S.week=loc.week}}save();renderAll()}));
+/* Save a route's GPX without leaving the app: the share sheet where there is one (Save to Files, or open it in a map app), otherwise a normal download. Linking straight to the file strands an installed iPhone app on a page with no way back. */
+async function saveGpx(r){if(!r)return;const name=r.id+".gpx",msg=$("#gpxmsg-"+r.id),file=new File([r.gpx],name,{type:"application/gpx+xml"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:r.name||name});if(msg)msg.textContent="GPX shared. Choose Save to Files, or open it in your map or watch app.";return}catch(e){if(e&&e.name==="AbortError")return}}
+  const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(msg)msg.textContent=`Saved ${name} to your downloads.`}
 window.addEventListener("hashchange",show);
 
 /* ---------- boot ---------- */
