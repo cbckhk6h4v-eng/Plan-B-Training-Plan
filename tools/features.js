@@ -102,6 +102,8 @@ function renderTrack(){
       ${(()=>{const c=ch.find(x=>x.key===trkPick),tg=trkTarget(c&&c.t);return tg?`<div class="trk-target"><span class="fact">${tg.kg} kg</span>${tg.mi?`<span class="fact">${tg.mi} miles</span>`:""}<span class="fact">${esc(tg.paceTxt)}</span></div>`:""})()}
       <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="trkKg">Bergen weight (kg)</label><input type="number" id="trkKg" data-trkd="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(trkDraft.kg)}"></div>
         <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" inputmode="decimal" placeholder="15:00" value="${esc(trkDraft.cut)}"></div></div>
+      <label class="tog"><input type="checkbox" id="trkGlove" ${store.get("glove",true)?"checked":""}><span><b>Glove mode</b>: big numbers and big buttons for cold hands and a phone in a chest pouch</span></label>
+      <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target every mile, through your headphones</span></label>
       <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan tab it starts at the slow end of the target; set it to your course's standard for a test march.</p>
       <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p></div>
       <div class="trk-acts"><button class="btn go" data-trkact="start">Start tab</button></div>
@@ -116,7 +118,7 @@ function renderTrack(){
   let cutH="";if(trk.cut&&avg&&mi>0.25){const over=avg-trk.cut,goal=tg&&tg.mi&&tg.mi>mi?tg.mi:null,need=goal?(goal*trk.cut-el/60000)/(goal-mi):null;
     if(over>0)cutH=`<div class="warn cutwarn" role="alert"><b>Slower than cut-off.</b> Average ${mmss(avg*60)} against a cut-off of ${mmss(trk.cut*60)} min/mile.${goal?need>0?` To finish ${goal} mi inside the cut-off, average ${mmss(need*60)} min/mile for the last ${(goal-mi).toFixed(1)} mi.`:` You can't make the cut-off for ${goal} mi now: keep going safely and learn from the splits.`:""}</div>`;
     else cutH=`<div class="warn ok">Inside the cut-off by ${mmss(-over*60)} min/mile (cut-off ${mmss(trk.cut*60)}).${cur&&cur>trk.cut?" Your last few minutes were slower than cut-off pace, so push on.":""}</div>`}
-  const acc=trk.acc;
+  const acc=trk.acc;$("#trackBox").classList.toggle("glove",!!trk.glove);
   $("#trackBox").innerHTML=`<div class="eyebrow">${esc(trk.label)}${trk.kg?` · ${fmtKg(trk.kg)} kg`:""}${tg?` · target ${esc(tg.paceTxt)}`:""}</div>
     <div class="gps"><i class="${acc==null?"":acc<=20?"ok":"weak"}"></i>${acc==null?"Waiting for GPS…":`GPS ±${Math.round(acc)} m`}${trk.running?"":" · paused"}</div>
     <div class="trk-big"><div class="main"><b id="trkTime">${hms(el)}</b><span>Time</span></div>
@@ -126,6 +128,7 @@ function renderTrack(){
       ${ahead||`<div><b>${(trk.dist/1000).toFixed(2)}</b><span>Kilometres</span></div>`}<div><b>${Math.round(trk.asc||0)} m</b><span>Ascent</span></div>${proj}</div>
     ${cutH}
     <div class="trk-acts">${trk.running?`<button class="btn" data-trkact="pause">Pause</button>`:`<button class="btn go" data-trkact="resume">Resume</button>`}<button class="btn stop" data-trkact="finish">Finish &amp; save</button></div>
+    <div class="trk-mini"><button class="btn" data-trkact="voice" aria-pressed="${!!trk.voice}">${trk.voice?"Voice on":"Voice off"}</button><button class="btn" data-trkact="glove" aria-pressed="${!!trk.glove}">${trk.glove?"Glove mode on":"Glove mode off"}</button></div>
     ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
     ${trk.pts.length>1?trackSVG(trk.pts):""}
     ${trk.splits&&trk.splits.length?`<h3 style="font-size:1.1rem">Mile splits</h3>${splitsHTML(trk.splits,trk.cut)}`:""}
@@ -149,8 +152,8 @@ function onPos(p){
   if(trk.running&&c.accuracy<=35){
     const pt=[c.latitude,c.longitude,p.timestamp||Date.now()];
     if(trk.last){const d=hav(trk.last,pt),dt=(pt[2]-trk.last[2])/1000;
-      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());
-        if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}trk.cutWarn=slow}trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
+      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];const ns=trk.splits.length;while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());if(trk.splits.length>ns)announceSplit();
+        if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}if(trk.voice)say(`Warning. Average ${spk(avg)} a mile, slower than the cut-off of ${spk(trk.cut)}.`)}trk.cutWarn=slow}trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
         const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
     else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
     store.set("trk",trk);
@@ -161,11 +164,15 @@ function trkAction(a){
   if(a==="start"){if(!navigator.geolocation){trkMsg="This browser can't use GPS.";renderTrack();return}
     const c=tabChoices().find(x=>x.key===trkPick)||{key:"",label:"Free tab",t:null};
     const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);store.set("lastCut",dr.cut);
-    trk={kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
+    const gl=store.get("glove",true),vo=store.get("voice",false);if(vo)say("Tab started. Updates every mile.");
+    trk={glove:gl,voice:vo,kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
     store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
+  if(a==="voice"&&trk){trk.voice=!trk.voice;store.set("voice",trk.voice);store.set("trk",trk);if(trk.voice)say("Voice on")}
+  if(a==="glove"&&trk){trk.glove=!trk.glove;store.set("glove",trk.glove);store.set("trk",trk)}
   if(a==="pause"&&trk){trk.elapsed=trkElapsed();trk.running=false;trk.last=null;store.set("trk",trk);watchGPS(false);keepAwake(false)}
   if(a==="resume"&&trk){trk.running=true;trk.runStart=Date.now();trk.last=null;store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
   if(a==="discard"&&trk){if(!confirmDiscard())return renderTrack();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false)}
+  if(a!=="start")$("#trackBox").classList.remove("glove");
   if(a==="finish"&&trk){
     if(trk.dist<80){if(!confirmDiscard("Under 0.05 miles recorded, so there's nothing to save. Tap Finish again to close it without saving."))return renderTrack();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);trkMsg="";return renderTrack()}
     const ms=trkElapsed(),mi=trk.dist/M_PER_MI,mins=ms/60000,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`;let saved;
@@ -589,7 +596,8 @@ function renderLoad(){
   ldDraft=ldDraft||{date:isoLocal(today()),kg:store.get("lastKg",""),mi:""};
   const flags=ws.filter(w=>w.jump>0.1);
   const nx=tabChoices().find(c=>c.t&&!(S.tablog[c.key]&&S.tablog[c.key].date));
-  let nxt="";if(nx&&last&&last.max>0){const j=(nx.t.kg-last.max)/last.max;nxt=`<div class="warn${j>0.1?"":" ok"}">Next plan tab: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on your heaviest recent carry (${fmtKg(last.max)} kg).${j>0.1?" That's more than a 10% jump. If you missed weeks, build up through the weights in between first.":""}</div>`}
+  const base=last&&last.max>0?last.max:+store.get("startKg",0);
+  let nxt="";if(nx&&base>0){const j=(nx.t.kg-base)/base;nxt=`<div class="warn${j>0.1?"":" ok"}">Next plan tab: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on ${last&&last.max>0?`your heaviest recent carry (${fmtKg(last.max)} kg)`:`your starting load (${fmtKg(base)} kg)`}.${j>0.1?" That's more than a 10% jump. If you missed weeks, build up through the weights in between first.":""}</div>`}
   box.innerHTML=`<div class="card"><div class="ch"><h3>Load progression</h3><span class="muted mono">heaviest carry per week</span></div>
     <p class="muted" style="font-size:.9rem">Bergen weight from your logged tabs. Raising the load more than about 10% in a week is a common route to stress fractures and back trouble, so the app flags it.</p>
     ${nxt}
@@ -716,7 +724,7 @@ function renderReady(){
 }
 function renderTodayReady(){
   const box=$("#todayReady");if(!box)return;const s=S.ready[isoLocal(today())];
-  if(!s){box.innerHTML=`<a class="card readycta" href="#ready"><svg aria-hidden="true"><use href="#i-heart"/></svg><span><b>Morning check</b><small>Sleep, soreness and resting heart rate: push, hold or back off today</small></span></a>`;return}
+  if(!s){box.innerHTML="";return}
   const v=rdVerdict(s,rdBase());box.innerHTML=`<a class="card readycta verdict ${v.v}" href="#ready"><svg aria-hidden="true"><use href="#i-heart"/></svg><span><b>Today: ${RDV[v.v][0]}</b><small>${esc(RDV[v.v][1].split(":")[0])}</small></span></a>`;
 }
 
@@ -776,6 +784,10 @@ function applyBackup(){
 /* ---------- events (round 3) ---------- */
 document.addEventListener("click",ev=>{
   const t=ev.target;
+  if(t.closest("#themeBtn")){cycleTheme();return}
+  if(t.closest("#moreBtn")){const q=$("#moreQ");if(q&&q.value){q.value="";filterMore("")}}
+  const obb=t.closest("[data-ob]");if(obb){obAction(obb.dataset.ob);return}
+  if(t.closest("[data-onboard]")){ev.preventDefault();obOpen();return}
   if(t.closest("[data-ldadd]")){addCarry();return}
   const sp=t.closest("[data-ftspot]");if(sp){const s=sp.dataset.ftspot,a=ftDraft.spots;if(a.includes(s))a.splice(a.indexOf(s),1);else a.push(s);sp.setAttribute("aria-pressed",a.includes(s));return}
   if(t.closest("[data-ftsave]")){ftSave();return}
@@ -794,6 +806,93 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.dataset.refill){const [id,i]=t.dataset.refill.split(":"),s=new Set(store.get("refill:"+id,[]));if(t.checked)s.add(+i);else s.delete(+i);store.set("refill:"+id,[...s]);renderKit();return}
   if(t.id==="calEve"){S.calEve=t.value;save();return}
   if(t.id==="notifOn"){notifToggle(t.checked);return}
+  if(t.id==="trkGlove"){store.set("glove",t.checked);return}
+  if(t.id==="trkVoice"){store.set("voice",t.checked);if(t.checked)say("Spoken updates on");return}
   if(t.id==="bkFile"&&t.files&&t.files[0]){t.files[0].text().then(previewBackup);t.value="";return}
 });
-document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.ldd&&ldDraft)ldDraft[t.dataset.ldd]=t.value;if(t.dataset.ftd&&ftDraft&&t.dataset.ftd!=="iss")ftDraft[t.dataset.ftd]=t.value;if(t.dataset.rdf&&rdDraft)rdDraft[t.dataset.rdf]=t.value});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="moreQ")filterMore(t.value);if(t.dataset.obf&&ob)ob[t.dataset.obf]=t.value;if(t.dataset.ldd&&ldDraft)ldDraft[t.dataset.ldd]=t.value;if(t.dataset.ftd&&ftDraft&&t.dataset.ftd!=="iss")ftDraft[t.dataset.ftd]=t.value;if(t.dataset.rdf&&rdDraft)rdDraft[t.dataset.rdf]=t.value});
+
+/* ================= round 4: display modes, grouped More with search, first-time setup, Today ring/streak/next, glove mode & voice ================= */
+/* ---------- display: auto, light, dark, red night mode ---------- */
+const THEMES=[["auto","automatic","i-auto"],["light","light","i-sun"],["dark","dark","i-moon"],["night","red night mode","i-night"]];
+function applyTheme(t){const d=document.documentElement;if(t==="auto")delete d.dataset.theme;else d.dataset.theme=t;
+  const th=THEMES.find(x=>x[0]===t)||THEMES[0],b=$("#themeBtn");if(b){b.setAttribute("aria-label",`Display: ${th[1]}. Tap to change`);b.title=`Display: ${th[1]}`;b.querySelector("use").setAttribute("href","#"+th[2])}
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="night"?"#000000":"#14201a"}
+function cycleTheme(){const cur=store.get("theme","auto"),i=THEMES.findIndex(x=>x[0]===cur),nx=THEMES[(i+1)%THEMES.length][0];store.set("theme",nx);applyTheme(nx);toast(`Display: ${THEMES.find(x=>x[0]===nx)[1]}`)}
+let toastT=null;function toast(msg){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1800)}
+applyTheme(store.get("theme","auto"));
+
+/* ---------- More: search ---------- */
+function filterMore(q){q=q.trim().toLowerCase();let any=false;const items=[...document.querySelectorAll("#moreMenu a[data-more]")];
+  items.forEach(a=>{const hit=!q||(a.textContent+" "+(a.dataset.k||"")).toLowerCase().includes(q);a.hidden=!hit;if(hit)any=true});
+  document.querySelectorAll("#moreMenu .mgrp").forEach(h=>{let n=h.nextElementSibling,vis=false;while(n&&n.tagName==="A"){if(!n.hidden)vis=true;n=n.nextElementSibling}h.hidden=!vis});
+  $("#moreNone").hidden=any}
+
+/* ---------- first-time setup ---------- */
+let ob=null;
+function obOpen(){ob={step:0,bac:S.bac,sel:S.sel,bw:S.bw,kg:String(store.get("startKg","")),pace:String(store.get("startPace","")),msg:""};let o=$("#obOverlay");
+  if(!o){o=document.createElement("div");o.id="obOverlay";o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","obTitle");o.innerHTML=`<div class="sheet ob" id="obSheet"></div>`;document.body.append(o)}
+  o.hidden=false;document.body.style.overflow="hidden";obRender()}
+function obClose(){$("#obOverlay").hidden=true;document.body.style.overflow="";store.set("onboarded",1);ob=null}
+function obFirstTab(){const p=plan(),first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];if(!first)return null;const ph=BYID[first[0]],tk=Object.keys(ph.tabs)[0];return {ph,start:first[1],t:ph.tabs[tk].weeks[0],title:ph.tabs[tk].title}}
+function obRender(){
+  const o=ob,steps=4,dots=`<div class="obdots" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<=o.step?"on":""}"></i>`).join("")}</div>`,nav=(next,back=true)=>`<div class="obnav">${back&&o.step?`<button class="btn" data-ob="back">Back</button>`:`<button class="btn" data-ob="skip">Skip for now</button>`}<button class="btn solid" data-ob="next">${next}</button></div>`;
+  let body="";
+  if(o.step===0)body=`<div class="eyebrow">Welcome to Bergen</div><h2 id="obTitle">Let's set up your plan</h2><p>Bergen builds your training back from your test dates: six 8-week blocks of strength, conditioning and loaded tabs. Three quick questions and you're ready. Everything stays on this phone.</p>${nav("Start",false)}`;
+  if(o.step===1)body=`<div class="eyebrow">Step 1 of ${steps-1}</div><h2 id="obTitle">When are your tests?</h2><p class="muted">Add at least one. You can change them any time with the settings button at the top.</p>
+    <div class="field"><label for="obBac">BACs start date</label><input type="date" id="obBac" data-obf="bac" value="${esc(o.bac)}"></div>
+    <div class="field"><label for="obSel">Selection (Hills) start date</label><input type="date" id="obSel" data-obf="sel" value="${esc(o.sel)}"></div>${o.msg?`<p class="warn">${esc(o.msg)}</p>`:""}${nav("Next")}`;
+  if(o.step===2)body=`<div class="eyebrow">Step 2 of ${steps-1}</div><h2 id="obTitle">Where are you starting from?</h2>
+    <div class="field"><label for="obBw">Bodyweight (kg)</label><input type="number" id="obBw" data-obf="bw" inputmode="decimal" min="40" max="160" step="0.5" value="${esc(o.bw)}" placeholder="e.g. 80"></div>
+    <div class="field"><label for="obKg">Bergen weight you can carry for an hour today (kg)</label><input type="number" id="obKg" data-obf="kg" inputmode="decimal" min="0" max="60" step="0.5" value="${esc(o.kg)}" placeholder="0 if you haven't tabbed yet"></div>
+    <div class="field"><label for="obPace">Your pace with it on the flat (min/mile)</label><input type="text" id="obPace" data-obf="pace" inputmode="decimal" value="${esc(o.pace)}" placeholder="e.g. 15:00 (optional)"></div>
+    <p class="muted" style="font-size:.88rem">Bodyweight sets your strength numbers. Starting load and pace set the tab recorder, route times and the warnings if the plan jumps ahead of you.</p>${nav("Next")}`;
+  if(o.step===3){const f=obFirstTab(),kg=+o.kg,pc=parsePace(o.pace);let adv="";
+    if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.1?`The plan's first tab is <b>${f.t.kg} kg</b>, more than 10% above what you carry now. Start at about <b>${fmtKg(Math.round(kg*1.1*2)/2)} kg</b> and add 1–2 kg a week until you reach the plan's weight. The load log on Progress will keep an eye on it.`
+      :!(kg>0)?`You haven't tabbed yet, so spend your first two weeks at 10–12 kg on flat routes before you move to the plan's <b>${f.t.kg} kg</b>.`:`Your starting load is close to the plan's first tab of <b>${f.t.kg} kg</b>. You're good to follow it as written.`}
+    body=`<div class="eyebrow">All set</div><h2 id="obTitle">Your plan</h2>
+      ${f?`<div class="stat"><div><b>${fmtD(f.start)}</b><span>${esc(f.ph.name)} starts</span></div><div><b>${f.t.kg} kg</b><span>First ${esc(f.title.toLowerCase())}</span></div>${pc?`<div><b>${mmss(pc*60)}</b><span>Your pace, min/mile</span></div>`:""}</div><p>${adv}</p>`:`<p>Your dates are saved.</p>`}
+      <p class="muted" style="font-size:.88rem">Next: open <b>Today</b> each morning. It shows one clear next step, starting with a 30-second morning check.</p>
+      <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="done">Start training</button></div>`}
+  $("#obSheet").innerHTML=dots+body;const f=$("#obSheet input");if(f)f.focus({preventScroll:true});
+}
+function obApply(){S.bac=ob.bac||"";S.sel=ob.sel||"";if(+ob.bw>0)S.bw=ob.bw;if(ob.kg!==""){store.set("startKg",+ob.kg||0);if(+ob.kg>0&&!store.get("lastKg",""))store.set("lastKg",String(ob.kg))}
+  const pc=parsePace(ob.pace);if(pc){store.set("startPace",ob.pace);S.pace=String(Math.round(pc));store.set("lastCut",store.get("lastCut","")||mmss(pc*60))}
+  save();$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll()}
+function obAction(a){
+  if(a==="skip"){obClose();return}
+  if(a==="back"){ob.step=Math.max(0,ob.step-1);ob.msg="";obRender();return}
+  if(a==="next"){if(ob.step===1&&!ob.bac&&!ob.sel){ob.msg="Add your BACs or Selection date to build the plan, or tap Skip for now.";obRender();return}ob.msg="";ob.step++;if(ob.step===3)obApply();obRender();return}
+  if(a==="done"){obApply();obClose();location.hash="#today";show()}
+}
+if(!S.bac&&!S.sel&&!store.get("onboarded",0))setTimeout(obOpen,400);
+
+/* ---------- Today: weekly ring, streak and one next action ---------- */
+function weekRing(ph,wk){const sc=weekSched(ph,wk,S.opt),pl=sc.map((d,i)=>i).filter(i=>!(sc[i][0].length===1&&sc[i][0][0]==="rest"));return {done:pl.filter(i=>S.done[`${ph.id}:${wk}:${S.opt}:${i}`]).length,n:pl.length}}
+function streakDays(){let n=0;const t=today();for(let k=0;k<200;k++){const d=addD(t,-k),loc=blockWeekOn(d);if(!loc)break;const ph=BYID[loc.id],di=(d.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
+  if(day[0].length===1&&day[0][0]==="rest")continue;if(S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`])n++;else if(k===0)continue;else break}return n}
+function heroStats(ph,wk){const r=weekRing(ph,wk),st=streakDays(),C=2*Math.PI*24,f=r.n?r.done/r.n:0;
+  return `<div class="hstats"><div class="hring"><svg viewBox="0 0 60 60" role="img" aria-label="${r.done} of ${r.n} training days done this week"><circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle cx="30" cy="30" r="24" fill="none" stroke="var(--ring)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 30 30)"/></svg><span><b>${r.done}/${r.n}</b><small>this week</small></span></div>
+    <div class="hstreak"><b>${st}</b><small>${st===1?"session":"sessions"} in a row</small></div></div>`}
+function nextAction(ph,wk,di,live){
+  if(!live)return !S.bac&&!S.sel?{t:"Set up your plan",s:"Your test dates, bodyweight and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:null;
+  const t=today(),td=isoLocal(t),day=weekSched(ph,wk,S.opt)[di],rest=day[0].length===1&&day[0][0]==="rest",dk=`${ph.id}:${wk}:${S.opt}:${di}`;
+  if(!S.ready[td]&&new Date().getHours()<12)return {t:"Do your morning check",s:"30 seconds: push, hold or back off today",href:"#ready",ic:"i-heart"};
+  if(!rest&&!S.done[dk]){const tab=day[0].find(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[wk-1]);
+    if(tab){const x=ph.tabs[tab].weeks[wk-1];return {t:`Start ${ph.tabs[tab].title}`,s:`${x.kg} kg, ${x.mi==="max"?"max distance":x.mi+" miles"}, ${paceText(x)}`,href:"#track",attr:`data-trk="${ph.id}:${wk}:${tab}"`,ic:"i-track"}}
+    const s=sessInfo(day[0][0],ph,wk-1);return {t:`Start ${s.title}${day[0].length>1?` ${day[1]==="or"?"or":"+"} ${sessInfo(day[0][1],ph,wk-1).title}`:""}`,s:s.sub,attr:`data-today="${day[0][0]}" data-ph="${ph.id}" data-wk="${wk}"`,ic:"i-plan"}}
+  if(di>=5&&!S.checkin[isoLocal(monday(t))])return {t:"Do this week's check-in",s:"Two minutes on sleep, soreness, feet and bodyweight",href:"#progress",ic:"i-progress"};
+  if(S.done[dk]&&day[0].some(k=>k.startsWith("tab"))&&!S.feet.some(e=>e.date===td))return {t:"Log your feet",s:"Boots, socks and any hot spots from today's tab",href:"#feet",ic:"i-foot"};
+  const nd=addD(t,1),nl=blockWeekOn(nd);let nx="rest";if(nl){const p2=BYID[nl.id],d2=weekSched(p2,nl.week,S.opt)[(nd.getDay()+6)%7];nx=d2[0].map(k=>sessInfo(k,p2,nl.week-1).title).join(d2[1]==="or"?" or ":" + ")}
+  return {t:rest?"Rest day: recover well":"Done for today. Good work.",s:`Tomorrow: ${nx}. Tap for recovery tips.`,href:"#recovery",ic:"i-recovery",calm:true};
+}
+function nextActionHTML(ph,wk,di,live){const a=ph?nextAction(ph,wk,di,live):null;if(!a)return "";const inner=`<svg aria-hidden="true"><use href="#${a.ic}"/></svg><span><small>${a.calm?"Today":"Next"}</small><b>${esc(a.t)}</b><em>${esc(a.s)}</em></span><span class="go" aria-hidden="true">›</span>`;
+  return a.href?`<a class="nextact${a.calm?" calm":""}" href="${a.href}" ${a.attr||""}>${inner}</a>`:`<button class="nextact${a.calm?" calm":""}" ${a.attr||""}>${inner}</button>`}
+
+/* ---------- tab recorder: glove mode and spoken updates ---------- */
+const spk=m=>{const s=Math.round(m*60),mm=Math.floor(s/60),ss=s%60;return `${mm} minute${mm===1?"":"s"}${ss?` ${ss}`:""}`};
+function say(txt){try{if(!("speechSynthesis" in window))return;const u=new SpeechSynthesisUtterance(txt);u.lang="en-GB";u.rate=1;const v=speechSynthesis.getVoices().find(x=>x.lang==="en-GB");if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function announceSplit(){if(!trk||!trk.voice)return;const sp=trk.splits,n=sp.length,el=sp[n-1],split=(el-(n>1?sp[n-2]:0))/60000,avg=el/60000/n;let msg=`Mile ${n}. Split ${spk(split)}. Average ${spk(avg)} a mile.`;
+  const tg=trk.target;if(tg&&tg.pace){const diff=n*tg.pace-el/60000;msg+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`}
+  if(trk.cut&&avg>trk.cut)msg+=" Slower than cut-off.";say(msg)}
+document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();location.hash=a.getAttribute("href")}}});

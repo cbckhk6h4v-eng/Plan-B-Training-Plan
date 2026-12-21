@@ -1,12 +1,18 @@
 // Offline cache for Bergen (Hills & BACs prep).
 // The cache name carries a hash of the app's files (set by tools/build.py), so every published change
 // installs a fresh copy and the open app reloads itself onto it.
-// The app shell, photos, videos and GPX files are cached on install. Map tiles go in a separate
+// The app shell (page, fonts, banners, GPX files) is cached on install under a name that changes with
+// every update. Photos and videos go in a separate media cache named by a hash of the media alone, so
+// an ordinary update downloads only the small shell and the media is fetched again only when it changes. Map tiles go in a separate
 // cache ("bhp-maps") when you view them or tap "Save for offline", and survive app updates.
-const CACHE='bhp-__VER__', MAPS='bhp-maps';
+const CACHE='bhp-__VER__', MAPS='bhp-maps', MEDIA='bhp-media-__MVER__';
 const FILES=/*__FILES__*/[];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==MAPS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const MEDIAFILES=/*__MEDIA__*/[];
+self.addEventListener('install',e=>{e.waitUntil(Promise.all([
+  caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))),
+  caches.open(MEDIA).then(c=>Promise.allSettled(MEDIAFILES.map(f=>c.match(f).then(hit=>hit||c.add(new Request(f,{cache:'reload'}))))))
+]).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==MAPS&&k!==MEDIA).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
@@ -17,7 +23,7 @@ self.addEventListener('fetch',e=>{
   const range=e.request.headers.get('range');
   if(range&&url.pathname.endsWith('.mp4')){e.respondWith(rangeReply(e.request,range));return}
   e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request).then(res=>{
-    if((res.ok&&res.status===200)||res.type==='opaque'){const copy=res.clone();caches.open(isTile?MAPS:CACHE).then(c=>c.put(e.request,copy))}
+    if((res.ok&&res.status===200)||res.type==='opaque'){const copy=res.clone();caches.open(isTile?MAPS:/\/(video|img)\//.test(url.pathname)?MEDIA:CACHE).then(c=>c.put(e.request,copy))}
     return res}).catch(()=>isTile?new Response('',{status:404}):caches.match('index.html'))));
 });
 // Tapping a session notification opens the app on Today.
