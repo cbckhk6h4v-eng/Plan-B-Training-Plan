@@ -923,7 +923,7 @@ function weekNote(ph,w){const n=[];
   if(w===7&&ph.id==="bspp")n.push("Tab testing week: Tab 1 is max distance in 1 hour, Tab 2 is max distance in 2 hours.");
   return n.join(" ")}
 function chip(k,ph,w){const [label,key]=SESS[k];let sub="";
-  if(k.startsWith("tab")&&ph.tabs[k]){const t=tabFor(ph,k,w);const lbl=k==="tab1"&&ph.tabs.tab2?"Tab 1":label;sub=t?`${t.kg} kg · ${t.mi==="max"?"max":t.mi+" mi"}`:"No tab";
+  if(k.startsWith("tab")&&ph.tabs[k]){const t=tabFor(ph,k,w);const lbl=k==="tab1"&&ph.tabs.tab2?"Tab 1":label;sub=t?`${t.kg} kg · ${t.mi==="max"?"max":t.mi+" mi"}${t.eased?" · eased":""}`:"No tab";
     return `<button class="chip key" data-go="${k}">${esc(lbl)}<span class="sub">${sub}</span></button>`}
   if(k==="intervals"){const iv=INTERVALS[w];sub=`${iv[2]} × ${iv[0]} on`}
   if(k==="swim")sub=`Weeks ${w<2?"1–2":w<4?"3–4":w<6?"5–6":"7–8"} set`;
@@ -1271,13 +1271,14 @@ function loadPod(b){
 /* ---------- today ---------- */
 const DAYSL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 /* Taper: the two weeks before BACs or Selection cut tab distance and weight (switch off in settings). */
-function tabFor(ph,k,w){const t=ph.tabs[k]&&ph.tabs[k].weeks[w];if(!t||S.taper===false||!(ph.id==="spp2"||ph.id==="bspp")||w!==6)return t;
+function tabFor(ph,k,w){return easeTab(taperTab(ph,k,w),ph,w)}
+function taperTab(ph,k,w){const t=ph.tabs[k]&&ph.tabs[k].weeks[w];if(!t||S.taper===false||!(ph.id==="spp2"||ph.id==="bspp")||w!==6)return t;
   if(typeof t.pace==="object"){const h=+((/(\d+)/.exec(t.pace.test)||[0,2])[1]);return {...t,kg:Math.round(t.kg*0.85),mi:Math.max(4,Math.round(h*1.5)),pace:"15",taper:true}}
   return {...t,kg:Math.round(t.kg*0.85),mi:typeof t.mi==="number"?Math.max(3,Math.round(t.mi*0.6)):t.mi,taper:true}}
 function paceText(t){if(t.pace==="hr")return "easy, heart rate under 150";if(t.pace==="zone")return "3 min on / 3 min off";if(typeof t.pace==="object")return `test: max distance in ${t.pace.test}`;return `${t.pace.replace("-","–")} min/mile`}
 function sessInfo(k,ph,w){
   const [label,key]=SESS[k];let title=label,sub="";
-  if(k.startsWith("tab")&&ph.tabs[k]){const t=tabFor(ph,k,w);title=ph.tabs[k].title;sub=t?`${t.kg} kg · ${t.mi==="max"?"max distance":t.mi+" miles"} · ${paceText(t)}${t.taper?" · taper":""}`:"No tab this week (deload)"}
+  if(k.startsWith("tab")&&ph.tabs[k]){const t=tabFor(ph,k,w);title=ph.tabs[k].title;sub=t?`${t.kg} kg · ${t.mi==="max"?"max distance":t.mi+" miles"} · ${paceText(t)}${t.taper?" · taper":""}${t.eased?" · eased":""}`:"No tab this week (deload)"}
   else if(ph[k]&&ph[k].ex){title=ph[k].title;sub=`${ph[k].ex.length} exercises, after the core circuit`}
   else if(k==="intervals"){const iv=INTERVALS[w];sub=`${iv[2]} rounds: ${iv[0]} hard, ${iv[1]} steady`}
   else sub={swim:"Pool set for this week",run:"30–45 min at 130–150 bpm",sled:"45–60 min of 20 m shuttles",easyTab:"45–60 min with 15 lb, heart rate under 150",circuit:"30–45 min, one move from each group",rest:"Mobility and foam rolling"}[k]||"";
@@ -1301,7 +1302,7 @@ function renderToday(){
   renderTodayReady();
   $("#todayHero").innerHTML=`<div class="hero photo">${head}${S.bac||S.sel?`<div class="count">${cd}</div>`:""}</div>`;
   $("#todayNext").innerHTML=nextActionHTML(ph,wk,di,!!(loc&&loc.id));
-  $("#todayCount").innerHTML=countdownHTML();
+  $("#todayCount").innerHTML=countdownHTML()+easeHTML()+injuryHTML()+(readyTarget()?readyCard(readyTarget(),true):"");
   if(!ph){$("#todaySess").innerHTML=S.tier&&TIER[S.tier.id]&&!(loc&&loc.event)?tierWeekCard():"";$("#todayWeek").innerHTML="";$("#todayWeek").style.display="none";return}
   $("#todayWeek").style.display="";
   const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);

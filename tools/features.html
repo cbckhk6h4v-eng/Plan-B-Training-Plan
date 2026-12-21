@@ -493,6 +493,32 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .rungsplit .rung{border-top:1px solid var(--line)}
 .obgoals{display:grid}.obgoals input{accent-color:var(--key)}
 .sheet.ob .rung{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px}
+/* readiness score, easing back in, injury watch, standards */
+:root{--rs-ready:var(--sup);--rs-nearly:var(--warn);--rs-notyet:var(--key)}
+.ready-score .rs-top{display:flex;gap:14px;align-items:center}
+.ready-score .rs-top p{margin:0}
+.rs-ring{width:72px;height:72px;flex:none}
+.rs-parts{display:grid;gap:6px;margin:12px 0 4px}
+.rs-parts div{display:grid;grid-template-columns:96px 1fr 58px;gap:10px;align-items:center;font-size:.88rem}
+.rs-parts i{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.rs-parts i b{display:block;height:100%;background:var(--rs-nearly);border-radius:99px}
+.rs-ready .rs-parts i b{background:var(--rs-ready)}.rs-notyet .rs-parts i b{background:var(--rs-notyet)}
+.rs-parts small{color:var(--muted);text-align:right}
+.ready-score.mini{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;margin-top:14px}
+.ready-score.mini .rs-ring{width:56px;height:56px}
+.ready-score.mini span{display:grid;gap:2px;min-width:0}
+.ready-score.mini small{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.ready-score.mini em{font-style:normal;color:var(--muted);font-size:.88rem}
+.card.ease,.card.injury{margin-top:14px;border-left:4px solid var(--warn)}
+.card.ease .acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.pill.std-official{background:var(--sup-soft);color:var(--sup-ink)}
+.pill.std-based,.pill.std-own{background:var(--accent-soft);color:var(--ink)}
+.pill.std-unofficial{background:var(--warn-soft);color:var(--warn)}
+.stdlist{display:grid;margin:10px 0}
+.std{display:grid;gap:3px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem}
+.std-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.std small{color:var(--muted)}
+.std .pill{white-space:normal}
 </style>
 
 <section class="view wrap" id="v-tiers" aria-label="Tabbing pathway" hidden>
