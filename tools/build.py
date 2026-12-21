@@ -43,7 +43,22 @@ data = ("const EX=" + json.dumps(EX, ensure_ascii=False) + ";\nconst EXCAT=" + j
         + json.dumps(R, ensure_ascii=False, separators=(",", ":")) + ";\nconst MAPS=" + json.dumps(MAPS, separators=(",", ":")) + ";\nconst PODS=" + json.dumps(PODS, ensure_ascii=False, separators=(",", ":")) + ";\n")
 src = open("tools/index.src.html", encoding="utf-8").read()
 src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf-8").read()).replace("<!--__FEATURES_HTML__-->", open("tools/features.html", encoding="utf-8").read())
-open("index.html", "w", encoding="utf-8").write(src.replace("/*__DATA__*/", data))
+
+# Content Security Policy: only Bergen's own files and inline scripts whose exact text is hashed below can run,
+# and the only outside connections allowed are the Open-Meteo forecast and Spotify podcast embeds.
+import re, base64, hashlib
+CSP_RE = re.compile(r'\n?<meta http-equiv="Content-Security-Policy"[^>]*>')
+def with_csp(page, connect="", frame="'none'"):
+    page = CSP_RE.sub("", page)
+    hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(m.encode()).digest()).decode() + "'"
+                      for m in re.findall(r"<script>(.*?)</script>", page, re.S))
+    csp = ("default-src 'self'; script-src 'self' " + hashes + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+           "media-src 'self' blob:; font-src 'self'; connect-src 'self'" + connect + "; frame-src " + frame + "; "
+           "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
+    return page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">', 1)
+open("index.html", "w", encoding="utf-8").write(with_csp(src.replace("/*__DATA__*/", data), " https://api.open-meteo.com", "https://open.spotify.com"))
+dl = open("download.html", encoding="utf-8").read()
+open("download.html", "w", encoding="utf-8").write(with_csp(dl))
 
 core = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "lib/leaflet.js", "lib/leaflet.css", "download.html", "qr.svg", "qr.png"]
 shell = core + sorted(glob.glob("fonts/*.woff2")) + sorted(glob.glob("img/bg/*.jpg")) + sorted(glob.glob("routes/*.gpx"))

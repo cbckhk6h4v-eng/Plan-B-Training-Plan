@@ -157,6 +157,7 @@ function onPos(p){
         if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}if(trk.voice)say(`Warning. Average ${spk(avg)} a mile, slower than the cut-off of ${spk(trk.cut)}.`)}trk.cutWarn=slow}trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
         const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
     else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
+    if(S.gpslog===false)trk.pts.length=0;
     store.set("trk",trk);
   }
   if(!$("#v-track").hidden)renderTrack();
@@ -496,7 +497,7 @@ function sosLocate(){
   const out=$("#sosOut");if(!navigator.geolocation){out.innerHTML="<p>This phone can't read GPS here.</p>";return}
   const last=store.get("sosLast",null),prev=last?`<p class="muted" style="margin-top:8px">Your last fix, from ${new Date(last.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}:</p>${sosResult(last)}`:"";
   out.innerHTML=`<p class="muted" role="status">Getting a GPS fix… stay still in the open, with a view of the sky. With no phone signal the first fix can take a minute or two.</p>${prev}`;
-  navigator.geolocation.getCurrentPosition(p=>{const [E,N]=OSGB.fromWGS(p.coords.latitude,p.coords.longitude);const x={E,N,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};store.set("sosLast",x);out.innerHTML=sosResult(x)},
+  navigator.geolocation.getCurrentPosition(p=>{const [E,N]=OSGB.fromWGS(p.coords.latitude,p.coords.longitude);const x={E,N,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};if(S.gpslog!==false)store.set("sosLast",x);out.innerHTML=sosResult(x)},
     e=>{out.innerHTML=`<p>${e.code===1?"Location is blocked. On iPhone: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App.":"No GPS fix yet. Move into the open, away from crags and steep valley sides, and try again."}</p>${prev}`},{enableHighAccuracy:true,timeout:120000,maximumAge:10000});
 }
 
@@ -1252,3 +1253,19 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="textSize"){const z=+t.value||100;store.set("textSize",z);document.documentElement.style.fontSize=z===100?"":z+"%";return}
   if(t.id==="taperOn"){S.taper=t.value==="1";save();renderAll();return}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sumOverlay")&&!$("#sumOverlay").hidden)sumClose()});
+
+/* ---------- privacy: GPS route logging switch, delete routes, wipe everything ---------- */
+S.gpslog=store.get("gpslog",true);KEYS.push("gpslog");
+(function(){const g=$("#gpsLog");if(g)g.value=S.gpslog===false?"0":"1"})();
+function stripRoutes(){const h=store.get("tracks",[]);store.set("tracks",h.map(r=>({...r,pts:[]})));const l=store.get("lasttrk",null);if(l)store.set("lasttrk",{...l,pts:[]});
+  if(trk){trk.pts=[];store.set("trk",trk)}store.set("sosLast",null)}
+let privArmed={};
+function privAct(a,b){const m=$("#privMsg");
+  if(Date.now()-(privArmed[a]||0)>5000){privArmed={[a]:Date.now()};m.textContent=a==="wipe"?"This deletes every log, tab, setting and GPS route on this phone, and can't be undone. Save a backup first if you might want it. Tap Wipe again to confirm.":"This removes the route shape from every saved tab and your last SOS fix. Times and distances stay. Tap Delete again to confirm.";return}
+  privArmed={};
+  if(a==="routes"){stripRoutes();m.textContent="GPS routes deleted.";return}
+  if(a==="wipe"){try{watchGPS(false)}catch(e){}
+    Object.keys(localStorage).filter(k=>k.startsWith("bhp:")).forEach(k=>localStorage.removeItem(k));try{sessionStorage.clear()}catch(e){}
+    location.hash="";location.reload()}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-priv]");if(b)privAct(b.dataset.priv,b)});
+document.addEventListener("change",ev=>{if(ev.target.id==="gpsLog"){S.gpslog=ev.target.value==="1";save();$("#privMsg").textContent=S.gpslog?"Tab routes will be saved.":"New tabs will save time and distance only. Use Delete saved GPS routes to clear old ones."}});

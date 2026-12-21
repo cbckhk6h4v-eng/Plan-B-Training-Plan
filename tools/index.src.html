@@ -225,7 +225,7 @@ nav.nav a.more{display:none}
   <a href="#mind" data-more="mind" data-k="breathing stress focus"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
   <a href="#podcasts" data-more="podcasts" data-k="music spotify listen motivation"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
   <h4 class="mgrp">Plan</h4>
-  <a href="#progress" data-more="progress" data-k="log history weight load chart backup restore export"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, load, lifts, tabs, backup</small></span></a>
+  <a href="#progress" data-more="progress" data-k="log history weight load chart backup restore export privacy wipe delete gps location"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, load, lifts, tabs, backup</small></span></a>
   <a href="#maps" data-more="maps" data-k="brecon dartmoor lakes offline"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
   <a href="#kit" data-more="kit" data-k="packing list fuel water food refill"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit, food &amp; water<small>Checklists, route water planner</small></span></a>
   <a href="#guide" data-more="guide" data-k="sessions explained phases how"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
@@ -579,6 +579,13 @@ textarea{min-height:110px;font-size:13px}
     <label for="importBox" class="muted" style="font-size:.85rem">Paste backup here</label>
     <textarea id="importBox" placeholder='{"app":"bergen", ...}'></textarea></details>
     <p id="dataMsg" class="muted" role="status"></p>
+  </div>
+  <div class="card" id="privacy" style="margin-top:20px">
+    <div class="ch"><h3>Privacy</h3></div>
+    <p class="muted">Bergen has no account and no server: nothing you log leaves this phone unless you save or share it yourself. Your backup file holds your GPS routes, so keep it somewhere private.</p>
+    <div class="field" style="max-width:420px"><label for="gpsLog">Save GPS routes from tabs</label><select id="gpsLog"><option value="1">On: keep the route shape of each tab</option><option value="0">Off: keep time and distance only</option></select></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn" data-priv="routes">Delete saved GPS routes</button><button class="btn stop" data-priv="wipe">Wipe all my data</button></div>
+    <p id="privMsg" class="muted" role="status"></p>
   </div>
 </section>
 

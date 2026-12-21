@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-LaPH63OQ0wu2XWJeN61jbW9mdcGSNxZ+4Z1UH4Eq7aA=' 'sha256-aK5hgosW5JbaAIlfseEI8W8fIN36CazhdGg/J//LWeE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.open-meteo.com; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: Hills &amp; BACs prep</title>
 <meta name="apple-mobile-web-app-title" content="Bergen">
@@ -225,7 +226,7 @@ nav.nav a.more{display:none}
   <a href="#mind" data-more="mind" data-k="breathing stress focus"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
   <a href="#podcasts" data-more="podcasts" data-k="music spotify listen motivation"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
   <h4 class="mgrp">Plan</h4>
-  <a href="#progress" data-more="progress" data-k="log history weight load chart backup restore export"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, load, lifts, tabs, backup</small></span></a>
+  <a href="#progress" data-more="progress" data-k="log history weight load chart backup restore export privacy wipe delete gps location"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, load, lifts, tabs, backup</small></span></a>
   <a href="#maps" data-more="maps" data-k="brecon dartmoor lakes offline"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
   <a href="#kit" data-more="kit" data-k="packing list fuel water food refill"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit, food &amp; water<small>Checklists, route water planner</small></span></a>
   <a href="#guide" data-more="guide" data-k="sessions explained phases how"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
@@ -579,6 +580,13 @@ textarea{min-height:110px;font-size:13px}
     <label for="importBox" class="muted" style="font-size:.85rem">Paste backup here</label>
     <textarea id="importBox" placeholder='{"app":"bergen", ...}'></textarea></details>
     <p id="dataMsg" class="muted" role="status"></p>
+  </div>
+  <div class="card" id="privacy" style="margin-top:20px">
+    <div class="ch"><h3>Privacy</h3></div>
+    <p class="muted">Bergen has no account and no server: nothing you log leaves this phone unless you save or share it yourself. Your backup file holds your GPS routes, so keep it somewhere private.</p>
+    <div class="field" style="max-width:420px"><label for="gpsLog">Save GPS routes from tabs</label><select id="gpsLog"><option value="1">On: keep the route shape of each tab</option><option value="0">Off: keep time and distance only</option></select></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="btn" data-priv="routes">Delete saved GPS routes</button><button class="btn stop" data-priv="wipe">Wipe all my data</button></div>
+    <p id="privMsg" class="muted" role="status"></p>
   </div>
 </section>
 
@@ -2024,6 +2032,7 @@ function onPos(p){
         if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}if(trk.voice)say(`Warning. Average ${spk(avg)} a mile, slower than the cut-off of ${spk(trk.cut)}.`)}trk.cutWarn=slow}trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
         const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
     else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
+    if(S.gpslog===false)trk.pts.length=0;
     store.set("trk",trk);
   }
   if(!$("#v-track").hidden)renderTrack();
@@ -2363,7 +2372,7 @@ function sosLocate(){
   const out=$("#sosOut");if(!navigator.geolocation){out.innerHTML="<p>This phone can't read GPS here.</p>";return}
   const last=store.get("sosLast",null),prev=last?`<p class="muted" style="margin-top:8px">Your last fix, from ${new Date(last.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}:</p>${sosResult(last)}`:"";
   out.innerHTML=`<p class="muted" role="status">Getting a GPS fix… stay still in the open, with a view of the sky. With no phone signal the first fix can take a minute or two.</p>${prev}`;
-  navigator.geolocation.getCurrentPosition(p=>{const [E,N]=OSGB.fromWGS(p.coords.latitude,p.coords.longitude);const x={E,N,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};store.set("sosLast",x);out.innerHTML=sosResult(x)},
+  navigator.geolocation.getCurrentPosition(p=>{const [E,N]=OSGB.fromWGS(p.coords.latitude,p.coords.longitude);const x={E,N,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};if(S.gpslog!==false)store.set("sosLast",x);out.innerHTML=sosResult(x)},
     e=>{out.innerHTML=`<p>${e.code===1?"Location is blocked. On iPhone: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App.":"No GPS fix yet. Move into the open, away from crags and steep valley sides, and try again."}</p>${prev}`},{enableHighAccuracy:true,timeout:120000,maximumAge:10000});
 }
 
@@ -3119,6 +3128,22 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="textSize"){const z=+t.value||100;store.set("textSize",z);document.documentElement.style.fontSize=z===100?"":z+"%";return}
   if(t.id==="taperOn"){S.taper=t.value==="1";save();renderAll();return}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sumOverlay")&&!$("#sumOverlay").hidden)sumClose()});
+
+/* ---------- privacy: GPS route logging switch, delete routes, wipe everything ---------- */
+S.gpslog=store.get("gpslog",true);KEYS.push("gpslog");
+(function(){const g=$("#gpsLog");if(g)g.value=S.gpslog===false?"0":"1"})();
+function stripRoutes(){const h=store.get("tracks",[]);store.set("tracks",h.map(r=>({...r,pts:[]})));const l=store.get("lasttrk",null);if(l)store.set("lasttrk",{...l,pts:[]});
+  if(trk){trk.pts=[];store.set("trk",trk)}store.set("sosLast",null)}
+let privArmed={};
+function privAct(a,b){const m=$("#privMsg");
+  if(Date.now()-(privArmed[a]||0)>5000){privArmed={[a]:Date.now()};m.textContent=a==="wipe"?"This deletes every log, tab, setting and GPS route on this phone, and can't be undone. Save a backup first if you might want it. Tap Wipe again to confirm.":"This removes the route shape from every saved tab and your last SOS fix. Times and distances stay. Tap Delete again to confirm.";return}
+  privArmed={};
+  if(a==="routes"){stripRoutes();m.textContent="GPS routes deleted.";return}
+  if(a==="wipe"){try{watchGPS(false)}catch(e){}
+    Object.keys(localStorage).filter(k=>k.startsWith("bhp:")).forEach(k=>localStorage.removeItem(k));try{sessionStorage.clear()}catch(e){}
+    location.hash="";location.reload()}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-priv]");if(b)privAct(b.dataset.priv,b)});
+document.addEventListener("change",ev=>{if(ev.target.id==="gpsLog"){S.gpslog=ev.target.value==="1";save();$("#privMsg").textContent=S.gpslog?"Tab routes will be saved.":"New tabs will save time and distance only. Use Delete saved GPS routes to clear old ones."}});
 
 
 /* ---------- views ---------- */
