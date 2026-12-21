@@ -5,7 +5,7 @@
 // every update. Photos and videos go in a separate media cache named by a hash of the media alone, so
 // an ordinary update downloads only the small shell and the media is fetched again only when it changes. Map tiles go in a separate
 // cache ("bhp-maps") when you view them or tap "Save for offline", and survive app updates.
-const CACHE='bhp-7c3d8d6fee', MAPS='bhp-maps', MEDIA='bhp-media-7c5e17374f';
+const CACHE='bhp-18a41e9a2d', MAPS='bhp-maps', MEDIA='bhp-media-7c5e17374f';
 const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "lib/leaflet.js", "lib/leaflet.css", "fonts/barlow-condensed-500.woff2", "fonts/barlow-condensed-600.woff2", "fonts/barlow-condensed-700.woff2", "fonts/source-sans-3.woff2", "img/bg/cardiff.jpg", "img/bg/jungle.jpg", "img/bg/malaya.jpg", "img/bg/oman.jpg", "img/bg/today.jpg", "routes/beacons-horseshoe.gpx", "routes/fairfield.gpx", "routes/fan-dance.gpx", "routes/fan-fawr.gpx", "routes/north-moor.gpx", "routes/princetown.gpx", "routes/scafell.gpx"];
 const MEDIAFILES=["img/back_ext_0.jpg", "img/back_ext_1.jpg", "img/back_squat_0.jpg", "img/back_squat_1.jpg", "img/band_walk_0.jpg", "img/band_walk_1.jpg", "img/bench_0.jpg", "img/bench_1.jpg", "img/bent_row_0.jpg", "img/bent_row_1.jpg", "img/box_jump_0.jpg", "img/box_jump_1.jpg", "img/calf_0.jpg", "img/calf_1.jpg", "img/db_bench_0.jpg", "img/db_bench_1.jpg", "img/db_incline_0.jpg", "img/db_incline_1.jpg", "img/face_pull_0.jpg", "img/face_pull_1.jpg", "img/farmer_0.jpg", "img/farmer_1.jpg", "img/front_squat_0.jpg", "img/front_squat_1.jpg", "img/ham_curl_0.jpg", "img/ham_curl_1.jpg", "img/incline_bench_0.jpg", "img/incline_bench_1.jpg", "img/kb_swing_0.jpg", "img/kb_swing_1.jpg", "img/lat_pulldown_0.jpg", "img/lat_pulldown_1.jpg", "img/lateral_raise_0.jpg", "img/lateral_raise_1.jpg", "img/leg_raise_0.jpg", "img/leg_raise_1.jpg", "img/nordic_0.jpg", "img/nordic_1.jpg", "img/push_press_0.jpg", "img/push_press_1.jpg", "img/pushup_0.jpg", "img/pushup_1.jpg", "img/rdl_0.jpg", "img/rdl_1.jpg", "img/renegade_0.jpg", "img/renegade_1.jpg", "img/reverse_fly_0.jpg", "img/reverse_fly_1.jpg", "img/rfess_0.jpg", "img/rfess_1.jpg", "img/seated_row_0.jpg", "img/seated_row_1.jpg", "img/shoulder_press_0.jpg", "img/shoulder_press_1.jpg", "img/side_plank_0.jpg", "img/side_plank_1.jpg", "img/sl_rdl_0.jpg", "img/sl_rdl_1.jpg", "img/sled_push_0.jpg", "img/sled_push_1.jpg", "img/split_squat_0.jpg", "img/split_squat_1.jpg", "img/step_up_0.jpg", "img/step_up_1.jpg", "img/trap_bar_0.jpg", "img/trap_bar_1.jpg", "img/weighted_pullup_0.jpg", "img/weighted_pullup_1.jpg", "img/heritage/e21337.jpg", "img/heritage/geilen.jpg", "img/heritage/italy.jpg", "img/heritage/sas2001.jpg", "img/heritage/sbs1944.jpg", "img/heritage/sfsg2014.jpg", "img/heritage/stirling.jpg", "img/heritage/vet-jellicoe.jpg", "img/heritage/vet-mayne.jpg", "img/heritage/vet-stirling.jpg", "video/back_ext.mp4", "video/back_squat.mp4", "video/band_walk.mp4", "video/bench.mp4", "video/bent_row.mp4", "video/box_jump.mp4", "video/calf.mp4", "video/db_bench.mp4", "video/db_incline.mp4", "video/face_pull.mp4", "video/farmer.mp4", "video/front_squat.mp4", "video/ham_curl.mp4", "video/incline_bench.mp4", "video/kb_swing.mp4", "video/lat_pulldown.mp4", "video/lateral_raise.mp4", "video/leg_raise.mp4", "video/nordic.mp4", "video/push_press.mp4", "video/pushup.mp4", "video/rdl.mp4", "video/renegade.mp4", "video/reverse_fly.mp4", "video/rfess.mp4", "video/seated_row.mp4", "video/shoulder_press.mp4", "video/side_plank.mp4", "video/sl_rdl.mp4", "video/sled_push.mp4", "video/split_squat.mp4", "video/step_up.mp4", "video/trap_bar.mp4", "video/weighted_pullup.mp4", "video/back_ext.jpg", "video/back_squat.jpg", "video/band_walk.jpg", "video/bench.jpg", "video/bent_row.jpg", "video/box_jump.jpg", "video/calf.jpg", "video/db_bench.jpg", "video/db_incline.jpg", "video/face_pull.jpg", "video/farmer.jpg", "video/front_squat.jpg", "video/ham_curl.jpg", "video/incline_bench.jpg", "video/kb_swing.jpg", "video/lat_pulldown.jpg", "video/lateral_raise.jpg", "video/leg_raise.jpg", "video/nordic.jpg", "video/push_press.jpg", "video/pushup.jpg", "video/rdl.jpg", "video/renegade.jpg", "video/reverse_fly.jpg", "video/rfess.jpg", "video/seated_row.jpg", "video/shoulder_press.jpg", "video/side_plank.jpg", "video/sl_rdl.jpg", "video/sled_push.jpg", "video/split_squat.jpg", "video/step_up.jpg", "video/trap_bar.jpg", "video/weighted_pullup.jpg"];
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([
@@ -26,6 +26,22 @@ self.addEventListener('fetch',e=>{
     if((res.ok&&res.status===200)||res.type==='opaque'){const copy=res.clone();caches.open(isTile?MAPS:/\/(video|img)\//.test(url.pathname)?MEDIA:CACHE).then(c=>c.put(e.request,copy))}
     return res}).catch(()=>isTile?new Response('',{status:404}):caches.match('index.html'))));
 });
+// The app asks how much is saved for use with no signal, and can ask for anything missing to be fetched
+// again (an install on a weak signal can skip videos without saying so).
+self.addEventListener('message',e=>{
+  if(e.data!=='offline-status'&&e.data!=='offline-fill')return;
+  e.waitUntil(offlineStatus(e.data==='offline-fill').then(r=>e.source&&e.source.postMessage(Object.assign({type:'offline-status'},r))));
+});
+async function offlineStatus(fill){
+  const lists=[[await caches.open(CACHE),FILES],[await caches.open(MEDIA),MEDIAFILES]];
+  const missing=async()=>{const out=[];for(const [c,fs] of lists)for(const f of fs)if(!await c.match(f,{ignoreSearch:true}))out.push([c,f]);return out};
+  let miss=await missing();
+  if(fill&&miss.length){
+    for(let i=0;i<miss.length;i+=6)await Promise.allSettled(miss.slice(i,i+6).map(([c,f])=>c.add(new Request(f,{cache:'reload'}))));
+    miss=await missing();
+  }
+  return {total:FILES.length+MEDIAFILES.length,missing:miss.length};
+}
 // Tapping a session notification opens the app on Today.
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.length?cs[0].focus():clients.openWindow('./#today')))});
 async function rangeReply(req,range){

@@ -111,17 +111,18 @@ summary.sum{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-it
 <section class="view wrap" id="v-sos" aria-label="Emergency" hidden>
   <div class="vhead"><h2>Emergency</h2><p>Everything here works with no signal except the call itself. Read it before you need it.</p></div>
   <div style="display:grid;gap:14px;margin-top:12px;max-width:720px">
-    <a class="sosbig red" href="tel:999">📞 Call 999</a>
+    <a class="sosbig red" href="tel:999"><svg aria-hidden="true" style="width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><use href="#i-phone"/></svg>Call 999</a>
     <div class="card"><div class="ch"><h3>What to say</h3></div><ol style="margin:0;padding-left:20px;display:grid;gap:4px">
       <li>Ask for <b>Police</b>, then <b>Mountain Rescue</b>.</li><li>Your grid reference (below) and what the place looks like.</li><li>What happened, how many people are hurt, and their injuries.</li><li>Your name and phone number. Then keep your phone on and save its battery.</li></ol>
-      <p class="muted" style="font-size:.88rem">No signal for a call? Mountain rescue teams advise registering for emergencySMS before you need it: text <b>register</b> to <b>999</b>. A call can also get through on another network when yours has no signal.</p></div>
+      <p class="muted" style="font-size:.88rem">When you call 999 or 112, most phones send their location to the emergency service automatically, but still give your grid reference. A 999 call can get through on another network when yours has no signal. If a call won't connect, try again from higher ground.</p>
+      <p class="muted" style="font-size:.88rem"><b>Text 999 when you can't call.</b> A text often gets through on one bar of signal when a call won't. It only works if you've registered first: text <b>register</b> to <b>999</b> now, before you need it, and follow the reply.</p></div>
     <div class="card"><div class="ch"><h3>Your grid reference</h3></div><button class="sosbig loc" data-sos="loc">◎ Get my grid reference</button><div id="sosOut"></div></div>
     <div class="card"><div class="ch"><h3>Signalling for help</h3></div><p>Six long blasts on a whistle, or six flashes of a torch, then a minute's pause, and repeat. Rescuers answer with three.</p></div>
     <div class="card fa"><div class="ch"><h3>First aid</h3></div><p class="muted" style="font-size:.88rem">Quick reminders, not a substitute for first-aid training. Call 999 for anything serious, or NHS 111 for advice.</p>
-      <details><summary class="sum">Cold: hypothermia</summary><ul><li>Signs: shivering, pale cold skin, slurred speech, stumbling, confusion. If shivering stops while they're still cold, it's getting worse.</li><li>Get them out of the wind and off the ground, into dry layers, a hat and a survival bag. Share body heat.</li><li>Warm sweet drinks and food if they're alert and can swallow.</li><li>Don't rub their limbs, and handle them gently. Call for help if they're confused or drowsy.</li></ul></details>
-      <details><summary class="sum">Heat: exhaustion and heatstroke</summary><ul><li>Heat exhaustion: headache, dizziness, nausea, heavy sweating, cramps. Shade, lie down with legs raised, cool them with water, and give water or a rehydration drink.</li><li>Heatstroke: hot skin, confusion, collapse or fits, possibly no sweating. Call 999 and cool them as fast as you can.</li></ul></details>
-      <details><summary class="sum">Bleeding</summary><ul><li>Press hard on the wound with a pad or clothing and keep pressing for at least 10 minutes.</li><li>If blood soaks through, add more padding on top and keep pressing. Raise the limb if it doesn't hurt more.</li><li>Severe bleeding: call 999.</li></ul></details>
-      <details><summary class="sum">Sprains and suspected fractures</summary><ul><li>Sprain: rest, cold pack wrapped in cloth, firm support and raise it.</li><li>Possible fracture (deformity, can't bear weight, pain on the bone): support it in the position you found it, don't try to straighten it, keep them warm, and get help.</li></ul></details>
+      <details><summary class="sum">Cold: hypothermia</summary><ul><li>Signs: shivering, pale cold skin, slurred speech, stumbling, confusion. If shivering stops while they're still cold, it's getting worse.</li><li>Get them out of the wind and off the ground, into dry layers, a hat and a survival bag or group shelter. Share body heat.</li><li>Warm sweet drinks and food if they're alert and can swallow. No alcohol.</li><li>If they're drowsy, confused or have stopped shivering, call 999, keep them lying flat and handle them very gently. Don't rub their limbs.</li></ul></details>
+      <details><summary class="sum">Heat: exhaustion and heatstroke</summary><ul><li>Heat exhaustion: headache, dizziness, nausea, heavy sweating, cramps. Stop, get into shade, take kit off, lie down with legs raised, cool them with water and fanning, and give water or a rehydration drink. They should be better within 30 minutes; if not, treat it as heatstroke.</li><li>Heatstroke: confusion, odd behaviour, stumbling, collapse or fits; skin may still be sweaty. Call 999 and cool them first, before moving them: shade, strip, soak with water and fan hard. If a cold stream or pool is safe and close, put them in it up to the chest and hold them so their head stays clear. Keep cooling until help arrives or they're clearly back to normal.</li></ul></details>
+      <details><summary class="sum">Bleeding</summary><ul><li>Press hard on the wound with a dressing or clean cloth and keep pressing for at least 10 minutes. If something is stuck in the wound, leave it in and press either side of it.</li><li>If blood soaks through, take the pad off and press again with a fresh one, harder and right on the bleeding point. Then bandage it firmly.</li><li>Severe bleeding: call 999. If pressure doesn't stop life-threatening bleeding from an arm or leg, use a tourniquet if you have one and are trained, high and tight, and note the time.</li><li>Lie them down and keep them warm to help with shock.</li></ul></details>
+      <details><summary class="sum">Sprains and suspected fractures</summary><ul><li>Sprain: protect it, firm support and raise it. A cold pack wrapped in cloth eases pain.</li><li>Possible fracture (deformity, can't take four steps, pain when you press on the bone): support it in the position you found it, don't try to straighten it, keep them warm, and get help.</li><li>Fall from height or a heavy blow to the head or neck: don't move them unless they're in danger, and call 999.</li></ul></details>
       <details><summary class="sum">Head injury</summary><ul><li>Call 999 for any loss of consciousness, confusion, repeated vomiting, fits, or clear fluid from the nose or ears.</li><li>Otherwise rest, keep watch, and don't leave them alone.</li></ul></details>
       <details><summary class="sum">Exhaustion and low blood sugar</summary><ul><li>Weak, shaky, irritable or confused after hours on the hill: stop, get warm, eat something sugary, then something slower-burning.</li><li>Reassess before going on. Turning back early is a skill.</li></ul></details>
     </div>
@@ -257,7 +258,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   <div class="vhead"><h2>Recovery &amp; injuries</h2><p>Most people who drop out of selection training don't run out of fitness: they get injured. Here's how to recover between sessions, spot the common load-carriage injuries early, and keep them from ending your course. This is general guidance, not a diagnosis: see a doctor, physio or your unit's medics for anything that doesn't settle.</p></div>
   <div class="mind">
     <div class="card"><div class="ch"><h3>Recover between sessions</h3></div><ul>
-      <li><b>Sleep 7–9 hours.</b> It's when you adapt. Short sleep raises injury risk more than almost anything else you control.</li>
+      <li><b>Sleep 7–9 hours.</b> It's when you adapt. Regular short sleep is linked to more injuries and slower recovery.</li>
       <li><b>Eat enough.</b> Under-eating with heavy training is a major cause of stress fractures. Aim for about 1.6 g of protein per kg of bodyweight a day, carbs at every meal, and more on tab days.</li>
       <li><b>Refuel after every tab:</b> 20–30 g of protein with carbs within an hour, and rehydrate. Pale yellow urine means you've drunk enough.</li>
       <li><b>Keep easy days easy.</b> A walk, a swim or mobility work. Don't turn a recovery day into extra training.</li>
@@ -272,7 +273,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
       <li>Gentle walk or easy spin later in the day to loosen off.</li>
       <li>Log your feet and how the load felt, so you can spot a pattern.</li></ol></div>
     <div class="card"><div class="ch"><h3>Build in the right order</h3></div><ul>
-      <li><b>Raise weight or distance, not both,</b> and by no more than about 10% a week. The load log on the Progress screen flags bigger jumps.</li>
+      <li><b>Raise weight or distance, not both,</b> in small steps: about 10% a week is a sensible ceiling, with an easier week every three or four. The load log on the Progress screen flags bigger jumps.</li>
       <li><b>Strength train.</b> Squats, deadlifts, step-ups, calf raises and core work make your legs and back tougher under a bergen. Keep the strength sessions in the plan.</li>
       <li><b>Hills and descents</b> load you differently from the flat. Add them gradually, and practise descending with soft knees and short steps.</li>
       <li><b>After time off</b> (illness, injury, leave), drop back to a weight you've done comfortably and build up again.</li></ul></div>
@@ -283,7 +284,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <div class="card"><div class="ch"><h3>Stress fractures</h3><span class="tag key">Stop</span></div>
       <p>Tiny cracks in bone from repeated load: shin, foot (metatarsals), heel or hip. Common in recruits and on selection courses.</p><ul>
       <li><b>Feels like:</b> pain on one spot of the bone that builds with each tab, hurts to press, and later aches at rest or at night.</li>
-      <li><b>Prevent:</b> build load slowly, eat enough (especially calcium, vitamin D and total energy), sleep, and keep strength training.</li>
+      <li><b>Prevent:</b> build load slowly, eat enough (especially calcium, vitamin D and total energy), sleep, and keep strength training. UK advice is a 10 microgram (400 IU) vitamin D supplement every day from October to March, and all year if you're rarely outdoors in daylight.</li>
       <li><b>Do:</b> stop loaded training and get it checked. Pain in the groin or front of the hip that gets worse with weight-bearing needs urgent assessment: a hip stress fracture can get much worse if you keep going.</li></ul></div>
     <div class="card"><div class="ch"><h3>Shin splints</h3></div>
       <p>Diffuse pain along the inner edge of the shin bone.</p><ul>
@@ -300,7 +301,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <div class="card"><div class="ch"><h3>Plantar fasciitis</h3></div>
       <p>Sharp pain under the heel with your first steps in the morning.</p><ul>
       <li><b>Prevent:</b> calf and foot strength, supportive insoles, and break boots in properly.</li>
-      <li><b>Do:</b> roll the sole over a frozen water bottle, stretch the calf and the sole of the foot, and ease off the load.</li></ul></div>
+      <li><b>Do:</b> ease off the load, stretch the calf and the sole of the foot first thing, and do slow single-leg heel raises with a rolled towel under your toes (3 × 12, every other day). Rolling the sole over a frozen water bottle eases the pain. Most cases settle within a few months; see a physio if it isn't improving.</li></ul></div>
     <div class="card"><div class="ch"><h3>Lower back pain</h3></div>
       <p>Usually muscular, from a poorly fitted or badly packed bergen.</p><ul>
       <li><b>Prevent:</b> fit the hip belt to carry the load, pack heavy items close to your back (see Tabbing tips), and keep your core and deadlift strength up.</li>
@@ -313,12 +314,12 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <div class="card"><div class="ch"><h3>Ankle sprains</h3></div>
       <p>Usually on rough ground, tussocks or descents, often when tired late in a tab.</p><ul>
       <li><b>Prevent:</b> balance work (stand on one leg, eyes closed), strong calves, and watch your footing as you tire.</li>
-      <li><b>Do:</b> rest, ice, compression, elevation for the first 48 hours. If you can't take four steps on it, get it X-rayed.</li></ul></div>
+      <li><b>Do:</b> for the first 2–3 days, protect it, use compression, raise it, and ice for pain if it helps. Then walk on it and start balance work as pain allows: early, gradual loading heals a sprain faster than long rest. Get it X-rayed if you couldn't take four steps on it straight after, or if the bone at the back or tip of either ankle knob, or on the outer edge of the foot, is tender to press.</li></ul></div>
     <div class="card"><div class="ch"><h3>Heat illness</h3><span class="tag key">Emergency</span></div>
       <p>Heat illness has killed soldiers on hill marches in the Brecon Beacons, on days that didn't feel extreme.</p><ul>
-      <li><b>Warning signs:</b> headache, dizziness, nausea, confusion, stumbling, stopping sweating, or acting out of character.</li>
-      <li><b>Prevent:</b> acclimatise, drink and take salts, don't train if you're ill or have had a fever, and watch your mates.</li>
-      <li><b>Do:</b> stop, get into shade, take kit off, cool with water and airflow, and call 999 for anyone confused or collapsed. Don't let them carry on.</li></ul></div>
+      <li><b>Warning signs:</b> headache, dizziness, nausea, confusion, stumbling, or acting out of character. Someone with heatstroke may still be sweating.</li>
+      <li><b>Prevent:</b> acclimatise over 1–2 weeks, drink to thirst with electrolytes in the heat, don't train if you're ill or have had a fever or stomach bug in the last few days, and watch your mates.</li>
+      <li><b>Do:</b> stop, get into shade, take kit off, soak with water and fan hard (shade, strip, spray, fan), and call 999 for anyone confused or collapsed. Cool them first, before moving them: a cold stream up to the chest, with someone holding them, is the fastest way. Don't let them carry on.</li></ul></div>
     <div class="card"><div class="ch"><h3>Cold injury</h3></div>
       <p>Non-freezing cold injury (trench foot) comes from feet that stay cold and wet for hours, even above freezing. It can cause permanent nerve damage.</p><ul>
       <li><b>Prevent:</b> dry socks at every chance, a dry pair kept for sleeping, foot powder, don't lace boots too tight, and keep moving.</li>
@@ -326,7 +327,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <div class="card"><div class="ch"><h3>Blisters and chafing</h3></div><ul>
       <li><b>Prevent:</b> broken-in boots, tested socks, tape known hot spots before you start, and stop at the first rub.</li>
       <li><b>Chafing</b> on hips, shoulders and thighs: anti-chafe balm, well-fitted straps, and no cotton next to the skin.</li>
-      <li><b>Do:</b> cover blisters with a blister plaster and keep the roof on. Get any that are red, hot or weeping checked. See the Foot log to find your best boot and sock combination.</li></ul></div>
+      <li><b>Do:</b> cover small blisters with a blister plaster and keep the roof on. If a big one has to take your weight, clean it, pierce it at the edge with a sterile needle, let it drain, keep the roof on and dress it. Get any that are red, hot or weeping checked. See the Foot log to find your best boot and sock combination.</li></ul></div>
   </div>
 
   <h3 style="margin-top:26px">On selection</h3>

@@ -137,6 +137,9 @@ nav.nav a.more{display:none}
 .moremenu a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;min-height:48px}
 .moremenu a:hover,.moremenu a[aria-current=page]{background:var(--accent-soft)}
 .moremenu a small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.moff{margin:10px 4px 2px;padding-top:10px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);display:grid;gap:6px}
+.moff b{color:var(--ink)}
+.moff .btn{justify-self:start}
 .moremenu svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .subnav{display:none;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
 .subnav a{flex:1;text-align:center;padding:9px;border-radius:9px;text-decoration:none;color:var(--muted);font-weight:600;min-height:40px}
@@ -160,6 +163,7 @@ nav.nav a.more{display:none}
   <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-kit" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="13.5" rx="3"/><path d="M9 7V5.5a3 3 0 016 0V7M5 12.5h14M10.5 12.5v2.5h3v-2.5"/></symbol>
   <symbol id="i-sos" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/></symbol>
   <symbol id="i-mind" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0112 7.6 4.2 4.2 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M5 12.5h3.5l1.5-2.5 2 4 1.5-1.5H19"/></symbol>
   <symbol id="i-foot" viewBox="0 0 24 24"><path d="M9 21c-2.5 0-3.5-2-3.5-4.5S7 11 7 8.5 7.8 3.5 10 3.5s3 2.5 3 5-1 4.5-1 7 0 5.5-3 5.5z"/><circle cx="15.5" cy="5" r="1.2"/><circle cx="17.8" cy="7.5" r="1.1"/><circle cx="18.8" cy="10.6" r="1"/></symbol>
@@ -232,6 +236,7 @@ nav.nav a.more{display:none}
   <a href="#tips" data-more="tips" data-k="bergen bergan rucksack plce virtus pack fit beginner"><svg aria-hidden="true"><use href="#i-tips"/></svg><span>Tabbing tips<small>Beginners, PLCE &amp; Virtus bergens, packing</small></span></a>
   <a href="#heritage" data-more="heritage" data-k="history sas sbs photos"><svg aria-hidden="true"><use href="#i-heritage"/></svg><span>Heritage<small>From L Detachment to today, in photos</small></span></a>
   <p class="mnone muted" id="moreNone" hidden>No screen matches that. Try “feet”, “map” or “load”.</p>
+  <div class="moff" id="offStat" role="status"></div>
 </div>
 
 <style>
@@ -475,8 +480,8 @@ details.safe .safety{margin:0;padding:0 12px 12px}
   <h2>Hill routes to practise on</h2>
   <p class="muted" style="max-width:72ch;margin-top:6px">Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lake District, with grid references, leg bearings and a GPX file for your watch. Navigate them with map and compass, the way Hills tests it.</p>
   <details class="safe"><summary><span>⚠ Before you go: kit, firing ranges, weather</span></summary><div class="safety">
-    <div class="card"><h4>Before every route</h4><p>Carry the OS Explorer map named on the route and a compass, and leave your route and expected return time with someone. Each GPX now has a track that follows mapped paths where they exist, and runs straight across pathless ground (much of the north moor on Dartmoor). Don't follow a straight section blindly over crags or bog.</p></div>
-    <div class="card"><h4>Dartmoor firing ranges</h4><p>Both Dartmoor routes enter or border live firing ranges. Check the <a href="https://www.gov.uk/government/publications/dartmoor-firing-programme">Dartmoor firing programme</a> before you go, and never cross when red flags are flying.</p></div>
+    <div class="card"><h4>Before every route</h4><p>Carry the OS Explorer map named on the route and a compass, and leave your route and expected return time with someone. Each GPX has a track that follows mapped paths where they exist, and runs straight across pathless ground (much of the north moor on Dartmoor). Don't follow a straight section blindly over crags or bog.</p></div>
+    <div class="card"><h4>Dartmoor firing ranges</h4><p>Both Dartmoor routes enter or border live firing ranges. Check the <a href="https://www.gov.uk/government/publications/dartmoor-firing-programme">Dartmoor firing programme</a> before you go, and never enter when red flags are flying (red lamps at night).</p></div>
     <div class="card"><h4>Weather and emergencies</h4><p>Check the <a href="https://www.mwis.org.uk">Mountain Weather Information Service</a> or the <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a>. In an emergency call <b>999</b>, ask for <b>Police</b>, then <b>Mountain Rescue</b>, and give your grid reference. The <a href="#sos">Emergency screen</a> reads it from GPS for you.</p></div>
   </div></details>
   <div class="filters" id="areaFilters"></div>
@@ -604,6 +609,8 @@ footer ul{margin:0;padding-left:18px}
 <script>
 {
 "use strict";
+/* On one bar of signal a request can hang for minutes with no error. Give up after a while so the screen says so and the app stays usable. */
+function fetchT(u,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))}
 /* ---------- storage (this device only) ---------- */
 const store={get(k,d){try{const v=localStorage.getItem("bhp:"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem("bhp:"+k,JSON.stringify(v))}catch(e){}}};
@@ -1126,7 +1133,7 @@ async function saveMap(a,btn){
   const urls=tileURLs(a),c=await caches.open("bhp-maps"),bar=$("#offbar-"+a);btn.disabled=true;let done=0,fail=0;
   const have=new Set((await c.keys()).map(k=>new URL(k.url).pathname.replace(/^.*?\/maps\//,"maps/")));
   const todo=urls.filter(u=>!have.has(u));done=urls.length-todo.length;bar.max=urls.length;bar.value=done;
-  for(let i=0;i<todo.length;i+=12){await Promise.all(todo.slice(i,i+12).map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return c.put(u,r)}).catch(()=>{fail++})));done=Math.min(urls.length,done+12);bar.value=done;$("#offmsg-"+a).textContent=`Saving… ${Math.round(done/urls.length*100)}%`}
+  for(let i=0;i<todo.length;i+=12){await Promise.all(todo.slice(i,i+12).map(u=>fetchT(u,20000).then(r=>{if(!r.ok)throw 0;return c.put(u,r)}).catch(()=>{fail++})));done=Math.min(urls.length,done+12);bar.value=done;$("#offmsg-"+a).textContent=`Saving… ${Math.round(done/urls.length*100)}%`}
   btn.disabled=false;$("#offmsg-"+a).textContent=fail?`${fail} tiles didn't download. Tap again when you have a better signal.`:"Saved. This map now works with no signal.";renderOffline();
 }
 async function removeMap(a){const c=await caches.open("bhp-maps");const keys=await c.keys();await Promise.all(keys.filter(k=>k.url.includes(`/maps/${a}/`)).map(k=>c.delete(k)));renderOffline()}
@@ -1214,7 +1221,7 @@ function renderRef(){
    <div class="card"><h3>Post-tab resistance</h3><p>After every tab, pick one option and do it 3 times through:</p>
      <ul><li><b>Option 1:</b> prone-lying I-Y-T with a 4 s hold (similar to a ${exBtn2("reverse_fly","reverse fly")}), then 12 ${exBtn2("sl_rdl","single-leg RDLs")}.</li>
      <li><b>Option 2:</b> 1 min pec release with a lacrosse ball, then 12 single-leg RDLs.</li></ul></div>
-   <div class="card"><h3>Tab nutrition</h3><p>Each hour, aim for <b>30–60 g carbohydrate</b> and <b>300–500 kcal</b>. Carry at least <b>3 litres</b> of water and drink little and often. Fuelling like this keeps you performing during the carry and avoids a calorie deficit that slows recovery.</p>
+   <div class="card"><h3>Tab nutrition</h3><p>Each hour, aim for <b>30–60 g carbohydrate</b> (up to 90 g on tabs over 2½ hours) and <b>300–500 kcal</b>. Carry at least <b>2–3 litres</b> of water, more in heat, and drink little and often; the Food &amp; water planner on the Kit screen works out how much for a given route. Fuelling like this keeps you performing during the carry and avoids a calorie deficit that slows recovery.</p>
      <div class="tbl"><table><thead><tr><th>Combo</th><th>kcal</th><th>Carbs</th></tr></thead><tbody>
      <tr><td>Bounce Ball + 1 apple</td><td class="num">294</td><td class="num">37.6 g</td></tr><tr><td>Snickers + 1 banana</td><td class="num">339</td><td class="num">55.8 g</td></tr>
      <tr><td>Flapjack (80 g) + 4 jelly babies</td><td class="num">469</td><td class="num">63.3 g</td></tr><tr><td>Powerade + Clif Bar</td><td class="num">384</td><td class="num">72 g</td></tr></tbody></table></div></div>
@@ -1301,7 +1308,17 @@ function renderToday(){
 }
 let pendingCard=null;
 function openSetup(){const d=$("#setup");d.open=true;if(location.hash&&location.hash!=="#today")location.hash="#today";setTimeout(()=>{d.scrollIntoView({behavior:"smooth",block:"center"});$("#bacDate").focus({preventScroll:true})},60)}
-function setMore(open){$("#moreMenu").hidden=!open;$("#moreBtn").setAttribute("aria-expanded",open)}
+function setMore(open){$("#moreMenu").hidden=!open;$("#moreBtn").setAttribute("aria-expanded",open);if(open)offlineCheck(false)}
+/* Offline check: the service worker counts what it has saved, and can fetch anything an install on a weak signal skipped. */
+function offlineCheck(fill){
+  const box=$("#offStat");if(!box)return;const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+  if(!sw){box.innerHTML=/claude/.test(location.hostname)?"":`<span>Not saved for offline yet. Open Bergen from its web link with signal, then add it to your Home Screen.</span>`;return}
+  if(fill)box.innerHTML=`<span>Saving everything for use with no signal… keep Bergen open.</span>`;
+  sw.postMessage(fill?"offline-fill":"offline-status");
+}
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{const d=e.data;if(!d||d.type!=="offline-status")return;const box=$("#offStat");if(!box)return;
+  box.innerHTML=d.missing?`<span><b>${d.missing} of ${d.total} files aren't saved yet</b>, so some demos or pages won't work with no signal. Save them before you head out, ideally on Wi-Fi.</span><button class="btn solid" data-offfill>Save now</button>`
+    :`<span><b>Ready with no signal.</b> All ${d.total} files are saved on this phone. Maps are saved separately on the Maps screen.</span>`});
 
 /*__FEATURES_JS__*/
 
@@ -1328,6 +1345,7 @@ function renderAll(){renderStatus();renderTimeline();renderPhase();renderToday()
 /* ---------- events (delegated) ---------- */
 document.addEventListener("click",ev=>{
   const t=ev.target;
+  if(t.closest("[data-offfill]")){offlineCheck(true);return}
   if(t.closest("#moreBtn")){ev.preventDefault();setMore($("#moreMenu").hidden);return}
   if(!$("#moreMenu").hidden&&!t.closest("#moreMenu"))setMore(false);
   if(t.closest("#setupBtn")){openSetup();return}
@@ -1385,7 +1403,8 @@ try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hos
     const check=()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})};
     document.addEventListener("visibilitychange",check);setInterval(check,30*60*1000)}).catch(()=>{});
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||reloaded)return;
-    if(store.get("trk",null)){const b=document.createElement("button");b.className="btn solid";b.textContent="Update ready: tap to reload";b.style.cssText="position:fixed;z-index:70;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%)";b.onclick=()=>location.reload();document.body.appendChild(b);return}
+    const busy=store.get("trk",null)||document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if(busy){const b=document.createElement("button");b.className="btn solid";b.textContent="Update ready: tap to reload";b.style.cssText="position:fixed;z-index:70;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%)";b.onclick=()=>location.reload();document.body.appendChild(b);return}
     reloaded=true;location.reload()});
 }}catch(e){}
 }

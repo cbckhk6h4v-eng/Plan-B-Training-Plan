@@ -26,6 +26,22 @@ self.addEventListener('fetch',e=>{
     if((res.ok&&res.status===200)||res.type==='opaque'){const copy=res.clone();caches.open(isTile?MAPS:/\/(video|img)\//.test(url.pathname)?MEDIA:CACHE).then(c=>c.put(e.request,copy))}
     return res}).catch(()=>isTile?new Response('',{status:404}):caches.match('index.html'))));
 });
+// The app asks how much is saved for use with no signal, and can ask for anything missing to be fetched
+// again (an install on a weak signal can skip videos without saying so).
+self.addEventListener('message',e=>{
+  if(e.data!=='offline-status'&&e.data!=='offline-fill')return;
+  e.waitUntil(offlineStatus(e.data==='offline-fill').then(r=>e.source&&e.source.postMessage(Object.assign({type:'offline-status'},r))));
+});
+async function offlineStatus(fill){
+  const lists=[[await caches.open(CACHE),FILES],[await caches.open(MEDIA),MEDIAFILES]];
+  const missing=async()=>{const out=[];for(const [c,fs] of lists)for(const f of fs)if(!await c.match(f,{ignoreSearch:true}))out.push([c,f]);return out};
+  let miss=await missing();
+  if(fill&&miss.length){
+    for(let i=0;i<miss.length;i+=6)await Promise.allSettled(miss.slice(i,i+6).map(([c,f])=>c.add(new Request(f,{cache:'reload'}))));
+    miss=await missing();
+  }
+  return {total:FILES.length+MEDIAFILES.length,missing:miss.length};
+}
 // Tapping a session notification opens the app on Today.
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.length?cs[0].focus():clients.openWindow('./#today')))});
 async function rangeReply(req,range){

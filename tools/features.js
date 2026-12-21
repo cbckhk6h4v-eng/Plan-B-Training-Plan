@@ -441,8 +441,8 @@ async function loadWx(id){
   const cached=store.get("wx:"+id,null);box.innerHTML=cached?wxHTML(cached,top):`<p class="muted">Loading the forecast…</p>`;
   if(!navigator.onLine){if(!cached)box.innerHTML=`<p class="muted">No signal. The forecast loads when you're back online.</p>`;return}
   try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${top.lat}&longitude=${top.lon}${top.h?`&elevation=${top.h}`:""}&daily=${WXV}&wind_speed_unit=mph&timezone=Europe%2FLondon&forecast_days=3`;
-    const d=await (await fetch(u)).json();if(!d.daily)throw 0;const rec={t:Date.now(),d:d.daily};store.set("wx:"+id,rec);box.innerHTML=wxHTML(rec,top)}
-  catch(e){if(!cached)box.innerHTML=`<p class="muted">Couldn't load the forecast. Try again later, or use the links below.</p>`}
+    const d=await (await fetchT(u)).json();if(!d.daily)throw 0;const rec={t:Date.now(),d:d.daily};store.set("wx:"+id,rec);box.innerHTML=wxHTML(rec,top)}
+  catch(e){if(!cached)box.innerHTML=`<p class="muted">Couldn't load the forecast: the signal may be too weak. Try again later, or use the links below.</p>`}
 }
 function wxHTML(rec,top){
   const d=rec.d,rows=d.time.map((day,i)=>{const warn=[];if(d.wind_gusts_10m_max[i]>=50)warn.push("gusts strong enough to knock you off your feet on ridges");else if(d.wind_gusts_10m_max[i]>=40)warn.push("strong gusts on exposed ground");if(d.apparent_temperature_min[i]<=-5)warn.push("severe wind chill");else if(d.temperature_2m_min[i]<=0)warn.push("freezing on the tops");if(d.precipitation_sum[i]>=10)warn.push("heavy rain, streams may be in spate");
@@ -490,13 +490,14 @@ function sosResult(x){
   return `${g6?`<div class="grbig mono">${g6}</div><p class="mono muted">${g10} · ±${Math.round(x.acc)} m · ${new Date(x.t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</p>`:`<p>You're outside the OS National Grid.</p>`}
     <p class="mono">${x.lat.toFixed(5)}, ${x.lon.toFixed(5)}</p>
     ${near&&near.d<15000?`<p class="muted">${(near.d/1000).toFixed(1)} km from ${esc(near.c.name)} (grid bearing ${String(b).padStart(3,"0")}° to it).</p>`:""}
-    <div class="acts"><a class="btn" href="sms:&body=${encodeURIComponent(msg)}">Text it</a><button class="btn" data-sos="copy" data-msg="${esc(msg)}">Copy</button></div>`;
+    <div class="acts"><a class="btn" href="sms:?&body=${encodeURIComponent(msg)}">Text it</a><button class="btn" data-sos="copy" data-msg="${esc(msg)}">Copy</button></div>`;
 }
 function sosLocate(){
   const out=$("#sosOut");if(!navigator.geolocation){out.innerHTML="<p>This phone can't read GPS here.</p>";return}
-  out.innerHTML=`<p class="muted">Getting a GPS fix… stay still in the open.</p>`;
+  const last=store.get("sosLast",null),prev=last?`<p class="muted" style="margin-top:8px">Your last fix, from ${new Date(last.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}:</p>${sosResult(last)}`:"";
+  out.innerHTML=`<p class="muted" role="status">Getting a GPS fix… stay still in the open, with a view of the sky. With no phone signal the first fix can take a minute or two.</p>${prev}`;
   navigator.geolocation.getCurrentPosition(p=>{const [E,N]=OSGB.fromWGS(p.coords.latitude,p.coords.longitude);const x={E,N,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};store.set("sosLast",x);out.innerHTML=sosResult(x)},
-    e=>{out.innerHTML=`<p>${e.code===1?"Location is blocked. On iPhone: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App.":"No GPS fix yet. Move into the open and try again."}</p>`},{enableHighAccuracy:true,timeout:30000,maximumAge:10000});
+    e=>{out.innerHTML=`<p>${e.code===1?"Location is blocked. On iPhone: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App.":"No GPS fix yet. Move into the open, away from crags and steep valley sides, and try again."}</p>${prev}`},{enableHighAccuracy:true,timeout:120000,maximumAge:10000});
 }
 
 /* ---------- 5. weekly summary ---------- */
@@ -702,7 +703,7 @@ function legTimes(r,pace){
 async function fetchWxRec(r){
   const top=r.cps.reduce((a,c)=>(c.h||0)>(a.h||0)?c:a,r.cps[0]);
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${top.lat}&longitude=${top.lon}${top.h?`&elevation=${top.h}`:""}&daily=${WXV}&wind_speed_unit=mph&timezone=Europe%2FLondon&forecast_days=3`;
-  const d=await (await fetch(u)).json();if(!d.daily)throw 0;const rec={t:Date.now(),d:d.daily};store.set("wx:"+r.id,rec);return rec;
+  const d=await (await fetchT(u)).json();if(!d.daily)throw 0;const rec={t:Date.now(),d:d.daily};store.set("wx:"+r.id,rec);return rec;
 }
 function wxHeat(r){const rec=store.get("wx:"+r.id,null);if(!rec||Date.now()-rec.t>3*864e5)return null;const td=isoLocal(today()),i=rec.d.time.findIndex(x=>x>=td);if(i<0)return null;
   const tmax=rec.d.temperature_2m_max[i];return {day:rec.d.time[i],tmax,heat:tmax>=20?"hot":tmax>=14?"warm":"cool"}}
@@ -795,7 +796,7 @@ function checkNotify(){
     const [hh,mm]=(S.calTime||"06:30").split(":").map(Number),now=new Date();if(now.getHours()*60+now.getMinutes()<hh*60+mm)return;
     const tt=todayTitles();if(!tt||tt.rest||tt.done)return;store.set("notified",td);
     const body=S.ready[td]?"Details in Bergen.":"Do your morning check first, then get it done.";
-    navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification(`Today: ${tt.txt}`,{body,tag:"bergen-today",icon:"icons/icon-192.png"})).catch(()=>{})}catch(e){}
+    navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification(`Today: ${tt.txt}`,{body,tag:"bergen-today",icon:"icon-192.png"})).catch(()=>{})}catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkNotify()});setInterval(checkNotify,5*60000);setTimeout(checkNotify,3000);
 
