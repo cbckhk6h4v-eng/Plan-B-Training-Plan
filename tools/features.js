@@ -104,7 +104,9 @@ function renderTrack(){
       <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="trkKg">Bergen weight (kg)</label><input type="number" id="trkKg" data-trkd="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(trkDraft.kg)}"></div>
         <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" inputmode="decimal" placeholder="15:00" value="${esc(trkDraft.cut)}"></div></div>
       <label class="tog"><input type="checkbox" id="trkGlove" ${store.get("glove",true)?"checked":""}><span><b>Glove mode</b>: big numbers and big buttons for cold hands and a phone in a chest pouch</span></label>
-      <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target every mile, through your headphones</span></label>
+      <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target, read out through your headphones so the phone can stay in a pocket</span></label>
+      <div class="field" style="margin-top:6px"><label for="trkVoiceEvery">Read out</label><select id="trkVoiceEvery">${[["mi","Every mile"],["half","Every half mile"],["km","Every kilometre"]].map(([v,l])=>`<option value="${v}"${store.get("voiceEvery","mi")===v?" selected":""}>${l}</option>`).join("")}</select></div>
+      <p class="muted" style="font-size:.82rem">With a target pace it also warns you each time you drop another minute behind, says when you're back on target, and calls halfway and the last mile.</p><button class="btn" data-trkact="voicetest" type="button" style="justify-self:start">Hear a sample</button>
       <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan tab it starts at the slow end of the target; set it to your course's standard for a test march.</p>
       <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p></div>
       <div class="trk-acts"><button class="btn go" data-trkact="start">Start tab</button></div>
@@ -153,8 +155,9 @@ function onPos(p){
   if(trk.running&&c.accuracy<=35){
     const pt=[c.latitude,c.longitude,p.timestamp||Date.now()];
     if(trk.last){const d=hav(trk.last,pt),dt=(pt[2]-trk.last[2])/1000;
-      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];const ns=trk.splits.length;while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());if(trk.splits.length>ns)announceSplit();
-        if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}if(trk.voice)say(`Warning. Average ${spk(avg)} a mile, slower than the cut-off of ${spk(trk.cut)}.`)}trk.cutWarn=slow}trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
+      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];const ns=trk.splits.length;while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());const vq=[];if(trk.splits.length>ns){const m=splitMsg();if(m)vq.push(m)}
+        if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}vq.push(`Warning. Average ${spk(avg)} a mile, slower than the cut-off of ${spk(trk.cut)}.`)}trk.cutWarn=slow}
+        voiceCues(vq);trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
         const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
     else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
     if(S.gpslog===false)trk.pts.length=0;
@@ -166,9 +169,10 @@ function trkAction(a){
   if(a==="start"){if(!navigator.geolocation){trkMsg="This browser can't use GPS.";renderTrack();return}
     const c=tabChoices().find(x=>x.key===trkPick)||{key:"",label:"Free tab",t:null};
     const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);store.set("lastCut",dr.cut);
-    const gl=store.get("glove",true),vo=store.get("voice",false);if(vo)say("Tab started. Updates every mile.");
+    const gl=store.get("glove",true),vo=store.get("voice",false);if(vo)say(`Tab started. Updates ${({half:"every half mile",km:"every kilometre"})[store.get("voiceEvery","mi")]||"every mile"}.`);
     trk={glove:gl,voice:vo,kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
     store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
+  if(a==="voicetest"){unlockAudio();say(voiceSample());return}
   if(a==="voice"&&trk){trk.voice=!trk.voice;store.set("voice",trk.voice);store.set("trk",trk);if(trk.voice)say("Voice on")}
   if(a==="glove"&&trk){trk.glove=!trk.glove;store.set("glove",trk.glove);store.set("trk",trk)}
   if(a==="pause"&&trk){trk.elapsed=trkElapsed();trk.running=false;trk.last=null;store.set("trk",trk);watchGPS(false);keepAwake(false)}
@@ -614,7 +618,7 @@ window.addEventListener("hashchange",()=>{if(location.hash==="#heritage")renderH
 if(location.hash==="#heritage")renderHeritage();
 
 /* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
-const BG={sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
+const BG={women:"cardiff",squad:"jungle",feedback:"malaya",sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
 (function addBanners(){
   for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
     let head=sec.querySelector(":scope > .vhead");
@@ -859,6 +863,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.dataset.tierdone&&S.tier){if(t.checked)S.tier.done[t.dataset.tierdone]=isoLocal(today());else delete S.tier.done[t.dataset.tierdone];save();return}
   if(t.dataset.trf&&tierRec){tierRec[t.dataset.trf]=t.type==="checkbox"?t.checked:t.value;return}
   if(t.id==="trkGlove"){store.set("glove",t.checked);return}
+  if(t.id==="trkVoiceEvery"){store.set("voiceEvery",t.value);return}
   if(t.id==="trkVoice"){store.set("voice",t.checked);if(t.checked)say("Spoken updates on");return}
   if(t.id==="bkFile"&&t.files&&t.files[0]){t.files[0].text().then(previewBackup);t.value="";return}
 });
@@ -955,11 +960,30 @@ function nextActionHTML(ph,wk,di,live){const a=ph||(!live&&S.tier)?nextAction(ph
   return a.href?`<a class="nextact${a.calm?" calm":""}" href="${a.href}" ${a.attr||""}>${inner}</a>`:`<button class="nextact${a.calm?" calm":""}" ${a.attr||""}>${inner}</button>`}
 
 /* ---------- tab recorder: glove mode and spoken updates ---------- */
-const spk=m=>{const s=Math.round(m*60),mm=Math.floor(s/60),ss=s%60;return `${mm} minute${mm===1?"":"s"}${ss?` ${ss}`:""}`};
+const spk=m=>{const s=Math.round(m*60),mm=Math.floor(s/60),ss=s%60;return mm?`${mm} minute${mm===1?"":"s"}${ss?` ${ss}`:""}`:`${ss} second${ss===1?"":"s"}`};
 function say(txt){try{if(!("speechSynthesis" in window))return;const u=new SpeechSynthesisUtterance(txt);u.lang="en-GB";u.rate=1;const v=speechSynthesis.getVoices().find(x=>x.lang==="en-GB");if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function announceSplit(){if(!trk||!trk.voice)return;const sp=trk.splits,n=sp.length,el=sp[n-1],split=(el-(n>1?sp[n-2]:0))/60000,avg=el/60000/n;let msg=`Mile ${n}. Split ${spk(split)}. Average ${spk(avg)} a mile.`;
-  const tg=trk.target;if(tg&&tg.pace){const diff=n*tg.pace-el/60000;msg+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`}
-  if(trk.cut&&avg>trk.cut)msg+=" Slower than cut-off.";say(msg)}
+const spkT=ms=>{const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h} hour${h>1?"s":""}${m?` ${m} minute${m>1?"s":""}`:""}`:`${m} minute${m===1?"":"s"}${x?` ${x} second${x===1?"":"s"}`:""}`};
+const spkMi=mi=>{const w=Math.floor(mi),h=mi-w>=.5;return w?`${w}${h?" and a half":""} mile${w>1||h?"s":""}`:"Half a mile"};
+/* the mile split, when updates are every mile */
+function splitMsg(){if(!trk||!trk.voice||store.get("voiceEvery","mi")!=="mi")return "";const sp=trk.splits,n=sp.length,el=sp[n-1],split=(el-(n>1?sp[n-2]:0))/60000,avg=el/60000/n;let msg=`Mile ${n}. Split ${spk(split)}. Average ${spk(avg)} a mile.`;
+  const tg=trk.target;if(tg&&tg.pace){const diff=n*tg.pace-el/60000;msg+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`;trk.vDiffSaid=1}
+  if(trk.cut&&avg>trk.cut)msg+=" Slower than cut-off.";return msg}
+/* everything else that's spoken during a tab: half-mile or km updates, drifting behind target, halfway, last mile */
+function voiceCues(q){if(!trk)return;if(!trk.voice){return}
+  const u=store.get("voiceEvery","mi"),el=trkElapsed(),mi=trk.dist/M_PER_MI,tg=trk.target,avg=mi>0?el/60000/mi:0;trk.vDiffSaid=trk.vDiffSaid&&q.length?1:0;
+  if(u!=="mi"){const step=u==="km"?1000:M_PER_MI/2,n=Math.floor(trk.dist/step);if(n>(trk.vn||0)){trk.vn=n;let m=`${u==="km"?`${n} kilometre${n>1?"s":""}`:spkMi(n/2)}. Time ${spkT(el)}. Average ${spk(avg)} a mile.`;
+    if(tg&&tg.pace){const diff=mi*tg.pace-el/60000;m+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`;trk.vDiffSaid=1}q.unshift(m)}}
+  if(tg&&tg.pace&&mi>0.25){const diff=mi*tg.pace-el/60000,behind=Math.floor(-diff),prev=trk.vBehind||0;
+    if(behind>=1&&behind>prev){trk.vBehind=behind;if(!trk.vDiffSaid){let m=`You've dropped ${behind} minute${behind>1?"s":""} behind target.`;
+      if(tg.mi&&tg.mi-mi>0.5){const need=(tg.mi*tg.pace-el/60000)/(tg.mi-mi);m+=need>0?` To finish on target, hold ${spk(need)} a mile for the rest.`:""}q.push(m)}
+      try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+    else if(diff>=0&&prev>0){trk.vBehind=0;q.push("Back on target pace.")}}
+  if(tg&&tg.mi){const mk=(k,ok,m)=>{if(ok&&!trk[k]){trk[k]=1;q.push(m)}};
+    mk("vHalf",tg.mi>=2&&mi>=tg.mi/2&&mi<tg.mi-0.2,`Halfway. ${spkT(el)} so far. At this pace you'll finish in ${spkT(avg*tg.mi*60000)}.`);
+    mk("vLast",tg.mi>=3&&mi>=tg.mi-1&&mi<tg.mi,"One mile to go.");
+    mk("vDone",mi>=tg.mi,`That's ${tg.mi} miles in ${spkT(el)}. Finish and save when you're ready.`)}
+  if(q.length)say(q.join(" "))}
+function voiceSample(){return `Mile 3. Split ${spk(14.75)}. Average ${spk(15.1)} a mile. 20 seconds behind target. Halfway. 45 minutes so far.`}
 document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();const h=a.getAttribute("href");if(h[0]==="#")location.hash=h;else location.href=h}}});
 
 /* ================= round 5: tabbing pathway (Foundation → Intermediate → Patrol → Specialist) ================= */
@@ -1665,6 +1689,91 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-bk]");if
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="bkEncFile"&&t.files&&t.files[0]){t.files[0].text().then(txt=>{let o=null;try{o=JSON.parse(txt)}catch(e){}
   if(o&&o.enc==="aes-gcm-pbkdf2"&&o.ct){encPending=o;renderEncBk();$("#encBk").open=true;$("#dataMsg").textContent="Enter the passphrase and tap Unlock it."}else previewBackup(txt)});t.value=""}});
 
+/* ================= coach & buddies: send your week inside a link, weekly challenge; feedback ================= */
+const SQM=[["mi","Loaded miles",v=>(+v).toFixed(1)],["kgmi","kg-miles carried",v=>Math.round(+v).toLocaleString("en-GB")],["days","Training days",v=>String(v)]];
+let sqIn=null,sqMsg="";
+function b64uEnc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64uDec(t){const s=atob(t.replace(/-/g,"+").replace(/_/g,"/"));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))))}
+function myCard(){const m0=monday(today()),k=isoLocal(m0),inW=d=>d&&isoLocal(monday(parseD(d)))===k,wm=weekMiles(),lw=loadWeeks().find(w=>w.wk===k)||{};
+  const days=new Set();Object.keys(S.done).forEach(x=>{const d=dayDate(x);if(d&&d<=today()&&isoLocal(monday(d))===k)days.add(isoLocal(d))});
+  [...Object.values(S.tablog),...S.freetabs].forEach(v=>{if(inW(v.date)&&+v.mi>0)days.add(v.date)});
+  if(S.tier)Object.values(S.tier.done||{}).forEach(d=>{if(typeof d==="string"&&inW(d))days.add(d)});
+  const since=isoLocal(addD(today(),-28));let best=null;
+  [...Object.values(S.tablog),...S.freetabs].forEach(v=>{const mi=+v.mi,mins=parseHM(v.time);if(v.date>=since&&mi>=4&&mins){const p=mins/mi;if(p>=7&&(!best||p<best.p))best={p:+p.toFixed(2),mi:+mi.toFixed(1),kg:+v.kg||0}}});
+  const hist=[...Array(4)].map((_,i)=>+(wm[isoLocal(addD(m0,-7*(3-i)))]||0).toFixed(1));
+  const t=S.tier&&TIER[S.tier.id]?S.tier:null,P=PATHS[pathId()];
+  return {v:1,n:String(store.get("sqName","")).trim().slice(0,30),wk:k,mi:+(wm[k]||0).toFixed(1),kgmi:Math.round(lw.kgmi||0),days:days.size,max:+(lw.max||0),best,hist,
+    path:P?P.name:"",tier:t?`${TIER[t.id].name}, week ${tierWeek()} of ${TIER[t.id].weeks}`:"",tests:t?Object.entries(t.tests||{}).filter(([id,x])=>x&&x.pass&&TIER[id]).map(([id])=>TIER[id].name):[],sent:isoLocal(today())}}
+function cleanCard(c){if(!c||typeof c!=="object")return null;const num=(x,hi)=>{x=+x;return isFinite(x)&&x>=0?Math.min(x,hi):0},str=(x,n)=>String(x==null?"":x).slice(0,n),dt=x=>/^\d{4}-\d\d-\d\d$/.test(x)?x:"";
+  const o={n:str(c.n,30).trim()||"A mate",wk:dt(c.wk),mi:num(c.mi,500),kgmi:num(c.kgmi,50000),days:Math.round(num(c.days,7)),max:num(c.max,100),hist:Array.isArray(c.hist)?c.hist.slice(0,4).map(x=>num(x,500)):[],
+    best:c.best&&typeof c.best==="object"?{p:num(c.best.p,60),mi:num(c.best.mi,100),kg:num(c.best.kg,100)}:null,path:str(c.path,60),tier:str(c.tier,80),tests:Array.isArray(c.tests)?c.tests.slice(0,8).map(x=>str(x,40)):[],sent:dt(c.sent)};
+  return o.wk?o:null}
+function cardLink(){return `${location.origin}${location.pathname}#card=${b64uEnc(myCard())}`}
+function cardText(c){const nm=c.n||"Me";return `${nm}'s week on Bergen (from ${fmtD(parseD(c.wk))}): ${c.mi.toFixed(1)} loaded miles, ${Math.round(c.kgmi).toLocaleString("en-GB")} kg-miles, ${c.days} training day${c.days===1?"":"s"}${c.max?`, heaviest carry ${fmtKg(c.max)} kg`:""}.${c.best?` Best pace in the last 4 weeks: ${mmss(c.best.p*60)} min/mile over ${c.best.mi} miles${c.best.kg?` with ${fmtKg(c.best.kg)} kg`:""}.`:""}${c.tier?` On the pathway: ${c.tier}.`:""}`}
+function cardHTML(c,me){const wkNow=isoLocal(monday(today()))===c.wk,mx=Math.max(1,...c.hist);
+  return `<div class="stat"><div><b>${c.mi.toFixed(1)}</b><span>Loaded miles</span></div><div><b>${Math.round(c.kgmi).toLocaleString("en-GB")}</b><span>kg-miles</span></div><div><b>${c.days}</b><span>Training days</span></div><div><b>${c.max?fmtKg(c.max)+" kg":"–"}</b><span>Heaviest carry</span></div></div>
+    ${c.hist.length?`<div class="sqhist" role="img" aria-label="Loaded miles, last 4 weeks: ${c.hist.join(", ")}">${c.hist.map((v,i)=>`<span style="--h:${Math.round(v/mx*100)}%"><i></i><small>${i===c.hist.length-1?"This wk":`${c.hist.length-1-i} wk ago`}</small></span>`).join("")}</div>`:""}
+    <ul class="tlist" style="margin:0">${c.best?`<li>Best pace, last 4 weeks: <b>${mmss(c.best.p*60)} min/mile</b> over ${c.best.mi} miles${c.best.kg?` with ${fmtKg(c.best.kg)} kg`:""}</li>`:""}${c.path?`<li>Aiming for: ${esc(c.path)}</li>`:""}${c.tier?`<li>Pathway: ${esc(c.tier)}</li>`:""}${c.tests.length?`<li>Tests passed: ${c.tests.map(esc).join(", ")}</li>`:""}
+    ${me?"":`<li class="muted">Sent ${c.sent?fmtD(parseD(c.sent)):"–"}${wkNow?"":`, for the week of ${fmtD(parseD(c.wk))}`}</li>`}</ul>`}
+function renderSquad(){const box=$("#squadBox");if(!box)return;const me=myCard(),mates=store.get("squad",{}),wk=isoLocal(monday(today())),met=store.get("sqMetric","mi"),M=SQM.find(x=>x[0]===met)||SQM[0];
+  const rows=[{...me,n:me.n||"You",you:true},...Object.values(mates).filter(c=>c.wk===wk)].sort((a,b)=>(+b[M[0]])-(+a[M[0]]));
+  const stale=Object.values(mates).filter(c=>c.wk!==wk);
+  box.innerHTML=`${sqIn?`<div class="card sqin" role="status"><div class="ch"><h3>From ${esc(sqIn.n)}</h3><span class="muted mono">week of ${fmtD(parseD(sqIn.wk))}</span></div>${cardHTML(sqIn,false)}
+      <div class="ci-acts"><button class="btn solid" data-sq="keep">Add to my squad</button><button class="btn" data-sq="drop">Dismiss</button></div>
+      <p class="muted" style="font-size:.85rem">Then send yours back, so they can see how you compare.</p></div>`:""}
+    <div class="card"><div class="ch"><h3>Your week</h3><span class="muted mono">from ${fmtD(monday(today()))}</span></div>
+      <div class="field"><label for="sqName">Your name, as your squad will see it</label><input type="text" id="sqName" maxlength="30" autocomplete="nickname" placeholder="First name or nickname" value="${esc(store.get("sqName",""))}"></div>
+      ${cardHTML(me,true)}
+      <div class="ci-acts"><button class="btn solid" data-sq="send">Send to a coach or buddy</button><button class="btn" data-sq="copy">Copy link</button></div>
+      <p class="muted" id="sqMsg" role="status" style="font-size:.85rem">${esc(sqMsg)}</p>
+      <p class="muted" style="font-size:.82rem">The link holds only the numbers above and your name. Whoever opens it sees them in Bergen, or as text if they don't have the app. Send a new one after each tab so it stays current.</p></div>
+    <div class="card"><div class="ch"><h3>Weekly challenge</h3><span class="muted mono">resets Monday</span></div>
+      <div class="seg" role="group" aria-label="Challenge measure">${SQM.map(([k,l])=>`<button data-sqm="${k}" aria-pressed="${k===M[0]}">${l}</button>`).join("")}</div>
+      ${rows.length>1?`<ol class="sqboard">${rows.map((r,i)=>`<li class="${r.you?"you":""}"><span class="rk">${i+1}</span><span class="nm">${esc(r.n)}${r.you?" (you)":""}</span><b>${M[2](r[M[0]])}</b></li>`).join("")}</ol>`
+        :`<p class="muted">No one's in this week's challenge yet. Send your link to a mate and ask them to send theirs back. Their card shows up here when you open it.</p>`}
+      ${stale.length?`<p class="muted" style="font-size:.85rem">Waiting for this week's card from ${stale.map(c=>esc(c.n)).join(", ")}.</p>`:""}
+      <p class="muted" style="font-size:.82rem">kg-miles is weight carried times distance, so a heavier, shorter tab can beat a light long one. Don't chase the board in a deload week: the plan comes first.</p></div>
+    ${Object.keys(mates).length?`<div class="card"><div class="ch"><h3>Your squad</h3></div>${Object.entries(mates).map(([id,c])=>`<details class="sqmate"><summary class="sum">${esc(c.n)} <small class="muted">· ${c.sent?fmtD(parseD(c.sent)):""}</small></summary>${cardHTML(c,false)}<button class="btn" data-sqdel="${esc(id)}" style="justify-self:start">Remove ${esc(c.n)}</button></details>`).join("")}</div>`:""}
+    <div class="card"><div class="ch"><h3>For a coach or PTI</h3></div><p class="muted" style="font-size:.9rem">For the full picture, with every session, tab, morning check and foot problem, send the one-page weekly summary instead. You can share it, copy it or print it to PDF.</p>
+      <button class="btn" data-sumopen style="justify-self:start">Open the weekly summary</button></div>`}
+async function sqSend(mode){const url=cardLink(),txt=cardText(myCard());
+  if(mode==="send"&&navigator.share){try{await navigator.share({title:"My week on Bergen",text:txt,url});sqMsg="Sent.";renderSquad();return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(`${txt}\n${url}`);sqMsg="Copied. Paste it into a message to your coach or buddy."}catch(e){sqMsg="Copy was blocked here. Long-press to copy this link: "+url}renderSquad()}
+function sqOpenLink(){const h=location.hash;if(!h.startsWith("#card="))return false;let c=null;try{c=cleanCard(b64uDec(h.slice(6)))}catch(e){}
+  sqIn=c;sqMsg=c?"":"That link didn't open: it may have been cut short when it was copied. Ask them to send it again.";history.replaceState(null,"","#squad");show();return true}
+document.addEventListener("click",ev=>{const t=ev.target;
+  const a=t.closest("[data-sq]");if(a){const x=a.dataset.sq;if(x==="send"||x==="copy"){sqSend(x);return}
+    if(x==="keep"&&sqIn){const m=store.get("squad",{});m[sqIn.n.toLowerCase()]=sqIn;store.set("squad",m);sqMsg=`${sqIn.n} is in your squad.`;sqIn=null}
+    if(x==="drop"){sqIn=null;sqMsg=""}renderSquad();return}
+  const m=t.closest("[data-sqm]");if(m){store.set("sqMetric",m.dataset.sqm);renderSquad();return}
+  const d=t.closest("[data-sqdel]");if(d){const s=store.get("squad",{});delete s[d.dataset.sqdel];store.set("squad",s);renderSquad();return}});
+document.addEventListener("change",ev=>{if(ev.target.id==="sqName"){store.set("sqName",ev.target.value.trim().slice(0,30));renderSquad()}});
+
+/* ---------- feedback: a GitHub issue (public) or an email, with optional device details ---------- */
+const FEEDBACK_EMAIL="",FEEDBACK_REPO="https://github.com/cbckhk6h4v-eng/Plan-B-Training-Plan";
+let fbDraft=store.get("fbDraft",{kind:"bug",msg:"",dev:true}),fbMsg="";
+function fbDevice(){const st=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;return `Device: ${navigator.userAgent}\nScreen: ${screen.width}×${screen.height}, ${st?"installed app":"browser"}\nScreen open: ${(location.hash||"#today").slice(1)}\nPathway: ${S.tier&&TIER[S.tier.id]?TIER[S.tier.id].name:"not set"}\nDate: ${isoLocal(today())}`}
+function fbBody(){return `${fbDraft.msg.trim()}${fbDraft.dev?`\n\n---\n${fbDevice()}`:""}`}
+function fbTitle(){const k={bug:"Bug",idea:"Idea",other:"Feedback"}[fbDraft.kind]||"Feedback",first=fbDraft.msg.trim().split(/\n/)[0].slice(0,60);return `${k}: ${first||"(no summary)"}`}
+function renderFeedback(){const box=$("#fbBox");if(!box)return;const ok=fbDraft.msg.trim().length>=5;
+  box.innerHTML=`<div class="card"><div class="seg" role="group" aria-label="What kind of feedback">${[["bug","Something's wrong"],["idea","An idea"],["other","Something else"]].map(([k,l])=>`<button data-fbk="${k}" aria-pressed="${fbDraft.kind===k}">${l}</button>`).join("")}</div>
+    <div class="field" style="margin-top:10px"><label for="fbText">${fbDraft.kind==="bug"?"What happened, and what did you expect? Which screen were you on?":fbDraft.kind==="idea"?"What would you like Bergen to do?":"Your message"}</label><textarea id="fbText" rows="6" maxlength="3000">${esc(fbDraft.msg)}</textarea></div>
+    <label class="tog"><input type="checkbox" id="fbDev" ${fbDraft.dev?"checked":""}><span><b>Include device details</b>: your phone model and browser, the screen you're on, and your pathway tier. No training data, location or name.</span></label>
+    ${fbDraft.dev?`<details><summary class="sum">See what's included</summary><pre class="fbdev">${esc(fbDevice())}</pre></details>`:""}
+    <div class="ci-acts" style="margin-top:8px">${FEEDBACK_EMAIL?`<button class="btn solid" data-fb="email"${ok?"":" disabled"}>Send by email</button>`:""}<button class="btn${FEEDBACK_EMAIL?"":" solid"}" data-fb="github"${ok?"":" disabled"}>Post on GitHub</button><button class="btn" data-fb="copy"${ok?"":" disabled"}>Copy text</button></div>
+    <p class="muted" id="fbMsg" role="status" style="font-size:.85rem">${esc(fbMsg)}</p>
+    <p class="muted" style="font-size:.82rem">${FEEDBACK_EMAIL?"Email goes from your own mail app. ":""}Posts on GitHub are public and need a free GitHub account, so leave out anything personal. Your draft is kept on this phone until you send it.</p></div>`}
+document.addEventListener("click",ev=>{const t=ev.target;const k=t.closest("[data-fbk]");if(k){fbDraft.kind=k.dataset.fbk;store.set("fbDraft",fbDraft);renderFeedback();return}
+  const b=t.closest("[data-fb]");if(!b||b.disabled)return;const a=b.dataset.fb;
+  if(a==="github"){window.open(`${FEEDBACK_REPO}/issues/new?title=${encodeURIComponent(fbTitle())}&body=${encodeURIComponent(fbBody())}`,"_blank","noopener");fbDone("Opened GitHub. Check it and tap Create. Thanks.")}
+  if(a==="email"&&FEEDBACK_EMAIL){location.href=`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent("Bergen "+fbTitle())}&body=${encodeURIComponent(fbBody())}`;fbDone("Opened your mail app. Thanks.")}
+  if(a==="copy"){navigator.clipboard.writeText(`${fbTitle()}\n\n${fbBody()}`).then(()=>{fbMsg="Copied.";renderFeedback()}).catch(()=>{fbMsg="Copy was blocked here. Select the text above and copy it yourself.";renderFeedback()})}});
+function fbDone(m){fbMsg=m;fbDraft={kind:fbDraft.kind,msg:"",dev:fbDraft.dev};store.set("fbDraft",fbDraft);setTimeout(renderFeedback,400)}
+document.addEventListener("input",ev=>{if(ev.target.id==="fbText"){fbDraft.msg=ev.target.value;store.set("fbDraft",fbDraft);const ok=fbDraft.msg.trim().length>=5;document.querySelectorAll("[data-fb]").forEach(b=>b.disabled=!ok)}});
+document.addEventListener("change",ev=>{if(ev.target.id==="fbDev"){fbDraft.dev=ev.target.checked;store.set("fbDraft",fbDraft);renderFeedback()}});
+function onExtraView(){if(sqOpenLink()){renderSquad();return}const h=location.hash;if(h==="#squad")renderSquad();if(h==="#feedback")renderFeedback()}
+window.addEventListener("hashchange",onExtraView);setTimeout(onExtraView,0);
+
 /* ================= guided tour: walks through every screen with a spotlight; start any time from the ? button, More → Take the tour, settings, or #tour ================= */
 const TOUR=[
   {t:"Welcome to Bergen",c:"A quick walk round every part of the app, about two minutes. Use Next and Back, or the arrow keys. Leave whenever you like: the ? button at the top brings the tour back any time."},
@@ -1697,6 +1806,9 @@ const TOUR=[
   {v:"feet",s:"#feetBox",t:"Foot log",c:"Log hot spots and blisters against your boots, socks and prep, so you learn what works for your feet.",w:"More → Recover"},
   {v:"tips",s:"#v-tips .vhead",t:"Tabbing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start tabbing.",w:"More → Learn"},
   {v:"heritage",s:"#v-heritage .vhead",t:"Heritage",c:"The story of UK Special Forces from 1941 to today, in photos, with lessons to take into training.",w:"More → Learn"},
+  {v:"women",s:"#v-women .vhead",t:"Training for women",c:"Load, stride, pelvic floor, periods and kit fit: what the research says and what to do about it.",w:"More → Learn"},
+  {v:"squad",s:"#squadBox",t:"Coach & buddies",c:"Send your week to a coach or a mate inside a link, and take each other on in a weekly challenge.",w:"More → Share"},
+  {v:"feedback",s:"#fbBox",t:"Send feedback",c:"Report a bug or ask for a feature. It decides what gets built next.",w:"More → Share"},
   {v:"sos",s:"#v-sos .vhead",t:"Emergency",c:"Your grid reference to read out to 999, and first aid for bleeding, heat and cold. It's at the top of the More menu.",w:"More"},
   {s:"#moreBtn",alt:"nav a[data-view=maps]",t:"More",c:"Everything that isn't in the bottom bar is here, in groups, with a search box. Type something like “feet” or “map”."},
   {s:"#tourBtn",t:"That's the tour",c:"Tap ? at the top any time to take it again. It's also under More → Learn, and in your settings."}];
