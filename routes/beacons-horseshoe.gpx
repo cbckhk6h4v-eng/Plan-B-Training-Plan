@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Bergen: Hills &amp; BACs prep" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="Bergen: TAB Prep" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>Beacons Horseshoe (Brecon Beacons)</name><desc>Checkpoints, a checkpoint-to-checkpoint route, and a track that follows mapped paths where they exist (straight lines where the ground is pathless). Navigate with OS Explorer OL12 and a compass.</desc></metadata>
   <wpt lat="51.838419" lon="-3.391143"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></wpt>
   <wpt lat="51.875124" lon="-3.408386"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></wpt>
