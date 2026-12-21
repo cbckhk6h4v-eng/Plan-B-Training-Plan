@@ -45,7 +45,7 @@ src = open("tools/index.src.html", encoding="utf-8").read()
 src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf-8").read()).replace("<!--__FEATURES_HTML__-->", open("tools/features.html", encoding="utf-8").read())
 
 # Content Security Policy: only Bergen's own files and inline scripts whose exact text is hashed below can run,
-# and the only outside connections allowed are the Open-Meteo forecast and Spotify podcast embeds.
+# and the only outside connections allowed are the MET Norway forecast and Spotify podcast embeds.
 import re, base64, hashlib
 CSP_RE = re.compile(r'\n?<meta http-equiv="Content-Security-Policy"[^>]*>')
 def with_csp(page, connect="", frame="'none'"):
@@ -56,7 +56,7 @@ def with_csp(page, connect="", frame="'none'"):
            "media-src 'self' blob:; font-src 'self'; connect-src 'self'" + connect + "; frame-src " + frame + "; "
            "worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
     return page.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">', 1)
-open("index.html", "w", encoding="utf-8").write(with_csp(src.replace("/*__DATA__*/", data), " https://api.open-meteo.com", "https://open.spotify.com"))
+open("index.html", "w", encoding="utf-8").write(with_csp(src.replace("/*__DATA__*/", data), " https://api.met.no", "https://open.spotify.com"))
 dl = open("download.html", encoding="utf-8").read()
 open("download.html", "w", encoding="utf-8").write(with_csp(dl))
 

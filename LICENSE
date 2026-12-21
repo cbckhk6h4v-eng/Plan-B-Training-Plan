@@ -1,0 +1,32 @@
+Bergen
+Copyright (c) 2026 the owner of github.com/cbckhk6h4v-eng. All rights reserved.
+
+Bergen's own code, training plans, tier tests, route notes, text and design
+(everything in this repository not listed below) are proprietary. You may
+use the app at https://cbckhk6h4v-eng.github.io/Plan-B-Training-Plan/ for
+your own training. You may not copy, republish, sell or build another
+product from its code or content without written permission.
+
+Viewing this repository on GitHub does not grant any further rights.
+
+Third-party material keeps its own licence:
+
+- fonts/            Barlow Condensed and Source Sans 3, SIL Open Font
+                    Licence 1.1 (fonts/OFL.txt).
+- lib/leaflet.*     Leaflet 1.9.4, BSD 2-Clause (lib/LEAFLET-LICENSE.txt).
+- video/, img/      Demo videos, exercise clips and photos from Wikimedia
+                    Commons and the Free Exercise DB. Each is public domain,
+                    Unlicense, CC BY or CC BY-SA, as credited inside the app
+                    next to the item. CC BY-SA items stay under CC BY-SA.
+- img/heritage/,    Historical photos: Crown copyright expired (taken
+  img/bg/           before 1 June 1957) or US government works, as credited
+                    in the app. Faces in later photos are blurred.
+- maps/             Map data from Overture Maps (open data, attribution as
+                    shown on the map) and AWS Terrain Tiles.
+- Weather           Forecasts are fetched live from MET Norway
+                    (api.met.no) under CC BY 4.0, and are not stored here.
+- Podcasts          Spotify embeds and links only. Nothing is hosted here.
+
+Bergen is not affiliated with or endorsed by the Ministry of Defence, the
+British Army or UK Special Forces. Training content is general guidance,
+not medical advice.
