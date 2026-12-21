@@ -16,9 +16,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="lib/leaflet.css">
 <script src="lib/leaflet.js" defer></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{const t=JSON.parse(localStorage.getItem("bhp:theme")||'"auto"');if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
+/* Two typefaces, served from this site so they work offline (SIL Open Font License, see fonts/OFL.txt). */
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:200 900;font-display:swap;src:url(fonts/source-sans-3.woff2) format("woff2")}
 /* Map-sheet look: faint grid header, orange = key session, green = supporting session (as in the source sheet). */
 :root{
   --paper:#f2f5f1; --surface:#ffffff; --ink:#18241e; --muted:#5a685f; --line:#d3dbd3; --grid:#c9d8de;
@@ -28,7 +34,8 @@
   --warn:#9a6a00; --warn-soft:#fbf0d2; --contour:#b9784a; --water:#3d7fa6;
   --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-mono:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif; /* labels use the body face; numbers are tabular */
+  --r:16px; --r-sm:12px;
   --shadow:0 1px 2px rgba(24,36,30,.05),0 4px 14px rgba(24,36,30,.05);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -42,7 +49,7 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 html{scroll-padding-top:72px}
-body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;overflow-x:clip}
+body{font-variant-numeric:tabular-nums;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:#14201a}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
@@ -157,13 +164,22 @@ nav.nav a.more{display:none}
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0112 7.6 4.2 4.2 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M5 12.5h3.5l1.5-2.5 2 4 1.5-1.5H19"/></symbol>
   <symbol id="i-foot" viewBox="0 0 24 24"><path d="M9 21c-2.5 0-3.5-2-3.5-4.5S7 11 7 8.5 7.8 3.5 10 3.5s3 2.5 3 5-1 4.5-1 7 0 5.5-3 5.5z"/><circle cx="15.5" cy="5" r="1.2"/><circle cx="17.8" cy="7.5" r="1.1"/><circle cx="18.8" cy="10.6" r="1"/></symbol>
   <symbol id="i-recovery" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M10.5 10.5l3 3M13.5 10.5l-3 3"/></symbol>
+  <symbol id="i-tips" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.6 10.8c.8.6 1.1 1.4 1.1 2.2V16h5v-.0c0-.8.4-1.6 1.1-2.2A6 6 0 0012 3z"/></symbol>
+  <symbol id="i-heritage" viewBox="0 0 24 24"><path d="M8 3h8l-2 6h-4z"/><circle cx="12" cy="15" r="5.5"/><path d="M12 12.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0012 3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-night" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
   <symbol id="i-cog" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
 </svg>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#today"><img src="icon-192.png" alt=""><span><b>Bergen</b><small>Hills &amp; BACs prep</small></span></a>
-    <button class="iconbtn" id="setupBtn" aria-label="Your dates and bodyweight" title="Your dates and bodyweight"><svg><use href="#i-cog"/></svg></button>
+    <span style="display:flex;gap:8px"><button class="iconbtn" id="themeBtn" aria-label="Display: automatic" title="Display: automatic"><svg><use href="#i-auto"/></svg></button>
+    <button class="iconbtn" id="setupBtn" aria-label="Your dates and bodyweight" title="Your dates and bodyweight"><svg><use href="#i-cog"/></svg></button></span>
   </div>
 </header>
 
@@ -174,35 +190,41 @@ nav.nav a.more{display:none}
   <a href="#routes" data-view="routes"><svg aria-hidden="true"><use href="#i-routes"/></svg>Routes</a>
   <a href="#maps" data-view="maps" class="x"><svg aria-hidden="true"><use href="#i-maps"/></svg>Maps</a>
   <a href="#podcasts" data-view="podcasts" class="x"><svg aria-hidden="true"><use href="#i-podcasts"/></svg>Podcasts</a>
-  <a href="#track" data-view="track" class="x"><svg aria-hidden="true"><use href="#i-track"/></svg>Tracker</a>
+  <a href="#track" data-view="track" class="x"><svg aria-hidden="true"><use href="#i-track"/></svg>Recorder</a>
   <a href="#progress" data-view="progress" class="x"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress</a>
   <a href="#drills" data-view="drills" class="x"><svg aria-hidden="true"><use href="#i-compass"/></svg>Drills</a>
   <a href="#ready" data-view="ready" class="x"><svg aria-hidden="true"><use href="#i-heart"/></svg>Ready</a>
   <a href="#feet" data-view="feet" class="x"><svg aria-hidden="true"><use href="#i-foot"/></svg>Feet</a>
   <a href="#recovery" data-view="recovery" class="x"><svg aria-hidden="true"><use href="#i-recovery"/></svg>Recovery</a>
-  <a href="#tips" data-view="tips" class="x"><svg aria-hidden="true"><use href="#i-kit"/></svg>Tips</a>
+  <a href="#tips" data-view="tips" class="x"><svg aria-hidden="true"><use href="#i-tips"/></svg>Tips</a>
   <a href="#kit" data-view="kit" class="x"><svg aria-hidden="true"><use href="#i-kit"/></svg>Kit</a>
   <a href="#mind" data-view="mind" class="x"><svg aria-hidden="true"><use href="#i-mind"/></svg>Mind</a>
   <a href="#sos" data-view="sos" class="x"><svg aria-hidden="true"><use href="#i-sos"/></svg>SOS</a>
   <a href="#guide" data-view="guide" class="x"><svg aria-hidden="true"><use href="#i-guide"/></svg>Guide</a>
-  <a href="#heritage" data-view="heritage" class="x"><svg aria-hidden="true"><use href="#i-guide"/></svg>Heritage</a>
+  <a href="#heritage" data-view="heritage" class="x"><svg aria-hidden="true"><use href="#i-heritage"/></svg>Heritage</a>
   <a href="#more" class="more" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true"><use href="#i-more"/></svg>More</a>
 </div></nav>
-<div class="moremenu" id="moreMenu" hidden>
-  <a href="#tips" data-more="tips"><svg aria-hidden="true"><use href="#i-routes"/></svg><span>Tabbing tips<small>Beginners, PLCE &amp; Virtus bergens, packing</small></span></a>
-  <a href="#ready" data-more="ready"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Morning check<small>Push, hold or back off today</small></span></a>
-  <a href="#track" data-more="track"><svg aria-hidden="true"><use href="#i-track"/></svg><span>Tab recorder<small>GPS distance, ascent, splits, cut-off pace</small></span></a>
-  <a href="#recovery" data-more="recovery"><svg aria-hidden="true"><use href="#i-recovery"/></svg><span>Recovery &amp; injuries<small>Avoid the common training and selection injuries</small></span></a>
-  <a href="#feet" data-more="feet"><svg aria-hidden="true"><use href="#i-foot"/></svg><span>Foot log<small>Blisters, hot spots, boots and socks</small></span></a>
-  <a href="#maps" data-more="maps"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
-  <a href="#podcasts" data-more="podcasts"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
-  <a href="#progress" data-more="progress"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, load, lifts, tabs, backup</small></span></a>
-  <a href="#drills" data-more="drills"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation drills<small>Grid refs and bearings</small></span></a>
-  <a href="#kit" data-more="kit"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit, food &amp; water<small>Checklists, route water planner</small></span></a>
-  <a href="#mind" data-more="mind"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
-  <a href="#sos" data-more="sos"><svg aria-hidden="true"><use href="#i-sos"/></svg><span>Emergency<small>Grid reference, 999, first aid</small></span></a>
-  <a href="#guide" data-more="guide"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
-  <a href="#heritage" data-more="heritage"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Heritage<small>From L Detachment to today, in photos</small></span></a>
+<div class="moremenu" id="moreMenu" hidden role="dialog" aria-label="More screens">
+  <label class="msearch"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="moreQ" placeholder="Search screens" aria-label="Search screens" autocomplete="off"></label>
+  <a href="#sos" data-more="sos" class="msos" data-k="help rescue injury accident location"><svg aria-hidden="true"><use href="#i-sos"/></svg><span>Emergency<small>Grid reference, 999, first aid</small></span></a>
+  <h4 class="mgrp">Train</h4>
+  <a href="#track" data-more="track" data-k="tracker gps ruck march speed timer voice glove"><svg aria-hidden="true"><use href="#i-track"/></svg><span>Tab recorder<small>GPS distance, ascent, splits, cut-off pace</small></span></a>
+  <a href="#ready" data-more="ready" data-k="readiness heart rate sleep sore"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Morning check<small>Push, hold or back off today</small></span></a>
+  <a href="#drills" data-more="drills" data-k="map compass nav"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation drills<small>Grid refs and bearings</small></span></a>
+  <a href="#mind" data-more="mind" data-k="breathing stress focus"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
+  <a href="#podcasts" data-more="podcasts" data-k="music spotify listen motivation"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
+  <h4 class="mgrp">Plan</h4>
+  <a href="#progress" data-more="progress" data-k="log history weight load chart backup restore export"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, load, lifts, tabs, backup</small></span></a>
+  <a href="#maps" data-more="maps" data-k="brecon dartmoor lakes offline"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
+  <a href="#kit" data-more="kit" data-k="packing list fuel water food refill"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit, food &amp; water<small>Checklists, route water planner</small></span></a>
+  <a href="#guide" data-more="guide" data-k="sessions explained phases how"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
+  <h4 class="mgrp">Recover</h4>
+  <a href="#recovery" data-more="recovery" data-k="injury stress fracture shin knee back stretch sleep heat cold"><svg aria-hidden="true"><use href="#i-recovery"/></svg><span>Recovery &amp; injuries<small>Avoid the common training and selection injuries</small></span></a>
+  <a href="#feet" data-more="feet" data-k="blister boots socks tape"><svg aria-hidden="true"><use href="#i-foot"/></svg><span>Foot log<small>Blisters, hot spots, boots and socks</small></span></a>
+  <h4 class="mgrp">Learn</h4>
+  <a href="#tips" data-more="tips" data-k="bergen bergan rucksack plce virtus pack fit beginner"><svg aria-hidden="true"><use href="#i-tips"/></svg><span>Tabbing tips<small>Beginners, PLCE &amp; Virtus bergens, packing</small></span></a>
+  <a href="#heritage" data-more="heritage" data-k="history sas sbs photos"><svg aria-hidden="true"><use href="#i-heritage"/></svg><span>Heritage<small>From L Detachment to today, in photos</small></span></a>
+  <p class="mnone muted" id="moreNone" hidden>No screen matches that. Try “feet”, “map” or “load”.</p>
 </div>
 
 <style>
@@ -345,9 +367,11 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 <main>
 <section class="view wrap" id="v-today" aria-label="Today">
   <div id="todayHero"></div>
+  <div id="todayNext"></div>
   <details class="setupcard" id="setup" style="margin-top:16px">
     <summary id="setupSum">Your dates and bodyweight</summary>
     <div>
+      <button class="btn" data-onboard style="justify-self:start;margin-bottom:8px">Run the first-time setup again</button>
       <p class="muted" style="font-size:.95rem">Six 8-week blocks from your spreadsheet. Enter your dates and the plan works back from them: 16 weeks before BACs, 24 weeks before the Hills phase of Selection. Everything you enter stays on this phone.</p>
       <div class="setup">
         <div class="field"><label for="bacDate">BACs start date</label><input type="date" id="bacDate"></div>
@@ -362,15 +386,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
     <div style="display:grid;gap:16px">
       <div id="todayReady"></div>
       <div class="card" id="todayWeek"></div>
-      <div class="quick">
-        <a href="#demos"><svg aria-hidden="true"><use href="#i-demos"/></svg>Exercise demos<small>Videos and photos</small></a>
-        <a href="#routes"><svg aria-hidden="true"><use href="#i-routes"/></svg>Hill routes<small>Checkpoints and GPX</small></a>
-        <a href="#maps"><svg aria-hidden="true"><use href="#i-maps"/></svg>Offline maps<small>Brecon, Dartmoor, Lakes</small></a>
-        <a href="#progress"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress<small>Your logged lifts and tabs</small></a>
-        <a href="#mind"><svg aria-hidden="true"><use href="#i-mind"/></svg>Mental skills<small>Box breathing</small></a>
-        <a href="#sos"><svg aria-hidden="true"><use href="#i-sos"/></svg>Emergency<small>Grid ref, 999, first aid</small></a>
-      </div>
-      <div id="calSlot"></div>
+      <details class="card remind"><summary class="sum">Session reminders</summary><div id="calSlot"></div></details>
     </div>
   </div>
 </section>
@@ -629,8 +645,8 @@ footer ul{margin:0;padding-left:18px}
 .kit label:has(input:checked) span{color:var(--muted);text-decoration:line-through}
 </style>
 
-<section class="view wrap" id="v-track" aria-label="Tab tracker" hidden>
-  <div class="vhead"><h2>Tab tracker</h2><p>Start it when you step off. Your phone's GPS measures distance, time and pace against this week's target, with no signal needed. Keep the app open with the screen on: iPhone stops GPS for web apps when the screen locks.</p></div>
+<section class="view wrap" id="v-track" aria-label="Tab recorder" hidden>
+  <div class="vhead"><h2>Tab recorder</h2><p>Start it when you step off. Your phone's GPS measures distance, time and pace against this week's target, with no signal needed. Keep the app open with the screen on: iPhone stops GPS for web apps when the screen locks.</p></div>
   <div id="trackBox" style="display:grid;gap:14px;margin-top:12px"></div>
 </section>
 
@@ -927,6 +943,74 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   <div class="hist" id="histList"></div>
   <p class="credit" style="margin-top:16px">All photos come from Wikimedia Commons, with their original sources named on each one. British official photos taken before 1 June 1957 are out of Crown copyright. Photos taken by US service members on duty are US government works, with no copyright. The UK MOD doesn't release openly licensed photos of serving UK Special Forces, which is why recent images are few and come from exercises with US forces. This app isn't affiliated with or endorsed by the MOD or any UK Special Forces unit.</p>
 </section>
+
+<style>
+/* ---------- round 4: one look everywhere ---------- */
+:root{--ring:#f08a4b}
+.card,.hero,.banner,.setupcard,.sheet,.trk-big div,.moremenu,.nextact,.sbig{border-radius:var(--r)}
+.btn,.chips button,.scale button,input,select,textarea{border-radius:var(--r-sm)}
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translate(-50%,-8px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---------- grouped More menu with search ---------- */
+.msearch{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 10px;margin:2px 2px 6px;position:sticky;top:0;z-index:1}
+.msearch svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.msearch input{border:0;background:transparent;min-height:44px;flex:1;font:inherit;color:var(--ink);outline:none;padding:0}
+.mgrp{font-family:var(--f-body);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 12px 2px}
+.moremenu a.msos{background:#c0392b14;color:#b3261e}
+.moremenu a.msos svg{stroke:#b3261e}
+.mnone{padding:8px 12px;font-size:.9rem}
+.moremenu a[hidden],.mgrp[hidden]{display:none}
+/* ---------- Today: ring, streak, next action ---------- */
+.hstats{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hring{display:flex;align-items:center;gap:10px}
+.hring svg{width:60px;height:60px}
+.hring span,.hstreak{display:grid;line-height:1.1}
+.hring b,.hstreak b{font-family:var(--f-display);font-size:1.7rem}
+.hring small,.hstreak small{font-size:.78rem;color:rgba(255,255,255,.8)}
+.hstreak{padding-left:14px;border-left:1px solid rgba(255,255,255,.22)}
+.nextact{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:16px 18px;min-height:76px;background:var(--key);color:#fff;border:0;text-decoration:none;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.nextact svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nextact span:not(.go){display:grid;gap:2px;flex:1;min-width:0}
+.nextact small{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.nextact b{font-family:var(--f-display);font-size:1.45rem;line-height:1.1}
+.nextact em{font-style:normal;font-size:.9rem;opacity:.92}
+.nextact .go{font-size:1.8rem;opacity:.85}
+.nextact.calm{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.nextact.calm svg{stroke:var(--sup)}
+.remind{padding:0 18px}.remind[open]{padding-bottom:14px}.remind #calCard{border:0;box-shadow:none;padding:0}
+/* ---------- first-time setup ---------- */
+.sheet.ob{max-width:520px;padding:22px;gap:14px}
+.ob h2{font-size:2rem}
+.obdots{display:flex;gap:6px}.obdots i{flex:1;height:4px;border-radius:4px;background:var(--line)}.obdots i.on{background:var(--key)}
+.obnav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}.obnav .btn{min-height:48px;padding-inline:20px}
+/* ---------- tab recorder glove mode ---------- */
+.trk-mini{display:flex;gap:8px;flex-wrap:wrap}
+.glove .trk-big .main b{font-size:clamp(5rem,24vw,7rem)}
+.glove .trk-big b{font-size:clamp(2.8rem,12vw,3.6rem)}
+.glove .trk-big span{font-size:.95rem}
+.glove .trk-acts{display:grid;grid-template-columns:1fr;gap:12px}
+.glove .trk-acts .btn{min-height:88px;font-size:1.6rem;font-family:var(--f-display);letter-spacing:.03em}
+.glove .trk-mini .btn,.glove [data-trkact=discard]{min-height:56px;font-size:1.05rem}
+/* ---------- red night mode: keeps night vision and stays dim ---------- */
+:root[data-theme="night"]{
+  --paper:#000; --surface:#0d0101; --ink:#ff5b4d; --muted:#b8392f; --line:#3a0c08; --grid:#1a0402;
+  --key:#ff3b2f; --key-soft:#2a0503; --key-ink:#ff7a6e; --sup:#d9473b; --sup-soft:#1f0402; --sup-ink:#ff7a6e;
+  --accent:#ff5b4d; --accent-soft:#220402; --warn:#ff6a3d; --warn-soft:#240702; --contour:#a8352a; --water:#c0392b; --ring:#ff3b2f;
+  --shadow:none; color-scheme:dark}
+:root[data-theme="night"] img,:root[data-theme="night"] video,:root[data-theme="night"] .leaflet-tile-pane,:root[data-theme="night"] iframe{filter:grayscale(1) brightness(.55) sepia(1) hue-rotate(-50deg) saturate(5)}
+:root[data-theme="night"] .banner::before,:root[data-theme="night"] .hero.photo::before{filter:grayscale(1) brightness(.4) sepia(1) hue-rotate(-50deg) saturate(5)}
+:root[data-theme="night"] .banner,:root[data-theme="night"] .hero.photo,:root[data-theme="night"] .hero.photo .eyebrow,:root[data-theme="night"] .hero.photo p,:root[data-theme="night"] .hring small,:root[data-theme="night"] .hstreak small{color:#ff6a5c}
+:root[data-theme="night"] .banner h2,:root[data-theme="night"] .hero.photo h2{color:#ff6a5c}
+#v-track:has(#trackBox.glove) .vhead{display:none}
+:root[data-theme="night"] header.top{background:#000;color:#ff5b4d}
+:root[data-theme="night"] .nextact{background:#2a0503;color:#ff6a5c;border:1px solid #5a120c}
+:root[data-theme="night"] .btn.solid,:root[data-theme="night"] .btn.go,:root[data-theme="night"] .btn.stop{background:#3a0806;color:#ff6a5c;border-color:#6a140c}
+:root[data-theme="night"] .sosbig.red{background:#5a0a06;color:#ffb3ab}
+:root[data-theme="night"] .moremenu a.msos{background:#2a0503;color:#ff6a5c}
+:root[data-theme="night"] .cutwarn{background:#2a0503;color:#ff8a7e}
+:root[data-theme="night"] .toast{background:#3a0806;color:#ff8a7e}
+</style>
 
 </main>
 
@@ -1233,7 +1317,7 @@ function tabHTML(ph,k,t,title){
     <label for="tl-${id}-kg">Load kg<input type="number" inputmode="decimal" step="0.5" min="0" id="tl-${id}-kg" data-tab="${lk}" data-f="kg" value="${esc(v.kg??"")}" placeholder="${t.kg}"></label>
     ${v.mi&&parseTime(v.time)?`<span class="mono" style="padding-bottom:10px">${(parseTime(v.time)/v.mi).toFixed(1)} min/mile</span>`:""}</div>
     ${tabExtras(t)}
-    <a class="btn solid" href="#track" data-trk="${lk}" style="justify-self:start">▶ Start tab tracker</a></div>`;
+    <a class="btn solid" href="#track" data-trk="${lk}" style="justify-self:start"><svg aria-hidden="true" style="width:18px;height:18px"><use href="#i-play"/></svg> Start tab recorder</a></div>`;
 }
 
 /* ---------- phase render ---------- */
@@ -1610,7 +1694,7 @@ function renderToday(){
   let head,ph=null,wk=1,live=false;
   if(loc&&loc.id){ph=BYID[loc.id];wk=loc.week;live=true;const tg=weekTag(ph,wk);
     head=`<div class="ph"><div><div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(ph.name)} · week ${wk}</h2></div>${tg?`<span class="pill warn">${tg} week</span>`:""}</div>
-      <div class="bar" role="img" aria-label="Week ${wk} of 8"><i style="width:${wk/8*100}%"></i></div>`}
+      ${heroStats(ph,wk)}`}
   else if(loc&&loc.event)head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${loc.event} week</h2><p>This is what the training was for. Rest well, eat well, and good luck.</p>`;
   else if(!S.bac&&!S.sel){ph=BYID.bgpp;head=`<div class="eyebrow">Welcome</div><h2>Add your dates to start</h2><p class="muted">Open <b>Your dates and bodyweight</b> below and enter your BACs and Selection dates. The plan counts back from them, and this screen then shows each day's sessions. Below is week 1 of BACs GPP as a preview.</p>`}
   else{const first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
@@ -1618,6 +1702,7 @@ function renderToday(){
   if($("#calSlot")&&!$("#calCard"))$("#calSlot").innerHTML=calCard();
   renderTodayReady();
   $("#todayHero").innerHTML=`<div class="hero photo">${head}<div class="count">${cd}</div></div>`;
+  $("#todayNext").innerHTML=nextActionHTML(ph,wk,di,!!(loc&&loc.id));
   if(!ph){$("#todaySess").innerHTML="";$("#todayWeek").innerHTML="";return}
   const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);
   const line=(k)=>{const s=sessInfo(k,ph,w);return `<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${ph.id}" data-wk="${wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="go" aria-hidden="true">›</span></button>`};
@@ -1625,9 +1710,8 @@ function renderToday(){
   $("#todaySess").innerHTML=`<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${live?"Today's training":"Day 1"}</h3><span class="muted" style="font-size:.85rem">Tap a session for the details</span></div>
     ${day[0].map((k,i)=>(i?`<div class="orjoin">${day[1]==="or"?"or":"and"}</div>`:"")+line(k)).join("")}
     ${live&&day[0][0]!=="rest"?`<label class="donebtn"><input type="checkbox" data-done="${dk}" ${S.done[dk]?"checked":""}> ${S.done[dk]?"Done. Good work.":"Mark today as done"}</label>`:""}
-    ${live&&tabsToday.length?tabsToday.map(k=>`<a class="btn solid" style="min-height:52px;border-radius:14px" href="#track" data-trk="${ph.id}:${wk}:${k}">▶ Start tab tracker${tabsToday.length>1?`: ${esc(ph.tabs[k].title)}`:""}</a>`).join(""):""}
+    ${live&&tabsToday.length?tabsToday.map(k=>`<a class="btn solid" style="min-height:52px;border-radius:14px" href="#track" data-trk="${ph.id}:${wk}:${k}"><svg aria-hidden="true" style="width:18px;height:18px"><use href="#i-play"/></svg> Start tab recorder${tabsToday.length>1?`: ${esc(ph.tabs[k].title)}`:""}</a>`).join(""):""}
     ${live?missedHTML(ph,wk,di):""}
-    ${live&&di>=5&&!S.checkin[isoLocal(monday(t))]?`<div class="card"><div class="ch"><h3>Weekly check-in</h3></div><p class="muted">Two minutes on sleep, soreness, feet and bodyweight, so the app can warn you if you're building too fast.</p><a class="btn solid" href="#progress" style="justify-self:start">Do this week's check-in</a></div>`:""}
     ${note?`<div class="weeknote">${note}</div>`:""}`;
   const rows=sched.map((d,i)=>{const k=`${ph.id}:${wk}:${S.opt}:${i}`,dt=live?addD(t,i-di):null;
     return `<div class="wd${live&&i===di?" now":""}"><span class="n">${DAYS[i]}${dt?`<small>${fmtD(dt)}</small>`:""}</span><span>${d[0].map(x=>`<i class="${SESS[x][1]?"k":""}"></i>${esc(sessInfo(x,ph,w).title)}`).join(` <span class="muted">${d[1]||""}</span> `)}</span><span class="ok${S.done[k]?" y":""}" aria-label="${S.done[k]?"Done":"Not done"}">${S.done[k]?"✓":""}</span></div>`}).join("");
@@ -1742,6 +1826,8 @@ function renderTrack(){
       ${(()=>{const c=ch.find(x=>x.key===trkPick),tg=trkTarget(c&&c.t);return tg?`<div class="trk-target"><span class="fact">${tg.kg} kg</span>${tg.mi?`<span class="fact">${tg.mi} miles</span>`:""}<span class="fact">${esc(tg.paceTxt)}</span></div>`:""})()}
       <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="trkKg">Bergen weight (kg)</label><input type="number" id="trkKg" data-trkd="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(trkDraft.kg)}"></div>
         <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" inputmode="decimal" placeholder="15:00" value="${esc(trkDraft.cut)}"></div></div>
+      <label class="tog"><input type="checkbox" id="trkGlove" ${store.get("glove",true)?"checked":""}><span><b>Glove mode</b>: big numbers and big buttons for cold hands and a phone in a chest pouch</span></label>
+      <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target every mile, through your headphones</span></label>
       <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan tab it starts at the slow end of the target; set it to your course's standard for a test march.</p>
       <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p></div>
       <div class="trk-acts"><button class="btn go" data-trkact="start">Start tab</button></div>
@@ -1756,7 +1842,7 @@ function renderTrack(){
   let cutH="";if(trk.cut&&avg&&mi>0.25){const over=avg-trk.cut,goal=tg&&tg.mi&&tg.mi>mi?tg.mi:null,need=goal?(goal*trk.cut-el/60000)/(goal-mi):null;
     if(over>0)cutH=`<div class="warn cutwarn" role="alert"><b>Slower than cut-off.</b> Average ${mmss(avg*60)} against a cut-off of ${mmss(trk.cut*60)} min/mile.${goal?need>0?` To finish ${goal} mi inside the cut-off, average ${mmss(need*60)} min/mile for the last ${(goal-mi).toFixed(1)} mi.`:` You can't make the cut-off for ${goal} mi now: keep going safely and learn from the splits.`:""}</div>`;
     else cutH=`<div class="warn ok">Inside the cut-off by ${mmss(-over*60)} min/mile (cut-off ${mmss(trk.cut*60)}).${cur&&cur>trk.cut?" Your last few minutes were slower than cut-off pace, so push on.":""}</div>`}
-  const acc=trk.acc;
+  const acc=trk.acc;$("#trackBox").classList.toggle("glove",!!trk.glove);
   $("#trackBox").innerHTML=`<div class="eyebrow">${esc(trk.label)}${trk.kg?` · ${fmtKg(trk.kg)} kg`:""}${tg?` · target ${esc(tg.paceTxt)}`:""}</div>
     <div class="gps"><i class="${acc==null?"":acc<=20?"ok":"weak"}"></i>${acc==null?"Waiting for GPS…":`GPS ±${Math.round(acc)} m`}${trk.running?"":" · paused"}</div>
     <div class="trk-big"><div class="main"><b id="trkTime">${hms(el)}</b><span>Time</span></div>
@@ -1766,6 +1852,7 @@ function renderTrack(){
       ${ahead||`<div><b>${(trk.dist/1000).toFixed(2)}</b><span>Kilometres</span></div>`}<div><b>${Math.round(trk.asc||0)} m</b><span>Ascent</span></div>${proj}</div>
     ${cutH}
     <div class="trk-acts">${trk.running?`<button class="btn" data-trkact="pause">Pause</button>`:`<button class="btn go" data-trkact="resume">Resume</button>`}<button class="btn stop" data-trkact="finish">Finish &amp; save</button></div>
+    <div class="trk-mini"><button class="btn" data-trkact="voice" aria-pressed="${!!trk.voice}">${trk.voice?"Voice on":"Voice off"}</button><button class="btn" data-trkact="glove" aria-pressed="${!!trk.glove}">${trk.glove?"Glove mode on":"Glove mode off"}</button></div>
     ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
     ${trk.pts.length>1?trackSVG(trk.pts):""}
     ${trk.splits&&trk.splits.length?`<h3 style="font-size:1.1rem">Mile splits</h3>${splitsHTML(trk.splits,trk.cut)}`:""}
@@ -1789,8 +1876,8 @@ function onPos(p){
   if(trk.running&&c.accuracy<=35){
     const pt=[c.latitude,c.longitude,p.timestamp||Date.now()];
     if(trk.last){const d=hav(trk.last,pt),dt=(pt[2]-trk.last[2])/1000;
-      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());
-        if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}trk.cutWarn=slow}trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
+      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];const ns=trk.splits.length;while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());if(trk.splits.length>ns)announceSplit();
+        if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}if(trk.voice)say(`Warning. Average ${spk(avg)} a mile, slower than the cut-off of ${spk(trk.cut)}.`)}trk.cutWarn=slow}trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
         const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
     else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
     store.set("trk",trk);
@@ -1801,11 +1888,15 @@ function trkAction(a){
   if(a==="start"){if(!navigator.geolocation){trkMsg="This browser can't use GPS.";renderTrack();return}
     const c=tabChoices().find(x=>x.key===trkPick)||{key:"",label:"Free tab",t:null};
     const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);store.set("lastCut",dr.cut);
-    trk={kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
+    const gl=store.get("glove",true),vo=store.get("voice",false);if(vo)say("Tab started. Updates every mile.");
+    trk={glove:gl,voice:vo,kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
     store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
+  if(a==="voice"&&trk){trk.voice=!trk.voice;store.set("voice",trk.voice);store.set("trk",trk);if(trk.voice)say("Voice on")}
+  if(a==="glove"&&trk){trk.glove=!trk.glove;store.set("glove",trk.glove);store.set("trk",trk)}
   if(a==="pause"&&trk){trk.elapsed=trkElapsed();trk.running=false;trk.last=null;store.set("trk",trk);watchGPS(false);keepAwake(false)}
   if(a==="resume"&&trk){trk.running=true;trk.runStart=Date.now();trk.last=null;store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
   if(a==="discard"&&trk){if(!confirmDiscard())return renderTrack();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false)}
+  if(a!=="start")$("#trackBox").classList.remove("glove");
   if(a==="finish"&&trk){
     if(trk.dist<80){if(!confirmDiscard("Under 0.05 miles recorded, so there's nothing to save. Tap Finish again to close it without saving."))return renderTrack();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);trkMsg="";return renderTrack()}
     const ms=trkElapsed(),mi=trk.dist/M_PER_MI,mins=ms/60000,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`;let saved;
@@ -2229,7 +2320,8 @@ function renderLoad(){
   ldDraft=ldDraft||{date:isoLocal(today()),kg:store.get("lastKg",""),mi:""};
   const flags=ws.filter(w=>w.jump>0.1);
   const nx=tabChoices().find(c=>c.t&&!(S.tablog[c.key]&&S.tablog[c.key].date));
-  let nxt="";if(nx&&last&&last.max>0){const j=(nx.t.kg-last.max)/last.max;nxt=`<div class="warn${j>0.1?"":" ok"}">Next plan tab: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on your heaviest recent carry (${fmtKg(last.max)} kg).${j>0.1?" That's more than a 10% jump. If you missed weeks, build up through the weights in between first.":""}</div>`}
+  const base=last&&last.max>0?last.max:+store.get("startKg",0);
+  let nxt="";if(nx&&base>0){const j=(nx.t.kg-base)/base;nxt=`<div class="warn${j>0.1?"":" ok"}">Next plan tab: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on ${last&&last.max>0?`your heaviest recent carry (${fmtKg(last.max)} kg)`:`your starting load (${fmtKg(base)} kg)`}.${j>0.1?" That's more than a 10% jump. If you missed weeks, build up through the weights in between first.":""}</div>`}
   box.innerHTML=`<div class="card"><div class="ch"><h3>Load progression</h3><span class="muted mono">heaviest carry per week</span></div>
     <p class="muted" style="font-size:.9rem">Bergen weight from your logged tabs. Raising the load more than about 10% in a week is a common route to stress fractures and back trouble, so the app flags it.</p>
     ${nxt}
@@ -2356,7 +2448,7 @@ function renderReady(){
 }
 function renderTodayReady(){
   const box=$("#todayReady");if(!box)return;const s=S.ready[isoLocal(today())];
-  if(!s){box.innerHTML=`<a class="card readycta" href="#ready"><svg aria-hidden="true"><use href="#i-heart"/></svg><span><b>Morning check</b><small>Sleep, soreness and resting heart rate: push, hold or back off today</small></span></a>`;return}
+  if(!s){box.innerHTML="";return}
   const v=rdVerdict(s,rdBase());box.innerHTML=`<a class="card readycta verdict ${v.v}" href="#ready"><svg aria-hidden="true"><use href="#i-heart"/></svg><span><b>Today: ${RDV[v.v][0]}</b><small>${esc(RDV[v.v][1].split(":")[0])}</small></span></a>`;
 }
 
@@ -2416,6 +2508,10 @@ function applyBackup(){
 /* ---------- events (round 3) ---------- */
 document.addEventListener("click",ev=>{
   const t=ev.target;
+  if(t.closest("#themeBtn")){cycleTheme();return}
+  if(t.closest("#moreBtn")){const q=$("#moreQ");if(q&&q.value){q.value="";filterMore("")}}
+  const obb=t.closest("[data-ob]");if(obb){obAction(obb.dataset.ob);return}
+  if(t.closest("[data-onboard]")){ev.preventDefault();obOpen();return}
   if(t.closest("[data-ldadd]")){addCarry();return}
   const sp=t.closest("[data-ftspot]");if(sp){const s=sp.dataset.ftspot,a=ftDraft.spots;if(a.includes(s))a.splice(a.indexOf(s),1);else a.push(s);sp.setAttribute("aria-pressed",a.includes(s));return}
   if(t.closest("[data-ftsave]")){ftSave();return}
@@ -2434,9 +2530,96 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.dataset.refill){const [id,i]=t.dataset.refill.split(":"),s=new Set(store.get("refill:"+id,[]));if(t.checked)s.add(+i);else s.delete(+i);store.set("refill:"+id,[...s]);renderKit();return}
   if(t.id==="calEve"){S.calEve=t.value;save();return}
   if(t.id==="notifOn"){notifToggle(t.checked);return}
+  if(t.id==="trkGlove"){store.set("glove",t.checked);return}
+  if(t.id==="trkVoice"){store.set("voice",t.checked);if(t.checked)say("Spoken updates on");return}
   if(t.id==="bkFile"&&t.files&&t.files[0]){t.files[0].text().then(previewBackup);t.value="";return}
 });
-document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.ldd&&ldDraft)ldDraft[t.dataset.ldd]=t.value;if(t.dataset.ftd&&ftDraft&&t.dataset.ftd!=="iss")ftDraft[t.dataset.ftd]=t.value;if(t.dataset.rdf&&rdDraft)rdDraft[t.dataset.rdf]=t.value});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="moreQ")filterMore(t.value);if(t.dataset.obf&&ob)ob[t.dataset.obf]=t.value;if(t.dataset.ldd&&ldDraft)ldDraft[t.dataset.ldd]=t.value;if(t.dataset.ftd&&ftDraft&&t.dataset.ftd!=="iss")ftDraft[t.dataset.ftd]=t.value;if(t.dataset.rdf&&rdDraft)rdDraft[t.dataset.rdf]=t.value});
+
+/* ================= round 4: display modes, grouped More with search, first-time setup, Today ring/streak/next, glove mode & voice ================= */
+/* ---------- display: auto, light, dark, red night mode ---------- */
+const THEMES=[["auto","automatic","i-auto"],["light","light","i-sun"],["dark","dark","i-moon"],["night","red night mode","i-night"]];
+function applyTheme(t){const d=document.documentElement;if(t==="auto")delete d.dataset.theme;else d.dataset.theme=t;
+  const th=THEMES.find(x=>x[0]===t)||THEMES[0],b=$("#themeBtn");if(b){b.setAttribute("aria-label",`Display: ${th[1]}. Tap to change`);b.title=`Display: ${th[1]}`;b.querySelector("use").setAttribute("href","#"+th[2])}
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="night"?"#000000":"#14201a"}
+function cycleTheme(){const cur=store.get("theme","auto"),i=THEMES.findIndex(x=>x[0]===cur),nx=THEMES[(i+1)%THEMES.length][0];store.set("theme",nx);applyTheme(nx);toast(`Display: ${THEMES.find(x=>x[0]===nx)[1]}`)}
+let toastT=null;function toast(msg){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1800)}
+applyTheme(store.get("theme","auto"));
+
+/* ---------- More: search ---------- */
+function filterMore(q){q=q.trim().toLowerCase();let any=false;const items=[...document.querySelectorAll("#moreMenu a[data-more]")];
+  items.forEach(a=>{const hit=!q||(a.textContent+" "+(a.dataset.k||"")).toLowerCase().includes(q);a.hidden=!hit;if(hit)any=true});
+  document.querySelectorAll("#moreMenu .mgrp").forEach(h=>{let n=h.nextElementSibling,vis=false;while(n&&n.tagName==="A"){if(!n.hidden)vis=true;n=n.nextElementSibling}h.hidden=!vis});
+  $("#moreNone").hidden=any}
+
+/* ---------- first-time setup ---------- */
+let ob=null;
+function obOpen(){ob={step:0,bac:S.bac,sel:S.sel,bw:S.bw,kg:String(store.get("startKg","")),pace:String(store.get("startPace","")),msg:""};let o=$("#obOverlay");
+  if(!o){o=document.createElement("div");o.id="obOverlay";o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","obTitle");o.innerHTML=`<div class="sheet ob" id="obSheet"></div>`;document.body.append(o)}
+  o.hidden=false;document.body.style.overflow="hidden";obRender()}
+function obClose(){$("#obOverlay").hidden=true;document.body.style.overflow="";store.set("onboarded",1);ob=null}
+function obFirstTab(){const p=plan(),first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];if(!first)return null;const ph=BYID[first[0]],tk=Object.keys(ph.tabs)[0];return {ph,start:first[1],t:ph.tabs[tk].weeks[0],title:ph.tabs[tk].title}}
+function obRender(){
+  const o=ob,steps=4,dots=`<div class="obdots" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<=o.step?"on":""}"></i>`).join("")}</div>`,nav=(next,back=true)=>`<div class="obnav">${back&&o.step?`<button class="btn" data-ob="back">Back</button>`:`<button class="btn" data-ob="skip">Skip for now</button>`}<button class="btn solid" data-ob="next">${next}</button></div>`;
+  let body="";
+  if(o.step===0)body=`<div class="eyebrow">Welcome to Bergen</div><h2 id="obTitle">Let's set up your plan</h2><p>Bergen builds your training back from your test dates: six 8-week blocks of strength, conditioning and loaded tabs. Three quick questions and you're ready. Everything stays on this phone.</p>${nav("Start",false)}`;
+  if(o.step===1)body=`<div class="eyebrow">Step 1 of ${steps-1}</div><h2 id="obTitle">When are your tests?</h2><p class="muted">Add at least one. You can change them any time with the settings button at the top.</p>
+    <div class="field"><label for="obBac">BACs start date</label><input type="date" id="obBac" data-obf="bac" value="${esc(o.bac)}"></div>
+    <div class="field"><label for="obSel">Selection (Hills) start date</label><input type="date" id="obSel" data-obf="sel" value="${esc(o.sel)}"></div>${o.msg?`<p class="warn">${esc(o.msg)}</p>`:""}${nav("Next")}`;
+  if(o.step===2)body=`<div class="eyebrow">Step 2 of ${steps-1}</div><h2 id="obTitle">Where are you starting from?</h2>
+    <div class="field"><label for="obBw">Bodyweight (kg)</label><input type="number" id="obBw" data-obf="bw" inputmode="decimal" min="40" max="160" step="0.5" value="${esc(o.bw)}" placeholder="e.g. 80"></div>
+    <div class="field"><label for="obKg">Bergen weight you can carry for an hour today (kg)</label><input type="number" id="obKg" data-obf="kg" inputmode="decimal" min="0" max="60" step="0.5" value="${esc(o.kg)}" placeholder="0 if you haven't tabbed yet"></div>
+    <div class="field"><label for="obPace">Your pace with it on the flat (min/mile)</label><input type="text" id="obPace" data-obf="pace" inputmode="decimal" value="${esc(o.pace)}" placeholder="e.g. 15:00 (optional)"></div>
+    <p class="muted" style="font-size:.88rem">Bodyweight sets your strength numbers. Starting load and pace set the tab recorder, route times and the warnings if the plan jumps ahead of you.</p>${nav("Next")}`;
+  if(o.step===3){const f=obFirstTab(),kg=+o.kg,pc=parsePace(o.pace);let adv="";
+    if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.1?`The plan's first tab is <b>${f.t.kg} kg</b>, more than 10% above what you carry now. Start at about <b>${fmtKg(Math.round(kg*1.1*2)/2)} kg</b> and add 1–2 kg a week until you reach the plan's weight. The load log on Progress will keep an eye on it.`
+      :!(kg>0)?`You haven't tabbed yet, so spend your first two weeks at 10–12 kg on flat routes before you move to the plan's <b>${f.t.kg} kg</b>.`:`Your starting load is close to the plan's first tab of <b>${f.t.kg} kg</b>. You're good to follow it as written.`}
+    body=`<div class="eyebrow">All set</div><h2 id="obTitle">Your plan</h2>
+      ${f?`<div class="stat"><div><b>${fmtD(f.start)}</b><span>${esc(f.ph.name)} starts</span></div><div><b>${f.t.kg} kg</b><span>First ${esc(f.title.toLowerCase())}</span></div>${pc?`<div><b>${mmss(pc*60)}</b><span>Your pace, min/mile</span></div>`:""}</div><p>${adv}</p>`:`<p>Your dates are saved.</p>`}
+      <p class="muted" style="font-size:.88rem">Next: open <b>Today</b> each morning. It shows one clear next step, starting with a 30-second morning check.</p>
+      <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="done">Start training</button></div>`}
+  $("#obSheet").innerHTML=dots+body;const f=$("#obSheet input");if(f)f.focus({preventScroll:true});
+}
+function obApply(){S.bac=ob.bac||"";S.sel=ob.sel||"";if(+ob.bw>0)S.bw=ob.bw;if(ob.kg!==""){store.set("startKg",+ob.kg||0);if(+ob.kg>0&&!store.get("lastKg",""))store.set("lastKg",String(ob.kg))}
+  const pc=parsePace(ob.pace);if(pc){store.set("startPace",ob.pace);S.pace=String(Math.round(pc));store.set("lastCut",store.get("lastCut","")||mmss(pc*60))}
+  save();$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll()}
+function obAction(a){
+  if(a==="skip"){obClose();return}
+  if(a==="back"){ob.step=Math.max(0,ob.step-1);ob.msg="";obRender();return}
+  if(a==="next"){if(ob.step===1&&!ob.bac&&!ob.sel){ob.msg="Add your BACs or Selection date to build the plan, or tap Skip for now.";obRender();return}ob.msg="";ob.step++;if(ob.step===3)obApply();obRender();return}
+  if(a==="done"){obApply();obClose();location.hash="#today";show()}
+}
+if(!S.bac&&!S.sel&&!store.get("onboarded",0))setTimeout(obOpen,400);
+
+/* ---------- Today: weekly ring, streak and one next action ---------- */
+function weekRing(ph,wk){const sc=weekSched(ph,wk,S.opt),pl=sc.map((d,i)=>i).filter(i=>!(sc[i][0].length===1&&sc[i][0][0]==="rest"));return {done:pl.filter(i=>S.done[`${ph.id}:${wk}:${S.opt}:${i}`]).length,n:pl.length}}
+function streakDays(){let n=0;const t=today();for(let k=0;k<200;k++){const d=addD(t,-k),loc=blockWeekOn(d);if(!loc)break;const ph=BYID[loc.id],di=(d.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
+  if(day[0].length===1&&day[0][0]==="rest")continue;if(S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`])n++;else if(k===0)continue;else break}return n}
+function heroStats(ph,wk){const r=weekRing(ph,wk),st=streakDays(),C=2*Math.PI*24,f=r.n?r.done/r.n:0;
+  return `<div class="hstats"><div class="hring"><svg viewBox="0 0 60 60" role="img" aria-label="${r.done} of ${r.n} training days done this week"><circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle cx="30" cy="30" r="24" fill="none" stroke="var(--ring)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 30 30)"/></svg><span><b>${r.done}/${r.n}</b><small>this week</small></span></div>
+    <div class="hstreak"><b>${st}</b><small>${st===1?"session":"sessions"} in a row</small></div></div>`}
+function nextAction(ph,wk,di,live){
+  if(!live)return !S.bac&&!S.sel?{t:"Set up your plan",s:"Your test dates, bodyweight and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:null;
+  const t=today(),td=isoLocal(t),day=weekSched(ph,wk,S.opt)[di],rest=day[0].length===1&&day[0][0]==="rest",dk=`${ph.id}:${wk}:${S.opt}:${di}`;
+  if(!S.ready[td]&&new Date().getHours()<12)return {t:"Do your morning check",s:"30 seconds: push, hold or back off today",href:"#ready",ic:"i-heart"};
+  if(!rest&&!S.done[dk]){const tab=day[0].find(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[wk-1]);
+    if(tab){const x=ph.tabs[tab].weeks[wk-1];return {t:`Start ${ph.tabs[tab].title}`,s:`${x.kg} kg, ${x.mi==="max"?"max distance":x.mi+" miles"}, ${paceText(x)}`,href:"#track",attr:`data-trk="${ph.id}:${wk}:${tab}"`,ic:"i-track"}}
+    const s=sessInfo(day[0][0],ph,wk-1);return {t:`Start ${s.title}${day[0].length>1?` ${day[1]==="or"?"or":"+"} ${sessInfo(day[0][1],ph,wk-1).title}`:""}`,s:s.sub,attr:`data-today="${day[0][0]}" data-ph="${ph.id}" data-wk="${wk}"`,ic:"i-plan"}}
+  if(di>=5&&!S.checkin[isoLocal(monday(t))])return {t:"Do this week's check-in",s:"Two minutes on sleep, soreness, feet and bodyweight",href:"#progress",ic:"i-progress"};
+  if(S.done[dk]&&day[0].some(k=>k.startsWith("tab"))&&!S.feet.some(e=>e.date===td))return {t:"Log your feet",s:"Boots, socks and any hot spots from today's tab",href:"#feet",ic:"i-foot"};
+  const nd=addD(t,1),nl=blockWeekOn(nd);let nx="rest";if(nl){const p2=BYID[nl.id],d2=weekSched(p2,nl.week,S.opt)[(nd.getDay()+6)%7];nx=d2[0].map(k=>sessInfo(k,p2,nl.week-1).title).join(d2[1]==="or"?" or ":" + ")}
+  return {t:rest?"Rest day: recover well":"Done for today. Good work.",s:`Tomorrow: ${nx}. Tap for recovery tips.`,href:"#recovery",ic:"i-recovery",calm:true};
+}
+function nextActionHTML(ph,wk,di,live){const a=ph?nextAction(ph,wk,di,live):null;if(!a)return "";const inner=`<svg aria-hidden="true"><use href="#${a.ic}"/></svg><span><small>${a.calm?"Today":"Next"}</small><b>${esc(a.t)}</b><em>${esc(a.s)}</em></span><span class="go" aria-hidden="true">›</span>`;
+  return a.href?`<a class="nextact${a.calm?" calm":""}" href="${a.href}" ${a.attr||""}>${inner}</a>`:`<button class="nextact${a.calm?" calm":""}" ${a.attr||""}>${inner}</button>`}
+
+/* ---------- tab recorder: glove mode and spoken updates ---------- */
+const spk=m=>{const s=Math.round(m*60),mm=Math.floor(s/60),ss=s%60;return `${mm} minute${mm===1?"":"s"}${ss?` ${ss}`:""}`};
+function say(txt){try{if(!("speechSynthesis" in window))return;const u=new SpeechSynthesisUtterance(txt);u.lang="en-GB";u.rate=1;const v=speechSynthesis.getVoices().find(x=>x.lang==="en-GB");if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function announceSplit(){if(!trk||!trk.voice)return;const sp=trk.splits,n=sp.length,el=sp[n-1],split=(el-(n>1?sp[n-2]:0))/60000,avg=el/60000/n;let msg=`Mile ${n}. Split ${spk(split)}. Average ${spk(avg)} a mile.`;
+  const tg=trk.target;if(tg&&tg.pace){const diff=n*tg.pace-el/60000;msg+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`}
+  if(trk.cut&&avg>trk.cut)msg+=" Slower than cut-off.";say(msg)}
+document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();location.hash=a.getAttribute("href")}}});
 
 
 /* ---------- views ---------- */

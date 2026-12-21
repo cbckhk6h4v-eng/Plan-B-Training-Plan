@@ -16,9 +16,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="lib/leaflet.css">
 <script src="lib/leaflet.js" defer></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{const t=JSON.parse(localStorage.getItem("bhp:theme")||'"auto"');if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
+/* Two typefaces, served from this site so they work offline (SIL Open Font License, see fonts/OFL.txt). */
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:200 900;font-display:swap;src:url(fonts/source-sans-3.woff2) format("woff2")}
 /* Map-sheet look: faint grid header, orange = key session, green = supporting session (as in the source sheet). */
 :root{
   --paper:#f2f5f1; --surface:#ffffff; --ink:#18241e; --muted:#5a685f; --line:#d3dbd3; --grid:#c9d8de;
@@ -28,7 +34,8 @@
   --warn:#9a6a00; --warn-soft:#fbf0d2; --contour:#b9784a; --water:#3d7fa6;
   --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-mono:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif; /* labels use the body face; numbers are tabular */
+  --r:16px; --r-sm:12px;
   --shadow:0 1px 2px rgba(24,36,30,.05),0 4px 14px rgba(24,36,30,.05);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -42,7 +49,7 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 html{scroll-padding-top:72px}
-body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;overflow-x:clip}
+body{font-variant-numeric:tabular-nums;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;margin:0;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:#14201a}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
@@ -157,13 +164,22 @@ nav.nav a.more{display:none}
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0112 7.6 4.2 4.2 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M5 12.5h3.5l1.5-2.5 2 4 1.5-1.5H19"/></symbol>
   <symbol id="i-foot" viewBox="0 0 24 24"><path d="M9 21c-2.5 0-3.5-2-3.5-4.5S7 11 7 8.5 7.8 3.5 10 3.5s3 2.5 3 5-1 4.5-1 7 0 5.5-3 5.5z"/><circle cx="15.5" cy="5" r="1.2"/><circle cx="17.8" cy="7.5" r="1.1"/><circle cx="18.8" cy="10.6" r="1"/></symbol>
   <symbol id="i-recovery" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M10.5 10.5l3 3M13.5 10.5l-3 3"/></symbol>
+  <symbol id="i-tips" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.6 10.8c.8.6 1.1 1.4 1.1 2.2V16h5v-.0c0-.8.4-1.6 1.1-2.2A6 6 0 0012 3z"/></symbol>
+  <symbol id="i-heritage" viewBox="0 0 24 24"><path d="M8 3h8l-2 6h-4z"/><circle cx="12" cy="15" r="5.5"/><path d="M12 12.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0012 3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-night" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
   <symbol id="i-cog" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
 </svg>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#today"><img src="icon-192.png" alt=""><span><b>Bergen</b><small>Hills &amp; BACs prep</small></span></a>
-    <button class="iconbtn" id="setupBtn" aria-label="Your dates and bodyweight" title="Your dates and bodyweight"><svg><use href="#i-cog"/></svg></button>
+    <span style="display:flex;gap:8px"><button class="iconbtn" id="themeBtn" aria-label="Display: automatic" title="Display: automatic"><svg><use href="#i-auto"/></svg></button>
+    <button class="iconbtn" id="setupBtn" aria-label="Your dates and bodyweight" title="Your dates and bodyweight"><svg><use href="#i-cog"/></svg></button></span>
   </div>
 </header>
 
@@ -174,35 +190,41 @@ nav.nav a.more{display:none}
   <a href="#routes" data-view="routes"><svg aria-hidden="true"><use href="#i-routes"/></svg>Routes</a>
   <a href="#maps" data-view="maps" class="x"><svg aria-hidden="true"><use href="#i-maps"/></svg>Maps</a>
   <a href="#podcasts" data-view="podcasts" class="x"><svg aria-hidden="true"><use href="#i-podcasts"/></svg>Podcasts</a>
-  <a href="#track" data-view="track" class="x"><svg aria-hidden="true"><use href="#i-track"/></svg>Tracker</a>
+  <a href="#track" data-view="track" class="x"><svg aria-hidden="true"><use href="#i-track"/></svg>Recorder</a>
   <a href="#progress" data-view="progress" class="x"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress</a>
   <a href="#drills" data-view="drills" class="x"><svg aria-hidden="true"><use href="#i-compass"/></svg>Drills</a>
   <a href="#ready" data-view="ready" class="x"><svg aria-hidden="true"><use href="#i-heart"/></svg>Ready</a>
   <a href="#feet" data-view="feet" class="x"><svg aria-hidden="true"><use href="#i-foot"/></svg>Feet</a>
   <a href="#recovery" data-view="recovery" class="x"><svg aria-hidden="true"><use href="#i-recovery"/></svg>Recovery</a>
-  <a href="#tips" data-view="tips" class="x"><svg aria-hidden="true"><use href="#i-kit"/></svg>Tips</a>
+  <a href="#tips" data-view="tips" class="x"><svg aria-hidden="true"><use href="#i-tips"/></svg>Tips</a>
   <a href="#kit" data-view="kit" class="x"><svg aria-hidden="true"><use href="#i-kit"/></svg>Kit</a>
   <a href="#mind" data-view="mind" class="x"><svg aria-hidden="true"><use href="#i-mind"/></svg>Mind</a>
   <a href="#sos" data-view="sos" class="x"><svg aria-hidden="true"><use href="#i-sos"/></svg>SOS</a>
   <a href="#guide" data-view="guide" class="x"><svg aria-hidden="true"><use href="#i-guide"/></svg>Guide</a>
-  <a href="#heritage" data-view="heritage" class="x"><svg aria-hidden="true"><use href="#i-guide"/></svg>Heritage</a>
+  <a href="#heritage" data-view="heritage" class="x"><svg aria-hidden="true"><use href="#i-heritage"/></svg>Heritage</a>
   <a href="#more" class="more" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true"><use href="#i-more"/></svg>More</a>
 </div></nav>
-<div class="moremenu" id="moreMenu" hidden>
-  <a href="#tips" data-more="tips"><svg aria-hidden="true"><use href="#i-routes"/></svg><span>Tabbing tips<small>Beginners, PLCE &amp; Virtus bergens, packing</small></span></a>
-  <a href="#ready" data-more="ready"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Morning check<small>Push, hold or back off today</small></span></a>
-  <a href="#track" data-more="track"><svg aria-hidden="true"><use href="#i-track"/></svg><span>Tab recorder<small>GPS distance, ascent, splits, cut-off pace</small></span></a>
-  <a href="#recovery" data-more="recovery"><svg aria-hidden="true"><use href="#i-recovery"/></svg><span>Recovery &amp; injuries<small>Avoid the common training and selection injuries</small></span></a>
-  <a href="#feet" data-more="feet"><svg aria-hidden="true"><use href="#i-foot"/></svg><span>Foot log<small>Blisters, hot spots, boots and socks</small></span></a>
-  <a href="#maps" data-more="maps"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
-  <a href="#podcasts" data-more="podcasts"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
-  <a href="#progress" data-more="progress"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, load, lifts, tabs, backup</small></span></a>
-  <a href="#drills" data-more="drills"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation drills<small>Grid refs and bearings</small></span></a>
-  <a href="#kit" data-more="kit"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit, food &amp; water<small>Checklists, route water planner</small></span></a>
-  <a href="#mind" data-more="mind"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
-  <a href="#sos" data-more="sos"><svg aria-hidden="true"><use href="#i-sos"/></svg><span>Emergency<small>Grid reference, 999, first aid</small></span></a>
-  <a href="#guide" data-more="guide"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
-  <a href="#heritage" data-more="heritage"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Heritage<small>From L Detachment to today, in photos</small></span></a>
+<div class="moremenu" id="moreMenu" hidden role="dialog" aria-label="More screens">
+  <label class="msearch"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="moreQ" placeholder="Search screens" aria-label="Search screens" autocomplete="off"></label>
+  <a href="#sos" data-more="sos" class="msos" data-k="help rescue injury accident location"><svg aria-hidden="true"><use href="#i-sos"/></svg><span>Emergency<small>Grid reference, 999, first aid</small></span></a>
+  <h4 class="mgrp">Train</h4>
+  <a href="#track" data-more="track" data-k="tracker gps ruck march speed timer voice glove"><svg aria-hidden="true"><use href="#i-track"/></svg><span>Tab recorder<small>GPS distance, ascent, splits, cut-off pace</small></span></a>
+  <a href="#ready" data-more="ready" data-k="readiness heart rate sleep sore"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Morning check<small>Push, hold or back off today</small></span></a>
+  <a href="#drills" data-more="drills" data-k="map compass nav"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation drills<small>Grid refs and bearings</small></span></a>
+  <a href="#mind" data-more="mind" data-k="breathing stress focus"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
+  <a href="#podcasts" data-more="podcasts" data-k="music spotify listen motivation"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts<small>For long tabs</small></span></a>
+  <h4 class="mgrp">Plan</h4>
+  <a href="#progress" data-more="progress" data-k="log history weight load chart backup restore export"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, load, lifts, tabs, backup</small></span></a>
+  <a href="#maps" data-more="maps" data-k="brecon dartmoor lakes offline"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
+  <a href="#kit" data-more="kit" data-k="packing list fuel water food refill"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit, food &amp; water<small>Checklists, route water planner</small></span></a>
+  <a href="#guide" data-more="guide" data-k="sessions explained phases how"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
+  <h4 class="mgrp">Recover</h4>
+  <a href="#recovery" data-more="recovery" data-k="injury stress fracture shin knee back stretch sleep heat cold"><svg aria-hidden="true"><use href="#i-recovery"/></svg><span>Recovery &amp; injuries<small>Avoid the common training and selection injuries</small></span></a>
+  <a href="#feet" data-more="feet" data-k="blister boots socks tape"><svg aria-hidden="true"><use href="#i-foot"/></svg><span>Foot log<small>Blisters, hot spots, boots and socks</small></span></a>
+  <h4 class="mgrp">Learn</h4>
+  <a href="#tips" data-more="tips" data-k="bergen bergan rucksack plce virtus pack fit beginner"><svg aria-hidden="true"><use href="#i-tips"/></svg><span>Tabbing tips<small>Beginners, PLCE &amp; Virtus bergens, packing</small></span></a>
+  <a href="#heritage" data-more="heritage" data-k="history sas sbs photos"><svg aria-hidden="true"><use href="#i-heritage"/></svg><span>Heritage<small>From L Detachment to today, in photos</small></span></a>
+  <p class="mnone muted" id="moreNone" hidden>No screen matches that. Try “feet”, “map” or “load”.</p>
 </div>
 
 <style>
@@ -345,9 +367,11 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 <main>
 <section class="view wrap" id="v-today" aria-label="Today">
   <div id="todayHero"></div>
+  <div id="todayNext"></div>
   <details class="setupcard" id="setup" style="margin-top:16px">
     <summary id="setupSum">Your dates and bodyweight</summary>
     <div>
+      <button class="btn" data-onboard style="justify-self:start;margin-bottom:8px">Run the first-time setup again</button>
       <p class="muted" style="font-size:.95rem">Six 8-week blocks from your spreadsheet. Enter your dates and the plan works back from them: 16 weeks before BACs, 24 weeks before the Hills phase of Selection. Everything you enter stays on this phone.</p>
       <div class="setup">
         <div class="field"><label for="bacDate">BACs start date</label><input type="date" id="bacDate"></div>
@@ -362,15 +386,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
     <div style="display:grid;gap:16px">
       <div id="todayReady"></div>
       <div class="card" id="todayWeek"></div>
-      <div class="quick">
-        <a href="#demos"><svg aria-hidden="true"><use href="#i-demos"/></svg>Exercise demos<small>Videos and photos</small></a>
-        <a href="#routes"><svg aria-hidden="true"><use href="#i-routes"/></svg>Hill routes<small>Checkpoints and GPX</small></a>
-        <a href="#maps"><svg aria-hidden="true"><use href="#i-maps"/></svg>Offline maps<small>Brecon, Dartmoor, Lakes</small></a>
-        <a href="#progress"><svg aria-hidden="true"><use href="#i-progress"/></svg>Progress<small>Your logged lifts and tabs</small></a>
-        <a href="#mind"><svg aria-hidden="true"><use href="#i-mind"/></svg>Mental skills<small>Box breathing</small></a>
-        <a href="#sos"><svg aria-hidden="true"><use href="#i-sos"/></svg>Emergency<small>Grid ref, 999, first aid</small></a>
-      </div>
-      <div id="calSlot"></div>
+      <details class="card remind"><summary class="sum">Session reminders</summary><div id="calSlot"></div></details>
     </div>
   </div>
 </section>
@@ -863,7 +879,7 @@ function tabHTML(ph,k,t,title){
     <label for="tl-${id}-kg">Load kg<input type="number" inputmode="decimal" step="0.5" min="0" id="tl-${id}-kg" data-tab="${lk}" data-f="kg" value="${esc(v.kg??"")}" placeholder="${t.kg}"></label>
     ${v.mi&&parseTime(v.time)?`<span class="mono" style="padding-bottom:10px">${(parseTime(v.time)/v.mi).toFixed(1)} min/mile</span>`:""}</div>
     ${tabExtras(t)}
-    <a class="btn solid" href="#track" data-trk="${lk}" style="justify-self:start">▶ Start tab tracker</a></div>`;
+    <a class="btn solid" href="#track" data-trk="${lk}" style="justify-self:start"><svg aria-hidden="true" style="width:18px;height:18px"><use href="#i-play"/></svg> Start tab recorder</a></div>`;
 }
 
 /* ---------- phase render ---------- */
@@ -1240,7 +1256,7 @@ function renderToday(){
   let head,ph=null,wk=1,live=false;
   if(loc&&loc.id){ph=BYID[loc.id];wk=loc.week;live=true;const tg=weekTag(ph,wk);
     head=`<div class="ph"><div><div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(ph.name)} · week ${wk}</h2></div>${tg?`<span class="pill warn">${tg} week</span>`:""}</div>
-      <div class="bar" role="img" aria-label="Week ${wk} of 8"><i style="width:${wk/8*100}%"></i></div>`}
+      ${heroStats(ph,wk)}`}
   else if(loc&&loc.event)head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${loc.event} week</h2><p>This is what the training was for. Rest well, eat well, and good luck.</p>`;
   else if(!S.bac&&!S.sel){ph=BYID.bgpp;head=`<div class="eyebrow">Welcome</div><h2>Add your dates to start</h2><p class="muted">Open <b>Your dates and bodyweight</b> below and enter your BACs and Selection dates. The plan counts back from them, and this screen then shows each day's sessions. Below is week 1 of BACs GPP as a preview.</p>`}
   else{const first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
@@ -1248,6 +1264,7 @@ function renderToday(){
   if($("#calSlot")&&!$("#calCard"))$("#calSlot").innerHTML=calCard();
   renderTodayReady();
   $("#todayHero").innerHTML=`<div class="hero photo">${head}<div class="count">${cd}</div></div>`;
+  $("#todayNext").innerHTML=nextActionHTML(ph,wk,di,!!(loc&&loc.id));
   if(!ph){$("#todaySess").innerHTML="";$("#todayWeek").innerHTML="";return}
   const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);
   const line=(k)=>{const s=sessInfo(k,ph,w);return `<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${ph.id}" data-wk="${wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="go" aria-hidden="true">›</span></button>`};
@@ -1255,9 +1272,8 @@ function renderToday(){
   $("#todaySess").innerHTML=`<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${live?"Today's training":"Day 1"}</h3><span class="muted" style="font-size:.85rem">Tap a session for the details</span></div>
     ${day[0].map((k,i)=>(i?`<div class="orjoin">${day[1]==="or"?"or":"and"}</div>`:"")+line(k)).join("")}
     ${live&&day[0][0]!=="rest"?`<label class="donebtn"><input type="checkbox" data-done="${dk}" ${S.done[dk]?"checked":""}> ${S.done[dk]?"Done. Good work.":"Mark today as done"}</label>`:""}
-    ${live&&tabsToday.length?tabsToday.map(k=>`<a class="btn solid" style="min-height:52px;border-radius:14px" href="#track" data-trk="${ph.id}:${wk}:${k}">▶ Start tab tracker${tabsToday.length>1?`: ${esc(ph.tabs[k].title)}`:""}</a>`).join(""):""}
+    ${live&&tabsToday.length?tabsToday.map(k=>`<a class="btn solid" style="min-height:52px;border-radius:14px" href="#track" data-trk="${ph.id}:${wk}:${k}"><svg aria-hidden="true" style="width:18px;height:18px"><use href="#i-play"/></svg> Start tab recorder${tabsToday.length>1?`: ${esc(ph.tabs[k].title)}`:""}</a>`).join(""):""}
     ${live?missedHTML(ph,wk,di):""}
-    ${live&&di>=5&&!S.checkin[isoLocal(monday(t))]?`<div class="card"><div class="ch"><h3>Weekly check-in</h3></div><p class="muted">Two minutes on sleep, soreness, feet and bodyweight, so the app can warn you if you're building too fast.</p><a class="btn solid" href="#progress" style="justify-self:start">Do this week's check-in</a></div>`:""}
     ${note?`<div class="weeknote">${note}</div>`:""}`;
   const rows=sched.map((d,i)=>{const k=`${ph.id}:${wk}:${S.opt}:${i}`,dt=live?addD(t,i-di):null;
     return `<div class="wd${live&&i===di?" now":""}"><span class="n">${DAYS[i]}${dt?`<small>${fmtD(dt)}</small>`:""}</span><span>${d[0].map(x=>`<i class="${SESS[x][1]?"k":""}"></i>${esc(sessInfo(x,ph,w).title)}`).join(` <span class="muted">${d[1]||""}</span> `)}</span><span class="ok${S.done[k]?" y":""}" aria-label="${S.done[k]?"Done":"Not done"}">${S.done[k]?"✓":""}</span></div>`}).join("");

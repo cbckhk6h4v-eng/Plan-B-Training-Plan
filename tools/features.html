@@ -65,8 +65,8 @@
 .kit label:has(input:checked) span{color:var(--muted);text-decoration:line-through}
 </style>
 
-<section class="view wrap" id="v-track" aria-label="Tab tracker" hidden>
-  <div class="vhead"><h2>Tab tracker</h2><p>Start it when you step off. Your phone's GPS measures distance, time and pace against this week's target, with no signal needed. Keep the app open with the screen on: iPhone stops GPS for web apps when the screen locks.</p></div>
+<section class="view wrap" id="v-track" aria-label="Tab recorder" hidden>
+  <div class="vhead"><h2>Tab recorder</h2><p>Start it when you step off. Your phone's GPS measures distance, time and pace against this week's target, with no signal needed. Keep the app open with the screen on: iPhone stops GPS for web apps when the screen locks.</p></div>
   <div id="trackBox" style="display:grid;gap:14px;margin-top:12px"></div>
 </section>
 
@@ -363,3 +363,71 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   <div class="hist" id="histList"></div>
   <p class="credit" style="margin-top:16px">All photos come from Wikimedia Commons, with their original sources named on each one. British official photos taken before 1 June 1957 are out of Crown copyright. Photos taken by US service members on duty are US government works, with no copyright. The UK MOD doesn't release openly licensed photos of serving UK Special Forces, which is why recent images are few and come from exercises with US forces. This app isn't affiliated with or endorsed by the MOD or any UK Special Forces unit.</p>
 </section>
+
+<style>
+/* ---------- round 4: one look everywhere ---------- */
+:root{--ring:#f08a4b}
+.card,.hero,.banner,.setupcard,.sheet,.trk-big div,.moremenu,.nextact,.sbig{border-radius:var(--r)}
+.btn,.chips button,.scale button,input,select,textarea{border-radius:var(--r-sm)}
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translate(-50%,-8px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---------- grouped More menu with search ---------- */
+.msearch{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 10px;margin:2px 2px 6px;position:sticky;top:0;z-index:1}
+.msearch svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.msearch input{border:0;background:transparent;min-height:44px;flex:1;font:inherit;color:var(--ink);outline:none;padding:0}
+.mgrp{font-family:var(--f-body);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 12px 2px}
+.moremenu a.msos{background:#c0392b14;color:#b3261e}
+.moremenu a.msos svg{stroke:#b3261e}
+.mnone{padding:8px 12px;font-size:.9rem}
+.moremenu a[hidden],.mgrp[hidden]{display:none}
+/* ---------- Today: ring, streak, next action ---------- */
+.hstats{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hring{display:flex;align-items:center;gap:10px}
+.hring svg{width:60px;height:60px}
+.hring span,.hstreak{display:grid;line-height:1.1}
+.hring b,.hstreak b{font-family:var(--f-display);font-size:1.7rem}
+.hring small,.hstreak small{font-size:.78rem;color:rgba(255,255,255,.8)}
+.hstreak{padding-left:14px;border-left:1px solid rgba(255,255,255,.22)}
+.nextact{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:16px 18px;min-height:76px;background:var(--key);color:#fff;border:0;text-decoration:none;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.nextact svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nextact span:not(.go){display:grid;gap:2px;flex:1;min-width:0}
+.nextact small{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.nextact b{font-family:var(--f-display);font-size:1.45rem;line-height:1.1}
+.nextact em{font-style:normal;font-size:.9rem;opacity:.92}
+.nextact .go{font-size:1.8rem;opacity:.85}
+.nextact.calm{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.nextact.calm svg{stroke:var(--sup)}
+.remind{padding:0 18px}.remind[open]{padding-bottom:14px}.remind #calCard{border:0;box-shadow:none;padding:0}
+/* ---------- first-time setup ---------- */
+.sheet.ob{max-width:520px;padding:22px;gap:14px}
+.ob h2{font-size:2rem}
+.obdots{display:flex;gap:6px}.obdots i{flex:1;height:4px;border-radius:4px;background:var(--line)}.obdots i.on{background:var(--key)}
+.obnav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}.obnav .btn{min-height:48px;padding-inline:20px}
+/* ---------- tab recorder glove mode ---------- */
+.trk-mini{display:flex;gap:8px;flex-wrap:wrap}
+.glove .trk-big .main b{font-size:clamp(5rem,24vw,7rem)}
+.glove .trk-big b{font-size:clamp(2.8rem,12vw,3.6rem)}
+.glove .trk-big span{font-size:.95rem}
+.glove .trk-acts{display:grid;grid-template-columns:1fr;gap:12px}
+.glove .trk-acts .btn{min-height:88px;font-size:1.6rem;font-family:var(--f-display);letter-spacing:.03em}
+.glove .trk-mini .btn,.glove [data-trkact=discard]{min-height:56px;font-size:1.05rem}
+/* ---------- red night mode: keeps night vision and stays dim ---------- */
+:root[data-theme="night"]{
+  --paper:#000; --surface:#0d0101; --ink:#ff5b4d; --muted:#b8392f; --line:#3a0c08; --grid:#1a0402;
+  --key:#ff3b2f; --key-soft:#2a0503; --key-ink:#ff7a6e; --sup:#d9473b; --sup-soft:#1f0402; --sup-ink:#ff7a6e;
+  --accent:#ff5b4d; --accent-soft:#220402; --warn:#ff6a3d; --warn-soft:#240702; --contour:#a8352a; --water:#c0392b; --ring:#ff3b2f;
+  --shadow:none; color-scheme:dark}
+:root[data-theme="night"] img,:root[data-theme="night"] video,:root[data-theme="night"] .leaflet-tile-pane,:root[data-theme="night"] iframe{filter:grayscale(1) brightness(.55) sepia(1) hue-rotate(-50deg) saturate(5)}
+:root[data-theme="night"] .banner::before,:root[data-theme="night"] .hero.photo::before{filter:grayscale(1) brightness(.4) sepia(1) hue-rotate(-50deg) saturate(5)}
+:root[data-theme="night"] .banner,:root[data-theme="night"] .hero.photo,:root[data-theme="night"] .hero.photo .eyebrow,:root[data-theme="night"] .hero.photo p,:root[data-theme="night"] .hring small,:root[data-theme="night"] .hstreak small{color:#ff6a5c}
+:root[data-theme="night"] .banner h2,:root[data-theme="night"] .hero.photo h2{color:#ff6a5c}
+#v-track:has(#trackBox.glove) .vhead{display:none}
+:root[data-theme="night"] header.top{background:#000;color:#ff5b4d}
+:root[data-theme="night"] .nextact{background:#2a0503;color:#ff6a5c;border:1px solid #5a120c}
+:root[data-theme="night"] .btn.solid,:root[data-theme="night"] .btn.go,:root[data-theme="night"] .btn.stop{background:#3a0806;color:#ff6a5c;border-color:#6a140c}
+:root[data-theme="night"] .sosbig.red{background:#5a0a06;color:#ffb3ab}
+:root[data-theme="night"] .moremenu a.msos{background:#2a0503;color:#ff6a5c}
+:root[data-theme="night"] .cutwarn{background:#2a0503;color:#ff8a7e}
+:root[data-theme="night"] .toast{background:#3a0806;color:#ff8a7e}
+</style>

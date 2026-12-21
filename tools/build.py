@@ -46,12 +46,17 @@ src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf
 open("index.html", "w", encoding="utf-8").write(src.replace("/*__DATA__*/", data))
 
 core = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "lib/leaflet.js", "lib/leaflet.css"]
-files = core + sorted(glob.glob("img/*.jpg")) + sorted(glob.glob("img/bg/*.jpg")) + sorted(glob.glob("img/heritage/*.jpg")) + sorted(glob.glob("video/*.mp4")) + sorted(glob.glob("video/*.jpg")) + sorted(glob.glob("routes/*.gpx"))
+shell = core + sorted(glob.glob("fonts/*.woff2")) + sorted(glob.glob("img/bg/*.jpg")) + sorted(glob.glob("routes/*.gpx"))
+media = sorted(glob.glob("img/*.jpg")) + sorted(glob.glob("img/heritage/*.jpg")) + sorted(glob.glob("video/*.mp4")) + sorted(glob.glob("video/*.jpg"))
+files = shell + media
 import hashlib
-h = hashlib.sha1()
-for f in files[1:]:
-    h.update(f.encode()); h.update(open(f, "rb").read())
-ver = h.hexdigest()[:10]
-sw = open("tools/sw.src.js", encoding="utf-8").read().replace("/*__FILES__*/[]", json.dumps(files)).replace("__VER__", ver)
+def digest(fs):
+    h = hashlib.sha1()
+    for f in fs:
+        h.update(f.encode()); h.update(open(f, "rb").read())
+    return h.hexdigest()[:10]
+ver, mver = digest(shell[1:]), digest(media)
+sw = (open("tools/sw.src.js", encoding="utf-8").read().replace("/*__FILES__*/[]", json.dumps(shell))
+      .replace("/*__MEDIA__*/[]", json.dumps(media)).replace("__VER__", ver).replace("__MVER__", mver))
 open("sw.js", "w", encoding="utf-8").write(sw)
-print(f"version {ver}, index.html {os.path.getsize('index.html')//1024} KB, {len(R)} routes, {sum(1 for e in EX.values() if 'video' in e)} videos, sw caches {len(files)} files")
+print(f"version {ver}, index.html {os.path.getsize('index.html')//1024} KB, {len(R)} routes, {sum(1 for e in EX.values() if 'video' in e)} videos, sw caches {len(shell)} shell + {len(media)} media files ({sum(os.path.getsize(f) for f in files)//1024} KB), media {mver}")
