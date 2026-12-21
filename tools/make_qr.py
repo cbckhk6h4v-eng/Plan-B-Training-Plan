@@ -37,6 +37,6 @@ def font(px, bold=False):
         except OSError: pass
     return ImageFont.load_default()
 dr.text((W / 2, W - 10), "Bergen", fill=INK, font=font(64, True), anchor="mt")
-dr.text((W / 2, W + 80), "TAB prep. Scan to install.", fill="#5a685f", font=font(34), anchor="mt")
+dr.text((W / 2, W + 80), "TAB Prep. Scan to install.", fill="#5a685f", font=font(34), anchor="mt")
 img.save("qr.png")
 print(f"{n}x{n} modules -> qr.svg, qr.png ({W}x{W+170})")

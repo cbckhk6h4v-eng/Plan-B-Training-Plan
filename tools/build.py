@@ -22,7 +22,7 @@ def gpx(r):
     trk = "".join(f'<trkpt lat="{la:.6f}" lon="{lo:.6f}"/>' for lo, la in (LL.transform(x, y) for x, y in r["track"]))
     return "\n".join([
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<gpx version="1.1" creator="Bergen: TAB prep" xmlns="http://www.topografix.com/GPX/1/1">',
+        '<gpx version="1.1" creator="Bergen: TAB Prep" xmlns="http://www.topografix.com/GPX/1/1">',
         f'  <metadata><name>{e(r["name"])} ({e(r["area"])})</name><desc>Checkpoints, a checkpoint-to-checkpoint route, and a track that follows mapped paths where they exist '
         f'(straight lines where the ground is pathless). Navigate with {e(r["map"])} and a compass.</desc></metadata>',
         *[pt("wpt", c, "  ") for c in r["cps"]],
