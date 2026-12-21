@@ -1,0 +1,47 @@
+name: Check the app
+
+# Runs on every pull request and every push to main. It rebuilds the app from tools/,
+# makes sure the committed index.html, sw.js and routes match the source, checks the
+# script parses, and opens every screen in a headless phone browser.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install build tools
+        run: pip install pyproj
+      - name: Rebuild from source
+        run: python3 tools/build.py
+      - name: Built files match the source
+        run: |
+          if ! git diff --quiet -- index.html sw.js download.html routes; then
+            echo "::error::index.html, sw.js or routes/ are out of date. Run python3 tools/build.py and commit the result."
+            git diff --stat -- index.html sw.js download.html routes
+            exit 1
+          fi
+      - name: Script parses
+        run: |
+          python3 -c "import re;h=open('index.html').read();open('/tmp/app.js','w').write(max(re.findall(r'<script>(.*?)</script>',h,re.S),key=len))"
+          node --check /tmp/app.js
+      - name: Install headless browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Open every screen
+        run: node tools/smoke.js

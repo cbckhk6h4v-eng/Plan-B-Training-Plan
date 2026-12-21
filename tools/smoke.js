@@ -1,0 +1,26 @@
+// Opens every screen of the built app in a phone-sized headless browser and fails on any script error.
+// Run from the repository root: node tools/smoke.js   (serves the folder itself on a free port)
+const http=require("http"),fs=require("fs"),path=require("path");
+const {chromium,devices}=require("playwright");
+const root=process.cwd(),types={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/manifest+json",".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".svg":"image/svg+xml",".mp4":"video/mp4",".woff2":"font/woff2",".gpx":"application/gpx+xml"};
+const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split("?")[0]).replace(/\/$/,"/index.html"));
+  if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+  r.writeHead(200,{"Content-Type":types[path.extname(f)]||"application/octet-stream"});fs.createReadStream(f).pipe(r)});
+(async()=>{
+  await new Promise(ok=>srv.listen(0,ok));const base=`http://localhost:${srv.address().port}/`;
+  const src=fs.readFileSync("tools/index.src.html","utf8"),m=/VIEWS=\[([^\]]+)\]/.exec(src);
+  if(!m)throw new Error("Couldn't find the VIEWS list in tools/index.src.html");
+  const views=JSON.parse(`[${m[1]}]`),errs=[];
+  const b=await chromium.launch(),c=await b.newContext({...devices["iPhone 13"],serviceWorkers:"block"}),p=await c.newPage();
+  p.on("pageerror",e=>errs.push(`${p.url()}: ${e.message}`));
+  p.on("console",x=>{if(x.type()==="error"&&!/Failed to load resource|net::|Content Security Policy.*(spotify|met\.no)/i.test(x.text()))errs.push(`${p.url()}: ${x.text()}`)});
+  await p.goto(base+"index.html",{waitUntil:"load"});
+  const ok=await p.evaluate(()=>!!document.querySelector("#v-today"));if(!ok)errs.push("The Today screen is missing: the page didn't build properly.");
+  for(const v of views){await p.goto(base+"index.html#"+v);await p.waitForTimeout(250);
+    const shown=await p.evaluate(id=>{const e=document.getElementById("v-"+id);return !!e&&!e.hidden&&e.textContent.trim().length>20},v);
+    if(!shown)errs.push(`#${v}: the screen didn't show any content`);console.log(`${shown?"ok  ":"FAIL"} #${v}`)}
+  await p.goto(base+"download.html",{waitUntil:"load"});
+  await b.close();srv.close();
+  if(errs.length){console.error("\n"+errs.join("\n"));process.exit(1)}
+  console.log(`\nAll ${views.length} screens opened with no script errors.`)
+})().catch(e=>{console.error(e);process.exit(1)});
