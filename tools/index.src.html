@@ -1039,9 +1039,9 @@ function videoInner(e){return `<video id="demoVideo" src="${esc(e.video.src)}" p
 function videoHTML(e){return `<div class="vid" id="demoMedia" data-mode="video">${videoInner(e)}</div>`}
 function closeDemo(){const v=$("#demoVideo");if(v)v.pause();$("#demoOverlay").hidden=true;document.body.style.overflow="";if(demoReturn&&demoReturn.focus)demoReturn.focus();demoReturn=null}
 function renderDemos(){
-  const cats=["All",...Object.keys(EXCAT)];
+  const cats=["All",...Object.keys(EXCAT).sort((a,b)=>a.localeCompare(b,"en-GB"))];
   $("#demoFilters").innerHTML=cats.map(c=>`<button data-dcat="${esc(c)}" aria-pressed="${S.dcat===c}">${esc(c)}</button>`).join("");
-  const ids=Object.keys(EX).filter(id=>S.dcat==="All"||EX[id].cat===S.dcat);
+  const ids=Object.keys(EX).filter(id=>S.dcat==="All"||EX[id].cat===S.dcat).sort((a,b)=>EX[a].name.localeCompare(EX[b].name,"en-GB"));
   $("#demoGrid").innerHTML=ids.map(id=>{const e=EX[id];return `<button class="demo" data-demo="${id}">${framesHTML(e,false).replace("</div>",e.video?'<span class="vbadge vb">▶ Video</span></div>':"</div>")}<span class="txt"><b>${esc(e.name)}</b><small>${esc(e.muscles.join(", "))}</small></span></button>`}).join("");
 }
 

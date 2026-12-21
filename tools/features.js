@@ -1152,7 +1152,7 @@ function renderCprep(){const box=$("#cprepBox");if(box)box.innerHTML=cprepHTML(S
 function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
   const start=parseD(S.cprep.date)?new Date(parseD(S.cprep.date).getTime()-16*6048e5):null;
-  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(eqText(y))}</li>`).join("")}</ul></div></div>`}).join("");
+  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul></div></div>`}).join("");
   return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.short)}</button>`).join("")}</div>`:""}
     <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
     <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
@@ -1267,7 +1267,7 @@ const P_STR={foundation:[["Goblet squat 3 × 10","Press-ups 3 × 10, band or inv
 function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tierTabs(w):T.plan[w-1].map(([mi,kg,pace,what],i)=>({key:null,t:{mi,kg,pace,what}})),
   easy=tabs.some(x=>/^Easy/.test(x.t.what)),last=w===T.weeks,str=P_STR[id]||P_STR.patrol,mins=x=>{const r=paceRange(x.t.pace);return r?` · about ${hm(x.t.mi*r[0])}`:""};
   const tab=(d,x)=>({d,k:1,t:`Tab: ${x.t.mi} miles with ${x.t.kg} kg`,x:[`${x.t.what}${x.t.eased?" (eased)":""}`,`${x.t.pace} min/mile${mins(x)}. Weight excludes food and water.`],key:x.key});
-  const days=[{d:"Mon",t:"Strength A",x:easy?["One easy set of each, then mobility",...str[0].slice(0,1)]:str[0]},tab("Tue",tabs[0]),
+  const days=[{d:"Mon",t:"Strength A",x:easy?["Easy week: one set of each exercise below, at a weight that feels easy, then 15 minutes of mobility",...str[0].map(l=>l.replace(/\b\d+ × (\d+|max)/g,"1 × $1"))]:str[0]},tab("Tue",tabs[0]),
    {d:"Wed",t:id==="foundation"?"Easy walk or run":"Easy run",x:[id==="foundation"?"20–30 min, conversational pace":"30–40 min, conversational pace","Check your feet and boots afterwards"]},
    {d:"Thu",t:last||easy?"Mobility and core":"Strength B",x:last||easy?["20 min mobility, then leg raises, side plank and back extensions, 2 rounds"]:str[1]},
    {d:"Fri",r:1,t:"Rest",x:["Rest, sort your feet and pack for the weekend"]}];
@@ -1276,7 +1276,7 @@ function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tie
 function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cur?tierWeek():0,start=cur?parseD(S.tier.start):null;
   const rows=days.map((x,i)=>{const dn=x.key&&!x.test&&cur&&S.tier.done[x.key];const tick=x.key&&!x.test&&cur?`<input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`:"<span></span>";
    const rec=x.key&&cur?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
-   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(eqText(y))}</li>`).join("")}</ul>${rec}</div></div>`}).join("");
+   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul>${rec}</div></div>`}).join("");
   return `<div class="card"><div class="ch"><h3>${esc(T.name)}: week ${w} of ${T.weeks}</h3>${cur?`<span class="tag key">Your tier</span>`:`<a class="btn" href="#tiers">Pathway</a>`}</div><p class="muted">${esc(T.goal)}</p>
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:T.weeks},(_,i)=>`<button data-pwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${rows}</div>
@@ -1813,6 +1813,13 @@ function dayPlanFor(d){const di=(d.getDay()+6)%7,pid=pathId(),P=PATHS[pid];
   if(sd&&c&&CPLAN[c]){const start=monday(new Date(sd.getTime()-16*6048e5)),w=Math.floor((d-start)/6048e5)+1;if(w>=1&&w<=16)return {kind:"cp",title:`${CPLAN[c].short} prep, week ${w} of 16`,x:CPLAN[c].week(w)[di],dk:`${c}:${w}:${di}`}}
   if(S.tier&&TIER[S.tier.id]){const T=TIER[S.tier.id],w=Math.floor((d-parseD(S.tier.start))/6048e5)+1;if(w>=1&&w<=T.weeks)return {kind:"tier",title:`${T.name}, week ${w} of ${T.weeks}`,x:tierDays(S.tier.id,w).days[di],w}}
   return null}
+/* Exercise names in plan text become demo buttons */
+const EXLINK=[["rear-foot-elevated split squats?","rfess"],["single-leg (?:rdl|romanian deadlifts?)","sl_rdl"],["romanian deadlifts?|\\brdls?\\b","rdl"],["trap bar deadlifts?","trap_bar"],["back squats?","back_squat"],["front squats?","front_squat"],["split squats?","split_squat"],
+ ["(?:weighted )?pull-ups?","weighted_pullup"],["lat pull-downs?","lat_pulldown"],["push press","push_press"],["shoulder press","shoulder_press"],["dumbbell (?:bench|floor) press","db_bench"],["bench press","bench"],["press-ups?","pushup"],["(?:loaded )?step-ups?","step_up"],
+ ["farmer (?:carry|carries|walks?)","farmer"],["bent-over rows?","bent_row"],["seated rows?","seated_row"],["side planks?","side_plank"],["leg raises?","leg_raise"],["back extensions?","back_ext"],["(?:slow |eccentric )?calf (?:raises|lowers)","calf"],
+ ["kettlebell swings?","kb_swing"],["nordics?(?: curls?)?","nordic"],["lateral raises?","lateral_raise"],["face pulls?","face_pull"],["box jumps?","box_jump"],["sled push(?:es)?","sled_push"],["band walks?","band_walk"],["hamstring curls?","ham_curl"],["renegade rows?","renegade"]];
+const EXLINK_RE=new RegExp(`\\b(${EXLINK.map(x=>`(${x[0]})`).join("|")})`,"gi");
+function linkEx(t){const h=esc(t);return h.replace(EXLINK_RE,(m,...g)=>{const i=g.slice(1,EXLINK.length+1).findIndex(x=>x!==undefined),id=i>=0?EXLINK[i][1]:null;return id&&EX[id]?`<button class="exname" data-demo="${id}"><span class="play" aria-hidden="true">▶</span>${m}</button>`:m})}
 function dayItemHTML(dp,isToday){
   if(dp.kind==="uksf"){const w=dp.wk-1,rest=dp.day[0].length===1&&dp.day[0][0]==="rest";
     return dp.day[0].map((k,i)=>{const s=sessInfo(k,dp.ph,w);return (i?`<div class="orjoin">${dp.day[1]==="or"?"or":"and"}</div>`:"")+`<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${dp.ph.id}" data-wk="${dp.wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(eqText(s.sub))}</small></span><span class="go" aria-hidden="true">›</span></button>`}).join("")
@@ -1821,7 +1828,11 @@ function dayItemHTML(dp,isToday){
   if(dp.kind==="cp"&&!x.r){dn=!!S.cprep.done[dp.dk];tick=`<input type="checkbox" data-cpdone="${dp.dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}">`}
   if(dp.kind==="tier"&&x.key&&!x.test){dn=!!S.tier.done[x.key];tick=`<input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}">`}
   const rec=dp.kind==="tier"&&x.key&&isToday?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
-  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${esc(eqText(y))}</li>`).join("")}</ul>${rec}</div></div></div>`}
+  const more=x.r?"":`<a class="btn" href="#plan" data-plango="${dp.kind}:${dp.kind==="tier"?dp.w:dp.dk.split(":")[1]}" style="justify-self:start;margin-top:6px">Open in the plan</a>`;
+  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul><div class="ci-acts">${rec}${more}</div>${x.r?"":`<p class="muted" style="font-size:.8rem;margin:4px 0 0">Tap an exercise with ▶ to see the demo.</p>`}</div></div></div>`}
+document.addEventListener("click",ev=>{const g=ev.target.closest("[data-plango]");if(!g)return;const [k,w]=g.dataset.plango.split(":");
+  if(k==="tier"&&S.tier){planSeen=S.tier.id;planStage=S.tier.id;planWk=+w}
+  if(k==="cp"){S.cprep.wk=+w;S.cprep.pinned=true;save()}});
 function xaLine(a){const lbl=(XA.find(x=>x[0]===a.type)||XA[XA.length-1])[1];
   return `<li><span><b>${esc(lbl)}</b>${a.min?` · ${a.min} min`:""}${+a.mi>0?` · ${(+a.mi).toFixed(1)} mi`:""}${+a.kg>0?` · ${fmtKg(+a.kg)} kg`:""}${a.rpe?` · effort ${a.rpe}/10`:""}${a.note?`<small>${esc(a.note)}</small>`:""}</span><button class="btn" data-xadel="${a.id}" aria-label="Delete this ${esc(lbl.toLowerCase())}">Delete</button></li>`}
 function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(today(),dayOff),ds=isoLocal(d),di=(d.getDay()+6)%7,dp=dayPlanFor(d),isToday=dayOff===0;
