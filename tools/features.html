@@ -354,6 +354,13 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .hist .yr{position:absolute;left:10px;top:10px;background:var(--key);color:#fff;font-family:var(--f-display);font-weight:700;font-size:1.2rem;padding:2px 10px;border-radius:6px;letter-spacing:.03em}
 .hist .txt{padding:14px 16px;display:grid;gap:6px;align-content:start}
 .hist h3{font-size:1.3rem;margin:0}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.story{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start;border-top:4px solid var(--accent)}
+.story.sbs{border-top-color:#2f6fd0}.story.sas{border-top-color:var(--key)}
+.story .meta{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.story h3{font-size:1.2rem;margin:0}
+.story p{margin:0;font-size:.95rem}
+.story .lesson{background:var(--sup-soft);border-left:3px solid var(--sup);padding:6px 10px;border-radius:0 6px 6px 0;font-size:.9rem}
 .hist p{margin:0}
 .hist .credit{font-size:.78rem}
 @media (max-width:700px){.hist .era{grid-template-columns:1fr}.hist img{max-height:260px}}
@@ -361,6 +368,13 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 <section class="view wrap" id="v-heritage" aria-label="Heritage" hidden>
   <div class="vhead"><h2>Heritage: who went before</h2><p>From L Detachment in the desert in 1941 to the Special Forces Support Group today. Every photo here is in the public domain, either because its Crown copyright has expired or because it was taken by US forces. Faces of soldiers from 1970 onwards are blurred.</p></div>
   <div class="hist" id="histList"></div>
+  <h2 style="margin-top:28px">Stories from the SAS and SBS</h2>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Short accounts of operations that shaped both units, each with what it means for your own preparation. They're written in our own words from the public historical record.</p>
+  <div class="filters" id="storyFilters" role="group" aria-label="Show stories from"></div>
+  <div class="stories" id="storyList"></div>
+  <h2 style="margin-top:28px">Known veterans</h2>
+  <p class="muted" style="max-width:72ch;margin-top:6px">People whose service is on the public record, through official histories, honours lists or their own books and television work. There are no photos of living veterans, because none are openly licensed.</p>
+  <div class="stories" id="vetList"></div>
   <p class="credit" style="margin-top:16px">All photos come from Wikimedia Commons, with their original sources named on each one. British official photos taken before 1 June 1957 are out of Crown copyright. Photos taken by US service members on duty are US government works, with no copyright. The UK MOD doesn't release openly licensed photos of serving UK Special Forces, which is why recent images are few and come from exercises with US forces. This app isn't affiliated with or endorsed by the MOD or any UK Special Forces unit.</p>
 </section>
 
