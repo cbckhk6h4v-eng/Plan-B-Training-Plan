@@ -4,7 +4,7 @@ An offline-first training app for loaded marching (tabbing), from your first tab
 
 ## What's in it
 
-- **Pathway:** five tiers from Foundation to course level, each ending in a test tab. Tier 4 covers the Ranger, STA, P Company, Royal Marines and AACC courses; Tier 5 is UKSF Selection (BACs, then the Hills).
+- **Pathway:** five tiers from Foundation to course level, each ending in a test tab. Tier 4 covers the Ranger, STA, Parachute Regiment recruit, All Arms P Company, Royal Marines recruit and All Arms Commando courses; Tier 5 is UKSF Selection (BACs, then the Hills).
 - **Plans:** day-by-day plans for each tier, 16-week course prep plans, and for UKSF Selection six 8-week blocks dated back from your BACs and Selection dates, with working weights from your 5-rep maxes. Each plan works with a full gym, minimal kit (dumbbells or a kettlebell, a pull-up bar, a band) or just a bergen.
 - **Today:** that day's sessions, with arrows to step to any other day in the plan, and a log for extra activity (runs, swims, gym, extra tabs).
 - **Tab recorder:** GPS distance, pace against target and cut-off, ascent and mile splits, with spoken updates every mile, half mile or kilometre, warnings when you drop behind target, glove mode, and GPX import and export.
