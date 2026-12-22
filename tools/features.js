@@ -84,19 +84,20 @@ const trkElapsed=()=>trk?trk.elapsed+(trk.running?Date.now()-trk.runStart:0):0;
 function tabChoices(){
   const out=[],seen=new Set(),add=(id,wk)=>{const ph=BYID[id];if(!ph)return;Object.keys(ph.tabs).forEach(k=>{const t=tabFor(ph,k,wk-1),key=`${id}:${wk}:${k}`;if(!t||seen.has(key))return;seen.add(key);
     out.push({key,label:`${ph.name} wk ${wk} · ${ph.tabs[k].title} · ${t.kg} kg, ${t.mi==="max"?"max distance":t.mi+" mi"}`,t})})};
+  /* in rehab the plan's tabs are on hold: only the rehab step or a free tab */
+  if(rhOn()){if(S.rehab.stage===3&&rhToday().go){const x=rhLoadStep(S.rehab.step);out.push({key:`rehab:${S.rehab.step}`,label:`Rehab step ${S.rehab.step+1} · ${x.kg} kg, ${x.mi} mi`,t:x})}out.push({key:"",label:"Free tab (not in the plan)",t:null});return out}
   const loc=locateToday();if(loc&&loc.id)add(loc.id,loc.week);if(S.phase&&BYID[S.phase]&&(S.bac||S.sel||!S.tier))add(S.phase,S.week);
   if(typeof S.tier!=="undefined"&&S.tier&&TIER[S.tier.id]){const w=tierWeek();tierTabs(w).forEach(x=>{if(!seen.has(x.key)){seen.add(x.key);out.push(x)}});if(w===TIER[S.tier.id].weeks){const tt=tierTestChoice();out.push(tt)}}
-  if(rhOn()&&S.rehab.stage===3&&rhToday().go){const x=rhLoadStep(S.rehab.step);out.unshift({key:`rehab:${S.rehab.step}`,label:`Rehab step ${S.rehab.step+1} · ${x.kg} kg, ${x.mi} mi`,t:x})}
   out.push({key:"",label:"Free tab (not in the plan)",t:null});return out;
 }
 let trkPick=null,trkDraft=null;
 const parsePace=x=>{x=String(x==null?"":x).trim();const m=/^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(x);if(!m)return null;const v=+m[1]+(+(m[2]||0))/60;return v>=5&&v<=40?v:null};
-function trkDefaults(c){const tg=trkTarget(c&&c.t);return {pick:c?c.key:"",kg:tg?String(tg.kg):String(store.get("lastKg","")),cut:tg&&tg.pace?mmss(tg.pace*60):store.get("lastCut","15:00")}}
+function trkDefaults(c){const tg=trkTarget(c&&c.t);return {pick:c?c.key:"",kg:tg?String(tg.kg):String(store.get("lastKg","")),cut:c&&c.t&&c.t.rehab?"":tg&&tg.pace?mmss(tg.pace*60):store.get("lastCut","15:00")}}
 /* Splits are kept per mile and per km. Tabs recorded before the km splits were added only have miles. */
 const splitSet=x=>isKm()&&x.splitsK&&x.splitsK.length?[x.splitsK,"km"]:isKm()&&x.splitsK?[[],"km"]:[x.splits,"mi"];
 function splitsHTML(x){const [sp,u]=splitSet(x),cut=x.cut?(u==="km"?x.cut/M2K:x.cut):null;if(!sp||!sp.length)return "";
   return `<div class="tbl" data-nounit><table><thead><tr><th>${u==="km"?"Km":"Mile"}</th><th>Split</th><th>Total</th></tr></thead><tbody>${sp.map((t,i)=>{const d=(t-(i?sp[i-1]:0))/60000;return `<tr><td class="num">${i+1}</td><td class="num">${mmss(d*60)}${cut&&d>cut?` <span class="pill warn">slow</span>`:""}</td><td class="num">${hms(t)}</td></tr>`}).join("")}</tbody></table></div>`}
-function trkTarget(t){if(!t)return null;const r=paceRange(t.pace);return {kg:t.kg,mi:typeof t.mi==="number"?t.mi:null,pace:r?r[1]:null,paceTxt:paceText(t),test:typeof t.pace==="object"?t.pace.test:null}}
+function trkTarget(t){if(!t)return null;const r=paceRange(t.pace);return {kg:t.kg,mi:typeof t.mi==="number"?t.mi:null,pace:r&&!t.rehab?r[1]:null,paceTxt:paceText(t),test:typeof t.pace==="object"?t.pace.test:null}}
 function renderTrack(){
   const box=$("#trackBox");if(!box)return;
   if(!trk){
@@ -171,7 +172,7 @@ function onPos(p){
 function trkAction(a){
   if(a==="start"){if(!navigator.geolocation){trkMsg="This browser can't use GPS.";renderTrack();return}
     const c=tabChoices().find(x=>x.key===trkPick)||{key:"",label:"Free tab",t:null};
-    const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);store.set("lastCut",dr.cut);
+    const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);if(!(c&&c.t&&c.t.rehab))store.set("lastCut",dr.cut);
     const gl=store.get("glove",true),vo=store.get("voice",false);if(vo)say(`Tab started. Updates ${({half:"every half mile",km:"every kilometre"})[store.get("voiceEvery",UNIT)]||"every mile"}.`);
     trk={glove:gl,voice:vo,kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],splitsK:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
     store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
@@ -1611,7 +1612,7 @@ function lastTrained(){
   efforts().forEach(e=>take(e.date));
   Object.keys(S.done).forEach(k=>{if(S.done[k]){const d=dayDate(k);if(d)take(isoLocal(d))}});
   if(S.tier)Object.values(S.tier.done||{}).forEach(v=>{if(typeof v==="string")take(v)});
-  S.rehabHist.forEach(h=>take(h.end)); /* finishing rehab counts as training */
+  S.rehabHist.forEach(h=>h.done&&take(h.end)); /* finishing rehab counts as training */
   const td=isoLocal(today());return best&&best<=td?best:null;
 }
 
@@ -1663,7 +1664,7 @@ function readyCard(id,mini){
 
 /* ---------- easing back in after a break ---------- */
 /* one eased week by default; after rehab S.ease.steps lists the cuts for each week in turn */
-const EASE1=[[.7,.85]],easeWk=()=>S.ease&&S.ease.on?Math.round((parseD(wkNow())-parseD(S.ease.wk))/6048e5):-1,easeNow=()=>(S.ease&&S.ease.steps||EASE1)[easeWk()],easeOn=()=>!!easeNow();
+const EASE1=[[.7,.85]],easeWk=()=>S.ease&&S.ease.on?Math.max(0,Math.round((parseD(wkNow())-parseD(S.ease.wk))/6048e5)):-1,easeNow=()=>(S.ease&&S.ease.steps||EASE1)[easeWk()],easeOn=()=>!!easeNow();
 const easeT=t=>{if(!t||!easeOn()||typeof t.mi!=="number"||typeof t.pace==="object")return t;return {...t,mi:Math.max(2,Math.round(t.mi*easeNow()[0]*2)/2),kg:Math.round(t.kg*easeNow()[1]),eased:true}};
 /* the main plan: ease only the week we're in */
 function easeTab(t,ph,w){if(!t||!easeOn())return t;const loc=locateToday();return loc&&loc.id===ph.id&&loc.week===w+1?easeT(t):t}
@@ -1677,7 +1678,7 @@ function breakInfo(){
 }
 function easeHTML(){
   if(rhOn())return "";
-  if(easeOn())return `<div class="card ease"><div class="ch"><h3>Easing back in this week</h3><span class="tag key">${Math.round(easeNow()[0]*100)}% distance</span></div><p>This week's tabs are cut to about ${Math.round(easeNow()[0]*100)}% of the distance at ${Math.round(easeNow()[1]*100)}% of the weight. ${S.ease.steps&&S.ease.steps[easeWk()+1]?"Next week they go up again, then the plan goes back to normal.":"Next week the plan goes back to normal."} If anything hurts when you carry weight, stop and get it checked.</p><button class="btn" data-ease="off">Back to the full plan now</button></div>`;
+  if(easeOn())return `<div class="card ease"><div class="ch"><h3>Easing back in this week</h3><span class="tag key">${Math.round(easeNow()[0]*100)}% distance</span></div><p>This week's tabs are cut to about ${Math.round(easeNow()[0]*100)}% of the distance at ${Math.round(easeNow()[1]*100)}% of the weight. ${S.ease.steps?rhEaseTxt():"Next week the plan goes back to normal."} If anything hurts when you carry weight, stop and get it checked.</p><button class="btn" data-ease="off">Back to the full plan now</button></div>`;
   if(S.ease&&S.ease.dis===wkNow())return "";const b=breakInfo();if(!b)return "";
   const wks=b.gap!=null?Math.floor(b.gap/7):0,w=b.onTier?tierWeek():0,back=b.onTier?Math.max(1,Math.min(w-1,wks||1)):0;
   const head=b.long?(b.gap!=null?`No training logged for ${b.gap} days`:"No training logged yet"):"Last week's tabs aren't ticked off";
