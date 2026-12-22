@@ -67,7 +67,7 @@ const FIT_DAYS={
   3:{3:{t:"Fitness check: strength and power",x:["Broad jump, hex bar deadlift, shuttle sprints, then pull-ups, with 5 min rest between them. This replaces Strength B."],fit:"Trained soldier averages: 1.93 m jump, 121 kg deadlift, 22.8 s for 100 m of shuttles, 6 pull-ups."}},
   5:{2:{t:"Fitness check: run again",x:["Repeat the run and the medicine ball throw, rested and warmed up."],fit:"2 km run: aim to move up a step. Trained soldiers average 8:34."}},
   6:{3:{t:"Job tasks",x:["Water can carry, casualty lift, casualty drag, then the repeated lift and carry, resting fully between them. Start at step 1 and only go up if it's clean. This replaces Strength B."],fit:"Infantry pass marks: 2 × 22 kg over 240 m in 4 min, a 70 kg lift, a 110 kg drag over 20 m in 35 s, and 20 kg moved 20 times over 30 m in 14 min."}},
-  7:{1:{fit:"Test yourself inside this tab: pack 20 kg with 5 kg of it as water you can pour out. Do the first 4 km in 50 minutes, pour out the water, then do the next 2 km in 15 minutes. Finish the distance at an easy pace."}}}};
+  7:{5:{fit:"Test yourself inside this tab: pack 20 kg with 5 kg of it as water you can pour out. Do the first 4 km in 50 minutes, pour out the water, then do the next 2 km in 15 minutes. Finish the distance at an easy pace."}}}};
 function fitDays(id,w,days,skip){const o=!skip&&FIT_DAYS[id]&&FIT_DAYS[id][w];return o?days.map((d,i)=>o[i]?{...d,...o[i]}:d):days}
 const fitLine=(x,go)=>x.fit?`<div class="fitline" data-nounit><span>${esc(x.fit)}</span>${go?`<a class="btn" href="#tiers" data-fitgo>Enter scores</a>`:""}</div>`:"";
 
