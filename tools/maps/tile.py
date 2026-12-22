@@ -2,7 +2,7 @@ import sys,os,math,json
 from PIL import Image;Image.MAX_IMAGE_PIXELS=None
 sys.path.insert(0,'/home/user/scripts');from areas import AREAS
 OUT=sys.argv[1];meta={}
-for a in AREAS:
+for a in sys.argv[2:] or AREAS:
     det=Image.open(f"/home/user/work/out/{a}_3.png").convert("RGB");ov=Image.open(f"/home/user/work/out/{a}_12.png").convert("RGB")
     mid=Image.open(f"/home/user/work/out/{a}_6.png").convert("RGB")
     levels={0:ov.resize((ov.width//2,ov.height//2),Image.LANCZOS),1:ov,2:mid,3:det}

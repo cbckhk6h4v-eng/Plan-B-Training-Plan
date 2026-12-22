@@ -19,6 +19,12 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
   for(const v of views){await p.goto(base+"index.html#"+v);await p.waitForTimeout(250);
     const shown=await p.evaluate(id=>{const e=document.getElementById("v-"+id);return !!e&&!e.hidden&&e.textContent.trim().length>20},v);
     if(!shown)errs.push(`#${v}: the screen didn't show any content`);console.log(`${shown?"ok  ":"FAIL"} #${v}`)}
+  // With kilometres chosen, no miles should be left except event names and the unit choices themselves.
+  await p.evaluate(()=>localStorage.setItem("bhp:units",'"km"'));await p.reload();
+  for(const v of views){await p.goto(base+"index.html#"+v);await p.waitForTimeout(80);
+    const left=await p.evaluate(id=>{const o=[],w=document.createTreeWalker(document.getElementById("v-"+id),4);while(w.nextNode()){const n=w.currentNode;
+      if(/\d ?(miles?|mi|mph)\b|min\/mile/.test(n.nodeValue)&&!n.parentElement.closest("[data-nounit],style,script"))o.push(n.nodeValue.trim().slice(0,90))}return o},v);
+    if(left.length)errs.push(`#${v}: still in miles with km chosen: ${left.join(" | ")}`)}
   // Every screen must be reachable: from the bottom bar, the More menu or its search, or a tab at the top of a screen.
   const lost=await p.evaluate(vs=>vs.filter(v=>!document.querySelector(`nav.nav a[href="#${v}"],#moreMenu a[href="#${v}"]`)),views);
   if(lost.length)errs.push("No link in the bar or the More menu for: "+lost.join(", "));

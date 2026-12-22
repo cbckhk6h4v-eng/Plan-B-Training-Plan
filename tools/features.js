@@ -91,8 +91,10 @@ function tabChoices(){
 let trkPick=null,trkDraft=null;
 const parsePace=x=>{x=String(x==null?"":x).trim();const m=/^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(x);if(!m)return null;const v=+m[1]+(+(m[2]||0))/60;return v>=5&&v<=40?v:null};
 function trkDefaults(c){const tg=trkTarget(c&&c.t);return {pick:c?c.key:"",kg:tg?String(tg.kg):String(store.get("lastKg","")),cut:tg&&tg.pace?mmss(tg.pace*60):store.get("lastCut","15:00")}}
-function splitsHTML(sp,cut){if(!sp||!sp.length)return "";
-  return `<div class="tbl"><table><thead><tr><th>Mile</th><th>Split</th><th>Total</th></tr></thead><tbody>${sp.map((t,i)=>{const d=(t-(i?sp[i-1]:0))/60000;return `<tr><td class="num">${i+1}</td><td class="num">${mmss(d*60)}${cut&&d>cut?` <span class="pill warn">slow</span>`:""}</td><td class="num">${hms(t)}</td></tr>`}).join("")}</tbody></table></div>`}
+/* Splits are kept per mile and per km. Tabs recorded before the km splits were added only have miles. */
+const splitSet=x=>isKm()&&x.splitsK&&x.splitsK.length?[x.splitsK,"km"]:isKm()&&x.splitsK?[[],"km"]:[x.splits,"mi"];
+function splitsHTML(x){const [sp,u]=splitSet(x),cut=x.cut?(u==="km"?x.cut/M2K:x.cut):null;if(!sp||!sp.length)return "";
+  return `<div class="tbl" data-nounit><table><thead><tr><th>${u==="km"?"Km":"Mile"}</th><th>Split</th><th>Total</th></tr></thead><tbody>${sp.map((t,i)=>{const d=(t-(i?sp[i-1]:0))/60000;return `<tr><td class="num">${i+1}</td><td class="num">${mmss(d*60)}${cut&&d>cut?` <span class="pill warn">slow</span>`:""}</td><td class="num">${hms(t)}</td></tr>`}).join("")}</tbody></table></div>`}
 function trkTarget(t){if(!t)return null;const r=paceRange(t.pace);return {kg:t.kg,mi:typeof t.mi==="number"?t.mi:null,pace:r?r[1]:null,paceTxt:paceText(t),test:typeof t.pace==="object"?t.pace.test:null}}
 function renderTrack(){
   const box=$("#trackBox");if(!box)return;
@@ -102,16 +104,16 @@ function renderTrack(){
     box.innerHTML=`<div class="card"><label for="trkSel" class="muted" style="font-size:.85rem">Which tab?</label><select id="trkSel">${ch.map(c=>`<option value="${c.key}"${c.key===trkPick?" selected":""}>${esc(c.label)}</option>`).join("")}</select>
       ${(()=>{const c=ch.find(x=>x.key===trkPick),tg=trkTarget(c&&c.t);return tg?`<div class="trk-target"><span class="fact">${tg.kg} kg</span>${tg.mi?`<span class="fact">${tg.mi} miles</span>`:""}<span class="fact">${esc(tg.paceTxt)}</span></div>`:""})()}
       <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="trkKg">Bergen weight (kg)</label><input type="number" id="trkKg" data-trkd="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(trkDraft.kg)}"></div>
-        <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" inputmode="decimal" placeholder="15:00" value="${esc(trkDraft.cut)}"></div></div>
+        <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" data-u="pace" inputmode="decimal" placeholder="${uPaceIn("15:00")}" value="${esc(uPaceIn(trkDraft.cut))}"></div></div>
       <label class="tog"><input type="checkbox" id="trkGlove" ${store.get("glove",true)?"checked":""}><span><b>Glove mode</b>: big numbers and big buttons for cold hands and a phone in a chest pouch</span></label>
       <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target, read out through your headphones so the phone can stay in a pocket</span></label>
-      <div class="field" style="margin-top:6px"><label for="trkVoiceEvery">Read out</label><select id="trkVoiceEvery">${[["mi","Every mile"],["half","Every half mile"],["km","Every kilometre"]].map(([v,l])=>`<option value="${v}"${store.get("voiceEvery","mi")===v?" selected":""}>${l}</option>`).join("")}</select></div>
+      <div class="field" style="margin-top:6px"><label for="trkVoiceEvery">Read out</label><select id="trkVoiceEvery" data-nounit>${[["mi","Every mile"],["half","Every half mile"],["km","Every kilometre"]].map(([v,l])=>`<option value="${v}"${store.get("voiceEvery",UNIT)===v?" selected":""}>${l}</option>`).join("")}</select></div>
       <p class="muted" style="font-size:.82rem">With a target pace it also warns you each time you drop another minute behind, says when you're back on target, and calls halfway and the last mile.</p><button class="btn" data-trkact="voicetest" type="button" style="justify-self:start">Hear a sample</button>
       <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan tab it starts at the slow end of the target; set it to your course's standard for a test march.</p>
       <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p></div>
       <div class="trk-acts"><button class="btn go" data-trkact="start">Start tab</button></div>
       ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
-      ${last?`<div class="card"><div class="ch"><h3>Last tab</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${mmss(last.ms/1000/last.mi)}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${last.splits&&last.splits.length?`<details><summary class="sum">Mile splits</summary>${splitsHTML(last.splits,last.cut)}</details>`:""}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
+      ${last?`<div class="card"><div class="ch"><h3>Last tab</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${uClock(uPace(last.ms/60000/last.mi))}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${(splitSet(last)[0]||[]).length?`<details><summary class="sum" data-nounit>${splitSet(last)[1]==="km"?"Km":"Mile"} splits</summary>${splitsHTML(last)}</details>`:""}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
     return;
   }
   const tg=trk.target,el=trkElapsed(),mi=trk.dist/M_PER_MI,avg=mi>0.05?el/60000/mi:null;
@@ -119,22 +121,22 @@ function renderTrack(){
   let ahead="";if(tg&&tg.pace&&mi>0.1){const diff=mi*tg.pace-el/60000;ahead=`<div><b class="${diff>=0?"ahead":"behind"}">${diff>=0?"+":"−"}${mmss(Math.abs(diff)*60)}</b><span>${diff>=0?"Ahead of":"Behind"} target pace</span></div>`}
   let proj="";if(tg&&tg.mi&&avg)proj=`<div><b>${hm(avg*tg.mi)}</b><span>Finish time for ${tg.mi} mi at this pace</span></div>`;
   let cutH="";if(trk.cut&&avg&&mi>0.25){const over=avg-trk.cut,goal=tg&&tg.mi&&tg.mi>mi?tg.mi:null,need=goal?(goal*trk.cut-el/60000)/(goal-mi):null;
-    if(over>0)cutH=`<div class="warn cutwarn" role="alert"><b>Slower than cut-off.</b> Average ${mmss(avg*60)} against a cut-off of ${mmss(trk.cut*60)} min/mile.${goal?need>0?` To finish ${goal} mi inside the cut-off, average ${mmss(need*60)} min/mile for the last ${(goal-mi).toFixed(1)} mi.`:` You can't make the cut-off for ${goal} mi now: keep going safely and learn from the splits.`:""}</div>`;
-    else cutH=`<div class="warn ok">Inside the cut-off by ${mmss(-over*60)} min/mile (cut-off ${mmss(trk.cut*60)}).${cur&&cur>trk.cut?" Your last few minutes were slower than cut-off pace, so push on.":""}</div>`}
+    if(over>0)cutH=`<div class="warn cutwarn" role="alert"><b>Slower than cut-off.</b> Average ${uClock(uPace(avg))} against a cut-off of ${uClock(uPace(trk.cut))} ${uPer()}.${goal?need>0?` To finish ${goal} mi inside the cut-off, average ${uClock(uPace(need))} ${uPer()} for the last ${(goal-mi).toFixed(1)} mi.`:` You can't make the cut-off for ${goal} mi now: keep going safely and learn from the splits.`:""}</div>`;
+    else cutH=`<div class="warn ok">Inside the cut-off by ${uClock(uPace(-over))} ${uPer()} (cut-off ${uClock(uPace(trk.cut))}).${cur&&cur>trk.cut?" Your last few minutes were slower than cut-off pace, so push on.":""}</div>`}
   const acc=trk.acc;$("#trackBox").classList.toggle("glove",!!trk.glove);
   $("#trackBox").innerHTML=`<div class="eyebrow">${esc(trk.label)}${trk.kg?` · ${fmtKg(trk.kg)} kg`:""}${tg?` · target ${esc(tg.paceTxt)}`:""}</div>
     <div class="gps"><i class="${acc==null?"":acc<=20?"ok":"weak"}"></i>${acc==null?"Waiting for GPS…":`GPS ±${Math.round(acc)} m`}${trk.running?"":" · paused"}</div>
     <div class="trk-big"><div class="main"><b id="trkTime">${hms(el)}</b><span>Time</span></div>
-      <div><b>${mi.toFixed(2)}</b><span>Miles${tg&&tg.mi?` of ${tg.mi}`:""}</span></div>
-      <div><b>${avg?avg.toFixed(1):"–"}</b><span>Average min/mile</span></div>
-      <div><b>${cur?cur.toFixed(1):"–"}</b><span>Current min/mile</span></div>
-      ${ahead||`<div><b>${(trk.dist/1000).toFixed(2)}</b><span>Kilometres</span></div>`}<div><b>${Math.round(trk.asc||0)} m</b><span>Ascent</span></div>${proj}</div>
+      <div><b>${uD(mi,2)}</b><span>Miles${tg&&tg.mi?` of ${uPlan(tg.mi)}`:""}</span></div>
+      <div><b>${avg?uClock(uPace(avg)):"–"}</b><span>Average min/mile</span></div>
+      <div><b>${cur?uClock(uPace(cur)):"–"}</b><span>Current min/mile</span></div>
+      ${ahead||`<div data-nounit><b>${(isKm()?mi:trk.dist/1000).toFixed(2)}</b><span>${isKm()?"Miles":"Kilometres"}</span></div>`}<div><b>${Math.round(trk.asc||0)} m</b><span>Ascent</span></div>${proj}</div>
     ${cutH}
     <div class="trk-acts">${trk.running?`<button class="btn" data-trkact="pause">Pause</button>`:`<button class="btn go" data-trkact="resume">Resume</button>`}<button class="btn stop" data-trkact="finish">Finish &amp; save</button></div>
     <div class="trk-mini"><button class="btn" data-trkact="voice" aria-pressed="${!!trk.voice}">${trk.voice?"Voice on":"Voice off"}</button><button class="btn" data-trkact="glove" aria-pressed="${!!trk.glove}">${trk.glove?"Glove mode on":"Glove mode off"}</button></div>
     ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
     ${trk.pts.length>1?trackSVG(trk.pts):""}
-    ${trk.splits&&trk.splits.length?`<h3 style="font-size:1.1rem">Mile splits</h3>${splitsHTML(trk.splits,trk.cut)}`:""}
+    ${(splitSet(trk)[0]||[]).length?`<h3 style="font-size:1.1rem" data-nounit>${splitSet(trk)[1]==="km"?"Km":"Mile"} splits</h3>${splitsHTML(trk)}`:""}
     <button class="btn" data-trkact="discard" style="justify-self:start">Discard this tab</button>`;
 }
 function trackSVG(pts){
@@ -155,8 +157,8 @@ function onPos(p){
   if(trk.running&&c.accuracy<=35){
     const pt=[c.latitude,c.longitude,p.timestamp||Date.now()];
     if(trk.last){const d=hav(trk.last,pt),dt=(pt[2]-trk.last[2])/1000;
-      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];const ns=trk.splits.length;while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());const vq=[];if(trk.splits.length>ns){const m=splitMsg();if(m)vq.push(m)}
-        if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}vq.push(`Warning. Average ${spk(avg)} a mile, slower than the cut-off of ${spk(trk.cut)}.`)}trk.cutWarn=slow}
+      if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];const ns=trk.splits.length;while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());trk.splitsK=trk.splitsK||[];while(trk.dist>=(trk.splitsK.length+1)*1000)trk.splitsK.push(trkElapsed());const vq=[];if(trk.splits.length>ns){const m=splitMsg();if(m)vq.push(m)}
+        if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}vq.push(`Warning. Average ${spk(uPace(avg))} a ${uOne()}, slower than the cut-off of ${spk(uPace(trk.cut))}.`)}trk.cutWarn=slow}
         voiceCues(vq);trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
         const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
     else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
@@ -169,8 +171,8 @@ function trkAction(a){
   if(a==="start"){if(!navigator.geolocation){trkMsg="This browser can't use GPS.";renderTrack();return}
     const c=tabChoices().find(x=>x.key===trkPick)||{key:"",label:"Free tab",t:null};
     const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);store.set("lastCut",dr.cut);
-    const gl=store.get("glove",true),vo=store.get("voice",false);if(vo)say(`Tab started. Updates ${({half:"every half mile",km:"every kilometre"})[store.get("voiceEvery","mi")]||"every mile"}.`);
-    trk={glove:gl,voice:vo,kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
+    const gl=store.get("glove",true),vo=store.get("voice",false);if(vo)say(`Tab started. Updates ${({half:"every half mile",km:"every kilometre"})[store.get("voiceEvery",UNIT)]||"every mile"}.`);
+    trk={glove:gl,voice:vo,kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],splitsK:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
     store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
   if(a==="voicetest"){unlockAudio();say(voiceSample());return}
   if(a==="voice"&&trk){trk.voice=!trk.voice;store.set("voice",trk.voice);store.set("trk",trk);if(trk.voice)say("Voice on")}
@@ -189,7 +191,7 @@ function trkAction(a){
       else{if(S.tier)S.tier.done[trk.key]=trk.date||isoLocal(today());saved="Saved and ticked off on your Pathway."}}
     else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${trk.label.split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
     else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free tab."}
-    const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],cut:trk.cut};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
+    const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],splitsK:trk.splitsK||[],cut:trk.cut};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
     trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
   }
   renderTrack();
@@ -202,7 +204,7 @@ if(trk&&trk.running){watchGPS(true);keepAwake(true);startTrkTick()}
 /* ---------- 3. calendar file ---------- */
 function icsText(){
   const t=today(),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),[hh,mm]=(S.calTime||"06:30").split(":").map(Number);
-  const ymd=d=>isoLocal(d).replace(/-/g,""),e=s=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+  const ymd=d=>isoLocal(d).replace(/-/g,""),e=s=>uText(String(s)).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
   const eve=sum=>{if(!S.calEve)return [];const [a,b]=S.calEve.split(":").map(Number),m=24*60-(a*60+b);if(!(m>0&&m<=12*60))return [];return ["BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:Tomorrow: ${e(sum)}`,`TRIGGER:-PT${Math.floor(m/60)}H${m%60}M`,"END:VALARM"]};
   const fold=l=>{let o="";while(l.length>73){o+=l.slice(0,73)+"\r\n ";l=l.slice(73)}return o+l};
   const ev=(d,uid,sum,desc)=>["BEGIN:VEVENT",`UID:${uid}@bacs-hills-plan`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(addD(d,1))}`,`SUMMARY:${e(sum)}`,`DESCRIPTION:${e(desc)}`,"TRANSP:TRANSPARENT",
@@ -269,7 +271,7 @@ function checkinWarnings(){
     if(prev&&+cur.bw>0&&+prev.bw>0&&(prev.bw-cur.bw)/prev.bw>0.02)out.push(`Bodyweight down ${fmtKg(prev.bw-cur.bw)} kg in a week: you're probably not eating enough for this much load carriage.`);
   }
   const wm=weekMiles(),tw=wm[wkKey]||0,past=[1,2,3].map(n=>wm[isoLocal(addD(monday(today()),-7*n))]||0).filter(x=>x>0);
-  if(past.length&&tw>0){const avg=past.reduce((a,b)=>a+b,0)/past.length;if(tw>avg*1.5&&tw-avg>3)out.push(`You've tabbed ${tw.toFixed(1)} miles this week against an average of ${avg.toFixed(1)} over the last few weeks. That's a big jump: build by small steps.`)}
+  if(past.length&&tw>0){const avg=past.reduce((a,b)=>a+b,0)/past.length;if(tw>avg*1.5&&tw-avg>3)out.push(`You've tabbed ${tw.toFixed(1)} miles this week against an average of ${avg.toFixed(1)} miles over the last few weeks. That's a big jump: build by small steps.`)}
   return out;
 }
 function renderCheckin(){
@@ -389,7 +391,7 @@ document.addEventListener("change",ev=>{
   if(t.dataset.cif){ciDraft[t.dataset.cif]=t.value;return}
   if(t.dataset.kit){const [l,i]=t.dataset.kit.split(":");S.kit[l]=S.kit[l]||{};if(t.checked)S.kit[l][i]=1;else delete S.kit[l][i];save();renderKit();return}
 });
-document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.cif)ciDraft[t.dataset.cif]=t.value;if(t.dataset.trkd&&trkDraft)trkDraft[t.dataset.trkd]=t.value});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.cif)ciDraft[t.dataset.cif]=t.value;if(t.dataset.trkd&&trkDraft)trkDraft[t.dataset.trkd]=uVal(t)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#setsOverlay").hidden)closeSets()});
 runRest();
 
@@ -419,8 +421,8 @@ function fuelPlanner(){
 /* ---------- 1. pacing: mile splits for plan tabs, checkpoint splits for routes ---------- */
 function mileSplits(t){
   const r=paceRange(t.pace);if(!r||typeof t.mi!=="number")return "";
-  const rows=[];for(let m=1;m<=Math.ceil(t.mi);m++){const d=Math.min(m,t.mi);rows.push(`<tr><td class="num">${d===m?m:d.toFixed(1)}</td><td class="num">${hm(d*r[0])}</td>${r[1]!==r[0]?`<td class="num">${hm(d*r[1])}</td>`:""}</tr>`)}
-  return `<table><thead><tr><th>Mile</th><th>${r[1]!==r[0]?"Fast end":"Time"}</th>${r[1]!==r[0]?"<th>Slow end</th>":""}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  const rows=[],tot=uMi(t.mi),n=tot-Math.floor(tot)<.05?Math.floor(tot):Math.ceil(tot);for(let m=1;m<=n;m++){const x=Math.min(m,tot),d=isKm()?x/M2K:x;rows.push(`<tr><td class="num">${x===m?m:x.toFixed(1)}</td><td class="num">${hm(d*r[0])}</td>${r[1]!==r[0]?`<td class="num">${hm(d*r[1])}</td>`:""}</tr>`)}
+  return `<table><thead><tr><th>${isKm()?"Km":"Mile"}</th><th>${r[1]!==r[0]?"Fast end":"Time"}</th>${r[1]!==r[0]?"<th>Slow end</th>":""}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 function tabExtras(t){
   if(!t)return "";const ms=mileSplits(t),h=tabHours(t);
@@ -458,7 +460,7 @@ async function loadWx(id){
 }
 function wxHTML(rec,top){
   const d=rec.d,rows=d.time.map((day,i)=>{const warn=[];if(d.wind_gusts_10m_max[i]>=50)warn.push("gusts strong enough to knock you off your feet on ridges");else if(d.wind_gusts_10m_max[i]>=40)warn.push("strong gusts on exposed ground");if(d.apparent_temperature_min[i]<=-5)warn.push("severe wind chill");else if(d.temperature_2m_min[i]<=0)warn.push("freezing on the tops");if(d.precipitation_sum[i]>=10)warn.push("heavy rain, streams may be in spate");
-    return `<tr><td>${parseD(day).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</td><td class="num">${Math.round(d.temperature_2m_min[i])}° to ${Math.round(d.temperature_2m_max[i])}°<br><small class="muted">feels ${Math.round(d.apparent_temperature_min[i])}°</small></td><td class="num">${Math.round(d.wind_speed_10m_max[i])} mph<br><small class="muted">gusts ${d.gust_est?"about ":""}${Math.round(d.wind_gusts_10m_max[i])}</small></td><td class="num">${d.precipitation_sum[i].toFixed(1)} mm</td><td class="num">${d.sunrise[i].slice(11)}–${d.sunset[i].slice(11)}</td></tr>${warn.length?`<tr><td colspan="5"><span class="pill warn">Care</span> ${warn.join("; ")}.</td></tr>`:""}`}).join("");
+    return `<tr><td>${parseD(day).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</td><td class="num">${Math.round(d.temperature_2m_min[i])}° to ${Math.round(d.temperature_2m_max[i])}°<br><small class="muted">feels ${Math.round(d.apparent_temperature_min[i])}°</small></td><td class="num">${Math.round(d.wind_speed_10m_max[i])} mph<br><small class="muted">gusts ${d.gust_est?"about ":""}${Math.round(d.wind_gusts_10m_max[i])} mph</small></td><td class="num">${d.precipitation_sum[i].toFixed(1)} mm</td><td class="num">${d.sunrise[i].slice(11)}–${d.sunset[i].slice(11)}</td></tr>${warn.length?`<tr><td colspan="5"><span class="pill warn">Care</span> ${warn.join("; ")}.</td></tr>`:""}`}).join("");
   return `<div class="tbl"><table><thead><tr><th>Day</th><th>Temp</th><th>Wind</th><th>Rain</th><th>Daylight</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="muted" style="font-size:.8rem">For ${esc(top.name)}${top.h?` at ${top.h} m`:""}. Forecast from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), adjusted for height${rec.d.gust_est?"; gusts estimated at 1.5 times the wind speed":""}; daylight worked out on the phone, updated ${new Date(rec.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}. Always check the <a href="https://www.mwis.org.uk">MWIS</a> or <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a> before you go.</p>`;
 }
@@ -528,10 +530,10 @@ function renderWeekly(){
   if(loc&&loc.id){const ph=BYID[loc.id];planned=weekSched(ph,loc.week,S.opt).filter(d=>!(d[0].length===1&&d[0][0]==="rest")).length}
   const lbl=d=>fmtD(d),delta=(a,b)=>b?` <small class="muted">${a>=b?"+":"−"}${Math.abs(a-b).toFixed(1)} vs last week</small>`:"";
   box.innerHTML=`<div class="card"><div class="ch"><h3>This week</h3><span class="muted mono">from ${fmtD(m0)}</span></div>
-    <div class="stat"><div><b>${days[cw]||0}${planned?` / ${planned}`:""}</b><span>Training days done</span></div><div><b>${(miles[cw]||0).toFixed(1)}</b><span>Loaded miles${delta(miles[cw]||0,miles[pw]||0)}</span></div><div><b>${Math.round(kgmi[cw]||0).toLocaleString("en-GB")}</b><span>kg-miles carried</span></div><div><b>${S.checkin[cw]?"Done":"Not yet"}</b><span>Check-in</span></div></div>
-    <div class="charts" style="margin-top:6px"><div class="chart"><h4>Loaded miles per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:miles[key(d)]||0})),"miles",v=>v.toFixed(1))}</div>
+    <div class="stat"><div><b>${days[cw]||0}${planned?` / ${planned}`:""}</b><span>Training days done</span></div><div><b>${uD(miles[cw]||0)}</b><span>Loaded miles${delta(uMi(miles[cw]||0),uMi(miles[pw]||0))}</span></div><div><b>${Math.round(uMi(kgmi[cw]||0)).toLocaleString("en-GB")}</b><span>kg-miles carried</span></div><div><b>${S.checkin[cw]?"Done":"Not yet"}</b><span>Check-in</span></div></div>
+    <div class="charts" style="margin-top:6px"><div class="chart"><h4>Loaded miles per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:uMi(miles[key(d)]||0)})),uName(),v=>v.toFixed(1))}</div>
     <div class="chart"><h4>Training days done per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:days[key(d)]||0})),"days",v=>String(v))}</div></div>
-    <details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Days done</th><th>Loaded miles</th><th>kg-miles</th></tr></thead><tbody>${weeks.slice().reverse().map(d=>`<tr><td>${fmtD(d)}</td><td class="num">${days[key(d)]||0}</td><td class="num">${(miles[key(d)]||0).toFixed(1)}</td><td class="num">${Math.round(kgmi[key(d)]||0)}</td></tr>`).join("")}</tbody></table></div></details></div>`;
+    <details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Days done</th><th>Loaded miles</th><th>kg-miles</th></tr></thead><tbody>${weeks.slice().reverse().map(d=>`<tr><td>${fmtD(d)}</td><td class="num">${days[key(d)]||0}</td><td class="num">${uD(miles[key(d)]||0)}</td><td class="num">${Math.round(uMi(kgmi[key(d)]||0))}</td></tr>`).join("")}</tbody></table></div></details></div>`;
 }
 
 /* ---------- 7. mental skills ---------- */
@@ -661,15 +663,15 @@ function renderLoad(){
     ${nxt}
     ${recent.length?`<div class="chart">${barChart(recent.map(w=>({lbl:fmtD(parseD(w.wk)),v:w.max})),"kg",v=>fmtKg(v))}</div>`:`<p class="muted">No loaded tabs logged yet. Track one, log one in the Plan, or add one below.</p>`}
     ${flags.length?`<div class="warns">${flags.slice(-3).reverse().map(w=>`<div class="warn">Week of ${fmtD(parseD(w.wk))}: ${fmtKg(w.max)} kg, up ${Math.round(w.jump*100)}% on the week before${w.gap>1?` (after ${w.gap-1} week${w.gap>2?"s":""} with no loaded tabs)`:""}. Hold that weight for a week or two before adding more.</div>`).join("")}</div>`:""}
-    ${ws.length?`<details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Heaviest</th><th>Change</th><th>Tabs</th><th>Miles</th><th>kg-miles</th></tr></thead><tbody>${ws.slice().reverse().slice(0,16).map(w=>`<tr><td>${fmtD(parseD(w.wk))}</td><td class="num">${fmtKg(w.max)} kg</td><td class="num">${w.jump==null?"–":`${w.jump>0?"+":""}${Math.round(w.jump*100)}%${w.jump>0.1?` <span class="pill warn">jump</span>`:""}`}</td><td class="num">${w.n}</td><td class="num">${w.mi.toFixed(1)}</td><td class="num">${Math.round(w.kgmi)}</td></tr>`).join("")}</tbody></table></div></details>`:""}
+    ${ws.length?`<details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Heaviest</th><th>Change</th><th>Tabs</th><th>Miles</th><th>kg-miles</th></tr></thead><tbody>${ws.slice().reverse().slice(0,16).map(w=>`<tr><td>${fmtD(parseD(w.wk))}</td><td class="num">${fmtKg(w.max)} kg</td><td class="num">${w.jump==null?"–":`${w.jump>0?"+":""}${Math.round(w.jump*100)}%${w.jump>0.1?` <span class="pill warn">jump</span>`:""}`}</td><td class="num">${w.n}</td><td class="num">${uD(w.mi)}</td><td class="num">${Math.round(uMi(w.kgmi))}</td></tr>`).join("")}</tbody></table></div></details>`:""}
     <details><summary class="sum">Add a carry you didn't track</summary>
       <div class="ci-grid"><div class="field"><label for="ldDate">Date</label><input type="date" id="ldDate" data-ldd="date" value="${esc(ldDraft.date)}"></div>
       <div class="field"><label for="ldKg">Bergen (kg)</label><input type="number" id="ldKg" data-ldd="kg" inputmode="decimal" step="0.5" min="1" max="80" value="${esc(ldDraft.kg)}"></div>
-      <div class="field"><label for="ldMi">Miles</label><input type="number" id="ldMi" data-ldd="mi" inputmode="decimal" step="0.1" min="0" max="60" value="${esc(ldDraft.mi)}"></div></div>
+      <div class="field"><label for="ldMi">Miles</label><input type="number" id="ldMi" data-ldd="mi" data-u="mi" inputmode="decimal" step="0.1" min="0" max="160" value="${esc(uIn(ldDraft.mi))}"></div></div>
       <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-ldadd>Add carry</button></div><p class="muted" id="ldMsg" role="status" style="font-size:.85rem"></p></details></div>`;
 }
 function addCarry(){const d=ldDraft,m=$("#ldMsg");if(!d.date||!(+d.kg>0)){m.textContent="Enter the date and the bergen weight.";return}
-  S.freetabs.unshift({date:d.date,mi:+(+d.mi||0).toFixed(2),time:"",kg:+d.kg});S.freetabs.sort((a,b)=>a.date<b.date?1:-1);S.freetabs=S.freetabs.slice(0,80);store.set("lastKg",d.kg);save();ldDraft=null;renderLoad();renderWeekly();$("#ldMsg").textContent="Added."}
+  S.freetabs.unshift({date:d.date,mi:+(+d.mi||0).toFixed(4),time:"",kg:+d.kg});S.freetabs.sort((a,b)=>a.date<b.date?1:-1);S.freetabs=S.freetabs.slice(0,80);store.set("lastKg",d.kg);save();ldDraft=null;renderLoad();renderWeekly();$("#ldMsg").textContent="Added."}
 
 /* ---------- foot log ---------- */
 const FISS=[["none","No problems"],["hot","Hot spot"],["blister","Blister"],["pain","Pain or swelling"],["nail","Toenail"]];
@@ -686,7 +688,7 @@ function renderFeet(){
   const spots={};S.feet.forEach(e=>(e.spots||[]).forEach(s=>spots[s]=(spots[s]||0)+1));const top=Object.entries(spots).sort((a,b)=>b[1]-a[1]).slice(0,3);
   box.innerHTML=`<div class="card"><div class="ch"><h3>Log your feet</h3><span class="muted mono">after each tab</span></div>
     <div class="ci-grid"><div class="field"><label for="ftDate">Date</label><input type="date" id="ftDate" data-ftd="date" value="${esc(d.date)}"></div>
-      <div class="field"><label for="ftMi">Miles</label><input type="number" id="ftMi" data-ftd="mi" inputmode="decimal" step="0.1" value="${esc(d.mi)}"></div>
+      <div class="field"><label for="ftMi">Miles</label><input type="number" id="ftMi" data-ftd="mi" data-u="mi" inputmode="decimal" step="0.1" value="${esc(uIn(d.mi))}"></div>
       <div class="field"><label for="ftKg">Bergen (kg)</label><input type="number" id="ftKg" data-ftd="kg" inputmode="decimal" step="0.5" value="${esc(d.kg)}"></div></div>
     <div class="ci-grid"><div class="field"><label for="ftBoots">Boots</label><input type="text" id="ftBoots" data-ftd="boots" list="ftBootsL" placeholder="e.g. Altberg Defender, size 9" value="${esc(d.boots)}"><datalist id="ftBootsL">${uniq("boots").map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
       <div class="field"><label for="ftSocks">Socks</label><input type="text" id="ftSocks" data-ftd="socks" list="ftSocksL" placeholder="e.g. liner + Bridgedale wool" value="${esc(d.socks)}"><datalist id="ftSocksL">${uniq("socks").map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
@@ -700,9 +702,9 @@ function renderFeet(){
     ${combos.length?`<div class="card"><div class="ch"><h3>Boot and sock combinations</h3></div>
       ${best?`<div class="warn ok">Best so far: <b>${esc(best.k)}</b>, ${best.n} tabs and ${best.mi.toFixed(1)} miles with ${best.bad?best.bad+" problem"+(best.bad>1?"s":""):"no problems"}.</div>`:""}
       ${top.length?`<p class="muted" style="font-size:.9rem">Trouble spots: ${top.map(([s,n])=>`${esc(s)} (${n})`).join(", ")}. Tape these before long tabs.</p>`:""}
-      <div class="tbl"><table><thead><tr><th>Boots + socks</th><th>Tabs</th><th>Miles</th><th>Problems</th><th>Blisters</th></tr></thead><tbody>${combos.map(c=>`<tr><td>${esc(c.k)}</td><td class="num">${c.n}</td><td class="num">${c.mi.toFixed(1)}</td><td class="num">${c.bad}</td><td class="num">${c.bl}</td></tr>`).join("")}</tbody></table></div></div>`:""}
+      <div class="tbl"><table><thead><tr><th>Boots + socks</th><th>Tabs</th><th>Miles</th><th>Problems</th><th>Blisters</th></tr></thead><tbody>${combos.map(c=>`<tr><td>${esc(c.k)}</td><td class="num">${c.n}</td><td class="num">${uD(c.mi)}</td><td class="num">${c.bad}</td><td class="num">${c.bl}</td></tr>`).join("")}</tbody></table></div></div>`:""}
     ${S.feet.length?`<div class="card"><div class="ch"><h3>History</h3><span class="muted mono">${S.feet.length} entries</span></div>
-      ${S.feet.slice(0,30).map((e,i)=>`<div class="trow"><span><b>${fmtD(parseD(e.date))}</b>${+e.mi?` · ${esc(e.mi)} mi`:""}${+e.kg?` · ${esc(e.kg)} kg`:""} · ${esc((FISS.find(f=>f[0]===e.iss)||["",""])[1])}${e.spots&&e.spots.length?`: ${esc(e.spots.join(", "))}${e.side?` (${{L:"left",R:"right",B:"both"}[e.side]})`:""}`:""}<br><small class="muted">${esc(comboKey(e))}${e.prep?` · ${esc(e.prep)}`:""}${e.notes?` · ${esc(e.notes)}`:""}</small></span><button class="btn" data-ftdel="${i}" aria-label="Delete entry">Delete</button></div>`).join("")}
+      ${S.feet.slice(0,30).map((e,i)=>`<div class="trow"><span><b>${fmtD(parseD(e.date))}</b>${+e.mi?` · ${esc(e.mi)} mi`:""}${+e.kg?` · ${esc(e.kg)} kg`:""} · ${esc((FISS.find(f=>f[0]===e.iss)||["",""])[1])}${e.spots&&e.spots.length?`: ${esc(e.spots.join(", "))}${e.side?` (${{L:"left",R:"right",B:"both"}[e.side]})`:""}`:""}<br><small class="muted" data-nounit>${esc(comboKey(e))}${e.prep?` · ${esc(e.prep)}`:""}${e.notes?` · ${esc(e.notes)}`:""}</small></span><button class="btn" data-ftdel="${i}" aria-label="Delete entry">Delete</button></div>`).join("")}
       <p class="muted" id="ftMsg" role="status" style="font-size:.85rem"></p></div>`:""}`;
 }
 function ftSave(){const d=ftDraft;if(!d.date)return;if(d.iss==="none"){d.spots=[];d.side=""}S.feet.unshift({...d,spots:[...d.spots]});S.feet.sort((a,b)=>a.date<b.date?1:-1);S.feet=S.feet.slice(0,200);save();ftDraft=null;renderFeet()}
@@ -809,7 +811,7 @@ function checkNotify(){
     const [hh,mm]=(S.calTime||"06:30").split(":").map(Number),now=new Date();if(now.getHours()*60+now.getMinutes()<hh*60+mm)return;
     const tt=todayTitles();if(!tt||tt.rest||tt.done)return;store.set("notified",td);
     const body=S.ready[td]?"Details in Bergen.":"Do your morning check first, then get it done.";
-    navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification(`Today: ${tt.txt}`,{body,tag:"bergen-today",icon:"icon-192.png"})).catch(()=>{})}catch(e){}
+    navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification(uText(`Today: ${tt.txt}`),{body,tag:"bergen-today",icon:"icon-192.png"})).catch(()=>{})}catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkNotify()});setInterval(checkNotify,5*60000);setTimeout(checkNotify,3000);
 
@@ -878,23 +880,23 @@ document.addEventListener("click",ev=>{
   const bk=t.closest("[data-bk]");if(bk){const a=bk.dataset.bk;if(a==="save")saveBackup();if(a==="apply")applyBackup();if(a==="cancel"){bkPending=null;$("#bkPreview").innerHTML=""}return}
 });
 document.addEventListener("change",ev=>{const t=ev.target;
-  if(t.dataset.ldd&&ldDraft){ldDraft[t.dataset.ldd]=t.value;return}
-  if(t.dataset.ftd&&ftDraft){ftDraft[t.dataset.ftd]=t.value;if(t.dataset.ftd==="iss")renderFeet();return}
+  if(t.dataset.ldd&&ldDraft){ldDraft[t.dataset.ldd]=uVal(t);return}
+  if(t.dataset.ftd&&ftDraft){ftDraft[t.dataset.ftd]=uVal(t);if(t.dataset.ftd==="iss")renderFeet();return}
   if(t.dataset.rdf&&rdDraft){rdDraft[t.dataset.rdf]=t.value;return}
   if(t.id==="fuelRoute"){store.set("fuelRoute",t.value);renderKit();return}
   if(t.id==="fuelHeatR"){store.set("fuelHeatR",t.value);renderKit();return}
   if(t.dataset.refill){const [id,i]=t.dataset.refill.split(":"),s=new Set(store.get("refill:"+id,[]));if(t.checked)s.add(+i);else s.delete(+i);store.set("refill:"+id,[...s]);renderKit();return}
   if(t.id==="calEve"){S.calEve=t.value;save();return}
-  if(t.dataset.obf&&ob){ob[t.dataset.obf]=t.value;return}
+  if(t.dataset.obf&&ob){ob[t.dataset.obf]=uVal(t);return}
   if(t.id==="notifOn"){notifToggle(t.checked);return}
   if(t.dataset.tierdone&&S.tier){if(t.checked)S.tier.done[t.dataset.tierdone]=isoLocal(today());else delete S.tier.done[t.dataset.tierdone];save();return}
-  if(t.dataset.trf&&tierRec){tierRec[t.dataset.trf]=t.type==="checkbox"?t.checked:t.value;return}
+  if(t.dataset.trf&&tierRec){tierRec[t.dataset.trf]=t.type==="checkbox"?t.checked:uVal(t);return}
   if(t.id==="trkGlove"){store.set("glove",t.checked);return}
   if(t.id==="trkVoiceEvery"){store.set("voiceEvery",t.value);return}
   if(t.id==="trkVoice"){store.set("voice",t.checked);if(t.checked)say("Spoken updates on");return}
   if(t.id==="bkFile"&&t.files&&t.files[0]){t.files[0].text().then(previewBackup);t.value="";return}
 });
-document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="moreQ")filterMore(t.value);if(t.dataset.obf&&ob)ob[t.dataset.obf]=t.value;if(t.dataset.trf&&tierRec&&t.type!=="checkbox")tierRec[t.dataset.trf]=t.value;if(t.dataset.ldd&&ldDraft)ldDraft[t.dataset.ldd]=t.value;if(t.dataset.ftd&&ftDraft&&t.dataset.ftd!=="iss")ftDraft[t.dataset.ftd]=t.value;if(t.dataset.rdf&&rdDraft)rdDraft[t.dataset.rdf]=t.value});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id==="moreQ")filterMore(t.value);if(t.dataset.obf&&ob)ob[t.dataset.obf]=uVal(t);if(t.dataset.trf&&tierRec&&t.type!=="checkbox")tierRec[t.dataset.trf]=uVal(t);if(t.dataset.ldd&&ldDraft)ldDraft[t.dataset.ldd]=uVal(t);if(t.dataset.ftd&&ftDraft&&t.dataset.ftd!=="iss")ftDraft[t.dataset.ftd]=uVal(t);if(t.dataset.rdf&&rdDraft)rdDraft[t.dataset.rdf]=t.value});
 
 /* ================= round 4: display modes, grouped More with search, first-time setup, Today ring/streak/next, glove mode & voice ================= */
 /* ---------- display: auto, light, dark, red night mode ---------- */
@@ -942,10 +944,11 @@ function obRender(){
     :`<div class="eyebrow">Step 2 of ${total}</div><h2 id="obTitle">When does your course start?</h2><p class="muted">Leave it blank if you don't have a date yet. You can add it any time in Settings.</p>
     <div class="field"><label for="obCp">${esc(PATHS[o.goal].name)}</label><input type="date" id="obCp" data-obf="cpd" value="${esc(o.cpd)}"></div>${err}${nav("Next")}`;
   if(o.step===3)body=`<div class="eyebrow">Step ${at} of ${total}</div><h2 id="obTitle">Where are you starting from?</h2>
+    <div class="field"><label id="obUnitL">Show distances in</label><div class="seg" role="group" aria-labelledby="obUnitL" data-nounit>${[["mi","Miles"],["km","Kilometres"]].map(([k,l])=>`<button data-unit="${k}" aria-pressed="${UNIT===k}">${l}</button>`).join("")}</div></div>
     <div class="field"><label for="obExp">Which is closest to you today?</label><select id="obExp" data-obf="exp">${EXP.map(([v,l])=>`<option value="${v}"${o.exp===v?" selected":""}>${l}</option>`).join("")}</select></div>
     <div class="ci-grid"><div class="field"><label for="obBw">Bodyweight (kg)</label><input type="number" id="obBw" data-obf="bw" inputmode="decimal" min="40" max="160" step="0.5" value="${esc(o.bw)}" placeholder="e.g. 80"></div>
     <div class="field"><label for="obKg">Bergen you can carry for an hour (kg)</label><input type="number" id="obKg" data-obf="kg" inputmode="decimal" min="0" max="60" step="0.5" value="${esc(o.kg)}" placeholder="0 if none"></div></div>
-    <div class="field"><label for="obPace">Your pace with it on the flat (min/mile)</label><input type="text" id="obPace" data-obf="pace" inputmode="decimal" value="${esc(o.pace)}" placeholder="e.g. 15:00 (optional)"></div>${nav("Next")}`;
+    <div class="field"><label for="obPace">Your pace with it on the flat (min/mile)</label><input type="text" id="obPace" data-obf="pace" data-u="pace" inputmode="decimal" value="${esc(uPaceIn(o.pace))}" placeholder="e.g. ${uPaceIn("15:00")} (optional)"></div>${nav("Next")}`;
   if(o.step===4){const tid=obPlace(),T=TIER[tid],f=(S.bac||S.sel)?obFirstTab():null,kg=+o.kg,pc=parsePace(o.pace);let adv="";
     if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.1?` Its first tab is <b>${f.t.kg} kg</b>, more than 10% above what you carry now, so work up through the pathway first or start at about ${fmtKg(Math.round(kg*1.1*2)/2)} kg.`:!(kg>0)?` Its first tab is ${f.t.kg} kg: get there through the Foundation tier first.`:""}
     body=`<div class="eyebrow">All set</div><h2 id="obTitle">Your starting point</h2>
@@ -1006,27 +1009,28 @@ function nextActionHTML(ph,wk,di,live){const a=ph||(!live&&S.tier)?nextAction(ph
 const spk=m=>{const s=Math.round(m*60),mm=Math.floor(s/60),ss=s%60;return mm?`${mm} minute${mm===1?"":"s"}${ss?` ${ss}`:""}`:`${ss} second${ss===1?"":"s"}`};
 function say(txt){try{if(!("speechSynthesis" in window))return;const u=new SpeechSynthesisUtterance(txt);u.lang="en-GB";u.rate=1;const v=speechSynthesis.getVoices().find(x=>x.lang==="en-GB");if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const spkT=ms=>{const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h} hour${h>1?"s":""}${m?` ${m} minute${m>1?"s":""}`:""}`:`${m} minute${m===1?"":"s"}${x?` ${x} second${x===1?"":"s"}`:""}`};
+const uOne=()=>isKm()?"kilometre":"mile";
 const spkMi=mi=>{const w=Math.floor(mi),h=mi-w>=.5;return w?`${w}${h?" and a half":""} mile${w>1||h?"s":""}`:"Half a mile"};
 /* the mile split, when updates are every mile */
-function splitMsg(){if(!trk||!trk.voice||store.get("voiceEvery","mi")!=="mi")return "";const sp=trk.splits,n=sp.length,el=sp[n-1],split=(el-(n>1?sp[n-2]:0))/60000,avg=el/60000/n;let msg=`Mile ${n}. Split ${spk(split)}. Average ${spk(avg)} a mile.`;
+function splitMsg(){if(!trk||!trk.voice||store.get("voiceEvery",UNIT)!=="mi")return "";const sp=trk.splits,n=sp.length,el=sp[n-1],split=(el-(n>1?sp[n-2]:0))/60000,avg=el/60000/n;let msg=`Mile ${n}. Split ${spk(split)}. Average ${spk(uPace(avg))} a ${uOne()}.`;
   const tg=trk.target;if(tg&&tg.pace){const diff=n*tg.pace-el/60000;msg+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`;trk.vDiffSaid=1}
   if(trk.cut&&avg>trk.cut)msg+=" Slower than cut-off.";return msg}
 /* everything else that's spoken during a tab: half-mile or km updates, drifting behind target, halfway, last mile */
 function voiceCues(q){if(!trk)return;if(!trk.voice){return}
-  const u=store.get("voiceEvery","mi"),el=trkElapsed(),mi=trk.dist/M_PER_MI,tg=trk.target,avg=mi>0?el/60000/mi:0;trk.vDiffSaid=trk.vDiffSaid&&q.length?1:0;
-  if(u!=="mi"){const step=u==="km"?1000:M_PER_MI/2,n=Math.floor(trk.dist/step);if(n>(trk.vn||0)){trk.vn=n;let m=`${u==="km"?`${n} kilometre${n>1?"s":""}`:spkMi(n/2)}. Time ${spkT(el)}. Average ${spk(avg)} a mile.`;
+  const u=store.get("voiceEvery",UNIT),el=trkElapsed(),mi=trk.dist/M_PER_MI,tg=trk.target,avg=mi>0?el/60000/mi:0;trk.vDiffSaid=trk.vDiffSaid&&q.length?1:0;
+  if(u!=="mi"){const step=u==="km"?1000:M_PER_MI/2,n=Math.floor(trk.dist/step);if(n>(trk.vn||0)){trk.vn=n;let m=`${u==="km"?`${n} kilometre${n>1?"s":""}`:spkMi(n/2)}. ${u==="km"&&(trk.splitsK||[]).length===n?`Split ${spk((trk.splitsK[n-1]-(trk.splitsK[n-2]||0))/60000)}. `:""}Time ${spkT(el)}. Average ${spk(uPace(avg))} a ${uOne()}.`;
     if(tg&&tg.pace){const diff=mi*tg.pace-el/60000;m+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`;trk.vDiffSaid=1}q.unshift(m)}}
   if(tg&&tg.pace&&mi>0.25){const diff=mi*tg.pace-el/60000,behind=Math.floor(-diff),prev=trk.vBehind||0;
     if(behind>=1&&behind>prev){trk.vBehind=behind;if(!trk.vDiffSaid){let m=`You've dropped ${behind} minute${behind>1?"s":""} behind target.`;
-      if(tg.mi&&tg.mi-mi>0.5){const need=(tg.mi*tg.pace-el/60000)/(tg.mi-mi);m+=need>0?` To finish on target, hold ${spk(need)} a mile for the rest.`:""}q.push(m)}
+      if(tg.mi&&tg.mi-mi>0.5){const need=(tg.mi*tg.pace-el/60000)/(tg.mi-mi);m+=need>0?` To finish on target, hold ${spk(uPace(need))} a ${uOne()} for the rest.`:""}q.push(m)}
       try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
     else if(diff>=0&&prev>0){trk.vBehind=0;q.push("Back on target pace.")}}
   if(tg&&tg.mi){const mk=(k,ok,m)=>{if(ok&&!trk[k]){trk[k]=1;q.push(m)}};
     mk("vHalf",tg.mi>=2&&mi>=tg.mi/2&&mi<tg.mi-0.2,`Halfway. ${spkT(el)} so far. At this pace you'll finish in ${spkT(avg*tg.mi*60000)}.`);
-    mk("vLast",tg.mi>=3&&mi>=tg.mi-1&&mi<tg.mi,"One mile to go.");
-    mk("vDone",mi>=tg.mi,`That's ${tg.mi} miles in ${spkT(el)}. Finish and save when you're ready.`)}
+    mk("vLast",tg.mi>=3&&mi>=tg.mi-(isKm()?1/M2K:1)&&mi<tg.mi,`One ${uOne()} to go.`);
+    mk("vDone",mi>=tg.mi,`That's ${isKm()?`${uConv(String(tg.mi),true)} kilometres`:`${tg.mi} miles`} in ${spkT(el)}. Finish and save when you're ready.`)}
   if(q.length)say(q.join(" "))}
-function voiceSample(){return `Mile 3. Split ${spk(14.75)}. Average ${spk(15.1)} a mile. 20 seconds behind target. Halfway. 45 minutes so far.`}
+function voiceSample(){return `${store.get("voiceEvery",UNIT)==="km"?`3 kilometres. Split ${spk(9.25)}`:`Mile 3. Split ${spk(14.75)}`}. Average ${spk(uPace(15.1))} a ${uOne()}. 20 seconds behind target. Halfway. 45 minutes so far.`}
 document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();const h=a.getAttribute("href");if(h[0]==="#")location.hash=h;else location.href=h}}});
 
 /* ================= round 5: tabbing pathway (Foundation → Intermediate → Patrol → Specialist) ================= */
@@ -1238,7 +1242,7 @@ function renderTiers(){
       ${r?`<p>Last attempt ${fmtD(parseD(r.date))}: ${r.mi} mi, ${r.kg} kg, ${hm(r.min)}.</p>`:""}
       <details${r?"":" open"}><summary class="sum">Enter a test result</summary>
         <div class="ci-grid"><div class="field"><label for="trDate">Date</label><input type="date" id="trDate" data-trf="date" value="${esc(rx.date)}"></div>
-        <div class="field"><label for="trMi">Miles</label><input type="number" id="trMi" data-trf="mi" inputmode="decimal" step="0.1" value="${esc(rx.mi)}"></div>
+        <div class="field"><label for="trMi">Miles</label><input type="number" id="trMi" data-trf="mi" data-u="mi" inputmode="decimal" step="0.1" value="${esc(uIn(rx.mi))}"></div>
         <div class="field"><label for="trKg">Bergen (kg)</label><input type="number" id="trKg" data-trf="kg" inputmode="decimal" step="0.5" value="${esc(rx.kg)}"></div>
         <div class="field"><label for="trTime">Time (h:mm)</label><input type="text" id="trTime" data-trf="time" inputmode="decimal" placeholder="${Math.floor(T.test.min/60)}:${String(T.test.min%60).padStart(2,"0")}" value="${esc(rx.time)}"></div></div>
         ${T.id==="patrol"?`<label class="tog"><input type="checkbox" data-trf="d2" ${rx.d2?"checked":""}><span>I did the 8 miles the next morning too</span></label>`:""}
@@ -1426,9 +1430,9 @@ function paceOf(t){const mins=parseHM(t.time);return mins&&t.mi>0?mmss(mins/t.mi
 function sumHTML(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(x=>x.done).length,rd=d.ready,v={push:0,hold:0,back:0};rd.forEach(r=>{const x=r.v||rdVerdict(r,null).v;v[x]++});
   const rh=rd.map(r=>+r.rhr).filter(x=>x>25),ci=d.ci;
   return `<div class="sumdoc"><div><div class="eyebrow">Bergen weekly summary</div><h3>Week of ${fmtD(d.m)} to ${fmtD(d.e)}</h3>${d.ph?`<p>${esc(d.ph.name)}, week ${d.week} of 8${d.tag?` (${d.tag.toLowerCase()} week)`:""}</p>`:""}</div>
-    <div class="stat"><div><b>${d.ph?`${done}/${planned.length}`:"–"}</b><span>Training days done</span></div><div><b>${d.miles.toFixed(1)}</b><span>Loaded miles (last week ${d.prevMiles.toFixed(1)})</span></div><div><b>${d.maxKg?fmtKg(d.maxKg)+" kg":"–"}</b><span>Heaviest carry${d.jump!=null?` (${d.jump>0?"+":""}${Math.round(d.jump*100)}%)`:""}</span></div></div>
+    <div class="stat"><div><b>${d.ph?`${done}/${planned.length}`:"–"}</b><span>Training days done</span></div><div><b>${uD(d.miles)}</b><span>Loaded miles (last week ${uD(d.prevMiles)})</span></div><div><b>${d.maxKg?fmtKg(d.maxKg)+" kg":"–"}</b><span>Heaviest carry${d.jump!=null?` (${d.jump>0?"+":""}${Math.round(d.jump*100)}%)`:""}</span></div></div>
     ${d.days.length?`<h4>Sessions</h4><table><tbody>${d.days.map(x=>`<tr><td>${x.day}</td><td>${esc(x.txt)}</td><td>${x.rest?"Rest":x.done?"Done":"Not done"}</td></tr>`).join("")}</tbody></table>`:""}
-    <h4>Tabs</h4>${d.tabs.length?`<table><thead><tr><th>Date</th><th>Tab</th><th>Miles</th><th>kg</th><th>Time</th><th>Pace</th></tr></thead><tbody>${d.tabs.map(t=>`<tr><td>${fmtD(parseD(t.date))}</td><td>${esc(t.what)}</td><td>${t.mi.toFixed(1)}</td><td>${t.kg||"–"}</td><td>${esc(t.time||"–")}</td><td>${paceOf(t)||"–"}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No tabs logged.</p>`}
+    <h4>Tabs</h4>${d.tabs.length?`<table><thead><tr><th>Date</th><th>Tab</th><th>Miles</th><th>kg</th><th>Time</th><th>Pace</th></tr></thead><tbody>${d.tabs.map(t=>`<tr><td>${fmtD(parseD(t.date))}</td><td>${esc(t.what)}</td><td>${uD(t.mi)}</td><td>${t.kg||"–"}</td><td>${esc(t.time||"–")}</td><td>${uPaceIn(paceOf(t))||"–"}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No tabs logged.</p>`}
     <h4>Recovery</h4><ul>${ci?`<li>Check-in: ${ci.bw?`${esc(ci.bw)} kg, `:""}${ci.sleep?`${esc(ci.sleep)} h sleep, `:""}soreness ${esc(ci.sore||"–")}/5, energy ${esc(ci.energy||"–")}/5, feet: ${esc((FEET.find(f=>f[0]===ci.feet)||["",""])[1]||"–")}${ci.notes?`. Notes: ${esc(ci.notes)}`:""}</li>`:"<li>No weekly check-in.</li>"}
       <li>Morning checks: ${rd.length?`${rd.length} done (push ${v.push}, hold ${v.hold}, back off ${v.back})${rh.length?`, resting heart rate ${Math.min(...rh)}–${Math.max(...rh)} bpm`:""}`:"none"}.</li>
       <li>Feet: ${d.feet.length?d.feet.map(f=>`${fmtD(parseD(f.date))} ${(FISS.find(x=>x[0]===f.iss)||["",""])[1].toLowerCase()}${f.spots&&f.spots.length?` (${f.spots.join(", ").toLowerCase()})`:""}`).join("; "):"nothing logged"}.</li></ul>
@@ -1436,12 +1440,12 @@ function sumHTML(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(
     <p class="muted" style="font-size:.8rem">Made with Bergen on ${fmtD(today())}.</p></div>`}
 function sumText(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(x=>x.done).length,L=[`Bergen weekly summary: ${fmtD(d.m)} to ${fmtD(d.e)}`];
   if(d.ph)L.push(`${d.ph.name}, week ${d.week} of 8${d.tag?` (${d.tag.toLowerCase()} week)`:""}. Training days done: ${done}/${planned.length}.`);
-  L.push(`Loaded miles: ${d.miles.toFixed(1)} (last week ${d.prevMiles.toFixed(1)}). Heaviest carry: ${d.maxKg?fmtKg(d.maxKg)+" kg":"none"}.`);
+  L.push(`Loaded ${uName()}: ${uD(d.miles)} (last week ${uD(d.prevMiles)}). Heaviest carry: ${d.maxKg?fmtKg(d.maxKg)+" kg":"none"}.`);
   if(d.days.length){L.push("","Sessions:");d.days.forEach(x=>L.push(`- ${x.day}: ${x.txt}: ${x.rest?"rest":x.done?"done":"not done"}`))}
   L.push("","Tabs:");if(d.tabs.length)d.tabs.forEach(t=>L.push(`- ${fmtD(parseD(t.date))}: ${t.what}, ${t.mi.toFixed(1)} mi${t.kg?`, ${t.kg} kg`:""}${t.time?`, ${t.time}`:""}${paceOf(t)?` (${paceOf(t)} min/mile)`:""}`));else L.push("- none logged");
   const ci=d.ci;L.push("","Recovery:",ci?`- Check-in: ${ci.bw?ci.bw+" kg, ":""}${ci.sleep?ci.sleep+" h sleep, ":""}soreness ${ci.sore||"-"}/5, energy ${ci.energy||"-"}/5${ci.notes?`, notes: ${ci.notes}`:""}`:"- No weekly check-in");
   L.push(`- Morning checks: ${d.ready.length}`);if(d.feet.length)L.push(`- Feet: ${d.feet.map(f=>`${fmtD(parseD(f.date))} ${(FISS.find(x=>x[0]===f.iss)||["",""])[1].toLowerCase()}`).join("; ")}`);
-  if(sumWk===0){const w=checkinWarnings();if(w.length){L.push("","Flags:");w.forEach(x=>L.push("- "+x))}}return L.join("\n")}
+  if(sumWk===0){const w=checkinWarnings();if(w.length){L.push("","Flags:");w.forEach(x=>L.push("- "+x))}}return uText(L.join("\n"))}
 function sumOpen(){let o=$("#sumOverlay");if(!o){o=document.createElement("div");o.id="sumOverlay";o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Weekly summary");o.innerHTML=`<div class="sheet sumsheet" id="sumSheet"></div>`;document.body.append(o)}
   o.hidden=false;document.body.style.overflow="hidden";sumRender()}
 function sumRender(){const d=sumData(sumWk);$("#sumSheet").innerHTML=`<div class="filters" style="margin:0"><button data-sumwk="0" aria-pressed="${sumWk===0}">This week</button><button data-sumwk="1" aria-pressed="${sumWk===1}">Last week</button><button data-sumclose style="margin-left:auto" aria-label="Close">Close</button></div>${sumHTML(d)}
@@ -1739,9 +1743,8 @@ document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="bkEncFile"&
   if(o&&o.enc==="aes-gcm-pbkdf2"&&o.ct){encPending=o;renderEncBk();$("#encBk").open=true;$("#dataMsg").textContent="Enter the passphrase and tap Unlock it."}else previewBackup(txt)});t.value=""}});
 
 /* ================= coach & buddies: send your week inside a link, weekly challenge; feedback ================= */
-const SQM=[["mi","Loaded miles",v=>(+v).toFixed(1)],["kgmi","kg-miles carried",v=>Math.round(+v).toLocaleString("en-GB")],["days","Training days",v=>String(v)]];
+const SQM=[["mi","Loaded miles",v=>uD(v)],["kgmi","kg-miles carried",v=>Math.round(uMi(+v)).toLocaleString("en-GB")],["days","Training days",v=>String(v)]];
 let sqIn=null,sqMsg="";
-function b64uEnc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function b64uDec(t){const s=atob(t.replace(/-/g,"+").replace(/_/g,"/"));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))))}
 function myCard(){const m0=monday(today()),k=isoLocal(m0),inW=d=>d&&isoLocal(monday(parseD(d)))===k,wm=weekMiles(),lw=loadWeeks().find(w=>w.wk===k)||{};
   const days=new Set();Object.keys(S.done).forEach(x=>{const d=dayDate(x);if(d&&d<=today()&&isoLocal(monday(d))===k)days.add(isoLocal(d))});
@@ -1756,27 +1759,25 @@ function myCard(){const m0=monday(today()),k=isoLocal(m0),inW=d=>d&&isoLocal(mon
     path:P?P.name:"",tier:t?`${TIER[t.id].name}, week ${tierWeek()} of ${TIER[t.id].weeks}`:"",tests:t?Object.entries(t.tests||{}).filter(([id,x])=>x&&x.pass&&TIER[id]).map(([id])=>TIER[id].name):[],sent:isoLocal(today())}}
 function cleanCard(c){if(!c||typeof c!=="object")return null;const num=(x,hi)=>{x=+x;return isFinite(x)&&x>=0?Math.min(x,hi):0},str=(x,n)=>String(x==null?"":x).slice(0,n),dt=x=>/^\d{4}-\d\d-\d\d$/.test(x)?x:"";
   const o={n:str(c.n,30).trim()||"A mate",wk:dt(c.wk),mi:num(c.mi,500),kgmi:num(c.kgmi,50000),days:Math.round(num(c.days,7)),max:num(c.max,100),hist:Array.isArray(c.hist)?c.hist.slice(0,4).map(x=>num(x,500)):[],
-    best:c.best&&typeof c.best==="object"?{p:num(c.best.p,60),mi:num(c.best.mi,100),kg:num(c.best.kg,100)}:null,path:str(c.path,60),tier:str(c.tier,80),tests:Array.isArray(c.tests)?c.tests.slice(0,8).map(x=>str(x,40)):[],sent:dt(c.sent)};
+    best:c.best&&typeof c.best==="object"?{p:num(c.best.p,60),mi:num(c.best.mi,100),kg:num(c.best.kg,100)}:null,path:str(c.path,60),tier:str(c.tier,80),tests:Array.isArray(c.tests)?c.tests.slice(0,8).map(x=>str(x,40)):[],sent:dt(c.sent),exp:dt(c.exp)};
   return o.wk?o:null}
-function cardLink(){return `${location.origin}${location.pathname}#card=${b64uEnc(myCard())}`}
-function cardText(c){const nm=c.n||"Me";return `${nm}'s week on Bergen (from ${fmtD(parseD(c.wk))}): ${c.mi.toFixed(1)} loaded miles, ${Math.round(c.kgmi).toLocaleString("en-GB")} kg-miles, ${c.days} training day${c.days===1?"":"s"}${c.max?`, heaviest carry ${fmtKg(c.max)} kg`:""}.${c.best?` Best pace in the last 4 weeks: ${mmss(c.best.p*60)} min/mile over ${c.best.mi} miles${c.best.kg?` with ${fmtKg(c.best.kg)} kg`:""}.`:""}${c.tier?` On the pathway: ${c.tier}.`:""}`}
 function cardHTML(c,me){const wkNow=isoLocal(monday(today()))===c.wk,mx=Math.max(1,...c.hist);
-  return `<div class="stat"><div><b>${c.mi.toFixed(1)}</b><span>Loaded miles</span></div><div><b>${Math.round(c.kgmi).toLocaleString("en-GB")}</b><span>kg-miles</span></div><div><b>${c.days}</b><span>Training days</span></div><div><b>${c.max?fmtKg(c.max)+" kg":"–"}</b><span>Heaviest carry</span></div></div>
-    ${c.hist.length?`<div class="sqhist" role="img" aria-label="Loaded miles, last 4 weeks: ${c.hist.join(", ")}">${c.hist.map((v,i)=>`<span style="--h:${Math.round(v/mx*100)}%"><i></i><small>${i===c.hist.length-1?"This wk":`${c.hist.length-1-i} wk ago`}</small></span>`).join("")}</div>`:""}
+  return `<div class="stat"><div><b>${uD(c.mi)}</b><span>Loaded miles</span></div><div><b>${Math.round(uMi(c.kgmi)).toLocaleString("en-GB")}</b><span>kg-miles</span></div><div><b>${c.days}</b><span>Training days</span></div><div><b>${c.max?fmtKg(c.max)+" kg":"–"}</b><span>Heaviest carry</span></div></div>
+    ${c.hist.length?`<div class="sqhist" role="img" aria-label="Loaded miles, last 4 weeks: ${c.hist.map(x=>uD(x)).join(", ")}">${c.hist.map((v,i)=>`<span style="--h:${Math.round(v/mx*100)}%"><i></i><small>${i===c.hist.length-1?"This wk":`${c.hist.length-1-i} wk ago`}</small></span>`).join("")}</div>`:""}
     <ul class="tlist" style="margin:0">${c.best?`<li>Best pace, last 4 weeks: <b>${mmss(c.best.p*60)} min/mile</b> over ${c.best.mi} miles${c.best.kg?` with ${fmtKg(c.best.kg)} kg`:""}</li>`:""}${c.path?`<li>Aiming for: ${esc(c.path)}</li>`:""}${c.tier?`<li>Pathway: ${esc(c.tier)}</li>`:""}${c.tests.length?`<li>Tests passed: ${c.tests.map(esc).join(", ")}</li>`:""}
     ${me?"":`<li class="muted">Sent ${c.sent?fmtD(parseD(c.sent)):"–"}${wkNow?"":`, for the week of ${fmtD(parseD(c.wk))}`}</li>`}</ul>`}
-function renderSquad(){const box=$("#squadBox");if(!box)return;const me=myCard(),mates=store.get("squad",{}),wk=isoLocal(monday(today())),met=store.get("sqMetric","mi"),M=SQM.find(x=>x[0]===met)||SQM[0];
+function renderSquad(){const box=$("#squadBox");if(!box)return;const me=myCard(),all=store.get("squad",{}),mates=Object.fromEntries(Object.entries(all).filter(([,c])=>!c.exp||c.exp>=isoLocal(today())));if(Object.keys(mates).length!==Object.keys(all).length)store.set("squad",mates);
+  const wk=isoLocal(monday(today())),met=store.get("sqMetric","mi"),M=SQM.find(x=>x[0]===met)||SQM[0];
   const rows=[{...me,n:me.n||"You",you:true},...Object.values(mates).filter(c=>c.wk===wk)].sort((a,b)=>(+b[M[0]])-(+a[M[0]]));
   const stale=Object.values(mates).filter(c=>c.wk!==wk);
-  box.innerHTML=`${sqIn?`<div class="card sqin" role="status"><div class="ch"><h3>From ${esc(sqIn.n)}</h3><span class="muted mono">week of ${fmtD(parseD(sqIn.wk))}</span></div>${cardHTML(sqIn,false)}
+  box.innerHTML=`${sqLockHTML()}${sqIn?`<div class="card sqin" role="status"><div class="ch"><h3>From ${esc(sqIn.n)}</h3><span class="muted mono">week of ${fmtD(parseD(sqIn.wk))}</span></div>${cardHTML(sqIn,false)}
       <div class="ci-acts"><button class="btn solid" data-sq="keep">Add to my squad</button><button class="btn" data-sq="drop">Dismiss</button></div>
       <p class="muted" style="font-size:.85rem">Then send yours back, so they can see how you compare.</p></div>`:""}
     <div class="card"><div class="ch"><h3>Your week</h3><span class="muted mono">from ${fmtD(monday(today()))}</span></div>
       <div class="field"><label for="sqName">Your name, as your squad will see it</label><input type="text" id="sqName" maxlength="30" autocomplete="nickname" placeholder="First name or nickname" value="${esc(store.get("sqName",""))}"></div>
       ${cardHTML(me,true)}
-      <div class="ci-acts"><button class="btn solid" data-sq="send">Send to a coach or buddy</button><button class="btn" data-sq="copy">Copy link</button></div>
-      <p class="muted" id="sqMsg" role="status" style="font-size:.85rem">${esc(sqMsg)}</p>
-      <p class="muted" style="font-size:.82rem">The link holds only the numbers above and your name. Whoever opens it sees them in Bergen, or as text if they don't have the app. Send a new one after each tab so it stays current.</p></div>
+      <p class="muted" style="font-size:.82rem">A link holds only the numbers above and your name. Send a new one after each tab so it stays current.</p></div>
+    ${sqPeopleHTML()}
     <div class="card"><div class="ch"><h3>Weekly challenge</h3><span class="muted mono">resets Monday</span></div>
       <div class="seg" role="group" aria-label="Challenge measure">${SQM.map(([k,l])=>`<button data-sqm="${k}" aria-pressed="${k===M[0]}">${l}</button>`).join("")}</div>
       ${rows.length>1?`<ol class="sqboard">${rows.map((r,i)=>`<li class="${r.you?"you":""}"><span class="rk">${i+1}</span><span class="nm">${esc(r.n)}${r.you?" (you)":""}</span><b>${M[2](r[M[0]])}</b></li>`).join("")}</ol>`
@@ -1784,17 +1785,18 @@ function renderSquad(){const box=$("#squadBox");if(!box)return;const me=myCard()
       ${stale.length?`<p class="muted" style="font-size:.85rem">Waiting for this week's card from ${stale.map(c=>esc(c.n)).join(", ")}.</p>`:""}
       <p class="muted" style="font-size:.82rem">kg-miles is weight carried times distance, so a heavier, shorter tab can beat a light long one. Don't chase the board in a deload week: the plan comes first.</p></div>
     ${Object.keys(mates).length?`<div class="card"><div class="ch"><h3>Your squad</h3></div>${Object.entries(mates).map(([id,c])=>`<details class="sqmate"><summary class="sum">${esc(c.n)} <small class="muted">· ${c.sent?fmtD(parseD(c.sent)):""}</small></summary>${cardHTML(c,false)}<button class="btn" data-sqdel="${esc(id)}" style="justify-self:start">Remove ${esc(c.n)}</button></details>`).join("")}</div>`:""}
-    <div class="card"><div class="ch"><h3>For a coach or PTI</h3></div><p class="muted" style="font-size:.9rem">For the full picture, with every session, tab, morning check and foot problem, send the one-page weekly summary instead. You can share it, copy it or print it to PDF.</p>
-      <button class="btn" data-sumopen style="justify-self:start">Open the weekly summary</button></div>`}
-async function sqSend(mode){const url=cardLink(),txt=cardText(myCard());
-  if(mode==="send"&&navigator.share){try{await navigator.share({title:"My week on Bergen",text:txt,url});sqMsg="Sent.";renderSquad();return}catch(e){if(e&&e.name==="AbortError")return}}
-  try{await navigator.clipboard.writeText(`${txt}\n${url}`);sqMsg="Copied. Paste it into a message to your coach or buddy."}catch(e){sqMsg="Copy was blocked here. Long-press to copy this link: "+url}renderSquad()}
-function sqOpenLink(){const h=location.hash;if(!h.startsWith("#card="))return false;let c=null;try{c=cleanCard(b64uDec(h.slice(6)))}catch(e){}
+    <div class="card"><div class="ch"><h3>For a coach or PTI</h3></div><p class="muted" style="font-size:.9rem">For the full picture, with every session, tab, morning check and foot problem, send the one-page weekly summary instead. You can share it, copy it or print it to PDF. The summary isn't locked: anyone it's passed on to can read it.</p>
+      <button class="btn" data-sumopen style="justify-self:start">Open the weekly summary</button></div>`;sqPrep()}
+function sqOpenLink(){const h=location.hash,k=/^#lock=([0-9A-Z]{8})\.([\w-]{60,})$/.exec(h);
+  if(k){sqIn=null;sqMsg="";sqLock={id:k[1],data:k[2]};history.replaceState(null,"","#squad");show();const c=store.get("sqKeys",{})[k[1]];if(c)sqTry(c,true);return true}
+  if(h.startsWith("#lock=")){sqLock=sqIn=null;sqMsg="That link didn't open: it may have been cut short when it was copied. Ask them to send it again.";history.replaceState(null,"","#squad");show();return true}
+  /* links made before they were locked */
+  if(!h.startsWith("#card="))return false;let c=null;try{c=cleanCard(b64uDec(h.slice(6)))}catch(e){}
   sqIn=c;sqMsg=c?"":"That link didn't open: it may have been cut short when it was copied. Ask them to send it again.";history.replaceState(null,"","#squad");show();return true}
 document.addEventListener("click",ev=>{const t=ev.target;
-  const a=t.closest("[data-sq]");if(a){const x=a.dataset.sq;if(x==="send"||x==="copy"){sqSend(x);return}
+  const a=t.closest("[data-sq]");if(a){const x=a.dataset.sq;if(x==="add"||x==="unlock")return;
     if(x==="keep"&&sqIn){const m=store.get("squad",{});m[sqIn.n.toLowerCase()]=sqIn;store.set("squad",m);sqMsg=`${sqIn.n} is in your squad.`;sqIn=null}
-    if(x==="drop"){sqIn=null;sqMsg=""}renderSquad();return}
+    if(x==="drop"){sqIn=sqLock=null;sqMsg=""}renderSquad();return}
   const m=t.closest("[data-sqm]");if(m){store.set("sqMetric",m.dataset.sqm);renderSquad();return}
   const d=t.closest("[data-sqdel]");if(d){const s=store.get("squad",{});delete s[d.dataset.sqdel];store.set("squad",s);renderSquad();return}});
 document.addEventListener("change",ev=>{if(ev.target.id==="sqName"){store.set("sqName",ev.target.value.trim().slice(0,30));renderSquad()}});
@@ -1883,7 +1885,7 @@ document.addEventListener("click",ev=>{const g=ev.target.closest("[data-plango]"
   if(k==="tier"&&S.tier){planSeen=S.tier.id;planStage=S.tier.id;planWk=+w}
   if(k==="cp"){S.cprep.wk=+w;S.cprep.pinned=true;save()}});
 function xaLine(a){const lbl=(XA.find(x=>x[0]===a.type)||XA[XA.length-1])[1];
-  return `<li><span><b>${esc(lbl)}</b>${a.min?` · ${a.min} min`:""}${+a.mi>0?` · ${(+a.mi).toFixed(1)} mi`:""}${+a.kg>0?` · ${fmtKg(+a.kg)} kg`:""}${a.rpe?` · effort ${a.rpe}/10`:""}${a.note?`<small>${esc(a.note)}</small>`:""}</span><button class="btn" data-xadel="${a.id}" aria-label="Delete this ${esc(lbl.toLowerCase())}">Delete</button></li>`}
+  return `<li><span><b>${esc(lbl)}</b>${a.min?` · ${a.min} min`:""}${+a.mi>0?` · ${(+a.mi).toFixed(1)} mi`:""}${+a.kg>0?` · ${fmtKg(+a.kg)} kg`:""}${a.rpe?` · effort ${a.rpe}/10`:""}${a.note?`<small data-nounit>${esc(a.note)}</small>`:""}</span><button class="btn" data-xadel="${a.id}" aria-label="Delete this ${esc(lbl.toLowerCase())}">Delete</button></li>`}
 function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(today(),dayOff),ds=isoLocal(d),di=(d.getDay()+6)%7,dp=dayPlanFor(d),isToday=dayOff===0;
   const sess=$("#todaySess");if(sess)sess.hidden=!isToday;
   const nm=isToday?"Today":dayOff===1?"Tomorrow":dayOff===-1?"Yesterday":DAYSL[di];
@@ -1896,7 +1898,7 @@ function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(t
     ${dayOff>0?"":`<details class="xaform"><summary class="sum">Log extra activity${isToday?"":` for ${fmtD(d)}`}</summary>
       <div class="ci-grid"><div class="field"><label for="xaType">What</label><select id="xaType" data-xa="type">${XA.map(([k,l])=>`<option value="${k}"${xaDraft.type===k?" selected":""}>${l}</option>`).join("")}</select></div>
       <div class="field"><label for="xaMin">Minutes</label><input type="number" id="xaMin" data-xa="min" inputmode="numeric" min="1" max="1440" value="${esc(xaDraft.min)}"></div>
-      <div class="field"><label for="xaMi">Miles (optional)</label><input type="number" id="xaMi" data-xa="mi" inputmode="decimal" step="0.1" min="0" max="100" value="${esc(xaDraft.mi)}"></div>
+      <div class="field"><label for="xaMi">Miles (optional)</label><input type="number" id="xaMi" data-xa="mi" data-u="mi" inputmode="decimal" step="0.1" min="0" max="160" value="${esc(uIn(xaDraft.mi))}"></div>
       <div class="field"><label for="xaKg">Bergen kg (optional)</label><input type="number" id="xaKg" data-xa="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(xaDraft.kg)}"></div>
       <div class="field"><label for="xaRpe">Effort, 1–10</label><input type="number" id="xaRpe" data-xa="rpe" inputmode="numeric" min="1" max="10" value="${esc(xaDraft.rpe)}"></div>
       <div class="field" style="grid-column:1/-1"><label for="xaNote">Note (optional)</label><input type="text" id="xaNote" data-xa="note" maxlength="120" value="${esc(xaDraft.note)}"></div></div>
@@ -1907,12 +1909,12 @@ document.addEventListener("click",ev=>{const t=ev.target;
   const o=t.closest("[data-dayoff]");if(o){const v=+o.dataset.dayoff;dayOff=v===0?0:Math.max(-60,Math.min(60,dayOff+v));renderTodayDay();return}
   if(t.closest("[data-xaadd]")){const x=xaDraft,m=$("#xaMsg"),min=Math.round(+x.min||0),mi=+x.mi||0,kg=+x.kg||0;
     if(!(min>0)&&!(mi>0)){if(m)m.textContent="Add the minutes, or the miles.";return}
-    const a={id:Date.now(),date:x.date,type:x.type,min:min||"",mi:mi?+mi.toFixed(2):"",kg:kg||"",rpe:Math.min(10,Math.max(0,Math.round(+x.rpe||0)))||"",note:String(x.note||"").trim().slice(0,120)};
+    const a={id:Date.now(),date:x.date,type:x.type,min:min||"",mi:mi?+mi.toFixed(4):"",kg:kg||"",rpe:Math.min(10,Math.max(0,Math.round(+x.rpe||0)))||"",note:String(x.note||"").trim().slice(0,120)};
     if(mi>0&&kg>0&&(x.type==="tab"||x.type==="walk")){S.freetabs.unshift({date:a.date,mi:a.mi,time:min?`${Math.floor(min/60)}:${String(min%60).padStart(2,"0")}`:"",kg,asc:0,xa:a.id});S.freetabs=S.freetabs.slice(0,80)}
     S.extra.unshift(a);S.extra=S.extra.slice(0,400);save();xaDraft=null;renderTodayDay();const mm=$("#xaMsg");if(mm)mm.textContent="Saved.";return}
   const del=t.closest("[data-xadel]");if(del){const id=+del.dataset.xadel;S.extra=S.extra.filter(a=>a.id!==id);S.freetabs=S.freetabs.filter(f=>f.xa!==id);save();renderTodayDay();return}});
-document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=t.value});
-document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=t.value;if(t.id==="xaType")return});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=uVal(t)});
+document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=uVal(t);if(t.id==="xaType")return});
 
 /* ================= guided tour: walks through every screen with a spotlight; start any time from the ? button, More → Take the tour, settings, or #tour ================= */
 const TOUR=[
@@ -1926,7 +1928,7 @@ const TOUR=[
   {v:"plan",s:"#c-strA",alt:"#pathPlan .cp-day",t:"Session cards",c:"Every lift with its sets and reps. Log your weights and reps here, tick the day off, and tap a lift's name to watch its demo."},
   {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"A video or photo sequence for every lift, with step-by-step coaching. They're saved in the app and play with no signal."},
   {v:"routes",q:1,s:"#routeList>*",t:"Hill routes",c:"Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lakes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
-  {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps on the 1 km National Grid. Save an area once with signal and it works offline. Tap the map for a grid reference."},
+  {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of eight areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
   {v:"tiers",q:1,s:"#tierBox",t:"Tabbing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
   {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of tabs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
   {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"Plan → Pathway"},
@@ -1946,7 +1948,7 @@ const TOUR=[
   {v:"tips",s:"#v-tips .vhead",t:"Tabbing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start tabbing.",w:"More → Tabbing guide"},
   {v:"heritage",s:"#v-heritage .vhead",t:"Heritage",c:"The story of UK Special Forces from 1941 to today, in photos, with lessons to take into training.",w:"More → Podcasts & history"},
   {v:"women",s:"#v-women .vhead",t:"Training for women",c:"Load, stride, pelvic floor, periods and kit fit: what the research says and what to do about it.",w:"More → Body & recovery"},
-  {v:"squad",s:"#squadBox",t:"Coach & buddies",c:"Send your week to a coach or a mate inside a link, and take each other on in a weekly challenge.",w:"More → Progress → Coach & buddies"},
+  {v:"squad",s:"#squadBox",t:"Coach & buddies",c:"Choose who can open your week. Each person gets a locked link and their own code. Take your mates on in a weekly challenge.",w:"More → Progress → Coach & buddies"},
   {v:"feedback",s:"#fbBox",t:"Send feedback",c:"Report a bug or ask for a feature. It decides what gets built next.",w:"More → Send feedback"},
   {v:"sos",q:1,s:"#v-sos .vhead",t:"Emergency",c:"Your grid reference to read out to 999, and first aid for bleeding, heat and cold. It's at the top of the More menu.",w:"More"},
   {q:1,s:"#moreBtn",alt:"nav a[data-view=maps]",t:"More",c:"Everything else is here. Search finds any screen: try “feet” or “backup”."},
@@ -2005,11 +2007,13 @@ if(location.hash==="#tour"){history.replaceState(null,"","#today");setTimeout(to
 function renderSettings(){const pid=pathId(),P=PATHS[pid],uk=pid==="uksf";
   $("#setGoal").textContent=P.name;document.querySelectorAll("#setup .uksf").forEach(e=>e.hidden=!uk);
   $("#setCpBox").hidden=!P.cp;if(P.cp){$("#setCp").value=S.cprep.date;$("#setCpBox label").textContent=`${P.name} start date`}
-  $("#themePick").value=store.get("theme","auto");$("#textSize").value=String(store.get("textSize",100));$("#taperOn").value=S.taper===false?"0":"1";
+  $("#themePick").value=store.get("theme","auto");$("#textSize").value=String(store.get("textSize",100));$("#unitPick").value=UNIT;$("#taperOn").value=S.taper===false?"0":"1";
   $("#calSlot").innerHTML=calCard();renderBackup()}
 document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.id==="unitPick"){setUnit(t.value);toast(`Distances: ${isKm()?"kilometres":"miles"}`);return}
   if(t.id==="themePick"){store.set("theme",t.value);applyTheme(t.value);return}
   if(t.id==="setCp"){S.cprep.c=PATHS[pathId()].cp||S.cprep.c;save();renderToday()}});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-unit]");if(b)setUnit(b.dataset.unit)});
 const LEGAL_DATE="22 December 2026";
 function healthHTML(){return `<h4>See a doctor before you start if you:</h4><ul>${HEALTH.map(x=>`<li>${x}</li>`).join("")}</ul>
   <h4>While you train</h4><ul><li>Stop and call 999 for chest pain, collapse, confusion, or signs of heat illness or hypothermia. The <a href="#sos">Emergency screen</a> works with no signal.</li><li>Stop and get checked for pain on a bone, pain that changes how you walk, or numb hands or arms under the bergen.</li><li>Weights are guides. Start with what you can carry well, and don't add weight and distance in the same week.</li><li>Drink to thirst, eat on long tabs, and train with someone or leave your route and return time with someone.</li></ul>
@@ -2026,7 +2030,7 @@ function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen h
   <li><b>Weather.</b> When you ask for a forecast, your phone sends the route's location, not yours, to MET Norway, which logs it with your IP address.</li>
   <li><b>Podcasts.</b> Spotify's player loads only when you tap Play here, and Spotify may then use cookies and collect data under its own policy.</li>
   <li><b>Links.</b> Other websites you open from Bergen have their own policies.</li>
-  <li><b>What you choose to send.</b> Backups, weekly summaries, coach links and your grid reference go only where you send them. Anyone with a coach link can read the numbers in it.</li>
+  <li><b>What you choose to send.</b> Backups, weekly summaries, coach links and your grid reference go only where you send them. A coach link opens only with the code you give that person, and stops opening in Bergen after 14 days. A weekly summary or an unencrypted backup can be read by anyone who gets it.</li>
   <li><b>Feedback.</b> If you email us, we get your email address and what you wrote, and use them only to reply and fix things. GitHub posts are public.</li></ul>
   <h4>Location</h4><p>GPS is used only while you record a tab, take a pace count, show yourself on the map or ask for your grid reference. You can stop saving routes, delete them, or wipe everything in <a href="#settings">Settings</a>.</p>
   <h4>Your rights</h4><p>You can ask to see or delete any feedback you've sent us by emailing <a href="mailto:${FEEDBACK_EMAIL}">${FEEDBACK_EMAIL}</a>. If you're unhappy with how we handle it, you can complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.</p>`}
