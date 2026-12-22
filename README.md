@@ -13,6 +13,8 @@ An offline-first training app for loaded marching (tabbing), from your first tab
 - **Look after yourself:** morning readiness check, load and injury warnings, foot log, recovery and injury guidance, training guidance for women, heat and cold first aid, and an emergency screen with your grid reference.
 - **Learn:** tabbing and packing tips, navigation drills, mental skills, course admin lists and the history of UK Special Forces in photos.
 - **Coach & buddies:** send your week to a coach or a mate as a link (the numbers travel in the link; nothing goes through a server), and compare in a weekly challenge. A fuller one-page weekly summary can be shared or printed.
+- **Settings:** dates, colours, text size, calendar reminders, privacy, and backup with a regular reminder (the log is only on the phone).
+- **Health, terms and privacy:** a health warning and terms everyone accepts once, and a plain-English privacy notice.
 - **Feedback:** a screen to report bugs or ask for features.
 
 ## Use it
@@ -21,14 +23,16 @@ Turn on **GitHub Pages** (Settings → Pages → Deploy from a branch → `main`
 
 To run it on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 
-New to the app? Tap **?** at the top for a guided tour of every screen. It's also under More → Learn → Take the tour, in the settings card, and at `index.html#tour`.
+New to the app? Tap **?** at the top for a guided tour of every screen. The short tour shows the main screens and can go on to every other one. It's also in Settings and at `index.html#tour`.
+
+Related screens share a row of tabs at the top (`HUBS` in `tools/index.src.html`). A new screen needs an entry in `VIEWS`, a hub or a More item, a banner in `BG`, and a tour step.
 
 ## Files
 
 | Path | What it is |
 |---|---|
 | `index.html` | The app: page, styles, script and data in one file |
-| `img/` | Exercise photos |
+| `img/` | Exercise photos, banners, and `shots/` (screenshots for the download page, not saved for offline use) |
 | `video/` | Exercise demonstration videos (MP4) and their poster frames |
 | `maps/<area>/<zoom>/<x>_<y>.webp` | Map tiles on the British National Grid: zoom 0 = 24 m per pixel, zoom 3 = 3 m per pixel |
 | `lib/` | [Leaflet](https://leafletjs.com) 1.9.4, the map viewer (BSD 2-clause) |
@@ -45,7 +49,7 @@ Every pull request and push to `main` runs `.github/workflows/check.yml`: it reb
 
 ## Sources and credits
 
-- The program content comes from the *Pre-BACs and Pre-Hills Physical Prep* spreadsheet. Typos corrected along the way are listed in the app's footer.
+- The program content comes from the *Pre-BACs and Pre-Hills Physical Prep* spreadsheet.
 - Exercise photos and steps are from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db), which is public domain (Unlicense).
 - Exercise videos are from [Wikimedia Commons](https://commons.wikimedia.org). Each one's title, author and licence (public domain, CC BY 3.0 or CC BY-SA 4.0) is in `tools/data/videos.json` and shown under the video in the app. They were trimmed, had their sound removed and were re-encoded to H.264. Videos under CC BY-SA 4.0 are shared under the same licence.
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL), taken from the [Overture Maps](https://overturemaps.org) December 2026 release. Contours and hill shading are from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS (Mapzen; SRTM and other open elevation data), about 30 m resolution. The map tiles are a produced work under the ODbL.
