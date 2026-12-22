@@ -525,6 +525,15 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .pill.std-based,.pill.std-own{background:var(--accent-soft);color:var(--ink)}
 .pill.std-unofficial{background:var(--warn-soft);color:var(--warn)}
 .stdlist{display:grid;margin:10px 0}
+/* Army fitness scores */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fit-g{border-top:1px solid var(--line);padding:4px 0}.fit-t{gap:8px;padding:14px 0}.fit-t .field{max-width:280px}
+.std ol.fit-s{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fit-s li{border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 8px;display:grid;gap:1px;align-content:start}
+.fit-s li.on{background:var(--sup-soft);border-color:var(--sup);color:var(--sup-ink)}.fit-s li.on small{color:inherit}
+.fit-s li{margin:0}.fit-g summary .muted{margin-left:6px;font-weight:400}
+.fit-r{display:flex;align-items:center;justify-content:space-between;gap:10px}.fit-x{flex:none;font-size:.85rem}
+.fitline{display:grid;gap:8px;justify-items:start;margin-top:6px;font-size:.92rem;border-left:3px solid var(--key);padding-left:10px}
 .std{display:grid;gap:3px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem}
 .std-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .std small{color:var(--muted)}
