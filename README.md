@@ -4,16 +4,17 @@ An offline-first training app for loaded marching (tabbing), from your first tab
 
 ## What's in it
 
-- **Pathway:** five tiers from Foundation to course level, each ending in a test tab. Tier 4 covers the Ranger, STA, P Company, Royal Marines and AACC courses; Tier 5 is UKSF Selection (BACs, then the Hills).
+- **Pathway:** five tiers from Foundation to course level, each ending in a test tab. Tier 4 covers the Ranger, STA, Parachute Regiment recruit, All Arms P Company, Royal Marines recruit and All Arms Commando courses; Tier 5 is UKSF Selection (BACs, then the Hills).
 - **Plans:** day-by-day plans for each tier, 16-week course prep plans, and for UKSF Selection six 8-week blocks dated back from your BACs and Selection dates, with working weights from your 5-rep maxes. Each plan works with a full gym, minimal kit (dumbbells or a kettlebell, a pull-up bar, a band) or just a bergen.
 - **Today:** that day's sessions, with arrows to step to any other day in the plan, and a log for extra activity (runs, swims, gym, extra tabs).
 - **Tab recorder:** GPS distance, pace against target and cut-off, ascent and mile splits, with spoken updates every mile, half mile or kilometre, warnings when you drop behind target, glove mode, and GPX import and export.
-- **Routes and maps:** checkpoint routes in the Brecon Beacons, Dartmoor and the Lake District with OS grid references, bearings and GPX files, and offline contour maps on the National Grid.
+- **Routes and maps:** checkpoint routes in the Brecon Beacons, Dartmoor and the Lake District with OS grid references, bearings and GPX files, and offline contour maps of eight areas on the National Grid, with four map looks, a distance tool, and your own GPX files and recorded tabs drawn on top.
+- **Miles or kilometres:** one setting changes every distance and pace in the app.
 - **Exercise demos:** videos and photo clips with coaching steps for every lift.
 - **Look after yourself:** morning readiness check, load and injury warnings, foot log, recovery and injury guidance, training guidance for women, heat and cold first aid, and an emergency screen with your grid reference.
 - **Rehab:** a four-stage return from eight common training injuries, with a safety check first, pain limits, a walk-to-jog build and graded steps back under the bergen. The plan is on hold until you finish.
 - **Learn:** tabbing and packing tips, navigation drills, mental skills, course admin lists and the history of UK Special Forces in photos.
-- **Coach & buddies:** send your week to a coach or a mate as a link (the numbers travel in the link; nothing goes through a server), and compare in a weekly challenge. A fuller one-page weekly summary can be shared or printed.
+- **Coach & buddies:** choose who can open your week. Each person gets a locked link and their own code, and links stop opening after 14 days (nothing goes through a server), and compare in a weekly challenge. A fuller one-page weekly summary can be shared or printed.
 - **Settings:** dates, colours, text size, calendar reminders, privacy, and backup with a regular reminder (the log is only on the phone).
 - **Health, terms and privacy:** a health warning and terms everyone accepts once, and a plain-English privacy notice.
 - **Feedback:** a screen to report bugs or ask for features.
@@ -46,7 +47,7 @@ Related screens share a row of tabs at the top (`HUBS` in `tools/index.src.html`
 Every pull request and push to `main` runs `.github/workflows/check.yml`: it rebuilds the app, fails if the committed `index.html`, `sw.js` or `routes/` don't match the source, checks the script parses, and opens every screen in a headless phone browser (`node tools/smoke.js`, which needs Playwright).
 
 
-`tools/index.src.html` is the app source, with `tools/features.html`, `tools/features.js` and `tools/rehab.js` (joined on after `features.js`) built into it, and `tools/sw.src.js` is the service worker source. The content lives in `tools/data/`: `exercises.json`, `categories.json`, `videos.json`, `routes.json`, `tracks.json` (path-following route tracks in National Grid metres) and `maps.json` (map extents and tile counts). Run `python3 tools/build.py` from the repository root (it needs `pyproj`) to rebuild `index.html`, the GPX files and `sw.js`.
+`tools/index.src.html` is the app source, with `units.js` (miles or km), `features.js`, `rehab.js`, `coach.js` (locked links) and `mapview.js` (map options) built into it. Distances are stored in miles; write plan text in either unit and `units.js` converts it on screen. `tools/sw.src.js` is the service worker source. The content lives in `tools/data/`: `exercises.json`, `categories.json`, `videos.json`, `routes.json`, `tracks.json` (path-following route tracks in National Grid metres) and `maps.json` (map extents and tile counts). Run `python3 tools/build.py` from the repository root (it needs `pyproj`) to rebuild `index.html`, the GPX files and `sw.js`.
 
 ## Sources and credits
 

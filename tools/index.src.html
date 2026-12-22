@@ -497,6 +497,12 @@ details.safe .safety{margin:0;padding:0 12px 12px}
 .mapbtns{position:absolute;right:10px;top:10px;z-index:500;display:grid;gap:6px}
 .mapbtns button{min-width:44px;min-height:44px;border:1px solid #9aa;border-radius:6px;background:#fff;color:#18241e;font-size:1.1rem;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .mapbtns button[aria-pressed=true]{background:#1e4d5c;color:#fff}
+#lmap[data-look=faded] .leaflet-tile-pane{filter:saturate(.35) opacity(.6)}
+#lmap[data-look=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
+#lmap[data-look=night] .leaflet-tile-pane{filter:invert(1) grayscale(1) brightness(.6) sepia(1) hue-rotate(-50deg) saturate(5)}
+#lmap[data-look=night] .leaflet-overlay-pane,#lmap[data-look=night] .leaflet-marker-pane{filter:brightness(.6) sepia(1) hue-rotate(-50deg) saturate(5)}
+.mapbar .pair{display:flex;align-items:center;gap:8px;max-width:100%}.mapbar .pair select{min-width:0}
+#lmap[data-look=dark],#lmap[data-look=night]{background:#0b0f0d}
 .cpicon{background:#fff;border:2px solid #bf5418;border-radius:50%;font:700 11px/18px "IBM Plex Mono",monospace;color:#18241e;text-align:center;width:22px!important;height:22px!important}
 .cpicon.s{border-radius:3px}
 .offline{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
@@ -507,13 +513,16 @@ details.safe .safety{margin:0;padding:0 12px 12px}
 </style>
 <section class="view wrap" id="v-maps" aria-label="Maps" hidden>
   <h2>Offline maps</h2>
-  <p class="muted" style="max-width:72ch;margin-top:6px">Contour maps of the three training areas on the 1 km National Grid. Save an area once with signal and it works offline. Tap the map for a grid reference, or ◎ for your position.</p>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Contour maps of eight training areas on the 1 km National Grid. Save an area once with signal and it works offline. Tap the map for a grid reference, ◎ for your position, or the ruler to measure a distance.</p>
   <div class="mapbar">
     <div class="filters" id="mapAreas" style="margin:0"></div>
-    <label for="mapRoute" class="muted">Show route</label><select id="mapRoute"></select>
+    <span class="pair"><label for="mapRoute" class="muted">Show route</label><select id="mapRoute"></select></span>
+    <span class="pair"><label for="mapLook" class="muted">Map look</label><select id="mapLook"></select></span>
+    <label class="btn" for="mapGpxFile" tabindex="0">Open a GPX file</label><input type="file" id="mapGpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden><button class="btn" id="mapGpxRm" hidden>Remove</button>
   </div>
+  <p class="muted" id="mapMsg" role="status" style="font-size:.85rem"></p>
   <div class="mapwrap"><div id="lmap" role="application" aria-label="Map"></div>
-    <div class="mapbtns"><button id="locBtn" aria-pressed="false" aria-label="Show my location" title="Show my location">◎</button><button id="fitBtn" aria-label="Zoom to route or area" title="Zoom to route or area">⤢</button></div>
+    <div class="mapbtns"><button id="locBtn" aria-pressed="false" aria-label="Show my location" title="Show my location">◎</button><button id="fitBtn" aria-label="Zoom to route or area" title="Zoom to route or area">⤢</button><button id="rulerBtn" aria-pressed="false" aria-label="Measure a distance" title="Measure a distance"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 16 16 3l5 5L8 21z"/><path d="m7 12 2 2m1-5 3 3m0-6 2 2"/></svg></button><button id="rulerUndo" hidden aria-label="Undo the last point" title="Undo the last point">↶</button></div>
     <div class="gridref" id="gridref" role="status">Tap the map for a grid reference</div></div>
   <div class="legend"><span><i style="border-color:#c0392b"></i>Footpath</span><span><i style="border-color:#2f8a3a"></i>Bridleway</span><span><i style="border-color:#7a5a2e"></i>Track</span><span><i style="border-top-style:solid;border-color:#b07a3c"></i>Contour (10 m, bold every 50 m)</span><span><i style="border-top-style:solid;border-color:#5d5248;border-top-width:3px"></i>Crag or cliff</span><span><i style="border-color:#d23c3c;border-top-width:3px"></i>Firing range boundary</span><span><i style="border-top-style:solid;border-color:#bf5418;border-top-width:4px"></i>Selected route</span></div>
   <h3 style="margin-top:20px">Save maps for no signal</h3>
@@ -543,7 +552,7 @@ textarea{min-height:110px;font-size:13px}
 .ep iframe{width:100%;height:152px;border:0;border-radius:12px}
 .etag{font-family:var(--f-mono);font-size:.72rem;border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-left:4px}
 </style>
-<section class="view wrap" id="v-podcasts" aria-label="Podcasts" hidden>
+<section class="view wrap" data-nounit id="v-podcasts" aria-label="Podcasts" hidden>
   <h2>Podcasts</h2>
   <p class="muted" style="max-width:70ch;margin-top:6px">Long-form interviews with Special Forces veterans and endurance athletes, for the long tabs and hill days. Tap <b>Play here</b> to load Spotify's own player, or <b>Open in Spotify</b> to listen in the app and download episodes for offline use there. Episodes marked <span class="etag">E</span> contain strong language.</p>
   <div class="pods" id="podList"></div>
@@ -596,7 +605,9 @@ textarea{min-height:110px;font-size:13px}
   <div class="card" id="display">
     <div class="ch"><h3>Display</h3></div>
     <div class="setup"><div class="field"><label for="themePick">Colours</label><select id="themePick"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option><option value="night">Red night mode</option></select></div>
-    <div class="field"><label for="textSize">Text size</label><select id="textSize"><option value="100">Standard</option><option value="112">Large</option><option value="125">Larger</option><option value="140">Largest</option></select></div></div>
+    <div class="field"><label for="textSize">Text size</label><select id="textSize"><option value="100">Standard</option><option value="112">Large</option><option value="125">Larger</option><option value="140">Largest</option></select></div>
+    <div class="field"><label for="unitPick">Distances</label><select id="unitPick" data-nounit><option value="mi">Miles</option><option value="km">Kilometres</option></select></div></div>
+    <p class="muted" style="font-size:.88rem">Changes every distance and pace in Bergen: plans, tests, routes, the tab recorder and your log. Event names such as the 10-miler, track sessions and work on the 1 km map grid stay as they are.</p>
   </div>
   <div id="calSlot"></div>
   <div class="card" id="backup">
@@ -648,6 +659,8 @@ function fetchT(u,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abo
 /* ---------- storage (this device only) ---------- */
 const store={get(k,d){try{const v=localStorage.getItem("bhp:"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem("bhp:"+k,JSON.stringify(v))}catch(e){}}};
+
+/*__UNITS_JS__*/
 
 /* ---------- program data (from the spreadsheet) ---------- */
 const PCT=[70,72.5,75,77.5,72.5,75,77.5,80];
@@ -926,7 +939,7 @@ function tabHTML(ph,k,t,title){
     <div><b>${t.kg} kg</b><span>Load</span></div><div><b>${t.mi==="max"?"Max":t.mi+" mi"}</b><span>Distance</span></div>
     <div><b style="font-size:1rem;padding-top:4px">${esc(pace)}</b><span>Pace</span></div>${dur?`<div><b>${dur}</b><span>Time on feet</span></div>`:""}</div>
     ${routeHint(t)}
-    <div class="tablog"><label for="tl-${id}-mi">Miles done<input type="number" inputmode="decimal" step="0.1" min="0" id="tl-${id}-mi" data-tab="${lk}" data-f="mi" value="${esc(v.mi??"")}" placeholder="${typeof t.mi==="number"?t.mi:""}"></label>
+    <div class="tablog"><label for="tl-${id}-mi">Miles done<input type="number" inputmode="decimal" step="0.1" min="0" id="tl-${id}-mi" data-tab="${lk}" data-f="mi" data-u="mi" value="${esc(uIn(v.mi))}" placeholder="${typeof t.mi==="number"?uPlan(t.mi):""}"></label>
     <label for="tl-${id}-time">Time (h:mm)<input type="text" inputmode="numeric" id="tl-${id}-time" data-tab="${lk}" data-f="time" value="${esc(v.time??"")}" placeholder="2:00"></label>
     <label for="tl-${id}-kg">Load kg<input type="number" inputmode="decimal" step="0.5" min="0" id="tl-${id}-kg" data-tab="${lk}" data-f="kg" value="${esc(v.kg??"")}" placeholder="${t.kg}"></label>
     ${v.mi&&parseTime(v.time)?`<span class="mono" style="padding-bottom:10px">${(parseTime(v.time)/v.mi).toFixed(1)} min/mile</span>`:""}</div>
@@ -1122,7 +1135,7 @@ function fmtMB(b){return (b/1e6).toFixed(1)+" MB"}
 function buildMap(a){
   if(!window.L){$("#lmap").innerHTML='<p style="padding:16px">The map viewer is still loading. Try again in a moment.</p>';return}
   if(lmap&&lmapArea===a)return;
-  if(lmap){lmap.remove();lmap=null;routeLayer=null;locLayer=null}
+  if(lmap){if(mruler)rulerSet(false);lmap.remove();lmap=null;routeLayer=null;locLayer=null}
   const m=MAPS[a];
   const crs=L.extend({},L.CRS.Simple,{transformation:new L.Transformation(1/MAPRES,-m.x0/MAPRES,-1/MAPRES,m.y1/MAPRES)});
   const bounds=L.latLngBounds([[m.y0,m.x0],[m.y1,m.x1]]);
@@ -1131,22 +1144,22 @@ function buildMap(a){
     attribution:'© OpenStreetMap contributors, Overture Maps, Terrain Tiles'}).addTo(lmap);
   lmap.attributionControl.setPrefix(false);
   lmap.fitBounds(bounds);lmapArea=a;
-  lmap.on("click",ev=>{const E=ev.latlng.lng,N=ev.latlng.lat;$("#gridref").textContent=`Tapped: ${OSGB.ref(E,N,8)}  (E ${Math.round(E)}, N ${Math.round(N)})`;
+  lmap.on("click",ev=>{const E=ev.latlng.lng,N=ev.latlng.lat;if(rulerTap(E,N))return;$("#gridref").textContent=`Tapped: ${OSGB.ref(E,N,8)}  (E ${Math.round(E)}, N ${Math.round(N)})`;
     L.popup({closeButton:false,autoClose:true}).setLatLng(ev.latlng).setContent(`<b style="font-family:var(--f-mono)">${OSGB.ref(E,N,8)}</b>`).openOn(lmap)});
   if(locWatch!==null){locLayer=null}
 }
 function drawRoute(id){
   if(!lmap)return;if(routeLayer){routeLayer.remove();routeLayer=null}
-  const r=ROUTES.find(x=>x.id===id);if(!r||r.mapid!==lmapArea)return;
+  const r=mapLine(id);if(!r)return;
   const g=L.layerGroup();
-  L.polyline(r.track.map(([E,N])=>[N,E]),{color:"#fff",weight:8,opacity:.75}).addTo(g);
-  L.polyline(r.track.map(([E,N])=>[N,E]),{color:"#bf5418",weight:4.5,opacity:.95}).addTo(g);
+  L.polyline(r.pts.map(([E,N])=>[N,E]),{color:"#fff",weight:8,opacity:.75}).addTo(g);
+  L.polyline(r.pts.map(([E,N])=>[N,E]),{color:"#bf5418",weight:4.5,opacity:.95}).addTo(g);
   r.cps.forEach((c,i)=>{L.marker([c.N,c.E],{keyboard:false,icon:L.divIcon({className:"cpicon"+(i?"":" s"),html:i?String(i):"S",iconSize:[22,22]})})
     .bindPopup(`<b>${i?i:"S"}. ${esc(c.name)}</b><br><span style="font-family:var(--f-mono)">${esc(c.gr)}</span>${c.h?`<br>${c.h} m`:""}`).addTo(g)});
   routeLayer=g.addTo(lmap);
 }
-function fitView(){if(!lmap)return;const r=ROUTES.find(x=>x.id===S.mroute);
-  if(r&&r.mapid===lmapArea)lmap.fitBounds(L.latLngBounds(r.track.map(([E,N])=>[N,E])).pad(0.12));else{const m=MAPS[lmapArea];lmap.fitBounds([[m.y0,m.x0],[m.y1,m.x1]])}}
+function fitView(){if(!lmap)return;const r=mapLine(S.mroute);
+  if(r)lmap.fitBounds(L.latLngBounds(r.pts.map(([E,N])=>[N,E])).pad(0.12));else{const m=MAPS[lmapArea];lmap.fitBounds([[m.y0,m.x0],[m.y1,m.x1]])}}
 function toggleLocate(){
   const b=$("#locBtn");
   if(locWatch!==null){navigator.geolocation.clearWatch(locWatch);locWatch=null;if(locLayer){locLayer.remove();locLayer=null}b.setAttribute("aria-pressed","false");$("#gridref").textContent="Location off";return}
@@ -1175,7 +1188,7 @@ async function removeMap(a){const c=await caches.open("bhp-maps");const keys=awa
 async function renderOffline(){
   const box=$("#offlineList");if(!box)return;
   const rows=await Promise.all(Object.entries(MAPS).map(async([a,m])=>{const n=await mapSavedCount(a),full=n>=m.tiles;
-    return `<div class="card"><h4>${esc(m.name)}</h4><span class="muted" style="font-size:.85rem">${((m.x1-m.x0)/1000).toFixed(0)} × ${((m.y1-m.y0)/1000).toFixed(1).replace(".0","")} km · ${fmtMB(m.bytes)} · ${ROUTES.filter(r=>r.mapid===a).length} routes</span>
+    return `<div class="card"><h4>${esc(m.name)}</h4><span class="muted" style="font-size:.85rem">${((m.x1-m.x0)/1000).toFixed(0)} × ${((m.y1-m.y0)/1000).toFixed(1).replace(".0","")} km · ${fmtMB(m.bytes)}${(n=>n?` · ${n} routes`:"")(ROUTES.filter(r=>r.mapid===a).length)}</span>
       <progress id="offbar-${a}" max="${m.tiles}" value="${Math.min(n,m.tiles)}" aria-label="${esc(m.name)} saved"></progress>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ${full?"":"solid"}" data-savemap="${a}">${full?"Check for missing tiles":n?"Finish saving":"Save for offline"}</button>${n?`<button class="btn" data-rmmap="${a}">Remove</button>`:""}</div>
       <span class="muted" style="font-size:.82rem" id="offmsg-${a}" role="status">${full?"Saved on this device.":n?`${Math.round(n/m.tiles*100)}% saved.`:"Not saved yet."}</span></div>`}));
@@ -1184,8 +1197,8 @@ async function renderOffline(){
 function renderMaps(){
   if(!MAPS[S.marea])S.marea="brecon";
   $("#mapAreas").innerHTML=Object.entries(MAPS).map(([a,m])=>`<button data-marea="${a}" aria-pressed="${S.marea===a}">${esc(m.name)}</button>`).join("");
-  const rs=ROUTES.filter(r=>r.mapid===S.marea);if(S.mroute&&!rs.some(r=>r.id===S.mroute))S.mroute="";
-  $("#mapRoute").innerHTML=`<option value="">None</option>`+rs.map(r=>`<option value="${r.id}" ${S.mroute===r.id?"selected":""}>${esc(r.name)} (${r.track_km} km)</option>`).join("");
+  if(S.mroute&&!mapLine(S.mroute))S.mroute="";
+  $("#mapRoute").innerHTML=mapRouteOpts();mapLook();mapOwnBar();
   const go=()=>{buildMap(S.marea);if(lmap){lmap.invalidateSize();drawRoute(S.mroute);if(S.mroute)fitView()}};
   if(window.L)go();else window.addEventListener("load",go,{once:true});
   renderOffline();
@@ -1213,14 +1226,14 @@ function renderProgress(){
   const tabs=Object.entries(S.tablog).map(([k,v])=>{const [ph,wk,tk]=k.split(":");const P=BYID[ph];const t=parseTime(v.time),mi=+v.mi;
     const plan=P&&P.tabs[tk]?P.tabs[tk].weeks[wk-1]:null;return {k,ph,wk:+wk,tk,P,mi,t,kg:+v.kg||(plan?plan.kg:0),pace:mi&&t?t/mi:null,plan}}).filter(x=>x.P&&x.mi>0).sort((a,b)=>order(a.ph,a.wk)-order(b.ph,b.wk));
   const doneN=Object.keys(S.done).length,miles=tabs.reduce((a,b)=>a+b.mi,0),lm=tabs.reduce((a,b)=>a+b.mi*b.kg,0);
-  $("#kpis").innerHTML=`<div class="kpi"><b>${doneN}</b><span>Training days ticked off</span></div><div class="kpi"><b>${miles.toFixed(1)}</b><span>Loaded miles logged</span></div><div class="kpi"><b>${Math.round(lm).toLocaleString("en-GB")}</b><span>kg-miles carried (load × distance)</span></div><div class="kpi"><b>${Object.values(lifts).reduce((a,b)=>a+b.length,0)}</b><span>Lift sets logged</span></div>`;
+  $("#kpis").innerHTML=`<div class="kpi"><b>${doneN}</b><span>Training days ticked off</span></div><div class="kpi"><b>${uD(miles)}</b><span>Loaded miles logged</span></div><div class="kpi"><b>${Math.round(uMi(lm)).toLocaleString("en-GB")}</b><span>kg-miles carried (load × distance)</span></div><div class="kpi"><b>${Object.values(lifts).reduce((a,b)=>a+b.length,0)}</b><span>Lift sets logged</span></div>`;
   const names={squat:"Back squat",deadlift:"Trap bar deadlift",bench:"Bench press",press:"Shoulder press",row:"Row / pull",pullup:"Weighted pull-up"};
   const lk=Object.keys(lifts);
   $("#liftCharts").innerHTML=lk.length?`<h3 style="margin-bottom:10px">Estimated 1-rep max</h3><div class="charts">${lk.map(l=>{const pts=lifts[l].sort((a,b)=>a.o-b.o);const first=pts[0].y,last=pts[pts.length-1].y;
     return `<div class="card chart"><div class="ch"><h4>${esc(names[l]||l)}</h4><span class="mono">${fmtKg(Math.round(last))} kg${pts.length>1?` <small class="muted">${last>=first?"+":""}${fmtKg(Math.round(last-first))}</small>`:""}</span></div>${lineChart(pts,"kg")}</div>`}).join("")}</div>`
     :`<div class="empty">No lifts logged yet. In the Plan tab, enter the weight and reps of your heaviest full set in the "Your top set" column, and your estimated 1-rep max trends will show here.</div>`;
-  $("#tabLog").innerHTML=tabs.length?`<h3 style="margin-bottom:10px">Loaded tabs</h3><div class="charts"><div class="card chart"><div class="ch"><h4>Pace (min/mile)</h4><span class="muted" style="font-size:.85rem">Lower is faster</span></div>${lineChart(tabs.filter(t=>t.pace).map(t=>({y:t.pace,lbl:`${t.P.name} wk ${t.wk}`})),"min/mile")}</div></div>
-    <div class="tbl" style="margin-top:10px"><table class="stack"><thead><tr><th>Phase · week</th><th>Tab</th><th>Load</th><th>Distance</th><th>Time</th><th>Pace</th><th>Target</th></tr></thead><tbody>${tabs.map(t=>`<tr><td>${esc(t.P.name)} · wk ${t.wk}</td><td>${esc(t.P.tabs[t.tk].title)}</td><td class="num">${fmtKg(t.kg)} kg</td><td class="num">${t.mi} mi</td><td class="num">${t.t?hm(t.t):""}</td><td class="num">${t.pace?t.pace.toFixed(1):""}</td><td class="num">${t.plan&&typeof t.plan.pace==="string"&&/\d/.test(t.plan.pace)?esc(t.plan.pace.replace("-","–")):""}</td></tr>`).join("")}</tbody></table></div>`
+  $("#tabLog").innerHTML=tabs.length?`<h3 style="margin-bottom:10px">Loaded tabs</h3><div class="charts"><div class="card chart"><div class="ch"><h4>Pace (min/mile)</h4><span class="muted" style="font-size:.85rem">Lower is faster</span></div>${lineChart(tabs.filter(t=>t.pace).map(t=>({y:uPace(t.pace),lbl:`${t.P.name} wk ${t.wk}`})),uPer())}</div></div>
+    <div class="tbl" style="margin-top:10px"><table class="stack"><thead><tr><th>Phase · week</th><th>Tab</th><th>Load</th><th>Distance</th><th>Time</th><th>Pace</th><th>Target</th></tr></thead><tbody>${tabs.map(t=>`<tr><td>${esc(t.P.name)} · wk ${t.wk}</td><td>${esc(t.P.tabs[t.tk].title)}</td><td class="num">${fmtKg(t.kg)} kg</td><td class="num">${t.mi} mi</td><td class="num">${t.t?hm(t.t):""}</td><td class="num">${t.pace?uClock(uPace(t.pace)):""}</td><td class="num">${t.plan&&typeof t.plan.pace==="string"&&/\d/.test(t.plan.pace)?esc(t.plan.pace.split("-").map(uPaceIn).join("–")):""}</td></tr>`).join("")}</tbody></table></div>`
     :`<div class="empty">No tabs logged yet. Under each tab in the Plan tab, enter the miles, time and load you carried.</div>`;
 }
 
@@ -1345,6 +1358,8 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{
     :`<span><b>Ready with no signal.</b> All ${d.total} files are saved on this phone. Maps are saved separately on the Maps screen.</span>`});
 
 /*__FEATURES_JS__*/
+/*__COACH_JS__*/
+/*__MAPVIEW_JS__*/
 
 /* ---------- views ---------- */
 const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","rehab","heritage","tiers","sim","women","squad","feedback","settings","legal"];
@@ -1401,7 +1416,7 @@ document.addEventListener("click",ev=>{
   if(t.id==="useW8"){const ph=BYID[S.phase],w8=prevWeek8(ph);if(w8){S.rm[ph.id]=Object.assign(S.rm[ph.id]||{},w8.out);save();rerenderPhaseKeep()}return}
   const df=t.closest("[data-dcat]");if(df){S.dcat=df.dataset.dcat;save();renderDemos();return}
   const af=t.closest("[data-area]");if(af){S.area=af.dataset.area;save();renderRoutes();return}
-  const ma=t.closest("[data-marea]");if(ma){S.marea=ma.dataset.marea;save();renderMaps();return}
+  const ma=t.closest("[data-marea]");if(ma){mapMsg="";S.marea=ma.dataset.marea;save();renderMaps();return}
   const sm=t.closest("[data-savemap]");if(sm){saveMap(sm.dataset.savemap,sm);return}
   const rm=t.closest("[data-rmmap]");if(rm){removeMap(rm.dataset.rmmap);return}
   if(t.closest("#locBtn")){toggleLocate();return}
@@ -1418,11 +1433,11 @@ document.addEventListener("change",ev=>{
   if(t.dataset.done){if(t.checked)S.done[t.dataset.done]=1;else delete S.done[t.dataset.done];save();t.closest(".day")?.classList.toggle("done",t.checked);renderToday();return}
   if(t.dataset.rm){const ph=S.phase,l=t.dataset.rm;S.rm[ph]=S.rm[ph]||{};S.rm[ph][l]=S.rm[ph][l]||{};S.rm[ph][l][t.dataset.f]=t.value;save();rerenderPhaseKeep(t.id);return}
   if(t.dataset.log){const k=t.dataset.log;S.log[k]=Object.assign(S.log[k]||{},{[t.dataset.f]:t.value,date:S.log[k]?.date||isoLocal(today())});if(!S.log[k].kg&&!S.log[k].reps)delete S.log[k];save();return}
-  if(t.dataset.tab){const k=t.dataset.tab;S.tablog[k]=Object.assign(S.tablog[k]||{},{[t.dataset.f]:t.value,date:S.tablog[k]?.date||isoLocal(today())});if(!S.tablog[k].mi&&!S.tablog[k].time&&!S.tablog[k].kg)delete S.tablog[k];save();rerenderPhaseKeep(t.id);return}
+  if(t.dataset.tab){const k=t.dataset.tab;S.tablog[k]=Object.assign(S.tablog[k]||{},{[t.dataset.f]:uVal(t),date:S.tablog[k]?.date||isoLocal(today())});if(!S.tablog[k].mi&&!S.tablog[k].time&&!S.tablog[k].kg)delete S.tablog[k];save();rerenderPhaseKeep(t.id);return}
   if(t.dataset.sd){S.screen.dates[+t.dataset.sd]=t.value;save();return}
   if(t.dataset.sv){const [c,r]=t.dataset.sv.split("-").map(Number);S.screen.vals[c]=S.screen.vals[c]||[];S.screen.vals[c][r]=t.value;save();renderRef();return}
   if(t.id==="routePace"){S.pace=t.value;save();renderRoutes();return}
-  if(t.id==="mapRoute"){S.mroute=t.value;save();drawRoute(S.mroute);fitView();return}
+  if(t.id==="mapRoute"){mapMsg="";S.mroute=t.value;save();mapOwnBar();drawRoute(S.mroute);fitView();return}
 });
 [["#bacDate","bac"],["#selDate","sel"],["#bw","bw"]].forEach(([sel,k])=>$(sel).addEventListener("change",e=>{S[k]=e.target.value;
   if(k!=="bw"){const loc=locateToday();if(loc&&loc.id){S.phase=loc.id;S.week=loc.week}}save();renderAll()}));

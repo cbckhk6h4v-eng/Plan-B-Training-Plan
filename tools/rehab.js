@@ -148,7 +148,7 @@ function rhSetupHTML(){
   return `<div class="card"><div class="ch"><h3>${I.name}: your details</h3><span class="muted">2 of 2</span></div>
     <div class="ci-grid"><div class="field"><label for="rhInj">When did it start?</label><input type="date" id="rhInj" data-rhf="inj" max="${isoLocal(today())}" value="${esc(rhForm.inj)}"></div>
       <div class="field"><label for="rhKg">Your normal bergen before this (kg)</label><input type="number" id="rhKg" data-rhf="kg" inputmode="decimal" min="1" max="60" step="0.5" value="${esc(rhForm.kg)}"></div>
-      <div class="field"><label for="rhMi">Your normal tab before this (miles)</label><input type="number" id="rhMi" data-rhf="mi" inputmode="decimal" min="1" max="30" step="0.5" value="${esc(rhForm.mi)}"></div></div>
+      <div class="field"><label for="rhMi">Your normal tab before this (${uName()})</label><input type="number" id="rhMi" data-rhf="mi" data-u="mi" inputmode="decimal" min="1" max="${uIn(30)}" step="any" value="${esc(uIn(rhForm.mi))}"></div></div>
     <p class="muted" style="font-size:.88rem">${rhForm.log?"Filled in from your log. Change it if it's wrong. ":""}The last stage builds you back up from these. ${esc(I.time)}</p>
     <p>While you're in rehab, Today shows your rehab in place of the plan. Your plan and log are kept. If you added the plan to your phone's calendar, those reminders will still show.</p>
     ${rhMsg?`<p class="warn" role="alert">${esc(rhMsg)}</p>`:""}
@@ -160,7 +160,7 @@ function rhLogHTML(){const pe=rhPend();
   if(pe&&daysAgo(pe.date)>=1)return `<div class="card rh-now"><div class="ch"><h3>How does it feel this morning?</h3></div><p>You did "${esc(pe.what)}" on ${fmtD(parseD(pe.date))}, with pain at ${pe.pain} out of 10. Compare the morning after with the morning before.</p>
     <div class="rh-ans"><button class="btn" data-rhans="same">Same or better</button><button class="btn" data-rhans="sore">A bit sore, gone within a day</button><button class="btn" data-rhans="worse">Worse, or still sore after a day</button></div></div>`;
   if(pe)return `<div class="card rh-now"><div class="ch"><h3>Session logged</h3></div><p>Bergen will ask how it feels tomorrow morning, then set your next step.</p><div class="ci-acts"><button class="btn" data-rh="undo">Undo</button></div></div>`;
-  const T=rhToday();if(!T.go)return T.base?`<div class="card rh-now"><div class="ch"><h3>Set your normal tab</h3></div><div class="ci-grid"><div class="field"><label for="rhKg">Bergen before the injury (kg)</label><input type="number" id="rhKg" data-rhb="kg" inputmode="decimal" min="1" max="60" step="0.5"></div><div class="field"><label for="rhMi">Distance before the injury (miles)</label><input type="number" id="rhMi" data-rhb="mi" inputmode="decimal" min="1" max="30" step="0.5"></div></div><div class="ci-acts"><button class="btn solid" data-rh="base">Work out my steps</button></div></div>`
+  const T=rhToday();if(!T.go)return T.base?`<div class="card rh-now"><div class="ch"><h3>Set your normal tab</h3></div><div class="ci-grid"><div class="field"><label for="rhKg">Bergen before the injury (kg)</label><input type="number" id="rhKg" data-rhb="kg" inputmode="decimal" min="1" max="60" step="0.5"></div><div class="field"><label for="rhMi">Distance before the injury (${uName()})</label><input type="number" id="rhMi" data-rhb="mi" data-u="mi" inputmode="decimal" min="1" max="${uIn(30)}" step="any"></div></div><div class="ci-acts"><button class="btn solid" data-rh="base">Work out my steps</button></div></div>`
     :`<div class="card rh-now"><div class="ch"><h3>${esc(T.t)}</h3><span class="tag sup">Today</span></div><p>${esc(T.s)}</p>${S.rehab.stage===2&&rhJogFrom()&&rhJogFrom()>today()?`<label class="tog"><input type="checkbox" data-rhearly><span>My physio says I can start jogging sooner</span></label>`:""}</div>`;
   return `<div class="card rh-now"><div class="ch"><h3>${esc(T.t)}</h3><span class="tag key">Today</span></div><p>${esc(T.s)}</p>
     ${S.rehab.stage===3?`<a class="btn solid" href="#track" data-trk="rehab:${S.rehab.step}">Record it</a>`:""}
@@ -173,7 +173,7 @@ function rhStageHTML(){const R=S.rehab,I=rhI(),xt="<b>Stay fit:</b> swim, cycle 
   if(R.stage===2)return `<div class="card"><div class="ch"><h3>Walk to jog</h3><span class="muted">Step ${R.step+1} of ${RH_JOG.length}</span></div><p>Every other day at most, on flat, even ground, at about half your usual effort. Keep the strength work going on the days between.</p>${steps(RH_JOG,rhJogTxt)}<details><summary class="sum">Strength to keep doing</summary>${rhExs(I.ex2)}</details></div>`;
   if(R.stage===3){if(I.gate3&&!R.gate3)return `<div class="card"><div class="ch"><h3>Back under the bergen</h3></div>${rhGateHTML(I.gate3,"gate3")}</div>`;
     return `<div class="card"><div class="ch"><h3>Back under the bergen</h3><span class="muted">Step ${R.step+1} of ${rhLoads().length}</span></div><p>${I.bone?"One tab a week.":"Leave at least 3 clear days between tabs."} ${I.backFirst?"Pace and hills come up before the weight does.":"Distance or weight goes up, never both, and hills come late."} Weight excludes water.</p>
-    ${+R.kg>0&&+R.mi>0?steps(rhLoads(),(_,i)=>{const x=rhLoadStep(i);return `<b>${x.mi} miles, ${x.kg} kg</b> <small>${x.ground}, ${x.pace.replace("-","–")} min/mile</small>`})+`<p class="muted" style="font-size:.85rem">Worked out from your normal tab of ${R.mi} miles with ${fmtKg(+R.kg)} kg. <button class="exname" data-rh="rebase">Change it</button></p>`:""}<details><summary class="sum">Strength to keep doing</summary>${rhExs(I.ex2)}</details></div>`}
+    ${+R.kg>0&&+R.mi>0?steps(rhLoads(),(_,i)=>{const x=rhLoadStep(i);return `<b>${x.mi} miles, ${x.kg} kg</b> <small>${x.ground}, ${x.pace.replace("-","–")} min/mile</small>`})+`<p class="muted" style="font-size:.85rem">Worked out from your normal tab of ${+(+R.mi).toFixed(1)} miles with ${fmtKg(+R.kg)} kg. <button class="exname" data-rh="rebase">Change it</button></p>`:""}<details><summary class="sum">Strength to keep doing</summary>${rhExs(I.ex2)}</details></div>`}
   const tr=S.tier&&TIER[S.tier.id]&&!S.bac&&!S.sel,out=Math.max(0,Math.round((monday(today())-parseD(R.wk))/6048e5));
   return `<div class="card rh-now"><div class="ch"><h3>You're back</h3><span class="tag sup">Rehab finished</span></div><p>You've carried 85% of your normal weight over your normal ground without a flare-up. This week your plan's tabs are cut to about 70% of the distance and 85% of the weight, then it goes back to normal.</p>
     ${tr&&out?`<p>You were away from your pathway for ${out} week${out===1?"":"s"}.</p>`:""}${!tr&&(S.bac||S.sel||S.cprep.date)?`<p>Your course date hasn't moved, so the plan has carried on without you. If its weights are well above your last rehab tab, stay lighter, and talk to your PTI about whether the date still works.</p>`:""}
@@ -210,14 +210,14 @@ document.addEventListener("click",ev=>{const t=ev.target;let hit=true;
     if(a==="back"){if(rhStep==="details"&&rhPick)rhStep="flags";else{rhStep="pick";rhPick=null}rhMsg=""}
     if(a==="noflags"||a==="cleared"){rhStep="details"}
     if(a==="start"){if(!rhForm.inj||rhForm.inj>isoLocal(today())){rhMsg="Enter the date it started."}
-      else if((rhForm.kg&&!(+rhForm.kg>0&&+rhForm.kg<=60))||(rhForm.mi&&!(+rhForm.mi>0&&+rhForm.mi<=30)))rhMsg="Check the weight (up to 60 kg) and distance (up to 30 miles).";
+      else if((rhForm.kg&&!(+rhForm.kg>0&&+rhForm.kg<=60))||(rhForm.mi&&!(+rhForm.mi>0&&+rhForm.mi<=30.01)))rhMsg="Check the weight (up to 60 kg) and distance (up to 30 miles).";
       else rhStart()}
     if(a==="next"){rhMsg="";rhSetStage(R.stage+1)}
     if(a==="gate3"){R.gate3=true;R.ticks={}}
     if(a==="prev"){rhMsg="";rhSetStage(Math.min(R.stage,4)-1)}
     if(a==="log")rhLog();
     if(a==="undo"&&rhPend())R.log.shift();
-    if(a==="base"){const k=+$("#rhKg").value,m=+$("#rhMi").value;if(k>0&&k<=60&&m>0&&m<=30){R.kg=k;R.mi=m}else toast("Enter a weight up to 60 kg and a distance up to 30 miles")}
+    if(a==="base"){const k=+$("#rhKg").value,m=+uVal($("#rhMi"));if(k>0&&k<=60&&m>0&&m<=30.01){R.kg=k;R.mi=m}else{toast(uText("Enter a weight up to 60 kg and a distance up to 30 miles"));return}}
     if(a==="rebase"){R.kg="";R.mi=""}
     if(a==="recheck"){rhRe=true;rhFlags=new Set()}
     if(a==="reclose"){rhRe=false;rhFlags=new Set()}
@@ -231,4 +231,4 @@ document.addEventListener("change",ev=>{const d=ev.target.dataset;if(!d)return;
   if(d.rhclear!==undefined){rhForm.clear=ev.target.checked;renderRehab()}
   if(d.rhtick!==undefined&&S.rehab){S.rehab.ticks[d.rhtick]=ev.target.checked;save();renderRehab();const e=$(`[data-rhtick="${d.rhtick}"]`);if(e)e.focus({preventScroll:true})}
   if(d.rhearly!==undefined&&S.rehab){S.rehab.early=true;save();renderRehab()}});
-document.addEventListener("input",ev=>{const d=ev.target.dataset;if(d&&d.rhf&&rhForm)rhForm[d.rhf]=ev.target.value});
+document.addEventListener("input",ev=>{const d=ev.target.dataset;if(d&&d.rhf&&rhForm)rhForm[d.rhf]=uVal(ev.target)});
