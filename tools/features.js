@@ -1038,6 +1038,22 @@ function voiceCues(q){if(!trk)return;if(!trk.voice){return}
 function voiceSample(){return `${store.get("voiceEvery",UNIT)==="km"?`3 kilometres. Split ${spk(9.25)}`:`Mile 3. Split ${spk(14.75)}`}. Average ${spk(uPace(15.1))} a ${uOne()}. 20 seconds behind target. Halfway. 45 minutes so far.`}
 document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();const h=a.getAttribute("href");if(h[0]==="#")location.hash=h;else location.href=h}}});
 
+/* ---------- option rows that swipe sideways on a phone ---------- */
+/* Every .filters row gets an arrow at each end while it has more options than fit. The rows are redrawn often, so this follows page changes. */
+const fSeen=new WeakMap();let fTick=0;
+function filterArrows(){fTick=0;document.querySelectorAll(".filters").forEach(f=>{let w=f.parentElement;
+  if(!w.classList.contains("fwrap")){w=document.createElement("div");w.className="fwrap";w.style.margin=f.style.margin||f.style.marginTop&&"0 0 14px";f.before(w);
+    const mk=(c,l)=>{const b=document.createElement("button");b.type="button";b.className="farrow "+c;b.hidden=true;b.setAttribute("aria-label",l);b.onclick=()=>f.scrollBy({left:(c==="l"?-1:1)*f.clientWidth*.75,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return b};
+    w.append(mk("l","Show earlier options"),f,mk("r","Show more options"));f.addEventListener("scroll",filterSoon,{passive:true})}
+  if(!f.clientWidth)return;const [l,r]=w.querySelectorAll(".farrow");const more=f.scrollWidth>w.clientWidth+1; /* against the full width: hiding the arrows to measure would lose the scroll position */
+  if(l.hidden===more)l.hidden=r.hidden=!more;if(!more)return;
+  const on=f.querySelector("[aria-pressed=true]");
+  if(on&&fSeen.get(f)!==on){fSeen.set(f,on);const a=on.getBoundingClientRect(),b=f.getBoundingClientRect();if(a.left<b.left||a.right>b.right)f.scrollLeft+=a.left-b.left-(b.width-a.width)/2}
+  l.setAttribute("aria-disabled",f.scrollLeft<=1);r.setAttribute("aria-disabled",f.scrollLeft+f.clientWidth>=f.scrollWidth-1)})}
+function filterSoon(){if(!fTick)fTick=requestAnimationFrame(filterArrows)}
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.classList&&m.target.classList.contains("farrow"))))filterSoon()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+addEventListener("resize",filterSoon);document.fonts&&document.fonts.ready.then(filterSoon);filterSoon();
+
 /* ================= round 5: tabbing pathway (Foundation → Intermediate → Patrol → Specialist) ================= */
 /* Weeks list each tab as [miles, kg, pace min/mile, what]. The last week ends with the tier's test tab. */
 const ARMY_RANGER="https://www.army.mod.uk/learn-and-explore/about-the-army/corps-regiments-and-units/the-ranger-regiment/";
@@ -1250,7 +1266,7 @@ const CPLAN={
     {d:"Fri",t:e||w>=15?"Recovery":"Easy run",x:[e||w>=15?"20–30 min easy walk or swim, mobility, check your feet":"30–40 min easy, conversational pace"]},
     L?{d:"Sat",k:1,t:`Long tab: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w,sm),
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
- rm:{name:"Royal Marines Commando recruit training",short:"RM recruit",
+ rm:{name:"Royal Marines Commando recruit training",short:"RM recruit",pick:"Royal Marines recruit",
   intro:"Royal Marines recruits train for 32 weeks at Lympstone, starting with a two-week orientation phase and ending with the commando tests. The course builds the speed marches and load carries for you, so what matters on day one is running, press-ups, sit-ups, pull-ups and confidence in water. This plan peaks for the fitness standards you face at the start of training, and brings in boots and light webbing from week 5. Set the date to the day you start at Lympstone.",
   src:[SRC.rmTrain,SRC.rmCpc,SRC.rmPjft,SRC.aacc,SRC.rm30,SRC.bcRm],
   stages:[
@@ -1272,7 +1288,7 @@ const CPLAN={
     {d:"Fri",t:t?"Recovery":[13,14].includes(w)?"Entry standards test":"Bodyweight circuit",x:t?["20–30 min easy walk, mobility, check your feet"]:[`${[13,14].includes(w)?"One set each, to a steady cadence":`${e?2:3} rounds, 60 s rest`}: ${r[0]} press-ups, ${r[1]} sit-ups, ${r[2]} overhand pull-ups`,...([13,14].includes(w)?["That's the standard for the start of training"]:["Burpees 3 × 15, plank 3 × 60 s"]),...(w>=9&&!e?["Fireman's carry: 4 × 100 m with a partner, or a 40 kg sandbag"]:[])]},
     {d:"Sat",t:`Long run or hill walk: ${this.long[w-1]} miles`,x:["Easy, off-road, on rough and wet ground where you can"]},
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
- aacc:{name:"All Arms Commando Course",short:"AACC",
+ aacc:{name:"All Arms Commando Course",short:"AACC",pick:"All Arms Commando (AACC)",
   intro:"The All Arms Commando Course is 13 weeks at the Commando Training Centre, straight after a 4-week preparation course at RM Chivenor. It's for trained personnel from any service, so the loads start early: you need the Potential Commando Physical Assessment (PCPA) and the swim test to begin, then you work up to the same four commando tests as Royal Marines recruits. This plan passes the PCPA first, then builds speed marches at 10 minutes a mile and the heavy load carry.",
   src:[SRC.aacc,SRC.bcAacc],
   stages:[
@@ -1308,7 +1324,7 @@ function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
   const start=parseD(S.cprep.date)?new Date(parseD(S.cprep.date).getTime()-16*6048e5):null;
   const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<label class="hit"><input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul></div></div>`}).join("");
-  return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.short)}</button>`).join("")}</div>`:""}
+  return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.pick||c.short)}</button>`).join("")}</div>`:""}
     <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
     <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
     ${P.aims?`<div class="ctl"><span>Your date is for</span><div class="seg" role="group" aria-label="Which course the date is for">${P.aims.map(([k,l,sm])=>`<button data-cprq="${k}" aria-pressed="${(S.cprep.rq||P.aims[0][0])===k}">${l}<span class="s">${sm}</span></button>`).join("")}</div></div>`:""}
