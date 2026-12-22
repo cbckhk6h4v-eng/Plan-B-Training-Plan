@@ -1058,13 +1058,13 @@ const TIERS=[
   goal:"Walk with a light bergen, get your boots, feet and packing sorted, and build the habit of two tabs a week.",
   plan:[[[3,8,"17:00","Flat, steady"],[4,6,"18:00","Easy, flat or rolling"]],[[3,10,"16:30","Flat"],[5,8,"18:00","Rolling ground"]],[[4,10,"16:00","Flat"],[5,10,"17:30","Include a hill"]],
    [[3,10,"16:00","Easy week"],[4,8,"17:00","Easy week"]],[[4,12,"15:30","Flat"],[6,10,"17:00","Hills"]],[[3,8,"16:00","Easy, early in the week"]]],
-  skills:["Boots broken in, socks tested, feet taped where you rub (Tabbing tips, Foot log)","Bergen fitted and packed with the heavy kit close to your back","A steady walking pace without running","Two tabs a week for six weeks"],
+  skills:["Boots broken in, socks tested, feet taped where you rub (Tabbing tips, Foot log)","Bergen fitted and packed with the heavy kit close to your back","A steady walking pace without running","Two tabs a week for six weeks","The three Army entry tests at the infantry pass mark (see Army fitness scores below)"],
   test:{mi:4,kg:12,min:60,title:"4 miles with 12 kg in under 1 hour",how:"Flat or rolling ground, walking pace only, water on top of the 12 kg.",basis:"Bergen's own entry standard: 15 minutes a mile with a light load, the pace you need before loads go up."}},
  {id:"intermediate",name:"Intermediate",sub:"Regular tabs, heavier loads",weeks:8,
   goal:"Tab regularly against a set pace while the weight rises steadily from 12 to 20 kg, including hills.",
   plan:[[[4,12,"15:30","Flat"],[6,12,"16:30","Hills"]],[[5,14,"15:30","Flat"],[7,12,"16:30","Rolling"]],[[5,15,"15:00","Flat"],[8,14,"16:30","Hills"]],[[4,12,"15:00","Easy week"],[6,12,"16:00","Easy week"]],
    [[6,16,"15:00","Flat"],[8,16,"16:00","Hills"]],[[6,18,"14:45","Flat"],[9,16,"16:00","Rolling"]],[[6,20,"15:00","Flat"],[10,18,"16:00","Hills"]],[[4,15,"15:00","Easy, early in the week"]]],
-  skills:["Hold 15:00 min/mile with 20 kg","Shuffle short stretches on the flat to stay on pace","Admin at a halt in under 5 minutes: drink, eat, feet","Read the ground ahead and pace hills"],
+  skills:["Hold 15:00 min/mile with 20 kg","Shuffle short stretches on the flat to stay on pace","Admin at a halt in under 5 minutes: drink, eat, feet","Read the ground ahead and pace hills","The basic training march, then trained soldier strength and speed (see Army fitness scores below)"],
   test:{mi:8,kg:20,min:120,title:"8 miles with 20 kg in under 2 hours",how:"Mixed ground, as a steady group pace if you can. Weight excludes water.",basis:"Modelled on the Army's old Combat Fitness Test: 8 miles in 2 hours with 15–25 kg depending on role.",src:[["Forces News, 2019","https://www.forcesnews.com/services/army/all-you-need-know-about-british-armys-fitness-standards"]]}},
  {id:"patrol",name:"Patrol",sub:"Cambrian Patrol",weeks:10,
   goal:"Longer tabs on the hill with navigation, back-to-back days and time in the dark, carrying a patrol load.",
@@ -1328,6 +1328,7 @@ function renderTiers(){
     ${T.id==="foundation"?`<p class="muted" style="font-size:.9rem">New to this? Read <a href="#tips">Tabbing tips</a> before your first tab.</p>`:""}</div>
     ${tierMsg?`<div class="warn${tierMsg.startsWith("Passed")?" ok":""}">${esc(tierMsg)}</div>`:""}
     ${readyCard(T.id)}
+    ${fitCard(T.id)}
     <div class="card"><div class="ch"><h3>Tabs</h3><span class="muted" style="font-size:.85rem">Tick each one or record it with GPS</span></div>${weeks}
       <p class="muted" style="font-size:.82rem">Weights are the bergen without food and water. Paces are a guide: on steep or rough ground, effort matters more than the watch. Easy weeks are on purpose, so take them.</p></div>
     <div class="card testcard"><div class="ch"><h3>Tier test</h3>${r?`<span class="tag ${r.pass?"sup":"key"}">${r.pass?"Passed":"Not yet"}</span>`:""}</div>
@@ -1405,8 +1406,8 @@ function setPath(pid){store.set("goal",pid==="uksf"?"selection":pid);const P=PAT
   else if(S.tier&&SPEC.has(pid)){S.tier.spec=pid;save()}
   planStage=null}
 let planStage=null,planSeen=null,planWk=null;
-const P_STR={foundation:[["Goblet squat 3 × 10","Press-ups 3 × 10, band or inverted rows 3 × 10","Step-ups 3 × 10 each leg, farmer carry 3 × 30 m"],["Romanian deadlift 3 × 10, split squat 3 × 8 each leg","Plank 3 × 30 s, side plank 3 × 20 s each side","Calf raises 3 × 15, slow on the way down"]],
- intermediate:[["Back squat or trap bar deadlift 4 × 6","Pull-ups 4 × 5 (band if you need it), push press 3 × 6","Loaded step-ups 3 × 10 each leg, farmer carry 4 × 40 m"],["Romanian deadlift 3 × 8, rear-foot-elevated split squat 3 × 8 each leg","Bent-over row 3 × 8, press-ups 3 × max","Core: leg raises, side plank and back extensions, 3 rounds"]],
+const P_STR={foundation:[["Goblet squat 3 × 10","Press-ups 3 × 10, band or inverted rows 3 × 10","Seated medicine ball throws 4 × 4 (4 kg), flat out with full rest","Step-ups 3 × 10 each leg, farmer carry 3 × 30 m"],["Romanian deadlift 3 × 10, split squat 3 × 8 each leg","Plank 3 × 30 s, side plank 3 × 20 s each side","Calf raises 3 × 15, slow on the way down"]],
+ intermediate:[["Back squat or trap bar deadlift 4 × 6","Pull-ups 4 × 5 (band if you need it), push press 3 × 6","Loaded step-ups 3 × 10 each leg, farmer carry 4 × 60 m, building towards two 22 kg cans"],["Broad jumps 4 × 3, then seated medicine ball throws 4 × 4 (4 kg), with full rest","Romanian deadlift 3 × 8, rear-foot-elevated split squat 3 × 8 each leg","Bent-over row 3 × 8, press-ups 3 × max","Core: leg raises, side plank and back extensions, 3 rounds"]],
  patrol:[["Trap bar deadlift or back squat 4 × 5","Weighted pull-ups 4 × 5, push press 3 × 5","Loaded step-ups 3 × 10 each leg, farmer carry 4 × 40 m"],["Romanian deadlift 3 × 8, split squat 3 × 8 each leg","Bent-over row 3 × 8, press-ups 3 × max","Core and calves: side plank, back extensions, slow calf raises, 3 rounds"]]};
 function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tierTabs(w):T.plan[w-1].map(([mi,kg,pace,what],i)=>({key:null,t:{mi,kg,pace,what}})),
   easy=tabs.some(x=>/^Easy/.test(x.t.what)),last=w===T.weeks,str=P_STR[id]||P_STR.patrol,mins=x=>{const r=paceRange(x.t.pace);return r?` · about ${hm(x.t.mi*r[0])}`:""};
@@ -1416,11 +1417,11 @@ function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tie
    {d:"Thu",t:last||easy?"Mobility and core":"Strength B",x:last||easy?["20 min mobility, then leg raises, side plank and back extensions, 2 rounds"]:str[1]},
    {d:"Fri",r:1,t:"Rest",x:["Rest, sort your feet and pack for the weekend"]}];
   if(last)days.push({d:"Sat",k:1,t:`Test: ${T.test.title}`,x:[T.test.how],key:`tiertest:${id}`,test:1});else if(tabs[1])days.push(tab("Sat",tabs[1]));else days.push({d:"Sat",t:"Easy walk",x:["45 min, no load"]});
-  days.push(tabs[2]?tab("Sun",tabs[2]):{d:"Sun",r:1,t:"Rest",x:["Rest, stretch, and plan next week's routes"]});return {T,days,cur}}
+  days.push(tabs[2]?tab("Sun",tabs[2]):{d:"Sun",r:1,t:"Rest",x:["Rest, stretch, and plan next week's routes"]});return {T,days:fitDays(id,w,days,tabs.some(x=>x.t.eased)),cur}}
 function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cur?tierWeek():0,start=cur?parseD(S.tier.start):null;
   const rows=days.map((x,i)=>{const dn=x.key&&!x.test&&cur&&S.tier.done[x.key];const tick=x.key&&!x.test&&cur?`<label class="hit"><input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`:"<span></span>";
    const rec=x.key&&cur?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
-   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul>${rec}</div></div>`}).join("");
+   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul>${fitLine(x,cur)}${rec}</div></div>`}).join("");
   return `<div class="card"><div class="ch"><h3>${esc(T.name)}: week ${w} of ${T.weeks}</h3>${cur?`<span class="tag key">Your tier</span>`:`<a class="btn" href="#tiers">Pathway</a>`}</div><p class="muted">${esc(T.goal)}</p>
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:T.weeks},(_,i)=>`<button data-pwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${rows}</div>
@@ -1704,7 +1705,7 @@ function standardsCard(){
   return `<details class="card kitlist" id="standards"><summary><h3>Every test and where it comes from</h3></summary>
     <p class="muted" style="font-size:.9rem">Published standards come from the Army's own pages or Soldier magazine. Where the Army doesn't publish one, Bergen says so. Sources last checked ${STD_CHECKED}: standards change, so confirm yours with your unit or joining instructions.</p>
     <div class="stdlist">${TIERS.map(T=>{const [k,l]=STD_KIND[T.id]||["own","Bergen's own"];
-      return `<div class="std"><div class="std-h"><b>${esc(T.name)}</b><span class="pill std-${k}">${l}</span></div><span>${esc(T.test.title)}</span><small>${T.test.src?"Source: "+T.test.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(", "):"Set by Bergen"}</small></div>`}).join("")}</div>
+      return `<div class="std"><div class="std-h"><b>${esc(T.name)}</b><span class="pill std-${k}">${l}</span></div><span>${esc(T.test.title)}</span><small>${T.test.src?"Source: "+T.test.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(", "):"Set by Bergen"}</small></div>`}).join("")}${fitStdRows()}</div>
     <p class="muted" style="font-size:.82rem">Bergen isn't affiliated with or endorsed by the Ministry of Defence, the British Army or UK Special Forces.</p></details>`;
 }
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-ease]");if(t){ev.preventDefault();easeAction(t.dataset.ease)}});
@@ -1942,6 +1943,7 @@ const EQSW=[
  [/4-way band walk/gi,null,"4-way lateral lunge walk"],
  [/lateral raises/gi,"Dumbbell lateral raises","Plank shoulder taps"],
  [/farmer carry/gi,"Dumbbell or kettlebell farmer carry","Bergen bear-hug carry"],
+ [/seated medicine ball throws \d+ × \d+ \(4 kg\)/gi,"Explosive press-ups 4 × 4","Explosive press-ups 4 × 4"],
  [/kettlebell swing/gi,null,"Hip thrust with the bergen across your hips"]];
 function eqText(s){if(S.equip==="gym"||!s)return s;const col=S.equip==="min"?1:2;let o=String(s);
   EQSW.forEach(r=>{const rep=r[col];if(rep)o=o.replace(r[0],(m,off)=>{const first=/(^|[.:(]\s*)$/.test(o.slice(0,off).trimEnd()+(off?" ":""))||!o.slice(0,off).trim();return first?rep:rep[0].toLowerCase()+rep.slice(1)})});return o}
@@ -1976,7 +1978,7 @@ function dayItemHTML(dp,isToday){
   if(dp.kind==="tier"&&x.key&&!x.test){dn=!!S.tier.done[x.key];tick=`<label class="hit"><input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}"></label>`}
   const rec=dp.kind==="tier"&&x.key&&isToday?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
   const more=x.r?"":`<a class="btn" href="#plan" data-plango="${dp.kind}:${dp.kind==="tier"?dp.w:dp.dk.split(":")[1]}" style="justify-self:start;margin-top:6px">Open in the plan</a>`;
-  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul><div class="ci-acts">${rec}${more}</div>${x.r?"":`<p class="muted" style="font-size:.8rem;margin:4px 0 0">Tap an exercise with ▶ to see the demo.</p>`}</div></div></div>`}
+  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul>${fitLine(x,true)}<div class="ci-acts">${rec}${more}</div>${x.r?"":`<p class="muted" style="font-size:.8rem;margin:4px 0 0">Tap an exercise with ▶ to see the demo.</p>`}</div></div></div>`}
 document.addEventListener("click",ev=>{const g=ev.target.closest("[data-plango]");if(!g)return;const [k,w]=g.dataset.plango.split(":");
   if(k==="tier"&&S.tier){planSeen=S.tier.id;planStage=S.tier.id;planWk=+w}
   if(k==="cp"){S.cprep.wk=+w;S.cprep.pinned=true;save()}});
@@ -2027,6 +2029,7 @@ const TOUR=[
   {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of eight areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
   {v:"tiers",q:1,s:"#tierBox",t:"Tabbing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, Parachute Regiment, All Arms P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
   {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of tabs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
+  {v:"tiers",s:"#fitCard",alt:"#tierBox",t:"Army fitness scores",c:"In Foundation and Intermediate, enter your run, throw, lift and job-task results. Three steps on each test build to the Army's pass mark, or to a trained soldier's average where there isn't one.",w:"Plan → Pathway"},
   {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"Plan → Pathway"},
   {v:"track",s:"#gpxImport",t:"Import from your watch",c:"Recorded a tab on a Garmin, Strava or Apple Watch? Import the GPX file and Bergen logs it against your plan.",w:"More → Tab recorder"},
   {v:"tiers",s:"#cprepBox",t:"Course prep plans",c:"A 16-week plan for each course, counted back from your start date, with every test listed stage by stage.",w:"Plan → Pathway"},
