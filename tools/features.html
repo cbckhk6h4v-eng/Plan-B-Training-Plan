@@ -85,7 +85,7 @@ html.touring .moremenu{display:none}
   <div id="trackBox" style="display:grid;gap:14px;margin-top:12px"></div>
 </section>
 
-<section class="view wrap" id="v-drills" aria-label="Navigation drills" hidden>
+<section class="view wrap" data-nounit id="v-drills" aria-label="Navigation drills" hidden>
   <div class="vhead"><h2>Navigation drills</h2><p>Quick map-reading practice using the real checkpoints from the hill routes: grid references, grid bearings, back bearings, distances, magnetic variation and Naismith timings. Work them out on paper first, then pick an answer.</p></div>
   <div class="filters" id="drillAreas"></div>
   <div class="card drill" id="drillBox"></div>
@@ -626,7 +626,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   <p class="credit" style="margin-top:12px">Sources: <a href="https://www.army.mod.uk/news/new-science-backed-guide-helps-servicewomen-excel/">British Army: Science of Human Performance, a guide for servicewomen (July 2026)</a>; <a href="https://www.forcesnews.com/services/army/injuries-infertility-and-ill-fitting-equipment-what-studies-said-about-women">Forces News: what the studies said about women (Dec 2026)</a>; <a href="https://www.gov.uk/government/publications/women-in-ground-close-combat-roles-report">MOD: Women in Ground Close Combat roles report</a>; <a href="https://jmvh.org/article/load-carriage-and-the-female-soldier/">Journal of Military and Veterans' Health: load carriage and the female soldier</a>; <a href="https://www.nhs.uk/conditions/urinary-incontinence/10-ways-to-stop-leaks/">NHS: how to help a weak bladder</a>.</p>
 </section>
 <section class="view wrap" id="v-squad" aria-label="Coach and buddies" hidden>
-  <div class="vhead"><h2>Coach &amp; buddies</h2><p>Send your week to a coach, a PTI or a training partner, and take on your mates in a weekly challenge. Everything travels inside the link you send. Nothing goes through a server.</p></div>
+  <div class="vhead"><h2>Coach &amp; buddies</h2><p>Send your week to a coach, a PTI or a training partner, and take on your mates in a weekly challenge. You choose who can open it, and nothing goes through a server.</p></div>
   <div id="squadBox" style="display:grid;gap:14px;margin-top:12px"></div>
 </section>
 <section class="view wrap" id="v-feedback" aria-label="Send feedback" hidden>
@@ -638,6 +638,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .sqhist span{display:grid;grid-template-rows:1fr auto;height:100%;gap:4px;text-align:center}
 .sqhist i{align-self:end;height:max(var(--h),3px);background:var(--accent);opacity:.55;border-radius:6px 6px 2px 2px}
 .sqhist span:last-child i{opacity:1}.sqhist small{font-size:.72rem;color:var(--muted)}
+.sqp{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.sqcode{font-size:1.3rem;letter-spacing:.06em;user-select:all;-webkit-user-select:all}
 .sqboard,.card .sqboard{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .sqboard li{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm)}
 .sqboard li.you{border-color:var(--accent);background:var(--accent-soft)}.sqboard .rk{font-family:var(--f-display);font-weight:700;font-size:1.2rem;color:var(--muted)}
