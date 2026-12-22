@@ -11,7 +11,7 @@ An offline-first training app for loaded marching (tabbing), from your first tab
 - **Tab recorder:** GPS distance, pace against target and cut-off, ascent and mile splits, with spoken updates every mile, half mile or kilometre, warnings when you drop behind target, glove mode, and GPX import and export.
 - **Routes and maps:** checkpoint routes in the Brecon Beacons, Dartmoor and the Lake District with OS grid references, bearings and GPX files, and offline contour maps of eight areas on the National Grid, with four map looks, a distance tool, and your own GPX files and recorded tabs drawn on top.
 - **Miles or kilometres:** one setting changes every distance and pace in the app.
-- **Exercise demos:** videos and photo clips with coaching steps for every lift.
+- **Exercise demos:** videos and photo clips with coaching steps for every lift, plus stretches, mobility and foam rolling.
 - **Look after yourself:** morning readiness check, load and injury warnings, foot log, recovery and injury guidance, training guidance for women, heat and cold first aid, and an emergency screen with your grid reference.
 - **Rehab:** a four-stage return from seven common training injuries, with a safety check first, pain limits, a walk-to-jog build and graded steps back under the bergen. Stress fractures and hip pain are sent to a clinician instead. The plan is on hold until you finish.
 - **Learn:** tabbing and packing tips, navigation drills, mental skills, course admin lists and the history of UK Special Forces in photos.

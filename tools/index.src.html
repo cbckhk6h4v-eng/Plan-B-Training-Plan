@@ -445,10 +445,10 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 </style>
 <section class="view wrap" id="v-demos" aria-label="Exercise demos" hidden>
   <h2>Exercise demos</h2>
-  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan with a video and step-by-step coaching. Most come from US military training films. Videos are saved in the app and play with no signal. Where no openly licensed film exists yet, the video is made from the start and finish photos.</p>
+  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan, plus stretches, mobility and foam rolling, with a video and step-by-step coaching. Most come from US military training films. Videos are saved in the app and play with no signal. Where no openly licensed film exists yet, the video is made from the start and finish photos.</p>
   <div class="filters" id="demoFilters"></div>
   <div class="demo-grid" id="demoGrid"></div>
-  <p class="credit" style="margin-top:16px">Videos come from <a href="https://www.dvidshub.net">DVIDS</a>, the US military's media library (public domain), and <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, under the licence named on each one. They were trimmed, had faces blurred and were re-encoded to play offline. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement. Photos and step text come from the open-source <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a>, which is released into the public domain (Unlicense). The "In this plan" notes are specific to your program.</p>
+  <p class="credit" style="margin-top:16px">Videos come from <a href="https://www.dvidshub.net">DVIDS</a>, the US military's media library (public domain), and <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, under the licence named on each one. They were trimmed, had faces blurred and were re-encoded to play offline. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement. Photos and step text for the lifts come from the open-source <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a>, which is released into the public domain (Unlicense). The "In this plan" notes are specific to your program.</p>
 </section>
 
 <style>
@@ -1005,7 +1005,7 @@ function renderPhase(){
   cards+=`<div class="card" id="c-rest"><div class="ch"><h3>Daily core &amp; rest day</h3><span class="tag sup">Every training day</span></div>
     <p>At the start of every training session (the first one on double days), at moderate intensity:</p>
     <ul><li><b>${ph.core[0]}</b> ${exBtn2("leg_raise","leg raises")}</li><li><b>${ph.core[1]}</b> ${exBtn2("side_plank","side plank")}</li><li><b>${ph.core[2]}</b> ${exBtn2("back_ext","back extensions")}</li></ul>
-    <p class="muted">${S.week===8||(ph.id==="spp2"&&S.week===4)?"Deload week: 2 rounds.":"3 rounds (2 on a deload week)."} Sunday is for rest, mobility and foam rolling.</p></div>`;
+    <p class="muted">${S.week===8||(ph.id==="spp2"&&S.week===4)?"Deload week: 2 rounds.":"3 rounds (2 on a deload week)."} Sunday is for rest, ${demoSet("Mobility","mobility")} and ${demoSet("Foam rolling","foam rolling")}.</p></div>`;
   const prevId=ORDER[ORDER.indexOf(ph.id)-1],w8=prevWeek8(ph);
   const rmItems=ph.table.map(l=>{const e=(S.rm[ph.id]||{})[l]||{},got=liftRM(ph.id,l);
     const from=got&&got.from!==ph.id?`using ${BYID[got.from].name}`:(got?`1RM ${fmtKg(Math.round(got.rm*10)/10)} kg`:"not set");
@@ -1029,31 +1029,32 @@ function renderPhase(){
      <p class="muted" style="font-size:.92rem">Test before the block, or use your week 8 score from the block before. Enter the weight and the reps you managed (aim for 5 good reps). Estimated 1RM = weight × reps × 0.025 + weight. For pull-ups, enter bodyweight plus the added weight. A blank lift uses the latest earlier phase that has a figure.</p>
      <div class="rm-grid">${rmItems}</div></div>`;
 }
+function demoSet(cat,label){return EXCAT[cat]?`<button class="exname" data-demo="${EXCAT[cat].join(",")}"><span class="play" aria-hidden="true">▶</span>${esc(label)}</button>`:esc(label)}
 function exBtn2(id,label){return EX[id]?`<button class="exname" data-demo="${id}">${esc(label)}</button>`:esc(label)}
 function rerenderPhaseKeep(focusId){const y=window.scrollY;renderPhase();window.scrollTo(0,y);if(focusId){const e=document.getElementById(focusId);if(e)e.focus()}}
 
 /* ---------- demos ---------- */
 let demoReturn=null;
-function framesHTML(e,big){return `<div class="frames${big?" big":""}" ${big?`id="bigFrames"`:""}><img src="${e.img[0]}" alt="${esc(e.name)}, start position" loading="lazy"><img src="${e.img[1]}" alt="${esc(e.name)}, finish position" loading="lazy">${big?"":`<span class="lbl">${esc(e.cat)}</span>`}</div>`}
+function framesHTML(e,big){if(!e.img)return `<div class="frames${big?" big":""}"><img src="${e.video.poster}" alt="${esc(e.name)}" loading="lazy">${big?"":`<span class="lbl">${esc(e.cat)}</span>`}</div>`;return `<div class="frames${big?" big":""}" ${big?`id="bigFrames"`:""}><img src="${e.img[0]}" alt="${esc(e.name)}, start position" loading="lazy"><img src="${e.img[1]}" alt="${esc(e.name)}, finish position" loading="lazy">${big?"":`<span class="lbl">${esc(e.cat)}</span>`}</div>`}
 function openDemo(ids,idx){
   const id=ids[idx||0],e=EX[id];if(!e)return;demoReturn=demoReturn||document.activeElement;
   const sheet=$("#demoSheet");
   sheet.innerHTML=`<div class="top"><div><div class="eyebrow">${esc(e.cat)}</div><h3 id="demoTitle" style="font-size:1.8rem">${esc(e.name)}</h3></div><button class="x" id="demoClose" aria-label="Close demo">✕</button></div>
    ${ids.length>1?`<div class="variants" role="group" aria-label="Variations">${ids.map((d,i)=>`<button data-vi="${i}" aria-pressed="${i===(idx||0)}">${esc(EX[d]?.name||d)}</button>`).join("")}</div>`:""}
    ${e.video?videoHTML(e):framesHTML(e,true)}
-   <div class="vidbar">${e.video?`<span class="seg" role="group" aria-label="Playback speed"><button data-rate="1" aria-pressed="true">Normal</button><button data-rate="0.5" aria-pressed="false">Slow motion</button></span><button class="btn" id="demoPhotos">Show photos</button>`:`<button class="btn" id="demoPause">Pause</button><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+" exercise technique")}">Find a video ↗</a>`}</div>
+   <div class="vidbar">${e.video?`<span class="seg" role="group" aria-label="Playback speed"><button data-rate="1" aria-pressed="true">Normal</button><button data-rate="0.5" aria-pressed="false">Slow motion</button></span>${e.img?'<button class="btn" id="demoPhotos">Show photos</button>':""}`:`<button class="btn" id="demoPause">Pause</button><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.name+" exercise technique")}">Find a video ↗</a>`}</div>
    ${e.video&&e.video.note?`<p class="muted" style="font-size:.9rem;margin:0">${esc(e.video.note)}</p>`:""}
    ${e.note?`<div class="note"><b>In this plan:</b> ${esc(e.note.replace(/^In this plan: /,""))}</div>`:""}
    <ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
    ${e.video?(e.video.kind==="photos"?`<p class="credit">Video made from the start and finish photos of "${esc(e.video.title)}", with the face blurred. <a href="${esc(e.video.page)}">Free Exercise DB</a> (public domain).</p>`:`<p class="credit">Video: <a href="${esc(e.video.page)}">"${esc(e.video.title)}"</a> by ${esc(e.video.author)}, ${esc(e.video.license)}, from ${esc(e.video.via||"Wikimedia Commons")}. Trimmed, face blurred, sound removed and re-encoded.</p>`):""}
-   <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain). Faces blurred in the photos.</p>`;
+   ${e.src?`<p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain). Faces blurred in the photos.</p>`:""}`;
   $("#demoOverlay").hidden=false;document.body.style.overflow="hidden";$("#demoClose").focus();
   $("#demoClose").onclick=closeDemo;
   const dp=$("#demoPause");if(dp)dp.onclick=ev=>{const f=$("#bigFrames");f.classList.toggle("paused");ev.target.textContent=f.classList.contains("paused")?"Play":"Pause"};
   const v=$("#demoVideo");
   if(v){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
     sheet.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{v.playbackRate=+b.dataset.rate;sheet.querySelectorAll("[data-rate]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-    $("#demoPhotos").onclick=ev=>{const box=$("#demoMedia"),showing=box.dataset.mode==="photos";
+    if(e.img)$("#demoPhotos").onclick=ev=>{const box=$("#demoMedia"),showing=box.dataset.mode==="photos";
       box.dataset.mode=showing?"video":"photos";box.innerHTML=showing?videoInner(e):framesHTML(e,true);ev.target.textContent=showing?"Show photos":"Show video";
       sheet.querySelectorAll("[data-rate]").forEach(b=>b.disabled=!showing);if(showing){const nv=$("#demoVideo");nv.play().catch(()=>{})}}}
   sheet.querySelectorAll("[data-vi]").forEach(b=>b.onclick=()=>openDemo(ids,+b.dataset.vi));
@@ -1259,7 +1260,9 @@ function renderRef(){
      <li><b>Strength:</b> do build-up sets before your working weight, with mobility work between sets.</li>
      <li><b>Tab:</b> include activation work such as IYTs, hip thrusts, partner-resisted sprints, ski jumps and lateral jumps.</li>
      <li>Do 10 overhead broom-handle squats to find tight spots, and spend more of the warm-up on them.</li>
-     <li><b>Afterwards:</b> static stretching with breathing work, using bands and a foam roller.</li></ul></div>
+     <li><b>Afterwards:</b> static stretching with breathing work, using bands and a foam roller. Hold each stretch for 20 to 30 seconds, go to a mild pull and never to pain, and don't bounce.</li>
+     <li>Stretching keeps you supple, but research hasn't shown that it cuts soreness the next day. Treat it as an extra, after sleep and food.</li></ul>
+     <div class="vidbar" style="margin-top:10px"><button class="btn" data-dcat="Stretches">Stretches</button><button class="btn" data-dcat="Mobility">Mobility</button><button class="btn" data-dcat="Foam rolling">Foam rolling</button></div></div>
    <div class="card"><h3>Progressing the lifts</h3><ul>
      <li><b>% lifts:</b> worked out from your 5-rep max. Re-test, or use your week 8 score, before every block.</li>
      <li><b>Single-leg lifts:</b> pick a weight you can complete a full set with. Complete the set and add 2 kg for the next one. Miss reps and drop 2 kg. Your last set's weight is next week's starting weight.</li>
@@ -1415,7 +1418,7 @@ document.addEventListener("click",ev=>{
   if(t.id==="copyPrev"){const ph=BYID[S.phase],prevId=ORDER[ORDER.indexOf(ph.id)-1];S.rm[ph.id]=S.rm[ph.id]||{};
     ph.table.forEach(l=>{const p=S.rm[prevId]||{};const src=p[l]||(l==="rowpull"?p.row:null)||(l==="row"?p.rowpull:null);if(src)S.rm[ph.id][l]={...src}});save();rerenderPhaseKeep();return}
   if(t.id==="useW8"){const ph=BYID[S.phase],w8=prevWeek8(ph);if(w8){S.rm[ph.id]=Object.assign(S.rm[ph.id]||{},w8.out);save();rerenderPhaseKeep()}return}
-  const df=t.closest("[data-dcat]");if(df){S.dcat=df.dataset.dcat;save();renderDemos();return}
+  const df=t.closest("[data-dcat]");if(df){S.dcat=df.dataset.dcat;save();renderDemos();if(!df.closest("#v-demos"))location.hash="#demos";return}
   const af=t.closest("[data-area]");if(af){S.area=af.dataset.area;save();renderRoutes();return}
   const ma=t.closest("[data-marea]");if(ma){mapMsg="";S.marea=ma.dataset.marea;save();renderMaps();return}
   const sm=t.closest("[data-savemap]");if(sm){saveMap(sm.dataset.savemap,sm);return}

@@ -331,5 +331,205 @@
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/774041",
   "note": "Shown without weights, so you can see the path of the arms. Use light dumbbells for the reverse fly."
+ },
+ "calf_stretch": {
+  "src": "video/calf_stretch.mp4",
+  "poster": "video/calf_stretch.jpg",
+  "title": "OST-Static Stretching",
+  "author": "39th Air Base Wing, U.S. Air Force",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/715542",
+  "note": "Shows one side. The captions in the film were removed."
+ },
+ "shin_stretch": {
+  "src": "video/shin_stretch.mp4",
+  "poster": "video/shin_stretch.jpg",
+  "title": "Passive Tibialis Stretch",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/638234",
+  "note": ""
+ },
+ "quad_stretch": {
+  "src": "video/quad_stretch.mp4",
+  "poster": "video/quad_stretch.jpg",
+  "title": "Quad Stretch",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/699175",
+  "note": "The person nearest the camera shows it most clearly."
+ },
+ "hip_flexor": {
+  "src": "video/hip_flexor.mp4",
+  "poster": "video/hip_flexor.jpg",
+  "title": "PVC Half Kneeling Hip Flexor",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/638238",
+  "note": ""
+ },
+ "ham_stretch": {
+  "src": "video/ham_stretch.mp4",
+  "poster": "video/ham_stretch.jpg",
+  "title": "Hamstring Stretch with Towel",
+  "author": "AFN Sasebo and Navy Fitness Sasebo",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/774056",
+  "note": "Shows one leg, then the other."
+ },
+ "glute_stretch": {
+  "src": "video/glute_stretch.mp4",
+  "poster": "video/glute_stretch.jpg",
+  "title": "Figure 4 Stretch",
+  "author": "AFN Sasebo and Navy Fitness Sasebo",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/768664",
+  "note": "Shows one side, then the other."
+ },
+ "childs_pose": {
+  "src": "video/childs_pose.mp4",
+  "poster": "video/childs_pose.jpg",
+  "title": "Childs Pose Stretch",
+  "author": "AFN Sasebo and Navy Fitness Sasebo",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/774070",
+  "note": "Shows the middle position, then the reach to one side."
+ },
+ "spinal_twist": {
+  "src": "video/spinal_twist.mp4",
+  "poster": "video/spinal_twist.jpg",
+  "title": "Supine Twist Stretch",
+  "author": "AFN Sasebo and Navy Fitness Sasebo",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/774061",
+  "note": "Shows one side, then the other."
+ },
+ "chest_stretch": {
+  "src": "video/chest_stretch.mp4",
+  "poster": "video/chest_stretch.jpg",
+  "title": "OST-Static Stretching",
+  "author": "39th Air Base Wing, U.S. Air Force",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/715542",
+  "note": "A short clip of the hold."
+ },
+ "shoulder_stretch": {
+  "src": "video/shoulder_stretch.mp4",
+  "poster": "video/shoulder_stretch.jpg",
+  "title": "Shoulder Stretch",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/699176",
+  "note": "Shows one arm, then the other. The person nearest the camera shows it most clearly."
+ },
+ "ankle_mob": {
+  "src": "video/ankle_mob.mp4",
+  "poster": "video/ankle_mob.jpg",
+  "title": "Forward Lunge for Ankle",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/551045",
+  "note": "A small, slow movement. Watch the front knee."
+ },
+ "cat_camel": {
+  "src": "video/cat_camel.mp4",
+  "poster": "video/cat_camel.jpg",
+  "title": "Cat Camel",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/753723",
+  "note": ""
+ },
+ "lunge_rotation": {
+  "src": "video/lunge_rotation.mp4",
+  "poster": "video/lunge_rotation.jpg",
+  "title": "Warrior Stretch",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/754741",
+  "note": ""
+ },
+ "hip_switch": {
+  "src": "video/hip_switch.mp4",
+  "poster": "video/hip_switch.jpg",
+  "title": "Combination Hip Stretch",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/754744",
+  "note": "Towards the end each knee opens outwards as well."
+ },
+ "inchworm": {
+  "src": "video/inchworm.mp4",
+  "poster": "video/inchworm.jpg",
+  "title": "Inchworm",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/551396",
+  "note": ""
+ },
+ "leg_swing": {
+  "src": "video/leg_swing.mp4",
+  "poster": "video/leg_swing.jpg",
+  "title": "Sagittal Leg Swing",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/551823",
+  "note": ""
+ },
+ "roll_calf": {
+  "src": "video/roll_calf.mp4",
+  "poster": "video/roll_calf.jpg",
+  "title": "Roll Calf",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/638250",
+  "note": ""
+ },
+ "roll_ham": {
+  "src": "video/roll_ham.mp4",
+  "poster": "video/roll_ham.jpg",
+  "title": "Roll Hamstring",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/638256",
+  "note": ""
+ },
+ "roll_glute": {
+  "src": "video/roll_glute.mp4",
+  "poster": "video/roll_glute.jpg",
+  "title": "Roll Glute",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/638255",
+  "note": ""
+ },
+ "roll_foot": {
+  "src": "video/roll_foot.mp4",
+  "poster": "video/roll_foot.jpg",
+  "title": "Lax Ball With Foot",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/638190",
+  "note": ""
  }
 }
