@@ -2,19 +2,21 @@
  "back_squat": {
   "src": "video/back_squat.mp4",
   "poster": "video/back_squat.jpg",
-  "title": "Barbell back squat exercise demonstration.webm",
-  "author": "Your Move",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Barbell_back_squat_exercise_demonstration.webm",
-  "note": ""
+  "title": "Barbell back squat",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/548426",
+  "note": "Shown with an empty bar."
  },
  "bench": {
   "src": "video/bench.mp4",
   "poster": "video/bench.jpg",
-  "title": "Bench press - exercise demonstration video.webm",
-  "author": "FitnessScape",
-  "license": "CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Bench_press_-_exercise_demonstration_video.webm",
+  "title": "Barbell Bench Press",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/639911",
   "note": ""
  },
  "incline_bench": {
@@ -29,10 +31,11 @@
  "bent_row": {
   "src": "video/bent_row.mp4",
   "poster": "video/bent_row.jpg",
-  "title": "Bent-over row - exercise demonstration video.webm",
-  "author": "FitnessScape",
-  "license": "CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm",
+  "title": "Barbell Bent Over Row",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/639914",
   "note": ""
  },
  "trap_bar": {
@@ -47,11 +50,12 @@
  "pushup": {
   "src": "video/pushup.mp4",
   "poster": "video/pushup.jpg",
-  "title": "Army Combat Fitness Test- Hand-Release Push-Up (HRP) (Event 3).webm",
-  "author": "Army Combat Fitness Test",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Army_Combat_Fitness_Test-_Hand-Release_Push-Up_(HRP)_(Event_3).webm",
-  "note": "Shows the hand-release press-up, where the hands lift off at the bottom. For a standard press-up, keep your hands planted and stop just short of the floor."
+  "title": "Push Up Demonstration",
+  "author": "Navy Personnel Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/283728",
+  "note": ""
  },
  "shoulder_press": {
   "src": "video/shoulder_press.mp4",
@@ -83,11 +87,12 @@
  "lat_pulldown": {
   "src": "video/lat_pulldown.mp4",
   "poster": "video/lat_pulldown.jpg",
-  "title": "Lat pulldown exercise demonstration.webm",
-  "author": "Your Move",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Lat_pulldown_exercise_demonstration.webm",
-  "note": "Shows a one-arm cable version. The plan's lat pull-down uses a wide bar with both hands, but the movement is the same: chest up, pull your elbows down to your sides."
+  "title": "Band Lat Pulldown",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/639891",
+  "note": "Shown with a resistance band, sitting on the floor. The movement is the same on a cable machine: chest up, pull your elbows down."
  },
  "leg_raise": {
   "src": "video/leg_raise.mp4",
@@ -110,40 +115,42 @@
  "kb_swing": {
   "src": "video/kb_swing.mp4",
   "poster": "video/kb_swing.jpg",
-  "title": "Kettlebell Swings AKA Conventional Swings.webm",
-  "author": "Taco fleur",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Kettlebell_Swings_AKA_Conventional_Swings.webm",
-  "note": "Shows the bell swung overhead. Swinging to chest height (the Russian swing) is fine and easier on the shoulders. Drive it with your hips, not your arms."
+  "title": "Kettlebell Swing",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/548744",
+  "note": "Drive the bell up with your hips, not your arms. Chest height is high enough."
  },
  "split_squat": {
   "src": "video/split_squat.mp4",
   "poster": "video/split_squat.jpg",
-  "title": "Strength Training Circuit- Forward Lunge.webm",
-  "author": "Army Combat Fitness Test",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Strength_Training_Circuit-_Forward_Lunge.webm",
-  "note": "Shows a forward lunge, a close relative. For the split squat, keep both feet planted and move straight up and down."
+  "title": "Barbell Split Squat",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/517497",
+  "note": "Shown with a barbell. Keep both feet planted and move straight up and down. Dumbbells or bodyweight work the same way."
  },
  "box_jump": {
   "src": "video/box_jump.mp4",
   "poster": "video/box_jump.jpg",
-  "kind": "photos",
-  "title": "Front Box Jump",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Box Jump",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/550429",
+  "note": ""
  },
  "front_squat": {
   "src": "video/front_squat.mp4",
   "poster": "video/front_squat.jpg",
-  "kind": "photos",
-  "title": "Front Barbell Squat",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Barbell Front Squat",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/548433",
+  "note": "Shown with an empty bar."
  },
  "seated_row": {
   "src": "video/seated_row.mp4",
@@ -158,12 +165,12 @@
  "sl_rdl": {
   "src": "video/sl_rdl.mp4",
   "poster": "video/sl_rdl.jpg",
-  "kind": "photos",
-  "title": "Kettlebell One-Legged Deadlift",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Dumbbell Single Leg Deadlift",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/548720",
+  "note": "Shown with two dumbbells. One dumbbell or a kettlebell works the same way."
  },
  "nordic": {
   "src": "video/nordic.mp4",
@@ -178,22 +185,22 @@
  "band_walk": {
   "src": "video/band_walk.mp4",
   "poster": "video/band_walk.jpg",
-  "kind": "photos",
-  "title": "Monster Walk",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Sideways Monster Walk - Fitness Workout",
+  "author": "AFN Sasebo and Navy Fitness Sasebo",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/765285",
+  "note": "Shows the sideways steps. Do the forwards and backwards steps with the same tension on the band."
  },
  "lateral_raise": {
   "src": "video/lateral_raise.mp4",
   "poster": "video/lateral_raise.jpg",
-  "kind": "photos",
-  "title": "Side Lateral Raise",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Dumbbell 3 Way Shoulder Raise",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/679650",
+  "note": ""
  },
  "sled_push": {
   "src": "video/sled_push.mp4",
@@ -238,12 +245,12 @@
  "ham_curl": {
   "src": "video/ham_curl.mp4",
   "poster": "video/ham_curl.jpg",
-  "kind": "photos",
-  "title": "Lying Leg Curls",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Banded Knee Flexion – Fitness Workout",
+  "author": "AFN Sasebo and Navy Fitness Sasebo",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/774053",
+  "note": "Shown lying face down with a resistance band, one leg at a time. The movement is the same on a leg curl machine."
  },
  "db_bench": {
   "src": "video/db_bench.mp4",
@@ -258,22 +265,22 @@
  "db_incline": {
   "src": "video/db_incline.mp4",
   "poster": "video/db_incline.jpg",
-  "kind": "photos",
-  "title": "Incline Dumbbell Press",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Dumbbell Incline Bench Press",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/636927",
+  "note": ""
  },
  "side_plank": {
   "src": "video/side_plank.mp4",
   "poster": "video/side_plank.jpg",
-  "kind": "photos",
-  "title": "Side Bridge",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Side Plank",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/640254",
+  "note": ""
  },
  "back_ext": {
   "src": "video/back_ext.mp4",
@@ -288,41 +295,41 @@
  "step_up": {
   "src": "video/step_up.mp4",
   "poster": "video/step_up.jpg",
-  "kind": "photos",
-  "title": "Dumbbell Step Ups",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Dumbbell Single Leg Step Down",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/551038",
+  "note": "Filmed as a step-down: one foot stays on the box while the other touches the floor. Push up through the foot on the box in the same way. For the full step-up, start with both feet on the floor."
  },
  "renegade": {
   "src": "video/renegade.mp4",
   "poster": "video/renegade.jpg",
-  "kind": "photos",
-  "title": "Alternating Renegade Row",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Kettlebell Renegade Row",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/679693",
+  "note": ""
  },
  "rdl": {
   "src": "video/rdl.mp4",
   "poster": "video/rdl.jpg",
-  "kind": "photos",
-  "title": "Romanian Deadlift",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Barbell Romanian Deadlift",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/548437",
+  "note": "Shown with an empty bar."
  },
  "reverse_fly": {
   "src": "video/reverse_fly.mp4",
   "poster": "video/reverse_fly.jpg",
-  "kind": "photos",
-  "title": "Reverse Flyes",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Bent Over T – Fitness Workout",
+  "author": "AFN Sasebo and Navy Fitness Sasebo",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/774041",
+  "note": "Shown without weights, so you can see the path of the arms. Use light dumbbells for the reverse fly."
  }
 }
