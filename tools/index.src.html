@@ -407,6 +407,13 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 
 <style>
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin-block:14px}
+.fwrap{display:flex;align-items:center;gap:4px;margin-block:14px;min-width:0}
+.fwrap>.filters{flex:1;min-width:0;margin:0!important}
+.farrow{flex:none;width:36px;height:44px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--accent);display:grid;place-items:center;padding:0}
+.farrow::before{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateX(-2px) rotate(-45deg)}
+.farrow.l::before{transform:translateX(2px) rotate(135deg)}
+.farrow[aria-disabled=true]{opacity:.25;cursor:default}
+@media (max-width:900px){.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filters button{flex:none}}
 .filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:44px;font-weight:600;font-size:.9rem}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}

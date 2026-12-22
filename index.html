@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-EulJNH8C0aAhju6mnv0ReBtE9TIlqIoVOynnvH56gLs=' 'sha256-eani+hyRBOnZ84RwswibdGB2oUqLSOBjc93jOwoE2ZA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-EulJNH8C0aAhju6mnv0ReBtE9TIlqIoVOynnvH56gLs=' 'sha256-anw3VBGiKOZJ697vGNEhp7u+mUTSqjRXMymKigSXa9g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: TAB Prep</title>
@@ -409,6 +409,13 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 
 <style>
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin-block:14px}
+.fwrap{display:flex;align-items:center;gap:4px;margin-block:14px;min-width:0}
+.fwrap>.filters{flex:1;min-width:0;margin:0!important}
+.farrow{flex:none;width:36px;height:44px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--accent);display:grid;place-items:center;padding:0}
+.farrow::before{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateX(-2px) rotate(-45deg)}
+.farrow.l::before{transform:translateX(2px) rotate(135deg)}
+.farrow[aria-disabled=true]{opacity:.25;cursor:default}
+@media (max-width:900px){.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filters button{flex:none}}
 .filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:44px;font-weight:600;font-size:.9rem}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
@@ -3283,6 +3290,22 @@ function voiceCues(q){if(!trk)return;if(!trk.voice){return}
   if(q.length)say(q.join(" "))}
 function voiceSample(){return `${store.get("voiceEvery",UNIT)==="km"?`3 kilometres. Split ${spk(9.25)}`:`Mile 3. Split ${spk(14.75)}`}. Average ${spk(uPace(15.1))} a ${uOne()}. 20 seconds behind target. Halfway. 45 minutes so far.`}
 document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();const h=a.getAttribute("href");if(h[0]==="#")location.hash=h;else location.href=h}}});
+
+/* ---------- option rows that swipe sideways on a phone ---------- */
+/* Every .filters row gets an arrow at each end while it has more options than fit. The rows are redrawn often, so this follows page changes. */
+const fSeen=new WeakMap();let fTick=0;
+function filterArrows(){fTick=0;document.querySelectorAll(".filters").forEach(f=>{let w=f.parentElement;
+  if(!w.classList.contains("fwrap")){w=document.createElement("div");w.className="fwrap";w.style.margin=f.style.margin||f.style.marginTop&&"0 0 14px";f.before(w);
+    const mk=(c,l)=>{const b=document.createElement("button");b.type="button";b.className="farrow "+c;b.hidden=true;b.setAttribute("aria-label",l);b.onclick=()=>f.scrollBy({left:(c==="l"?-1:1)*f.clientWidth*.75,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return b};
+    w.append(mk("l","Show earlier options"),f,mk("r","Show more options"));f.addEventListener("scroll",filterSoon,{passive:true})}
+  if(!f.clientWidth)return;const [l,r]=w.querySelectorAll(".farrow");const more=f.scrollWidth>w.clientWidth+1; /* against the full width: hiding the arrows to measure would lose the scroll position */
+  if(l.hidden===more)l.hidden=r.hidden=!more;if(!more)return;
+  const on=f.querySelector("[aria-pressed=true]");
+  if(on&&fSeen.get(f)!==on){fSeen.set(f,on);const a=on.getBoundingClientRect(),b=f.getBoundingClientRect();if(a.left<b.left||a.right>b.right)f.scrollLeft+=a.left-b.left-(b.width-a.width)/2}
+  l.setAttribute("aria-disabled",f.scrollLeft<=1);r.setAttribute("aria-disabled",f.scrollLeft+f.clientWidth>=f.scrollWidth-1)})}
+function filterSoon(){if(!fTick)fTick=requestAnimationFrame(filterArrows)}
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.classList&&m.target.classList.contains("farrow"))))filterSoon()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+addEventListener("resize",filterSoon);document.fonts&&document.fonts.ready.then(filterSoon);filterSoon();
 
 /* ================= round 5: tabbing pathway (Foundation → Intermediate → Patrol → Specialist) ================= */
 /* Weeks list each tab as [miles, kg, pace min/mile, what]. The last week ends with the tier's test tab. */

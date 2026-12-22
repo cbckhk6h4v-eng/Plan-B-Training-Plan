@@ -1038,6 +1038,22 @@ function voiceCues(q){if(!trk)return;if(!trk.voice){return}
 function voiceSample(){return `${store.get("voiceEvery",UNIT)==="km"?`3 kilometres. Split ${spk(9.25)}`:`Mile 3. Split ${spk(14.75)}`}. Average ${spk(uPace(15.1))} a ${uOne()}. 20 seconds behind target. Halfway. 45 minutes so far.`}
 document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();const h=a.getAttribute("href");if(h[0]==="#")location.hash=h;else location.href=h}}});
 
+/* ---------- option rows that swipe sideways on a phone ---------- */
+/* Every .filters row gets an arrow at each end while it has more options than fit. The rows are redrawn often, so this follows page changes. */
+const fSeen=new WeakMap();let fTick=0;
+function filterArrows(){fTick=0;document.querySelectorAll(".filters").forEach(f=>{let w=f.parentElement;
+  if(!w.classList.contains("fwrap")){w=document.createElement("div");w.className="fwrap";w.style.margin=f.style.margin||f.style.marginTop&&"0 0 14px";f.before(w);
+    const mk=(c,l)=>{const b=document.createElement("button");b.type="button";b.className="farrow "+c;b.hidden=true;b.setAttribute("aria-label",l);b.onclick=()=>f.scrollBy({left:(c==="l"?-1:1)*f.clientWidth*.75,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return b};
+    w.append(mk("l","Show earlier options"),f,mk("r","Show more options"));f.addEventListener("scroll",filterSoon,{passive:true})}
+  if(!f.clientWidth)return;const [l,r]=w.querySelectorAll(".farrow");const more=f.scrollWidth>w.clientWidth+1; /* against the full width: hiding the arrows to measure would lose the scroll position */
+  if(l.hidden===more)l.hidden=r.hidden=!more;if(!more)return;
+  const on=f.querySelector("[aria-pressed=true]");
+  if(on&&fSeen.get(f)!==on){fSeen.set(f,on);const a=on.getBoundingClientRect(),b=f.getBoundingClientRect();if(a.left<b.left||a.right>b.right)f.scrollLeft+=a.left-b.left-(b.width-a.width)/2}
+  l.setAttribute("aria-disabled",f.scrollLeft<=1);r.setAttribute("aria-disabled",f.scrollLeft+f.clientWidth>=f.scrollWidth-1)})}
+function filterSoon(){if(!fTick)fTick=requestAnimationFrame(filterArrows)}
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.classList&&m.target.classList.contains("farrow"))))filterSoon()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+addEventListener("resize",filterSoon);document.fonts&&document.fonts.ready.then(filterSoon);filterSoon();
+
 /* ================= round 5: tabbing pathway (Foundation → Intermediate → Patrol → Specialist) ================= */
 /* Weeks list each tab as [miles, kg, pace min/mile, what]. The last week ends with the tier's test tab. */
 const ARMY_RANGER="https://www.army.mod.uk/learn-and-explore/about-the-army/corps-regiments-and-units/the-ranger-regiment/";
