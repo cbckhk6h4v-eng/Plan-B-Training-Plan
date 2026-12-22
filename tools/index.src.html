@@ -1044,7 +1044,7 @@ function openDemo(ids,idx){
    ${e.note?`<div class="note"><b>In this plan:</b> ${esc(e.note.replace(/^In this plan: /,""))}</div>`:""}
    <ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
    ${e.video?(e.video.kind==="photos"?`<p class="credit">Video made from the start and finish photos of "${esc(e.video.title)}", with the face blurred. <a href="${esc(e.video.page)}">Free Exercise DB</a> (public domain).</p>`:`<p class="credit">Video: <a href="${esc(e.video.page)}">"${esc(e.video.title)}"</a> by ${esc(e.video.author)}, ${esc(e.video.license)}, from ${esc(e.video.via||"Wikimedia Commons")}. Trimmed, face blurred, sound removed and re-encoded.</p>`):""}
-   <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain).</p>`;
+   <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain). Faces blurred in the photos.</p>`;
   $("#demoOverlay").hidden=false;document.body.style.overflow="hidden";$("#demoClose").focus();
   $("#demoClose").onclick=closeDemo;
   const dp=$("#demoPause");if(dp)dp.onclick=ev=>{const f=$("#bigFrames");f.classList.toggle("paused");ev.target.textContent=f.classList.contains("paused")?"Play":"Pause"};

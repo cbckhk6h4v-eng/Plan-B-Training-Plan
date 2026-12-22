@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-qNV7Iyq3CST3JAxROZKf1BIei4+mUyITvto+50sEPxY=' 'sha256-iTQaoLAtniyXF3Vzw4SFjNbQAo4VuOK7tvJ1Ssm0dn8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-qNV7Iyq3CST3JAxROZKf1BIei4+mUyITvto+50sEPxY=' 'sha256-GnbCwbh/EsUZ6oPOOTtOs0gRX/rLCJoaXTl4Ec1w9sQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: TAB Prep</title>
 <meta name="apple-mobile-web-app-title" content="Bergen">
@@ -1783,7 +1783,7 @@ function openDemo(ids,idx){
    ${e.note?`<div class="note"><b>In this plan:</b> ${esc(e.note.replace(/^In this plan: /,""))}</div>`:""}
    <ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
    ${e.video?(e.video.kind==="photos"?`<p class="credit">Video made from the start and finish photos of "${esc(e.video.title)}", with the face blurred. <a href="${esc(e.video.page)}">Free Exercise DB</a> (public domain).</p>`:`<p class="credit">Video: <a href="${esc(e.video.page)}">"${esc(e.video.title)}"</a> by ${esc(e.video.author)}, ${esc(e.video.license)}, from ${esc(e.video.via||"Wikimedia Commons")}. Trimmed, face blurred, sound removed and re-encoded.</p>`):""}
-   <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain).</p>`;
+   <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain). Faces blurred in the photos.</p>`;
   $("#demoOverlay").hidden=false;document.body.style.overflow="hidden";$("#demoClose").focus();
   $("#demoClose").onclick=closeDemo;
   const dp=$("#demoPause");if(dp)dp.onclick=ev=>{const f=$("#bigFrames");f.classList.toggle("paused");ev.target.textContent=f.classList.contains("paused")?"Play":"Pause"};
@@ -4349,7 +4349,7 @@ function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen h
 function renderLegal(){const box=$("#legalBox");if(!box||box.dataset.done)return;box.dataset.done=1;
   const c=(id,h,b)=>`<div class="card legal" id="${id}"><div class="ch"><h3>${h}</h3></div>${b}</div>`;
   box.innerHTML=c("lgHealth","Health warning",healthHTML())+c("lgTerms","Terms of use",`<p class="muted">Last updated ${LEGAL_DATE}</p>`+termsHTML())+c("lgPrivacy","Privacy notice",`<p class="muted">Last updated ${LEGAL_DATE}</p>`+privacyHTML())
-   +c("lgCredits","Credits",`<ul><li><b>Exercise videos and photos:</b> DVIDS, Wikimedia Commons and the Free Exercise DB, with faces blurred in the videos. Each one is credited where it appears. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.</li><li><b>Maps:</b> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, with contours from Terrain Tiles.</li><li><b>Weather:</b> <a href="https://www.met.no/en">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</li><li><b>Map viewer:</b> Leaflet (BSD 2-clause). <b>Fonts:</b> Barlow Condensed and Source Sans 3 (SIL Open Font License).</li>
+   +c("lgCredits","Credits",`<ul><li><b>Exercise videos and photos:</b> DVIDS, Wikimedia Commons and the Free Exercise DB, with faces blurred. Each one is credited where it appears. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.</li><li><b>Maps:</b> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, with contours from Terrain Tiles.</li><li><b>Weather:</b> <a href="https://www.met.no/en">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</li><li><b>Map viewer:</b> Leaflet (BSD 2-clause). <b>Fonts:</b> Barlow Condensed and Source Sans 3 (SIL Open Font License).</li>
    <li><b>Background photos,</b> all from Wikimedia Commons, cropped and toned, with every face blurred: "British SAS soldiers in Oman" and "SAS parachutists descending into the jungle, Malaya" (IWM BF 11094), British Army official photographers, Imperial War Museums, public domain; "22 SAS, Malaya, November 1957", British official photographer, public domain; "SAS parachute down to HMS Cardiff", Ken Griffiths, public domain. Other banners use photos credited on the <a href="#heritage">History</a> screen.</li></ul>`)}
 
 /* ---------- dialogs: keep the keyboard and screen reader inside, and put focus back afterwards ---------- */
