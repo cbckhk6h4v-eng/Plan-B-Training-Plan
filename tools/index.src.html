@@ -445,10 +445,10 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 </style>
 <section class="view wrap" id="v-demos" aria-label="Exercise demos" hidden>
   <h2>Exercise demos</h2>
-  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan with a video and step-by-step coaching. Videos are saved in the app and play with no signal. Where no openly licensed film exists yet, the video is made from the start and finish photos.</p>
+  <p class="muted" style="max-width:70ch;margin-top:6px">Every lift in the plan with a video and step-by-step coaching. Most come from US military training films. Videos are saved in the app and play with no signal. Where no openly licensed film exists yet, the video is made from the start and finish photos.</p>
   <div class="filters" id="demoFilters"></div>
   <div class="demo-grid" id="demoGrid"></div>
-  <p class="credit" style="margin-top:16px">Videos come from <a href="https://commons.wikimedia.org">Wikimedia Commons</a> under the licence named on each one (public domain or Creative Commons), trimmed and re-encoded to play offline. Photos and step text come from the open-source <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a>, which is released into the public domain (Unlicense). The "In this plan" notes are specific to your program.</p>
+  <p class="credit" style="margin-top:16px">Videos come from <a href="https://www.dvidshub.net">DVIDS</a>, the US military's media library (public domain), and <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, under the licence named on each one. They were trimmed, had faces blurred and were re-encoded to play offline. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement. Photos and step text come from the open-source <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a>, which is released into the public domain (Unlicense). The "In this plan" notes are specific to your program.</p>
 </section>
 
 <style>
@@ -1045,8 +1045,8 @@ function openDemo(ids,idx){
    ${e.video&&e.video.note?`<p class="muted" style="font-size:.9rem;margin:0">${esc(e.video.note)}</p>`:""}
    ${e.note?`<div class="note"><b>In this plan:</b> ${esc(e.note.replace(/^In this plan: /,""))}</div>`:""}
    <ol>${e.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
-   ${e.video?(e.video.kind==="photos"?`<p class="credit">Video made from the start and finish photos of "${esc(e.video.title)}", <a href="${esc(e.video.page)}">Free Exercise DB</a> (public domain).</p>`:`<p class="credit">Video: <a href="${esc(e.video.page)}">"${esc(e.video.title)}"</a> by ${esc(e.video.author)}, ${esc(e.video.license)}, from Wikimedia Commons. Trimmed, sound removed and re-encoded.</p>`):""}
-   <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain).</p>`;
+   ${e.video?(e.video.kind==="photos"?`<p class="credit">Video made from the start and finish photos of "${esc(e.video.title)}", with the face blurred. <a href="${esc(e.video.page)}">Free Exercise DB</a> (public domain).</p>`:`<p class="credit">Video: <a href="${esc(e.video.page)}">"${esc(e.video.title)}"</a> by ${esc(e.video.author)}, ${esc(e.video.license)}, from ${esc(e.video.via||"Wikimedia Commons")}. Trimmed, face blurred, sound removed and re-encoded.</p>`):""}
+   <p class="credit">Photos and steps: "${esc(e.src)}", Free Exercise DB (public domain). Faces blurred in the photos.</p>`;
   $("#demoOverlay").hidden=false;document.body.style.overflow="hidden";$("#demoClose").focus();
   $("#demoClose").onclick=closeDemo;
   const dp=$("#demoPause");if(dp)dp.onclick=ev=>{const f=$("#bigFrames");f.classList.toggle("paused");ev.target.textContent=f.classList.contains("paused")?"Play":"Pause"};
