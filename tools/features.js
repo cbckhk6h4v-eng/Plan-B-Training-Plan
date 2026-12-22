@@ -86,6 +86,7 @@ function tabChoices(){
     out.push({key,label:`${ph.name} wk ${wk} · ${ph.tabs[k].title} · ${t.kg} kg, ${t.mi==="max"?"max distance":t.mi+" mi"}`,t})})};
   const loc=locateToday();if(loc&&loc.id)add(loc.id,loc.week);if(S.phase&&BYID[S.phase]&&(S.bac||S.sel||!S.tier))add(S.phase,S.week);
   if(typeof S.tier!=="undefined"&&S.tier&&TIER[S.tier.id]){const w=tierWeek();tierTabs(w).forEach(x=>{if(!seen.has(x.key)){seen.add(x.key);out.push(x)}});if(w===TIER[S.tier.id].weeks){const tt=tierTestChoice();out.push(tt)}}
+  if(rhOn()&&S.rehab.stage===3&&rhToday().go){const x=rhLoadStep(S.rehab.step);out.unshift({key:`rehab:${S.rehab.step}`,label:`Rehab step ${S.rehab.step+1} · ${x.kg} kg, ${x.mi} mi`,t:x})}
   out.push({key:"",label:"Free tab (not in the plan)",t:null});return out;
 }
 let trkPick=null,trkDraft=null;
@@ -187,6 +188,7 @@ function trkAction(a){
         saved=id==="patrol"?"Saved. Enter the result on the Pathway screen once you've done the second day.":pass?`Test passed. ${nextTierId(id)?TIER[nextTierId(id)].name+" is unlocked on the Pathway screen.":"You're at the top of the ladder."}`:`Saved. That wasn't a pass yet: the standard is ${TIER[id].test.title}.`;
         if(id==="patrol"){tierRec={mi:mi.toFixed(1),kg:String(trk.kg||""),time:`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`,date:trk.date,d2:false}}}
       else{if(S.tier)S.tier.done[trk.key]=trk.date||isoLocal(today());saved="Saved and ticked off on your Pathway."}}
+    else if(trk.key&&trk.key.startsWith("rehab")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);saved="Saved. Now log your worst pain on the Rehab screen, so Bergen can set your next step."}
     else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${trk.label.split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
     else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free tab."}
     const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],cut:trk.cut};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
@@ -234,6 +236,7 @@ async function doICS(mode){
 /* ---------- 6. missed-session help ---------- */
 function missedHTML(ph,wk,di){
   const mk=`${ph.id}:${wk}:${S.opt}`,mv=S.moves[mk]||[],sched=weekSched(ph,wk,S.opt),handled=new Set(mv.map(m=>m.from));
+  if(rhOn())return "";
   const missed=[];for(let i=0;i<di;i++){if(S.done[`${mk}:${i}`]||handled.has(i))continue;const ks=sched[i][0].filter(isKey);if(ks.length)missed.push({i,ks,join:sched[i][1]})}
   if(!missed.length)return "";
   const m=missed[0],names=m.ks.map(k=>sessInfo(k,ph,wk-1).title).join(m.join==="or"?" or ":" and ");
@@ -625,7 +628,7 @@ window.addEventListener("hashchange",()=>{if(location.hash==="#heritage")renderH
 if(location.hash==="#heritage")renderHeritage();
 
 /* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
-const BG={settings:"oman",legal:"cardiff",women:"cardiff",squad:"jungle",feedback:"malaya",sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
+const BG={rehab:"cardiff",settings:"oman",legal:"cardiff",women:"cardiff",squad:"jungle",feedback:"malaya",sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
 (function addBanners(){
   for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
     let head=sec.querySelector(":scope > .vhead");
@@ -696,7 +699,7 @@ function renderFeet(){
     ${d.iss!=="none"?`<div class="field"><label>Where</label><div class="chips">${FSPOT.map(s=>`<button data-ftspot="${s}" aria-pressed="${d.spots.includes(s)}">${s}</button>`).join("")}</div></div>`:""}
     <div class="field"><label for="ftNotes">Notes</label><input type="text" id="ftNotes" data-ftd="notes" placeholder="Wet ground, laces loosened, new insoles…" value="${esc(d.notes)}"></div>
     <div class="ci-acts"><button class="btn solid" data-ftsave>Save</button></div>
-    ${d.iss==="pain"?`<div class="warn">Pain on the bone that gets worse when you carry weight can be a stress fracture. Don't load it: get it checked by a doctor or physio before your next tab.</div>`:""}</div>
+    ${d.iss==="pain"?`<div class="warn">Pain on the bone that gets worse when you carry weight can be a stress fracture. Don't load it: get it checked by a doctor or physio before your next tab. <a href="#rehab">Rehab</a> has a plan for heel, Achilles and ankle pain.</div>`:""}</div>
     ${combos.length?`<div class="card"><div class="ch"><h3>Boot and sock combinations</h3></div>
       ${best?`<div class="warn ok">Best so far: <b>${esc(best.k)}</b>, ${best.n} tabs and ${best.mi.toFixed(1)} miles with ${best.bad?best.bad+" problem"+(best.bad>1?"s":""):"no problems"}.</div>`:""}
       ${top.length?`<p class="muted" style="font-size:.9rem">Trouble spots: ${top.map(([s,n])=>`${esc(s)} (${n})`).join(", ")}. Tape these before long tabs.</p>`:""}
@@ -759,7 +762,7 @@ function rdVerdict(r,base){
   const v=red.length||amb.length>=3?"back":amb.length?"hold":"push";return {v,why:[...red,...amb]};
 }
 const RDV={push:["Push","Good to go: do today's session as planned."],hold:["Hold","Train, but hold: do the session at the planned load with nothing extra. Take tabs at the slow end of the pace and keep strength sets a rep or two short of failure."],back:["Back off","Back off today: swap it for rest, an easy 30–45 minute walk without weight, or mobility. If it was a key session, use the missed-session help on Today to move it."]};
-function todayTitles(){const t=today(),dp=dayPlanFor(t);if(!dp)return null;
+function todayTitles(){if(rhOn()){const r=rhToday();return {rest:false,txt:`Rehab: ${r.t}`,done:!!r.rest}}const t=today(),dp=dayPlanFor(t);if(!dp)return null;
   if(dp.kind!=="uksf")return {rest:!!dp.x.r,txt:dp.x.t,done:!!(dp.kind==="cp"?S.cprep.done[dp.dk]:dp.x.key&&S.tier.done[dp.x.key])};
   const loc=blockWeekOn(t);if(!loc)return null;const ph=BYID[loc.id],di=(t.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
   return {rest:day[0].length===1&&day[0][0]==="rest",txt:day[0].map(k=>sessInfo(k,ph,loc.week-1).title).join(day[1]==="or"?" or ":" + "),done:!!S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`]}}
@@ -987,6 +990,7 @@ function heroStats(ph,wk){const r=weekRing(ph,wk),st=streakDays(),C=2*Math.PI*24
   return `<div class="hstats"><div class="hring"><svg viewBox="0 0 60 60" role="img" aria-label="${r.done} of ${r.n} training days done this week"><circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle cx="30" cy="30" r="24" fill="none" stroke="var(--ring)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 30 30)"/></svg><span><b>${r.done}/${r.n}</b><small>this week</small></span></div>
     <div class="hstreak"><b>${st}</b><small>${st===1?"session":"sessions"} in a row</small></div></div>`}
 function nextAction(ph,wk,di,live){
+  if(rhOn()){const r=rhToday();return {t:r.ask||r.fin||r.base?r.t:`Rehab: ${r.t}`,s:r.s,href:"#rehab",ic:"i-recovery",calm:!!r.rest}}
   if(!live&&S.tier&&TIER[S.tier.id])return tierToday();
   if(!live)return !S.bac&&!S.sel?{t:"Choose your course",s:"Your goal, dates and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:null;
   const t=today(),td=isoLocal(t),day=weekSched(ph,wk,S.opt)[di],rest=day[0].length===1&&day[0][0]==="rest",dk=`${ph.id}:${wk}:${S.opt}:${di}`;
@@ -999,7 +1003,7 @@ function nextAction(ph,wk,di,live){
   const nd=addD(t,1),nl=blockWeekOn(nd);let nx="rest";if(nl){const p2=BYID[nl.id],d2=weekSched(p2,nl.week,S.opt)[(nd.getDay()+6)%7];nx=d2[0].map(k=>sessInfo(k,p2,nl.week-1).title).join(d2[1]==="or"?" or ":" + ")}
   return {t:rest?"Rest day: recover well":"Done for today. Good work.",s:`Tomorrow: ${nx}. Tap for recovery tips.`,href:"#recovery",ic:"i-recovery",calm:true};
 }
-function nextActionHTML(ph,wk,di,live){const a=ph||(!live&&S.tier)?nextAction(ph,wk,di,live):null;if(!a)return "";const inner=`<svg aria-hidden="true"><use href="#${a.ic}"/></svg><span><small>${a.calm?"Today":"Next"}</small><b>${esc(a.t)}</b><em>${esc(a.s)}</em></span><span class="go" aria-hidden="true">›</span>`;
+function nextActionHTML(ph,wk,di,live){const a=ph||(!live&&S.tier)||rhOn()?nextAction(ph,wk,di,live):null;if(!a)return "";const inner=`<svg aria-hidden="true"><use href="#${a.ic}"/></svg><span><small>${a.calm?"Today":"Next"}</small><b>${esc(a.t)}</b><em>${esc(a.s)}</em></span><span class="go" aria-hidden="true">›</span>`;
   return a.href?`<a class="nextact${a.calm?" calm":""}" href="${a.href}" ${a.attr||""}>${inner}</a>`:`<button class="nextact${a.calm?" calm":""}" ${a.attr||""}>${inner}</button>`}
 
 /* ---------- tab recorder: glove mode and spoken updates ---------- */
@@ -1325,7 +1329,7 @@ function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cu
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:T.weeks},(_,i)=>`<button data-pwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${rows}</div>
     <p class="muted" style="font-size:.82rem;margin-top:10px">${cur?"Ticks here and on the Pathway screen are the same.":"This is a preview: you're not on this tier yet. Switch on the Pathway screen."} Orange = key session, green = supporting. Swap days to fit your week, but keep a day between the two tabs. Pass the test at the end to move up.</p></div>`}
-function renderPathPlan(){const box=$("#pathPlan");if(!box)return;const pid=pathId(),P=PATHS[pid],st=P.stages,cur=S.tier&&S.tier.id;
+function renderPathPlan(){const box=$("#pathPlan");if(!box)return;$("#planRehab").innerHTML=rhBanner(true);const pid=pathId(),P=PATHS[pid],st=P.stages,cur=S.tier&&S.tier.id;
   if(planSeen!==cur){planSeen=cur;planStage=null}
   if(!planStage||!st.includes(planStage)){planStage=st.includes(cur)?cur:pid==="uksf"?(BYID[S.phase]&&BYID[S.phase].group==="hills"?"hills":"bac"):st[st.length-1];planWk=null;
     if(pid==="uksf"&&(cur==="bac"||cur==="hills")&&!S.bac&&!S.sel&&(BYID[S.phase].group==="hills")!==(cur==="hills")){S.phase=cur==="hills"?"hgpp":"bgpp";S.week=1;save();renderTimeline();renderPhase()}}
@@ -1569,6 +1573,7 @@ function breakInfo(){
   if(!long&&!prevEmpty)return null;return {gap,onTier,prevEmpty,long}
 }
 function easeHTML(){
+  if(rhOn())return "";
   if(easeOn())return `<div class="card ease"><div class="ch"><h3>Easing back in this week</h3><span class="tag key">70% distance</span></div><p>This week's tabs are cut to about 70% of the distance at 85% of the weight. Next week the plan goes back to normal. If anything hurts when you carry weight, stop and get it checked.</p><button class="btn" data-ease="off">Back to the full plan now</button></div>`;
   if(S.ease&&S.ease.dis===wkNow())return "";const b=breakInfo();if(!b)return "";
   const wks=b.gap!=null?Math.floor(b.gap/7):0,w=b.onTier?tierWeek():0,back=b.onTier?Math.max(1,Math.min(w-1,wks||1)):0;
@@ -1595,7 +1600,7 @@ function injuryFlags(){
   return out;
 }
 function injuryHTML(){const f=injuryFlags();if(!f.length)return "";
-  return `<div class="card injury"><div class="ch"><h3>Injury watch</h3><span class="tag key">${f.length} flag${f.length>1?"s":""}</span></div><ul class="tlist">${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted" style="font-size:.82rem">From your logged tabs and the <a href="#feet">Foot log</a>. A guide, not a diagnosis. See <a href="#recovery">Recovery</a> for what to do.</p></div>`}
+  return `<div class="card injury"><div class="ch"><h3>Injury watch</h3><span class="tag key">${f.length} flag${f.length>1?"s":""}</span></div><ul class="tlist">${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted" style="font-size:.82rem">From your logged tabs and the <a href="#feet">Foot log</a>. A guide, not a diagnosis. See <a href="#recovery">Injuries</a> for what to do, or <a href="#rehab">start rehab</a> if something hurts.</p></div>`}
 
 /* ---------- standards and where they come from ---------- */
 const STD_CHECKED="December 2026";
@@ -1886,7 +1891,7 @@ function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(t
   xaDraft=xaDraft&&xaDraft.date===ds?xaDraft:{date:ds,type:"run",min:"",mi:"",kg:"",rpe:"",note:""};
   box.innerHTML=`<div class="card dayplan"><div class="daynav"><button class="btn" data-dayoff="-1" aria-label="Previous day">‹</button><div><b>${nm}</b><small>${DAYSL[di]} ${fmtD(d)}</small></div><button class="btn" data-dayoff="1" aria-label="Next day">›</button></div>
     ${isToday?"":`<button class="btn" data-dayoff="0" style="justify-self:center">Back to today</button>`}
-    ${showPlan?(dp?`<div class="eyebrow">${esc(dp.title)}</div>${dayItemHTML(dp,isToday)}`:`<p class="muted">Nothing in your plan for this date. ${S.tier||S.bac||S.sel?"It's outside your current plan's dates.":`Pick a tier on the <a href="#tiers">Pathway</a> screen, or add your dates in <a href="#settings">Settings</a>.`}</p>`):""}
+    ${showPlan?(dp?rhFold(`<div class="eyebrow">${esc(dp.title)}</div>${dayItemHTML(dp,isToday)}`):`<p class="muted">Nothing in your plan for this date. ${S.tier||S.bac||S.sel?"It's outside your current plan's dates.":`Pick a tier on the <a href="#tiers">Pathway</a> screen, or add your dates in <a href="#settings">Settings</a>.`}</p>`):""}
     ${xs.length?`<h4 class="xah">Extra activity</h4><ul class="xalist">${xs.map(xaLine).join("")}</ul>`:""}
     ${dayOff>0?"":`<details class="xaform"><summary class="sum">Log extra activity${isToday?"":` for ${fmtD(d)}`}</summary>
       <div class="ci-grid"><div class="field"><label for="xaType">What</label><select id="xaType" data-xa="type">${XA.map(([k,l])=>`<option value="${k}"${xaDraft.type===k?" selected":""}>${l}</option>`).join("")}</select></div>
@@ -1937,6 +1942,7 @@ const TOUR=[
   {v:"kit",s:"#fuelBox",t:"Kit, food and water",c:"Plan food and water for a route, including refill points and hot days, then work through the kit checklists.",w:"More → Kit, food & water"},
   {v:"guide",s:"#refgrid",t:"Guide",c:"Every session and every phase explained, plus your fitness screen results.",w:"More → Tabbing guide"},
   {v:"recovery",s:"#v-recovery .vhead",t:"Recovery and injuries",c:"How to avoid the common training injuries, and what to do if one starts.",w:"More → Body & recovery"},
+  {v:"rehab",s:"#rehabBox .card",t:"Rehab",c:"Hurt? Pick the injury, answer a safety check, and follow four stages from settling it to carrying your bergen again. Your plan waits.",w:"More → Body & recovery"},
   {v:"feet",s:"#feetBox",t:"Foot log",c:"Log hot spots and blisters against your boots, socks and prep, so you learn what works for your feet.",w:"More → Body & recovery"},
   {v:"tips",s:"#v-tips .vhead",t:"Tabbing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start tabbing.",w:"More → Tabbing guide"},
   {v:"heritage",s:"#v-heritage .vhead",t:"Heritage",c:"The story of UK Special Forces from 1941 to today, in photos, with lessons to take into training.",w:"More → Podcasts & history"},

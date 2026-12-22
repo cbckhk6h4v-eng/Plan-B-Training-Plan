@@ -223,7 +223,7 @@ nav.nav a.more{display:none}
   <h4 class="mgrp">Train</h4>
   <a href="#track" data-more="track" data-k="tracker gps ruck march speed timer voice glove"><svg aria-hidden="true"><use href="#i-track"/></svg><span>Tab recorder<small>GPS distance, ascent, splits, cut-off pace</small></span></a>
   <a href="#progress" data-more="progress" data-k="log history weight load chart lifts tabs"><svg aria-hidden="true"><use href="#i-progress"/></svg><span>Progress<small>Check-in, charts, coach &amp; buddies</small></span></a>
-  <a href="#ready" data-more="ready" data-k="readiness heart rate sleep sore"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Body &amp; recovery<small>Morning check, feet, injuries, women</small></span></a>
+  <a href="#ready" data-more="ready" data-k="readiness heart rate sleep sore"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Body &amp; recovery<small>Morning check, feet, injuries, rehab</small></span></a>
   <a href="#kit" data-more="kit" data-k="packing list fuel water food refill"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit, food &amp; water<small>Checklists, route water planner</small></span></a>
   <h4 class="mgrp">Learn</h4>
   <a href="#tips" data-more="tips" data-k="bergen bergan rucksack plce virtus pack fit beginner"><svg aria-hidden="true"><use href="#i-tips"/></svg><span>Tabbing guide<small>Beginner tips, every session explained</small></span></a>
@@ -240,6 +240,7 @@ nav.nav a.more{display:none}
   <a href="#squad" data-more="squad" class="msub" hidden data-k="coach buddy friend partner pti squad challenge leaderboard compare send week"><svg aria-hidden="true"><use href="#i-squad"/></svg><span>Coach &amp; buddies<small>Send your week, weekly challenge</small></span></a>
   <a href="#feet" data-more="feet" class="msub" hidden data-k="blister boots socks tape"><svg aria-hidden="true"><use href="#i-foot"/></svg><span>Foot log<small>Blisters, hot spots, boots and socks</small></span></a>
   <a href="#recovery" data-more="recovery" class="msub" hidden data-k="injury stress fracture shin knee back stretch sleep heat cold"><svg aria-hidden="true"><use href="#i-recovery"/></svg><span>Recovery &amp; injuries<small>Avoid the common training and selection injuries</small></span></a>
+  <a href="#rehab" data-more="rehab" class="msub" hidden data-k="rehab rehabilitation injured injury physio return comeback shin splints knee achilles calf ankle sprain plantar heel back pain stress fracture"><svg aria-hidden="true"><use href="#i-recovery"/></svg><span>Rehab<small>From injury back to tabbing, step by step</small></span></a>
   <a href="#women" data-more="women" class="msub" hidden data-k="women female woman servicewomen pelvic floor periods menstrual cycle bra stride stress fracture iron"><svg aria-hidden="true"><use href="#i-women"/></svg><span>Training for women<small>Load, pelvic floor, periods, kit fit</small></span></a>
   <a href="#guide" data-more="guide" class="msub" hidden data-k="sessions explained phases how"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
   <a href="#mind" data-more="mind" class="msub" hidden data-k="breathing stress focus"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
@@ -398,6 +399,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 </section>
 <section class="view wrap" id="v-plan" aria-label="Plan" hidden>
   <h2 id="planTitle">The road to Selection</h2>
+  <div id="planRehab"></div>
   <div id="pathPlan"></div>
   <div class="tl-rows" id="timeline"></div>
   <section class="phase" id="phase"></section>
@@ -1311,18 +1313,18 @@ function renderToday(){
   renderTodayReady();renderTodayDay();
   $("#todayHero").innerHTML=`<div class="hero photo">${head}${S.bac||S.sel?`<div class="count">${cd}</div>`:""}</div>`;
   $("#todayNext").innerHTML=nextActionHTML(ph,wk,di,!!(loc&&loc.id));
-  $("#todayCount").innerHTML=backupNudgeHTML()+countdownHTML()+easeHTML()+injuryHTML()+(readyTarget()?readyCard(readyTarget(),true):"");
-  if(!ph){$("#todaySess").innerHTML=S.tier&&TIER[S.tier.id]&&!(loc&&loc.event)?tierWeekCard():"";$("#todayWeek").innerHTML="";$("#todayWeek").style.display="none";return}
+  $("#todayCount").innerHTML=rhBanner()+backupNudgeHTML()+countdownHTML()+easeHTML()+injuryHTML()+(readyTarget()&&!rhOn()?readyCard(readyTarget(),true):"");
+  if(!ph){$("#todaySess").innerHTML=S.tier&&TIER[S.tier.id]&&!(loc&&loc.event)?(rhOn()?"":tierWeekCard()):"";$("#todayWeek").innerHTML="";$("#todayWeek").style.display="none";return}
   $("#todayWeek").style.display="";
   const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);
   const line=(k)=>{const s=sessInfo(k,ph,w);return `<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${ph.id}" data-wk="${wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="go" aria-hidden="true">›</span></button>`};
   const day=sched[live?di:0],dk=`${ph.id}:${wk}:${S.opt}:${live?di:0}`;
-  $("#todaySess").innerHTML=`<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${live?"Today's training":"Day 1"}</h3><span class="muted" style="font-size:.85rem">Tap a session for the details</span></div>
+  $("#todaySess").innerHTML=rhFold(`<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${live?"Today's training":"Day 1"}</h3><span class="muted" style="font-size:.85rem">Tap a session for the details</span></div>
     ${day[0].map((k,i)=>(i?`<div class="orjoin">${day[1]==="or"?"or":"and"}</div>`:"")+line(k)).join("")}
     ${live&&day[0][0]!=="rest"?`<label class="donebtn"><input type="checkbox" data-done="${dk}" ${S.done[dk]?"checked":""}> ${S.done[dk]?"Done. Good work.":"Mark today as done"}</label>`:""}
     ${live&&tabsToday.length?tabsToday.map(k=>`<a class="btn solid" style="min-height:52px;border-radius:14px" href="#track" data-trk="${ph.id}:${wk}:${k}"><svg aria-hidden="true" style="width:18px;height:18px"><use href="#i-play"/></svg> Start tab recorder${tabsToday.length>1?`: ${esc(ph.tabs[k].title)}`:""}</a>`).join(""):""}
     ${live?missedHTML(ph,wk,di):""}
-    ${note?`<div class="weeknote">${note}</div>`:""}`;
+    ${note?`<div class="weeknote">${note}</div>`:""}`);
   const rows=sched.map((d,i)=>{const k=`${ph.id}:${wk}:${S.opt}:${i}`,dt=live?addD(t,i-di):null;
     return `<div class="wd${live&&i===di?" now":""}"><span class="n">${DAYS[i]}${dt?`<small>${fmtD(dt)}</small>`:""}</span><span>${d[0].map(x=>`<i class="${SESS[x][1]?"k":""}"></i>${esc(sessInfo(x,ph,w).title)}`).join(` <span class="muted">${d[1]||""}</span> `)}</span><span class="ok${S.done[k]?" y":""}" aria-label="${S.done[k]?"Done":"Not done"}">${S.done[k]?"✓":""}</span></div>`}).join("");
   $("#todayWeek").innerHTML=`<div class="ch"><h3>${live?"This week":"Week 1"}</h3><a href="#plan" class="btn" data-openplan="${ph.id}:${wk}">Full plan</a></div><div class="week7">${rows}</div>
@@ -1345,10 +1347,10 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{
 /*__FEATURES_JS__*/
 
 /* ---------- views ---------- */
-const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","heritage","tiers","sim","women","squad","feedback","settings","legal"];
+const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","rehab","heritage","tiers","sim","women","squad","feedback","settings","legal"];
 /* Screens that belong together share a row of tabs at the top. The first in each group is the one More (or the bottom bar) opens. */
 const HUBS=[[["plan","Plan"],["tiers","Pathway"],["sim","Test day"]],[["routes","Routes"],["maps","Maps"]],[["progress","My progress"],["squad","Coach & buddies"]],
-  [["ready","Check"],["feet","Feet"],["recovery","Injuries"],["women","Women"]],[["tips","Tabbing tips"],["guide","Sessions explained"]],[["drills","Navigation"],["mind","Mindset"]],[["podcasts","Podcasts"],["heritage","History"]]];
+  [["ready","Check"],["feet","Feet"],["recovery","Injuries"],["rehab","Rehab"],["women","Women"]],[["tips","Tabbing tips"],["guide","Sessions explained"]],[["drills","Navigation"],["mind","Mindset"]],[["podcasts","Podcasts"],["heritage","History"]]];
 const HUB={},TITLES={today:"Today",demos:"Exercise demos",track:"Tab recorder",kit:"Kit, food and water",sos:"Emergency",feedback:"Send feedback",settings:"Settings",legal:"Health, terms and privacy"};
 HUBS.forEach(h=>{const root=h[0][0];h.forEach(([v,label])=>{HUB[v]=root;TITLES[v]=label;
   const n=document.createElement("nav");n.className="subnav";n.setAttribute("aria-label",`${h[0][1]} screens`);n.innerHTML=h.map(([x,l])=>`<a href="#${x}"${x===v?' aria-current="page"':""}>${esc(l)}</a>`).join("");$("#v-"+v).prepend(n)})});
@@ -1372,7 +1374,7 @@ function show(){
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
   if(v==="podcasts"&&!$("#podList").children.length)renderPods();
-  if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin()}if(v==="settings")renderSettings();if(v==="legal")renderLegal();if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="sim")renderSim();if(v==="drills")renderPaceCal();if(v==="feet")renderFeet();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
+  if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin()}if(v==="settings")renderSettings();if(v==="legal")renderLegal();if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="sim")renderSim();if(v==="drills")renderPaceCal();if(v==="feet")renderFeet();if(v==="rehab")renderRehab();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
 function renderAll(){renderStatus();renderTimeline();renderPhase();renderPathPlan();renderToday()}

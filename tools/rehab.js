@@ -1,0 +1,234 @@
+
+/* ================= rehab: guided return from a training injury to tabbing (joined on after features.js by build.py) ================= */
+/* Four stages: settle, strengthen, walk to jog, back under the bergen. Exercises, pain limits and the walk-jog build come from the NHS leaflets
+   and reviews listed in RH_SRC. The bergen steps in stage 4 are Bergen's own: no source publishes set weights or distances. */
+S.rehab=store.get("rehab",null);KEYS.push("rehab");
+S.rehabHist=store.get("rehabHist",[]);KEYS.push("rehabHist");
+const RH_STAGES=["Settle it","Build strength","Walk to jog","Back under the bergen"];
+/* Injuries. ex = [name, dose, demo id]; gate = what to be able to do before moving on; jogWait = days since the injury before any jogging; gap = days between bergen steps. */
+const RH={
+ shin:{name:"Shin splints",sub:"Ache along the inner edge of the shin",time:"Often a few weeks if you cut the load early. Averages in studies are 2 to 3 months, longer if it keeps coming back.",
+  ex1:[["Calf raises, both legs","3 × 12, slow, daily"],["Calf stretch, knee straight then bent","3 × 30 s each leg, daily"],["Toe scrunches: pull a towel in with your toes","3 × 10, daily"]],
+  gate1:["I can walk for 30 minutes without a limp, and pain stays at 3 out of 10 or less","The sore area is spread along the shin, not one small spot"],
+  ex2:[["Single-leg calf raises, knee straight","3 × 12 each leg, every other day","calf"],["Single-leg calf raises, knee bent","3 × 12 each leg, every other day"],["Toe raises with your back against a wall","3 × 15"],["Split squats","3 × 8 each leg","split_squat"],["Side plank","3 × 20–30 s each side","side_plank"]],
+  gate2:["I can do 20 single-leg calf raises on the sore leg","I can hop 10 times on it with no pain on the bone","I can walk briskly for 45 minutes and feel no worse the next morning"],
+  flags:[["Pain on one small spot of the shin bone, or pain that aches at rest or at night","gp"],["Tight, bursting pain or a numb or floppy foot that comes on with exercise","gp"]]},
+ knee:{name:"Knee pain",sub:"Around the kneecap or the outside of the knee",time:"Strength work takes about 3 months to pay off. Many people are tabbing lightly well before that.",
+  ex1:[["Wall slides, only as low as is comfortable","2 × 10, daily"],["Side-lying leg raises","2 × 10–20 each side, daily"],["Glute bridges","Hold 5–10 s, build up to 30, daily"],["Thigh and calf stretches","2 × 30 s each leg, daily"]],
+  gate1:["I can walk for 30 minutes and use stairs with pain at 3 out of 10 or less","My knee isn't swollen"],
+  ex2:[["Step-ups, low step first","3 × 10 each leg, every other day","step_up"],["Split squats, as deep as is comfortable","3 × 8 each leg, every other day","split_squat"],["Band walks","3 × 12 each way","band_walk"],["Single-leg Romanian deadlift","3 × 8 each leg","sl_rdl"],["Stand on one leg","1 minute, then with eyes closed"]],
+  gate2:["I can do 10 slow step-downs on the sore leg with good control","I can hop 10 times on it with pain at 3 out of 10 or less","I can walk briskly for 45 minutes, with some descent, and feel no worse the next morning"],
+  flags:[["The knee swelled up within hours of a twist or a blow, or I can't straighten it","ae"],["It locks, gives way or stays swollen","gp"]]},
+ achilles:{name:"Achilles pain",sub:"Stiff, sore tendon above the heel",time:"Most people notice a difference in 8 to 12 weeks. A full recovery can take several months.",
+  ex1:[["Hold halfway up on your toes, both feet","5 × 30–45 s, once or twice a day"],["Calf raises, both legs, on flat ground","3 × 10–15, daily"]],
+  gate1:["I can do 3 × 15 double-leg calf raises with pain at 3 out of 10 or less","I can walk for 30 minutes and I'm no stiffer than usual the next morning"],
+  ex2:[["Single-leg calf raises, knee straight","3 × 10–15 each leg, daily","calf"],["Single-leg calf raises, knee bent","3 × 10–15 each leg, daily"],["Step-ups","3 × 10 each leg, every other day","step_up"],["Romanian deadlift","3 × 8, every other day","rdl"]],
+  note2:"If it hurts low down where the tendon joins the heel bone, do your calf raises on flat ground and don't drop your heel below a step.",
+  gate2:["I can do 3 × 15 single-leg calf raises on the sore side","I can hop 10 times on it with pain at 3 out of 10 or less","I can walk briskly for 45 minutes and I'm no stiffer the next morning"],
+  flags:[["A sudden snap, or a feeling like a kick to the back of the heel","ae"],["I can't stand on tiptoe on that leg","ae"]]},
+ calf:{name:"Calf strain",sub:"Sudden pull in the calf, often on a climb",time:"Usually 6 to 12 weeks to normal activity.",jogWait:42,
+  ex1:[["Point your foot up and down, then turn it in and out","10 each way, 3–4 times a day"],["Stand on the sore leg, holding on","Up to 30 s, 3–4 times a day"],["Calf raises, both legs","8–12, 3–4 times a day, once walking is comfortable"]],
+  gate1:["I can walk for 30 minutes without a limp","I can do 12 double-leg calf raises with pain at 3 out of 10 or less"],
+  ex2:[["Single-leg calf raises, knee straight","3 × 8–12 each leg, every other day","calf"],["Single-leg calf raises, knee bent","3 × 8–12 each leg, every other day"],["Calf stretch, mild only","15–30 s, 2–3 times a day"],["Step-ups","3 × 10 each leg","step_up"]],
+  gate2:["I can do 20 single-leg calf raises on the sore leg","I can squat, jump and hop without pain","I can walk briskly for 45 minutes, with some hills, and feel no worse the next morning"],
+  flags:[["A sudden snap, or a feeling like a kick to the back of the heel","ae"],["I can't stand on tiptoe on that leg","ae"]]},
+ ankle:{name:"Ankle sprain",sub:"Rolled on rough ground",time:"Most feel better after about 2 weeks, but the NHS says to avoid running for up to 8 weeks. Severe sprains take months.",jogWait:42,
+  ex1:[["Point your foot up and down, then make circles","10 each way, 3–5 times a day"],["Turn your foot outwards and back","10–20, twice a day"],["Calf raises, holding on","10–20, twice a day"]],
+  gate1:["I can walk for 30 minutes without a limp","The swelling has mostly gone"],
+  ex2:[["Stand on the sore leg","3 × 30 s, then with eyes closed"],["Turn your foot out against a band","2 × 15, twice a day"],["Single-leg calf raises","3 × 12 each leg, every other day","calf"],["Step-ups","3 × 10 each leg","step_up"],["Single-leg Romanian deadlift","3 × 8 each leg","sl_rdl"]],
+  gate2:["I can stand on the sore leg with my eyes closed for as long as on the good one, or for 30 seconds","I can hop 10 times on it, forwards and sideways, without pain","I can walk for 45 minutes on uneven ground without it feeling unsteady"],
+  flags:[["I couldn't take four steps on it straight after, or I can't now","ae"],["It's tender when I press the bone at the back or tip of either ankle knob, or on the outer edge of the foot","ae"],["The foot or ankle has changed shape, or I heard a crack","999"]]},
+ heel:{name:"Plantar fasciitis",sub:"Sharp heel pain with your first steps",time:"Slow: often 6 to 9 months to clear fully. You can usually keep training around it.",
+  ex1:[["Pull your toes back with a towel before you get up","3 × 30 s, every morning"],["Toe stretch against a wall","6–8 × 30 s, daily"],["Seated calf raises","8–14, 3 times a day"]],
+  gate1:["Pain eases within a few steps in the morning","I can walk for 30 minutes with pain at 3 out of 10 or less"],
+  ex2:[["Single-leg heel raises with a rolled towel under your toes","3 × 12, slow, every other day"],["Stand on one leg","30 s, then with eyes closed"],["Pick up a tissue with your toes and hold 5 s","8–12, 3 times a day"],["Step-ups","3 × 10 each leg","step_up"]],
+  gate2:["I can do 12 single-leg heel raises with pain at 3 out of 10 or less","I can walk briskly for 45 minutes and I'm no worse with my first steps the next morning"],
+  flags:[["Pain when I squeeze the sides of the heel bone, or pain at rest or at night","gp"],["Tingling or numbness in the foot","gp"]]},
+ back:{name:"Lower back pain",sub:"Muscular ache or stiffness",time:"Usually eases within days or a few weeks. Keep moving: long rest slows it down.",backFirst:true,
+  ex1:[["Knee rolls, lying on your back","30–60 s, a few times a day"],["Pelvic tilts, lying on your back","30–60 s, a few times a day"],["Knee to chest","5 each side"],["Walk","10–20 minutes, two or three times a day"]],
+  note1:"If an exercise makes pain spread down into your buttock or leg, stop doing that one.",
+  gate1:["I can walk for 30 minutes with pain at 3 out of 10 or less","I can put my boots on and pick up something light without a sharp pain"],
+  ex2:[["Side plank","3 × 20–30 s each side","side_plank"],["Back extensions","3 × 10","back_ext"],["Glute bridges","3 × 12"],["Romanian deadlift, light","3 × 8, every other day","rdl"],["Farmer walk, light","3 × 30 m","farmer"]],
+  gate2:["I can do 3 × 8 light Romanian deadlifts and feel no worse the next morning","I can walk briskly for 45 minutes and feel no worse the next morning"],
+  flags:[["Numbness around my groin, genitals or bottom, trouble peeing or controlling my bowels, or new trouble with sex","999"],["Weakness or numbness in both legs, or weakness getting worse in one","ae"],["It came on after a fall or a hard knock","ae"],["Pain down the leg with numbness or weakness","gp"]]},
+ bone:{name:"Stress fracture",sub:"Only once a doctor or physio has diagnosed it and cleared you to start",time:"Your clinician sets the pace. Expect months, not weeks.",bone:true,gap:7,
+  ex1:[["What your clinician gave you","As prescribed"],["Upper-body and core strength, sitting or lying","2 or 3 times a week"],["Eat enough, with calcium and vitamin D","Every day. Under-eating is a major cause"]],
+  gate1:["I've had 2 weeks with no pain in normal daily life","I can walk for 30 minutes with no pain at all, during or after","Pressing on the bone no longer hurts, or my clinician is happy with it"],
+  ex2:[["Calf raises, both legs, then single-leg","3 × 12, every other day","calf"],["Step-ups, low step first","3 × 8 each leg, every other day","step_up"],["Split squats","3 × 8 each leg","split_squat"],["Side plank","3 × 20–30 s each side","side_plank"]],
+  gate2:["I can hop 10 times on that leg with no pain at all","That leg is about as strong as the other one","I can walk briskly for 45 minutes with no pain","My doctor or physio says I can start jogging"],
+  gate3:["My doctor or physio says I can start carrying weight"],flags:[]}};
+/* Red flags that apply to every injury */
+const RH_ANY=[["Chest pain, breathlessness or coughing blood","999"],["A calf that's swollen, hot, red or very painful without a clear cause (possible blood clot)","ae"],["A hot, swollen joint with a fever or feeling ill","ae"],["I can't put weight on it, or it's numb, cold or a strange colour","ae"],["Pain in the groin or the front of the hip that's worse when I stand on that leg","urgent"]];
+const RH_ACT={
+ "999":["Call 999 or go to A&E now","Don't wait to see if it settles, and don't drive yourself."],
+ ae:["Go to A&E or an urgent treatment centre today","This needs looking at before you do any rehab. If you're not sure where to go, call 111."],
+ urgent:["Stop all loading and get seen today","Call 111 or your medics. This can be a hip stress fracture, which can get much worse if you keep walking on it. Keep your weight off that leg until you've been seen."],
+ gp:["Get it checked before you start","See a doctor, a physio or your unit's medics this week. In many areas you can refer yourself to an NHS physio. Don't tab, run or jump on it until then."]};
+const RH_RANK=["gp","ae","urgent","999"];
+const RH_SRC=[["NHS: sprains and strains","https://www.nhs.uk/conditions/sprains-and-strains/"],["NHS: shin splints","https://www.nhs.uk/conditions/shin-splints/"],["NHS Greater Glasgow and Clyde: medial tibial stress syndrome","https://rightdecisions.scot.nhs.uk/ggc-msk-foot-and-ankle/lower-leg/medial-tibial-stress-syndrome"],["Leicestershire Partnership NHS: Achilles tendinopathy","https://www.leicspart.nhs.uk/wp-content/uploads/2026/08/LPT-CHSMSK22-Achilles-Tendinopathy.pdf"],["Oxford University Hospitals: patellofemoral pain","https://www.ouh.nhs.uk/media/ajkghmek/86726pfps.pdf"],["Royal Free London: calf muscle injuries","https://royalfree.nhs.uk/patients-and-visitors/patient-information-leaflets/calf-muscle-injuries-discharge-advice"],["Berkshire Healthcare NHS: ankle sprains","https://www.berkshirehealthcare.nhs.uk/media/vvvhk1eq/bh1165b-ankle-sprains-v1-feb-2026.pdf"],["University Hospitals Sussex: ankle sprain","https://www.uhsussex.nhs.uk/resources/ankle-sprain-2/"],["King's College Hospital: plantar heel pain","https://www.kch.nhs.uk/wp-content/uploads/2023/01/pl-953.1-plantarfasciopathy-heel-pain.pdf"],["Royal Berkshire NHS: low back pain","https://www.royalberkshire.nhs.uk/media/xxnf2e1w/low-back-pain_mar26.pdf"],["Return to running after a tibial bone stress injury: scoping review, 2024","https://pmc.ncbi.nlm.nih.gov/articles/PMC11393297"],["Rehabilitating soldiers for load carriage tasks, 2025","https://pmc.ncbi.nlm.nih.gov/articles/PMC12386063/"]];
+
+/* Walk to jog: [jog minutes, walk minutes, rounds]; the last two are continuous */
+const RH_JOG=[[1,2,8],[2,2,6],[3,2,5],[5,2,4],[8,2,3],[20,0,1],[30,0,1]];
+/* Bergen steps as shares of your normal tab: [distance, weight, ground, pace]. Only one thing goes up at a time. Ends where "ease back in" starts (70% distance, 85% weight). */
+const RH_LOAD=[[.35,.4,"flat, good paths","17-20"],[.5,.4,"flat, good paths","17-20"],[.5,.55,"flat, good paths","17-20"],[.6,.55,"flat, good paths","17-20"],[.6,.7,"flat, good paths","17-20"],[.7,.7,"flat, good paths","17-20"],[.7,.7,"your normal hills","17-20"],[.7,.85,"your normal hills","17-20"]];
+/* Backs: pace and hills come up before the weight does */
+const RH_LOADB=[[.35,.4,"flat, good paths","17-20"],[.5,.4,"flat, good paths","17-20"],[.5,.4,"flat, good paths","15-17"],[.5,.4,"your normal hills","16-19"],[.6,.4,"your normal hills","16-19"],[.6,.55,"your normal hills","16-19"],[.6,.7,"your normal hills","16-19"],[.7,.7,"your normal hills","16-19"],[.7,.85,"your normal hills","16-19"]];
+
+const rhOn=()=>!!(S.rehab&&RH[S.rehab.id]);
+const rhI=()=>RH[S.rehab.id];
+const rhLoads=()=>rhI().backFirst?RH_LOADB:RH_LOAD;
+const rhDays=()=>daysAgo(S.rehab.start);
+function rhLoadStep(i){const R=S.rehab,[d,k,ground,pace]=rhLoads()[i];return {mi:Math.max(1.5,Math.round(R.mi*d*2)/2),kg:Math.max(3,Math.round(R.kg*k)),pace,ground}}
+function rhJogTxt([j,w,n]){return w?`${n} × ${j} min jog, ${w} min walk`:`${j} min easy jog without stopping`}
+/* your normal tab before the injury: the heaviest and longest loaded tab in the 6 weeks before it started */
+function rhBase(date){const a=isoLocal(addD(parseD(date),-42)),E=efforts().filter(e=>e.kg>0&&e.date>=a&&e.date<=date);if(!E.length)return {kg:"",mi:""};
+  return {kg:Math.round(Math.max(...E.map(e=>e.kg))),mi:Math.round(Math.max(...E.map(e=>e.mi))*2)/2}}
+/* The last session is waiting for the next-morning answer */
+const rhPend=()=>{const l=S.rehab&&S.rehab.log[0];return l&&!l.next?l:null};
+/* Traffic light for one session: g = move on, a = repeat, r = step back. Stress fractures allow no pain at all. */
+function rhLight(l,bone){const p=+l.pain;
+  if(bone)return p>0||l.next!=="same"?"r":"g";
+  if(p>=6||l.next==="worse")return "r";if(p>=4||l.next==="sore")return "a";return "g"}
+function rhNextDue(){const R=S.rehab,l=R.log.find(x=>x.stage===R.stage);if(!l||R.stage<2)return null;
+  const gap=R.stage===2?2:rhI().gap||4;return addD(parseD(l.date),l.light==="r"?Math.max(3,gap):gap)}
+function rhJogFrom(){const w=rhI().jogWait;return w&&!S.rehab.early?addD(parseD(S.rehab.inj),w):null}
+function rhWarn(){const R=S.rehab,out=[],reds=R.log.filter(l=>l.light==="r"&&daysAgo(l.date)<=14).length,inS=daysAgo(R.since);
+  if(rhI().bone&&reds)out.push("Any pain at a stress fracture means stop. Speak to the doctor or physio treating you before you load it again.");
+  else if(reds>=2)out.push("Two flare-ups in two weeks. Hold at this stage and see a physio: something needs changing.");
+  if(R.stage===0&&inS>=14&&!rhI().bone)out.push("You've been settling this for two weeks or more. If it isn't clearly better, see a doctor or physio.");
+  if(R.stage===1&&inS>=42)out.push("Six weeks on this stage. A physio can check your technique and what's holding you back.");
+  return out}
+/* What to do today */
+function rhToday(){const R=S.rehab,I=rhI(),pe=rhPend(),td=today();
+  if(pe&&daysAgo(pe.date)>=1)return {t:"How does it feel this morning?",s:"Compare it with the morning before your last rehab session. It decides your next step.",ask:1};
+  if(R.stage>=4)return {t:"Rehab finished",s:"Choose how to go back to your plan.",fin:1};
+  if(R.stage<2)return {t:R.stage?"Strength work":"Settle it",s:`${(R.stage?I.ex2:I.ex1).length} exercises. No tabs, runs or jumps.`};
+  if(pe)return {t:"Done for today",s:"Bergen will ask how it feels tomorrow morning.",rest:1};
+  const jf=R.stage===2?rhJogFrom():null;if(jf&&jf>td)return {t:"Strength and brisk walking",s:`No jogging until ${fmtD(jf)}.`,rest:1};
+  const due=rhNextDue();if(due&&due>td)return {t:"No impact today: strength or easy cross-training",s:`Next ${R.stage===2?"jog":"tab"}: ${DAYSL[(due.getDay()+6)%7]} ${fmtD(due)}.`,rest:1};
+  if(R.stage===2)return {t:rhJogTxt(RH_JOG[R.step]),s:"Flat, even ground, after a 5-minute walk.",go:1};
+  if(!(+R.kg>0&&+R.mi>0))return {t:"Set your normal tab",s:"Bergen works your steps out from it.",base:1};
+  const x=rhLoadStep(R.step);return {t:`${x.mi} miles with ${x.kg} kg`,s:`${x.ground[0].toUpperCase()+x.ground.slice(1)}, ${x.pace.replace("-","–")} min/mile.`,go:1}}
+
+/* ---------- actions ---------- */
+let rhPick=null,rhFlags=new Set(),rhStep="pick",rhForm=null,rhPain=null,rhMsg="",rhArm=0,rhRe=false;
+function rhStart(){const f=rhForm;S.rehab={id:rhPick,inj:f.inj,start:isoLocal(today()),since:isoLocal(today()),stage:0,step:0,ticks:{},log:[],kg:+f.kg||"",mi:+f.mi||"",wk:wkNow()};
+  if(S.ease)S.ease=null;save();rhPick=null;rhStep="pick";rhFlags=new Set();rhMsg=""}
+function rhSetStage(n){const R=S.rehab;R.stage=Math.max(0,Math.min(4,n));R.step=0;R.since=isoLocal(today());R.ticks={};rhPain=null}
+function rhLog(){const R=S.rehab;if(rhPain==null){rhMsg="Pick your worst pain first.";return}
+  R.log.unshift({date:isoLocal(today()),stage:R.stage,step:R.step,what:rhToday().t,pain:rhPain});R.log=R.log.slice(0,120);rhPain=null;rhMsg=""}
+function rhAnswer(v){const R=S.rehab,l=rhPend();if(!l)return;l.next=v;l.light=rhLight(l,rhI().bone);
+  if(l.stage!==R.stage)return;const last=R.stage===2?RH_JOG.length:rhLoads().length;
+  if(l.light==="g"){R.step++;if(R.step>=last){rhSetStage(R.stage+1);if(R.stage===3)R.gate3=!rhI().gate3}rhMsg="Green: on to the next step."}
+  else if(l.light==="a")rhMsg="Amber: repeat the same step next time.";
+  else{R.step=Math.max(0,R.step-1);rhMsg=rhI().bone?"Red: stop loading it and speak to whoever is treating you.":"Red: rest it for 3 days, then go back a step."}}
+function rhFinish(v){const R=S.rehab;S.rehabHist.unshift({id:R.id,start:R.start,end:isoLocal(today()),done:v!=="end"});S.rehabHist=S.rehabHist.slice(0,30);
+  /* pathway: move the start date on by the weeks spent in rehab, so the plan carries on from the week you left */
+  if(v==="resume"&&S.tier){const n=Math.max(0,Math.round((monday(today())-parseD(R.wk))/6048e5));S.tier.start=isoLocal(addD(parseD(S.tier.start),7*n))}
+  if(v!=="end")S.ease={wk:wkNow(),on:true};S.rehab=null;rhRe=false;rhMsg="";save()}
+
+/* ---------- screen ---------- */
+const rhExs=list=>`<ul class="rh-ex">${list.map(([n,d,id])=>`<li><span><b>${esc(n)}</b><small>${esc(d)}</small></span>${id&&EX[id]?`<button class="btn" data-demo="${id}" aria-label="Demo: ${esc(n)}">Demo</button>`:""}</li>`).join("")}</ul>`;
+const rhRules=bone=>bone?`<div class="warn"><b>No pain allowed.</b> With a stress fracture, any pain at the spot, during or after, means stop and speak to your clinician.</div>`
+  :`<div class="rh-rules"><div class="g"><b>0–3</b><span>Fine. Carry on if it's no worse the next morning.</span></div><div class="a"><b>4–5</b><span>Finish, then repeat the same step next time.</span></div><div class="r"><b>6 or more</b><span>Stop. Rest 3 days, then go back a step.</span></div></div>`;
+function rhFlagsHTML(id){const I=RH[id],F=[...(I?I.flags:[]),...RH_ANY];
+  return {F,html:`<div class="rh-flags">${F.map(([t],i)=>`<label class="tog"><input type="checkbox" data-rhflag="${i}" ${rhFlags.has(i)?"checked":""}><span>${esc(t)}</span></label>`).join("")}</div>`,
+   worst:[...rhFlags].map(i=>F[i]&&F[i][1]).filter(Boolean).sort((a,b)=>RH_RANK.indexOf(b)-RH_RANK.indexOf(a))[0]||null}}
+function rhActHTML(w){const [h,p]=RH_ACT[w];return `<div class="warn rh-stop" role="alert"><b>${h}</b><p>${p}</p>${w==="999"?`<div class="ci-acts"><a class="btn solid" href="tel:999">Call 999</a><a class="btn" href="#sos">Emergency screen</a></div>`:`<div class="ci-acts"><a class="btn" href="tel:111">Call 111</a></div>`}</div>`}
+function rhSetupHTML(){
+  if(rhStep==="pick")return `<div class="card"><div class="ch"><h3>What have you hurt?</h3></div>
+    <div class="rh-pick">${Object.entries(RH).map(([k,I])=>`<button data-rhpick="${k}"><b>${I.name}</b><small>${I.sub}</small></button>`).join("")}<button data-rhpick="hip"><b>Hip or groin pain</b><small>Needs checking first</small></button><button data-rhpick="other"><b>Something else</b><small>Or you're not sure</small></button></div></div>`;
+  if(rhPick==="hip")return `<div class="card"><div class="ch"><h3>Hip or groin pain</h3></div>${rhActHTML("urgent")}<p style="margin-top:10px">Bergen doesn't have a rehab plan for this one, because it needs a proper diagnosis first.</p><div class="ci-acts"><button class="btn" data-rh="back">Back</button></div></div>`;
+  if(rhPick==="other")return `<div class="card"><div class="ch"><h3>Something else</h3></div><p>If you're not sure what it is, get it looked at before you load it. A physio can tell you in one visit, and in many areas you can refer yourself to an NHS physio.</p><p>Read <a href="#recovery">Injuries</a> for the common ones and what they feel like. If you fall ill rather than get hurt, Bergen's "ease back in" option on Today covers the return.</p><div class="ci-acts"><button class="btn" data-rh="back">Back</button></div></div>`;
+  const I=RH[rhPick],fl=rhFlagsHTML(rhPick);
+  if(rhStep==="flags")return `<div class="card"><div class="ch"><h3>${I.name}: safety check</h3><span class="muted">1 of 2</span></div><p>Tick anything that's true now.</p>${fl.html}
+    ${fl.worst?rhActHTML(fl.worst):""}
+    ${I.bone?`<label class="tog rh-clear"><input type="checkbox" data-rhclear ${rhForm.clear?"checked":""}><span><b>A doctor or physio has diagnosed this and says I can start rehab</b></span></label>`:""}
+    <div class="ci-acts"><button class="btn" data-rh="back">Back</button>${fl.worst?(fl.worst==="999"?"":`<button class="btn" data-rh="cleared">I've been checked and told I can start rehab</button>`):`<button class="btn solid" data-rh="noflags"${I.bone&&!rhForm.clear?" disabled":""}>None of these apply</button>`}</div></div>`;
+  return `<div class="card"><div class="ch"><h3>${I.name}: your details</h3><span class="muted">2 of 2</span></div>
+    <div class="ci-grid"><div class="field"><label for="rhInj">When did it start?</label><input type="date" id="rhInj" data-rhf="inj" max="${isoLocal(today())}" value="${esc(rhForm.inj)}"></div>
+      <div class="field"><label for="rhKg">Your normal bergen before this (kg)</label><input type="number" id="rhKg" data-rhf="kg" inputmode="decimal" min="1" max="60" step="0.5" value="${esc(rhForm.kg)}"></div>
+      <div class="field"><label for="rhMi">Your normal tab before this (miles)</label><input type="number" id="rhMi" data-rhf="mi" inputmode="decimal" min="1" max="30" step="0.5" value="${esc(rhForm.mi)}"></div></div>
+    <p class="muted" style="font-size:.88rem">${rhForm.log?"Filled in from your log. Change it if it's wrong. ":""}The last stage builds you back up from these. ${esc(I.time)}</p>
+    <p>While you're in rehab, Today shows your rehab in place of the plan. Your plan and log are kept. If you added the plan to your phone's calendar, those reminders will still show.</p>
+    ${rhMsg?`<p class="warn" role="alert">${esc(rhMsg)}</p>`:""}
+    <div class="ci-acts"><button class="btn" data-rh="back">Back</button><button class="btn solid" data-rh="start">Start rehab</button></div></div>`}
+function rhGateHTML(list,n){const R=S.rehab,ok=list.every((_,i)=>R.ticks[i]);
+  return `<h4>Before you move on</h4><div class="rh-flags">${list.map((g,i)=>`<label class="tog"><input type="checkbox" data-rhtick="${i}" ${R.ticks[i]?"checked":""}><span>${esc(g)}</span></label>`).join("")}</div>
+   <div class="ci-acts"><button class="btn solid" data-rh="${n}"${ok?"":" disabled"}>${n==="gate3"?"Start the bergen steps":`Go to stage ${R.stage+2}`}</button></div>`}
+function rhLogHTML(){const pe=rhPend();
+  if(pe&&daysAgo(pe.date)>=1)return `<div class="card rh-now"><div class="ch"><h3>How does it feel this morning?</h3></div><p>You did "${esc(pe.what)}" on ${fmtD(parseD(pe.date))}, with pain at ${pe.pain} out of 10. Compare the morning after with the morning before.</p>
+    <div class="rh-ans"><button class="btn" data-rhans="same">Same or better</button><button class="btn" data-rhans="sore">A bit sore, gone within a day</button><button class="btn" data-rhans="worse">Worse, or still sore after a day</button></div></div>`;
+  if(pe)return `<div class="card rh-now"><div class="ch"><h3>Session logged</h3></div><p>Bergen will ask how it feels tomorrow morning, then set your next step.</p><div class="ci-acts"><button class="btn" data-rh="undo">Undo</button></div></div>`;
+  const T=rhToday();if(!T.go)return T.base?`<div class="card rh-now"><div class="ch"><h3>Set your normal tab</h3></div><div class="ci-grid"><div class="field"><label for="rhKg">Bergen before the injury (kg)</label><input type="number" id="rhKg" data-rhb="kg" inputmode="decimal" min="1" max="60" step="0.5"></div><div class="field"><label for="rhMi">Distance before the injury (miles)</label><input type="number" id="rhMi" data-rhb="mi" inputmode="decimal" min="1" max="30" step="0.5"></div></div><div class="ci-acts"><button class="btn solid" data-rh="base">Work out my steps</button></div></div>`
+    :`<div class="card rh-now"><div class="ch"><h3>${esc(T.t)}</h3><span class="tag sup">Today</span></div><p>${esc(T.s)}</p>${S.rehab.stage===2&&rhJogFrom()&&rhJogFrom()>today()?`<label class="tog"><input type="checkbox" data-rhearly><span>My physio says I can start jogging sooner</span></label>`:""}</div>`;
+  return `<div class="card rh-now"><div class="ch"><h3>${esc(T.t)}</h3><span class="tag key">Today</span></div><p>${esc(T.s)}</p>
+    ${S.rehab.stage===3?`<a class="btn solid" href="#track" data-trk="rehab:${S.rehab.step}">Record it</a>`:""}
+    <h4>When you've done it: worst pain, 0 to 10</h4><div class="scale rh-pain" role="group" aria-label="Worst pain">${Array.from({length:11},(_,i)=>`<button data-rhpain="${i}" aria-pressed="${rhPain===i}">${i}</button>`).join("")}</div>
+    ${rhMsg?`<p class="warn" role="alert">${esc(rhMsg)}</p>`:""}<div class="ci-acts"><button class="btn${S.rehab.stage===3?"":" solid"}" data-rh="log">Save</button></div></div>`}
+function rhStageHTML(){const R=S.rehab,I=rhI(),xt="<b>Stay fit:</b> swim, cycle or row, as long as it doesn't bring the pain on. Train everything that isn't hurt.";
+  if(R.stage===0)return `<div class="card"><div class="ch"><h3>Settle it</h3></div><p>No tabs, runs or jumps${I.bone?", and nothing your clinician has ruled out":""}. Walk as much as is comfortable. ${xt}</p>${rhExs(I.ex1)}${I.note1?`<p class="warn">${I.note1}</p>`:""}${rhGateHTML(I.gate1,"next")}</div>`;
+  if(R.stage===1)return `<div class="card"><div class="ch"><h3>Build strength</h3></div><p>Still no tabs or runs. Build up to a brisk 45-minute walk with no weight. ${xt}</p>${rhExs(I.ex2)}${I.note2?`<p class="warn">${I.note2}</p>`:""}${rhGateHTML(I.gate2,"next")}</div>`;
+  const steps=(list,txt)=>`<ol class="rh-steps">${list.map((x,i)=>`<li class="${i<R.step?"done":i===R.step?"now":""}"${i===R.step?' aria-current="step"':""}>${txt(x,i)}</li>`).join("")}</ol>`;
+  if(R.stage===2)return `<div class="card"><div class="ch"><h3>Walk to jog</h3><span class="muted">Step ${R.step+1} of ${RH_JOG.length}</span></div><p>Every other day at most, on flat, even ground, at about half your usual effort. Keep the strength work going on the days between.</p>${steps(RH_JOG,rhJogTxt)}<details><summary class="sum">Strength to keep doing</summary>${rhExs(I.ex2)}</details></div>`;
+  if(R.stage===3){if(I.gate3&&!R.gate3)return `<div class="card"><div class="ch"><h3>Back under the bergen</h3></div>${rhGateHTML(I.gate3,"gate3")}</div>`;
+    return `<div class="card"><div class="ch"><h3>Back under the bergen</h3><span class="muted">Step ${R.step+1} of ${rhLoads().length}</span></div><p>${I.bone?"One tab a week.":"Leave at least 3 clear days between tabs."} ${I.backFirst?"Pace and hills come up before the weight does.":"Distance or weight goes up, never both, and hills come late."} Weight excludes water.</p>
+    ${+R.kg>0&&+R.mi>0?steps(rhLoads(),(_,i)=>{const x=rhLoadStep(i);return `<b>${x.mi} miles, ${x.kg} kg</b> <small>${x.ground}, ${x.pace.replace("-","–")} min/mile</small>`})+`<p class="muted" style="font-size:.85rem">Worked out from your normal tab of ${R.mi} miles with ${fmtKg(+R.kg)} kg. <button class="exname" data-rh="rebase">Change it</button></p>`:""}<details><summary class="sum">Strength to keep doing</summary>${rhExs(I.ex2)}</details></div>`}
+  const tr=S.tier&&TIER[S.tier.id]&&!S.bac&&!S.sel,out=Math.max(0,Math.round((monday(today())-parseD(R.wk))/6048e5));
+  return `<div class="card rh-now"><div class="ch"><h3>You're back</h3><span class="tag sup">Rehab finished</span></div><p>You've carried 85% of your normal weight over your normal ground without a flare-up. This week your plan's tabs are cut to about 70% of the distance and 85% of the weight, then it goes back to normal.</p>
+    ${tr&&out?`<p>You were away from your pathway for ${out} week${out===1?"":"s"}.</p>`:""}${!tr&&(S.bac||S.sel||S.cprep.date)?`<p>Your course date hasn't moved, so the plan has carried on without you. If its weights are well above your last rehab tab, stay lighter, and talk to your PTI about whether the date still works.</p>`:""}
+    <div class="ci-acts">${tr&&out?`<button class="btn solid" data-rhfin="resume">Pick up where I left off</button><button class="btn" data-rhfin="now">Join the plan at this week</button>`:`<button class="btn solid" data-rhfin="now">Go back to my plan</button>`}</div></div>`}
+function renderRehab(){const box=$("#rehabBox");if(!box)return;
+  const src=`<div class="credit"><p>A physio hasn't reviewed this plan yet. If yours tells you something different, follow them.</p><details><summary class="sum">Where this comes from</summary><p>Exercises, pain limits and the walk-jog steps are based on: ${RH_SRC.map(([t,u])=>`<a href="${u}">${esc(t)}</a>`).join("; ")}. The pain limits are a little stricter than some of these. The bergen weights and distances are Bergen's own, because nobody publishes set figures.</p></details></div>`;
+  if(!rhOn()){box.innerHTML=rhSetupHTML()+(rhStep==="pick"&&S.rehabHist.length?`<div class="card"><div class="ch"><h3>Past injuries</h3></div><ul class="tlist">${S.rehabHist.map(h=>`<li>${esc(RH[h.id]?RH[h.id].name:"Injury")}: ${fmtD(parseD(h.start))} to ${fmtD(parseD(h.end))}${h.done?"":", stopped early"}</li>`).join("")}</ul></div>`:"")+src;return}
+  const R=S.rehab,I=rhI();
+  if(rhRe){const fl=rhFlagsHTML(R.id);box.innerHTML=`<div class="card"><div class="ch"><h3>Safety check</h3></div><p>Tick anything that's true now.</p>${fl.html}${fl.worst?rhActHTML(fl.worst):""}<div class="ci-acts"><button class="btn solid" data-rh="reclose">${fl.worst?"Back to my rehab, once I've been checked":"None of these: back to my rehab"}</button></div></div>`;return}
+  const hist=R.log.filter(l=>l.next);
+  box.innerHTML=`<div class="card"><div class="ch"><h3>${I.name}</h3><span class="muted">Day ${rhDays()+1}</span></div>
+      <ol class="rh-track" aria-label="Stages">${RH_STAGES.map((s,i)=>`<li class="${i<R.stage?"done":i===R.stage?"now":""}"${i===R.stage?' aria-current="step"':""}><i></i>${s}</li>`).join("")}</ol><p class="muted" style="font-size:.88rem">${esc(I.time)}</p></div>
+    ${rhWarn().map(w=>`<div class="warn" role="alert">${esc(w)}</div>`).join("")}
+    ${rhMsg&&!rhToday().go?`<div class="warn ok" role="status">${esc(rhMsg)}</div>`:""}
+    ${R.stage>=2&&R.stage<4&&!(R.stage===3&&I.gate3&&!R.gate3)?rhLogHTML():""}${rhStageHTML()}
+    ${R.stage<4?`<div class="card"><div class="ch"><h3>How much pain is OK?</h3></div>${rhRules(I.bone)}</div>`:""}
+    ${hist.length?`<div class="card"><details><summary class="sum">Session history (${hist.length})</summary><div class="tbl"><table class="stack"><thead><tr><th>Date</th><th>Session</th><th>Pain</th><th>Result</th></tr></thead><tbody>${hist.slice(0,30).map(l=>`<tr><td>${fmtD(parseD(l.date))}</td><td>${esc(l.what)}</td><td class="num">${l.pain}</td><td>${{g:"Green",a:"Amber",r:"Red"}[l.light]}</td></tr>`).join("")}</tbody></table></div></details></div>`:""}
+    <div class="card"><div class="ch"><h3>Something changed?</h3></div><div class="ci-acts"><button class="btn" data-rh="recheck">It's worse or different</button>${R.stage>0&&R.stage<4?`<button class="btn" data-rh="prev">Go back a stage</button>`:""}<button class="btn" data-rh="end">${Date.now()-rhArm<4000?"Tap again to end rehab":"End rehab"}</button></div></div>${src}`}
+
+/* ---------- Today and Plan ---------- */
+function rhBanner(link){if(!rhOn())return "";const R=S.rehab;return `<div class="card injury rh-banner"><div class="ch"><h3>In rehab: ${rhI().name.toLowerCase()}</h3><span class="tag key">${R.stage<4?`Stage ${R.stage+1} of 4`:"Finished"}</span></div><p>Your plan is on hold. Don't do its tabs, runs or jumps until you've finished rehab.</p>${link?`<a class="btn" href="#rehab">Open rehab</a>`:""}</div>`}
+/* folds the plan's sessions away on Today while rehab is on */
+const rhFold=h=>rhOn()&&h?`<details class="rh-fold"><summary class="sum">See what the plan had (on hold)</summary>${h}</details>`:h;
+
+document.addEventListener("click",ev=>{const t=ev.target;let hit=true;
+  const pk=t.closest("[data-rhpick]"),b=t.closest("[data-rh]"),pn=t.closest("[data-rhpain]"),an=t.closest("[data-rhans]"),fin=t.closest("[data-rhfin]");
+  if(pk){if(!rhOn()){rhPick=pk.dataset.rhpick;rhStep="flags";rhFlags=new Set();rhMsg="";const d=isoLocal(today()),bs=rhBase(d);rhForm={inj:d,kg:bs.kg,mi:bs.mi,log:!!bs.kg,clear:false}}
+    if(pk.tagName==="A")return renderRehab()}
+  else if(pn){rhPain=+pn.dataset.rhpain;rhMsg=""}
+  else if(an){rhAnswer(an.dataset.rhans);save()}
+  else if(fin){rhFinish(fin.dataset.rhfin);renderAll();toast("Back on the plan, eased for this week");location.hash="#today";return}
+  else if(b&&!b.disabled){const a=b.dataset.rh,R=S.rehab;
+    if(a!=="end")rhArm=0;
+    if(a==="back"){if(rhStep==="details"&&rhPick)rhStep="flags";else{rhStep="pick";rhPick=null}rhMsg=""}
+    if(a==="noflags"||a==="cleared"){rhStep="details"}
+    if(a==="start"){if(!rhForm.inj||rhForm.inj>isoLocal(today())){rhMsg="Enter the date it started."}
+      else if((rhForm.kg&&!(+rhForm.kg>0&&+rhForm.kg<=60))||(rhForm.mi&&!(+rhForm.mi>0&&+rhForm.mi<=30)))rhMsg="Check the weight (up to 60 kg) and distance (up to 30 miles).";
+      else rhStart()}
+    if(a==="next"){rhMsg="";rhSetStage(R.stage+1)}
+    if(a==="gate3"){R.gate3=true;R.ticks={}}
+    if(a==="prev"){rhMsg="";rhSetStage(Math.min(R.stage,4)-1)}
+    if(a==="log")rhLog();
+    if(a==="undo"&&rhPend())R.log.shift();
+    if(a==="base"){const k=+$("#rhKg").value,m=+$("#rhMi").value;if(k>0&&k<=60&&m>0&&m<=30){R.kg=k;R.mi=m}else toast("Enter a weight up to 60 kg and a distance up to 30 miles")}
+    if(a==="rebase"){R.kg="";R.mi=""}
+    if(a==="recheck"){rhRe=true;rhFlags=new Set()}
+    if(a==="reclose"){rhRe=false;rhFlags=new Set()}
+    if(a==="end"){if(Date.now()-rhArm<4000){rhArm=0;rhFinish("end");renderAll()}else rhArm=Date.now()}
+    save()}
+  else hit=false;
+  if(!hit)return;renderRehab();
+  if((pk||(b&&["back","noflags","cleared","start","next","prev","recheck","reclose"].includes(b.dataset.rh)))){window.scrollTo(0,0);const h=$("#rehabBox h3");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}});
+document.addEventListener("change",ev=>{const d=ev.target.dataset;if(!d)return;
+  if(d.rhflag!==undefined){const i=+d.rhflag;ev.target.checked?rhFlags.add(i):rhFlags.delete(i);renderRehab();const e=$(`[data-rhflag="${i}"]`);if(e)e.focus({preventScroll:true})}
+  if(d.rhclear!==undefined){rhForm.clear=ev.target.checked;renderRehab()}
+  if(d.rhtick!==undefined&&S.rehab){S.rehab.ticks[d.rhtick]=ev.target.checked;save();renderRehab();const e=$(`[data-rhtick="${d.rhtick}"]`);if(e)e.focus({preventScroll:true})}
+  if(d.rhearly!==undefined&&S.rehab){S.rehab.early=true;save();renderRehab()}});
+document.addEventListener("input",ev=>{const d=ev.target.dataset;if(d&&d.rhf&&rhForm)rhForm[d.rhf]=ev.target.value});
