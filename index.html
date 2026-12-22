@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6urbMuEKfDqSHHuoYPNPTWUFMRQbOAPOqmxLFzgZEe8=' 'sha256-bhVPRN52vlV5jYuSqwuy4M1uGV5nYo+DSIPjxkN8RJ0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6urbMuEKfDqSHHuoYPNPTWUFMRQbOAPOqmxLFzgZEe8=' 'sha256-MfxmtqO8AL9B/9UgZPIfYxhnYORPMMi99+JfPQQwl5g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: TAB Prep</title>
 <meta name="apple-mobile-web-app-title" content="Bergen">
@@ -1067,6 +1067,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .kitlist>summary h3{flex:1}
 .kitlist>summary::after{content:"";width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 2px;flex:none}
 .kitlist[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+/* The bottom bar steps aside while the on-screen keyboard is up (see "bottom bar" in features.js) */
+@media (max-width:900px){html.kbup nav.nav{display:none}}
 /* ---------- first-time setup ---------- */
 .obhealth{background:var(--warn-soft);border-radius:var(--r-sm);padding:14px 16px;display:grid;gap:8px;font-size:.95rem}
 .obhealth ul{margin:0;padding-left:20px;display:grid;gap:3px}
@@ -4043,6 +4045,29 @@ new MutationObserver(ms=>{for(const m of ms){const o=m.target;if(!o.classList||!
 document.addEventListener("keydown",e=>{if(e.key!=="Tab"||tourI>=0)return;const o=dlgOpen();if(!o)return;
   const f=[...o.querySelectorAll("button,a[href],input,select,textarea,summary,video[controls]")].filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
   if(e.shiftKey?i<=0:i===f.length-1||!o.contains(a)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}});
+
+/* ---------- bottom bar: iOS 26 and later can leave fixed bars floating mid-screen ----------
+   After the keyboard or a picker closes, WebKit sometimes keeps the visible area shifted, and draws anything pinned to the
+   screen in the wrong place while you scroll (WebKit bugs 297779 and 300523). No CSS avoids it. So the bar is hidden while the
+   keyboard is up, and once things settle the page moves 1 px and back and the bar is laid out afresh, which makes WebKit
+   measure the screen again. It does nothing on a phone that is behaving, beyond one check after a field closes. */
+(function(){const vv=window.visualViewport;if(!vv||!matchMedia("(pointer:coarse)").matches)return;
+  const root=document.documentElement,bar=document.querySelector("nav.nav");let tall={},timer=0,tried=false,closed=false;
+  const field=()=>{const e=document.activeElement;return !!e&&(e.tagName==="TEXTAREA"||e.tagName==="INPUT"&&!/^(checkbox|radio|file|button|date|time)$/.test(e.type))};
+  const zoomed=()=>Math.abs(vv.scale-1)>.02;
+  const full=()=>tall[innerWidth]=Math.max(tall[innerWidth]||0,innerHeight,vv.height);
+  const stuck=()=>vv.offsetTop>1||innerHeight-vv.height>120;
+  const keyboard=()=>{if(!zoomed())root.classList.toggle("kbup",field()&&full()-vv.height>120)};
+  const reseat=()=>{const y=scrollY,step=y>0?-1:1;scrollTo(0,y+step);bar.style.display="none";void bar.offsetHeight;
+    requestAnimationFrame(()=>{bar.style.display="";if(Math.abs(scrollY-(y+step))<1)scrollTo(0,y)})};
+  const settle=()=>{keyboard();if(document.hidden||field()||zoomed()||tourI>=0||dlgOpen())return;
+    if(!stuck())tried=false;if(closed||stuck()&&!tried){tried=stuck();closed=false;reseat()}};
+  const soon=(ms=250)=>{clearTimeout(timer);timer=setTimeout(settle,ms)};
+  vv.addEventListener("resize",()=>{keyboard();soon()});vv.addEventListener("scroll",()=>soon());
+  addEventListener("scroll",()=>soon(),{passive:true});addEventListener("pageshow",()=>soon());
+  document.addEventListener("visibilitychange",()=>soon());document.addEventListener("focusin",keyboard);
+  document.addEventListener("focusout",e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){closed=true;soon(350)}});
+  document.addEventListener("change",e=>{if(e.target.tagName==="SELECT"){closed=true;soon(350)}});full()})();
 
 
 /* ---------- views ---------- */

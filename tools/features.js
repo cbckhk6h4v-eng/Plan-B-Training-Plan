@@ -2045,3 +2045,26 @@ new MutationObserver(ms=>{for(const m of ms){const o=m.target;if(!o.classList||!
 document.addEventListener("keydown",e=>{if(e.key!=="Tab"||tourI>=0)return;const o=dlgOpen();if(!o)return;
   const f=[...o.querySelectorAll("button,a[href],input,select,textarea,summary,video[controls]")].filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
   if(e.shiftKey?i<=0:i===f.length-1||!o.contains(a)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}});
+
+/* ---------- bottom bar: iOS 26 and later can leave fixed bars floating mid-screen ----------
+   After the keyboard or a picker closes, WebKit sometimes keeps the visible area shifted, and draws anything pinned to the
+   screen in the wrong place while you scroll (WebKit bugs 297779 and 300523). No CSS avoids it. So the bar is hidden while the
+   keyboard is up, and once things settle the page moves 1 px and back and the bar is laid out afresh, which makes WebKit
+   measure the screen again. It does nothing on a phone that is behaving, beyond one check after a field closes. */
+(function(){const vv=window.visualViewport;if(!vv||!matchMedia("(pointer:coarse)").matches)return;
+  const root=document.documentElement,bar=document.querySelector("nav.nav");let tall={},timer=0,tried=false,closed=false;
+  const field=()=>{const e=document.activeElement;return !!e&&(e.tagName==="TEXTAREA"||e.tagName==="INPUT"&&!/^(checkbox|radio|file|button|date|time)$/.test(e.type))};
+  const zoomed=()=>Math.abs(vv.scale-1)>.02;
+  const full=()=>tall[innerWidth]=Math.max(tall[innerWidth]||0,innerHeight,vv.height);
+  const stuck=()=>vv.offsetTop>1||innerHeight-vv.height>120;
+  const keyboard=()=>{if(!zoomed())root.classList.toggle("kbup",field()&&full()-vv.height>120)};
+  const reseat=()=>{const y=scrollY,step=y>0?-1:1;scrollTo(0,y+step);bar.style.display="none";void bar.offsetHeight;
+    requestAnimationFrame(()=>{bar.style.display="";if(Math.abs(scrollY-(y+step))<1)scrollTo(0,y)})};
+  const settle=()=>{keyboard();if(document.hidden||field()||zoomed()||tourI>=0||dlgOpen())return;
+    if(!stuck())tried=false;if(closed||stuck()&&!tried){tried=stuck();closed=false;reseat()}};
+  const soon=(ms=250)=>{clearTimeout(timer);timer=setTimeout(settle,ms)};
+  vv.addEventListener("resize",()=>{keyboard();soon()});vv.addEventListener("scroll",()=>soon());
+  addEventListener("scroll",()=>soon(),{passive:true});addEventListener("pageshow",()=>soon());
+  document.addEventListener("visibilitychange",()=>soon());document.addEventListener("focusin",keyboard);
+  document.addEventListener("focusout",e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){closed=true;soon(350)}});
+  document.addEventListener("change",e=>{if(e.target.tagName==="SELECT"){closed=true;soon(350)}});full()})();
