@@ -334,7 +334,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <div class="card"><div class="ch"><h3>Ankle sprains</h3></div>
       <p>Usually on rough ground, tussocks or descents, often when tired late in a tab.</p><ul>
       <li><b>Prevent:</b> balance work (stand on one leg, eyes closed), strong calves, and watch your footing as you tire.</li>
-      <li><b>Do:</b> for the first 2–3 days, protect it, use compression, raise it, and ice for pain if it helps. Then walk on it and start balance work as pain allows: early, gradual loading heals a sprain faster than long rest. Get it X-rayed if you couldn't take four steps on it straight after, or if the bone at the back or tip of either ankle knob, or on the outer edge of the foot, is tender to press.</li></ul><div class="ci-acts" style="margin-top:10px"><a class="btn" href="#rehab" data-rhpick="ankle">Start rehab</a></div></div>
+      <li><b>Do:</b> for the first 2–3 days, protect it, use compression, raise it, and ice for pain if it helps. Then walk on it and start balance work as pain allows: early, gradual loading heals a sprain faster than long rest. Get it X-rayed if you couldn't take four steps on it straight after, or if the bone is tender to press at the back edge or tip of either ankle knob, on the outer edge of the foot, or on the inner side of the arch just in front of the ankle.</li></ul><div class="ci-acts" style="margin-top:10px"><a class="btn" href="#rehab" data-rhpick="ankle">Start rehab</a></div></div>
     <div class="card"><div class="ch"><h3>Heat illness</h3><span class="tag key">Emergency</span></div>
       <p>Heat illness has killed soldiers on hill marches in the Brecon Beacons, on days that didn't feel extreme.</p><ul>
       <li><b>Warning signs:</b> headache, dizziness, nausea, confusion, stumbling, or acting out of character. Someone with heatstroke may still be sweating.</li>
@@ -553,6 +553,15 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .pill.std-based,.pill.std-own{background:var(--accent-soft);color:var(--ink)}
 .pill.std-unofficial{background:var(--warn-soft);color:var(--warn)}
 .stdlist{display:grid;margin:10px 0}
+/* Army fitness scores */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fit-g{border-top:1px solid var(--line);padding:4px 0}.fit-t{gap:8px;padding:14px 0}.fit-t .field{max-width:280px}
+.std ol.fit-s{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fit-s li{border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 8px;display:grid;gap:1px;align-content:start}
+.fit-s li.on{background:var(--sup-soft);border-color:var(--sup);color:var(--sup-ink)}.fit-s li.on small{color:inherit}
+.fit-s li{margin:0}.fit-g summary .muted{margin-left:6px;font-weight:400}
+.fit-r{display:flex;align-items:center;justify-content:space-between;gap:10px}.fit-x{flex:none;font-size:.85rem}
+.fitline{display:grid;gap:8px;justify-items:start;margin-top:6px;font-size:.92rem;border-left:3px solid var(--key);padding-left:10px}
 .std{display:grid;gap:3px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem}
 .std-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .std small{color:var(--muted)}
