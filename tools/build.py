@@ -45,7 +45,7 @@ src = open("tools/index.src.html", encoding="utf-8").read()
 src = src.replace("/*__UNITS_JS__*/", open("tools/units.js", encoding="utf-8").read())
 for mark, f in (("/*__FITNESS_JS__*/", "fitness.js"), ("/*__COACH_JS__*/", "coach.js"), ("/*__MAPVIEW_JS__*/", "mapview.js")):
     src = src.replace(mark, open("tools/" + f, encoding="utf-8").read())
-src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf-8").read()).replace("<!--__FEATURES_HTML__-->", open("tools/features.html", encoding="utf-8").read())
+src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf-8").read() + open("tools/rehab.js", encoding="utf-8").read()).replace("<!--__FEATURES_HTML__-->", open("tools/features.html", encoding="utf-8").read())
 
 # Content Security Policy: only Bergen's own files and inline scripts whose exact text is hashed below can run,
 # and the only outside connections allowed are the MET Norway forecast and Spotify podcast embeds.

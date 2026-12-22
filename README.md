@@ -13,6 +13,7 @@ An offline-first training app for loaded marching (tabbing), from your first tab
 - **Miles or kilometres:** one setting changes every distance and pace in the app.
 - **Exercise demos:** videos and photo clips with coaching steps for every lift.
 - **Look after yourself:** morning readiness check, load and injury warnings, foot log, recovery and injury guidance, training guidance for women, heat and cold first aid, and an emergency screen with your grid reference.
+- **Rehab:** a four-stage return from seven common training injuries, with a safety check first, pain limits, a walk-to-jog build and graded steps back under the bergen. Stress fractures and hip pain are sent to a clinician instead. The plan is on hold until you finish.
 - **Learn:** tabbing and packing tips, navigation drills, mental skills, course admin lists and the history of UK Special Forces in photos.
 - **Coach & buddies:** choose who can open your week. Each person gets a locked link and their own code, and links stop opening after 14 days (nothing goes through a server), and compare in a weekly challenge. A fuller one-page weekly summary can be shared or printed.
 - **Settings:** dates, colours, text size, calendar reminders, privacy, and backup with a regular reminder (the log is only on the phone).
@@ -47,7 +48,7 @@ Related screens share a row of tabs at the top (`HUBS` in `tools/index.src.html`
 Every pull request and push to `main` runs `.github/workflows/check.yml`: it rebuilds the app, fails if the committed `index.html`, `sw.js` or `routes/` don't match the source, checks the script parses, and opens every screen in a headless phone browser (`node tools/smoke.js`, which needs Playwright).
 
 
-`tools/index.src.html` is the app source, with `units.js` (miles or km), `fitness.js` (Army fitness scores), `features.js`, `coach.js` (locked links) and `mapview.js` (map options) built into it. Distances are stored in miles; write plan text in either unit and `units.js` converts it on screen. `tools/sw.src.js` is the service worker source. The content lives in `tools/data/`: `exercises.json`, `categories.json`, `videos.json`, `routes.json`, `tracks.json` (path-following route tracks in National Grid metres) and `maps.json` (map extents and tile counts). Run `python3 tools/build.py` from the repository root (it needs `pyproj`) to rebuild `index.html`, the GPX files and `sw.js`.
+`tools/index.src.html` is the app source, with `units.js` (miles or km), `fitness.js` (Army fitness scores), `features.js`, `rehab.js`, `coach.js` (locked links) and `mapview.js` (map options) built into it. Distances are stored in miles; write plan text in either unit and `units.js` converts it on screen. `tools/sw.src.js` is the service worker source. The content lives in `tools/data/`: `exercises.json`, `categories.json`, `videos.json`, `routes.json`, `tracks.json` (path-following route tracks in National Grid metres) and `maps.json` (map extents and tile counts). Run `python3 tools/build.py` from the repository root (it needs `pyproj`) to rebuild `index.html`, the GPX files and `sw.js`.
 
 ## Sources and credits
 
