@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6urbMuEKfDqSHHuoYPNPTWUFMRQbOAPOqmxLFzgZEe8=' 'sha256-XgO9iq0UpOjlc/ElbZxXwm6IMguWAgadDWgpSbrl3j8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6urbMuEKfDqSHHuoYPNPTWUFMRQbOAPOqmxLFzgZEe8=' 'sha256-oaXUcnDkOABMLvA5lZrVzgIyXGUFLNKbE4eZtPAYblE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: TAB Prep</title>
 <meta name="apple-mobile-web-app-title" content="Bergen">
@@ -1067,6 +1067,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .kitlist>summary h3{flex:1}
 .kitlist>summary::after{content:"";width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 2px;flex:none}
 .kitlist[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+/* The bottom bar steps aside while the on-screen keyboard is up (see "bottom bar" in features.js) */
+@media (max-width:900px){html.kbup nav.nav{display:none}}
 /* ---------- first-time setup ---------- */
 .obhealth{background:var(--warn-soft);border-radius:var(--r-sm);padding:14px 16px;display:grid;gap:8px;font-size:.95rem}
 .obhealth ul{margin:0;padding-left:20px;display:grid;gap:3px}
@@ -1157,6 +1159,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .std-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .std small{color:var(--muted)}
 .std .pill{white-space:normal}
+#pathPlan .cp-tests,#pathPlan .cp-tests+.tl-track{margin-top:12px}
 .cp-tl{margin:4px 0;display:grid;gap:6px}.cp-tl dt{font-weight:600}.cp-tl dd{margin:0}
 @media(min-width:640px){.cp-tl>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px}}
 </style>
@@ -2479,7 +2482,7 @@ function gpxFor(rec){
 function tracksList(){
   const h=store.get("tracks",[]);if(!h.length)return "";
   return `<div class="card"><div class="ch"><h3>Saved tabs</h3><span class="muted" style="font-size:.85rem">Export to Strava</span></div>
-    ${h.map(x=>`<div class="trow"><span><b>${esc(x.date)}</b> · ${x.mi.toFixed(2)} mi · ${esc(x.time)}<br><small class="muted">${esc((x.label||"").split(" · ").slice(0,2).join(" · "))}</small></span><button class="btn" data-gpx="${x.id}">GPX</button></div>`).join("")}
+    ${h.map(x=>`<div class="trow"><span><b>${esc(x.date)}</b> · ${x.mi.toFixed(2)} mi · ${esc(x.time)}<br><small class="muted">${esc((x.label||"").split(" · ").slice(0,2).join(" · "))}${x.hr?`${x.label?" · ":""}${hrTxt(x.hr)}`:""}</small></span><button class="btn" data-gpx="${x.id}">GPX</button></div>`).join("")}
     <p class="muted" style="font-size:.82rem">On iPhone, tap GPX, then Save to Files. In Strava on the web: <a href="https://www.strava.com/upload/select">strava.com/upload</a> → File, and choose it. Tracks are kept on this phone (last 15).</p>
     <p class="muted" id="gpxMsg" role="status" style="font-size:.85rem"></p></div>`;
 }
@@ -3234,7 +3237,7 @@ const CPLAN={
   intro:"Royal Marines recruits train for 32 weeks at Lympstone, starting with a two-week orientation phase and ending with the commando tests. The course builds the speed marches and load carries for you, so what matters on day one is running, press-ups, sit-ups, pull-ups and confidence in water. This plan peaks for the fitness standards you face at the start of training, and brings in boots and light webbing from week 5. Set the date to the day you start at Lympstone.",
   src:[SRC.rmTrain,SRC.rmCpc,SRC.rmPjft,SRC.aacc,SRC.rm30,SRC.bcRm],
   stages:[
-   {n:"Before you join",k:"official",note:"The Royal Navy gives these on its officer candidates' page. Ask your careers adviser to confirm the recruit figures.",rows:[["Bleep test","Level 10.8, at the pre-joining fitness assessment"],["Candidate Preparation Course, 5 days","At least 30 press-ups, 40 sit-ups and 4 pull-ups"],["Swim","150 m breaststroke without touching the sides or floor, 2 minutes treading water, a step off a 3 m platform, and out without the steps. No time limit"],["Confidence and determination","A first go at the endurance course, the high obstacle course and the bottom field"]]},
+   {n:"Before you join",k:"official",note:"The bleep test and rep figures are from the Royal Navy's page for officer candidates, so ask your careers adviser to confirm them for recruits.",rows:[["Bleep test","Level 10.8, at the pre-joining fitness assessment"],["Candidate Preparation Course, 5 days","At least 30 press-ups, 40 sit-ups and 4 pull-ups"],["Swim","150 m breaststroke without touching the sides or floor, 2 minutes treading water, a step off a 3 m platform, and out without the steps. No time limit"],["Confidence and determination","A first go at the endurance course, the high obstacle course and the bottom field"]]},
    {n:"First two weeks after orientation",k:"official",rows:[["Bleep test (MSFT)","Level 11"],["Pull-ups","5, overhand"],["Press-ups","40"],["Sit-ups","50"]]},
    {n:"During training",k:"older",note:"From accounts of training in 2013. The weeks and standards may have changed.",rows:[["Bottom field pass-out","30 ft rope climb, the assault course in 5 minutes, a 200 m fireman's carry in 90 seconds, and a full regain over the water tank"],["Battle swimming test","30 m breaststroke in kit, take off webbing and rifle, then tread water up to 3 minutes"],["Speed marches","4 miles in 40 minutes and 6 miles in 60 minutes with 21 lb and a rifle"],["Load carry","12 miles with 70 lb in 4:40"]]},
    CDO_TESTS],
@@ -3380,7 +3383,7 @@ const PATHS={
   aka:"Known as the Patrols Course, or the SRPC (Surveillance and Reconnaissance Patrols Course) in the Reserve. Passing makes you a Special Observer."},
  para:{name:"Parachute Regiment recruit course",road:"The road to the Parachute Regiment",stages:["foundation","intermediate","para"],cp:"para",
   aka:"For civilians joining the Parachute Regiment at Catterick: basic training, then the PARA Combat Infantry Course, with P Company on the way to the maroon beret and your wings. Already serving in another cap badge? Choose All Arms Pre-Parachute Selection."},
- pcoy:{name:"All Arms Pre-Parachute Selection (P Company)",road:"The road to All Arms P Company",stages:["foundation","intermediate","patrol","pcoy"],cp:"pcoy",
+ pcoy:{name:"All Arms Pre-Parachute Selection",road:"The road to All Arms P Company",stages:["foundation","intermediate","patrol","pcoy"],cp:"pcoy",
   aka:"Known as AAPPS or All Arms P Company, run by Pegasus Company (P Coy) for serving soldiers and officers of any cap badge. It ends in Test Week: the 10-miler, the trainasium, the log race, the steeplechase, the 2-miler, the 20-miler, the stretcher race and milling. Joining the Parachute Regiment as a recruit? Choose the recruit course."},
  rm:{name:"Royal Marines Commando recruit training",road:"The road to the Green Beret",stages:["foundation","intermediate","rm"],cp:"rm",
   aka:"32 weeks at Lympstone (CTCRM), after a fitness assessment and the five-day Candidate Preparation Course. It ends with the four commando tests: the endurance course, the Tarzan assault course, the 9-mile speed march and the 30-miler on Dartmoor."},
@@ -3727,25 +3730,30 @@ function metDaily(ts,top){
 /* ================= round 8: GPX import, navigation timings, course admin, encrypted backup ================= */
 /* ---------- import a tab from a GPX file (Garmin, Strava, Apple Health exports, other apps) ---------- */
 var gpxImp=null;
+/* Heart rate sits in each track point's extensions (gpxtpx:hr, ns3:hr and similar). The average is weighted by time, and gaps over 30 s count as 30 s, because watches don't record at even intervals. */
+function hrStats(P){const h=P.filter(p=>p.hr>=30&&p.hr<=230);if(h.length<2)return null;let sum=0,wt=0;
+  h.forEach((p,i)=>{const dt=i?(p.t-h[i-1].t)/1000:NaN,w=dt>0?Math.min(dt,30):isFinite(dt)||!i?0:1;sum+=p.hr*w;wt+=w});
+  return {avg:Math.round(wt?sum/wt:h.reduce((a,p)=>a+p.hr,0)/h.length),max:Math.max(...h.map(p=>p.hr))}}
+const hrTxt=h=>h?`pulse ${h.avg} average, ${h.max} highest`:"";
 function parseGPX(txt){
   const doc=new DOMParser().parseFromString(txt,"application/xml");if(doc.querySelector("parsererror"))throw new Error("bad");
-  const P=[...doc.getElementsByTagName("trkpt")];const pts=(P.length?P:[...doc.getElementsByTagName("rtept")]).map(p=>{const t=p.getElementsByTagName("time")[0],e=p.getElementsByTagName("ele")[0];
-    return {lat:+p.getAttribute("lat"),lon:+p.getAttribute("lon"),t:t?Date.parse(t.textContent):NaN,e:e?+e.textContent:NaN}}).filter(p=>isFinite(p.lat)&&isFinite(p.lon));
+  const P=[...doc.getElementsByTagName("trkpt")];const pts=(P.length?P:[...doc.getElementsByTagName("rtept")]).map(p=>{const t=p.getElementsByTagName("time")[0],e=p.getElementsByTagName("ele")[0],h=p.getElementsByTagNameNS("*","hr")[0];
+    return {lat:+p.getAttribute("lat"),lon:+p.getAttribute("lon"),t:t?Date.parse(t.textContent):NaN,e:e?+e.textContent:NaN,hr:h?+h.textContent:0}}).filter(p=>isFinite(p.lat)&&isFinite(p.lon));
   if(pts.length<2)throw new Error("few");
   let dist=0,asc=0,ref=null;for(let i=1;i<pts.length;i++)dist+=hav([pts[i-1].lat,pts[i-1].lon],[pts[i].lat,pts[i].lon]);
   pts.forEach(p=>{if(!isFinite(p.e))return;if(ref==null)ref=p.e;else if(p.e-ref>=4){asc+=p.e-ref;ref=p.e}else if(ref-p.e>=4)ref=p.e});
   const T=pts.filter(p=>isFinite(p.t)),t0=T.length?T[0].t:NaN,t1=T.length?T[T.length-1].t:NaN,mins=isFinite(t0)&&t1>t0?(t1-t0)/60000:null;
   const nm=doc.getElementsByTagName("name")[0];
-  return {mi:dist/M_PER_MI,mins,asc:Math.round(asc),date:isFinite(t0)?isoLocal(new Date(t0)):isoLocal(today()),name:nm?nm.textContent.trim().slice(0,60):"",
+  return {mi:dist/M_PER_MI,mins,asc:Math.round(asc),hr:hrStats(pts),date:isFinite(t0)?isoLocal(new Date(t0)):isoLocal(today()),name:nm?nm.textContent.trim().slice(0,60):"",
     pts:pts.filter((p,i)=>i%Math.max(1,Math.ceil(pts.length/1500))===0).map(p=>[+p.lat.toFixed(5),+p.lon.toFixed(5),isFinite(p.t)?Math.round(p.t/1000):0])};
 }
 function gpxImportHTML(){
   const g=gpxImp,ch=tabChoices();
   return `<div class="card" id="gpxImport"><div class="ch"><h3>Import a tab from your watch</h3></div>
-    <p class="muted" style="font-size:.9rem">Recorded it on a Garmin, Strava, Apple Watch or another app? Export it as a GPX file and import it here. Bergen reads the distance, time and climb, and logs it against your plan.</p>
+    <p class="muted" style="font-size:.9rem">Recorded it on a Garmin, Strava, Apple Watch or another app? Export it as a GPX file and import it here. Bergen reads the distance, time, climb and heart rate, and logs it against your plan.</p>
     <label class="btn" for="gpxFile" tabindex="0" style="justify-self:start">Choose a GPX file</label><input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
-    ${g&&g.mi!=null?`<div class="stat" style="margin-top:10px"><div><b>${g.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${g.mins?hmS(g.mins):"–"}</b><span>Time</span></div><div><b>${g.asc} m</b><span>Ascent</span></div></div>
-      ${g.mins?"":`<div class="warn">This file has no timestamps. Enter the time you took.</div>`}
+    ${g&&g.mi!=null?`<div class="stat" style="margin-top:10px"><div><b>${g.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${g.mins?hmS(g.mins):"–"}</b><span>Time</span></div><div><b>${g.asc} m</b><span>Ascent</span></div>${g.hr?`<div><b>${g.hr.avg} bpm</b><span>Average pulse</span></div><div><b>${g.hr.max} bpm</b><span>Highest pulse</span></div>`:""}</div>
+      ${g.hr?"":`<p class="muted" style="font-size:.85rem">No heart rate in this file. Some apps leave it out when they export.</p>`}${g.mins?"":`<div class="warn">This file has no timestamps. Enter the time you took.</div>`}
       <div class="ci-grid"><div class="field"><label for="giDate">Date</label><input type="date" id="giDate" data-gi="date" value="${esc(g.date)}"></div>
       <div class="field"><label for="giKg">Bergen (kg)</label><input type="number" id="giKg" data-gi="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(g.kg)}"></div>
       <div class="field"><label for="giTime">Time (h:mm)</label><input type="text" id="giTime" data-gi="time" inputmode="decimal" value="${esc(g.time)}"></div></div>
@@ -3762,7 +3770,7 @@ function gpxSave(){
   else if(ch.key){const old=S.tablog[ch.key]||{};S.tablog[ch.key]={...old,mi:mi.toFixed(2),time,kg:kg?String(kg):old.kg||"",asc:g.asc,date:g.date};saved="Imported to your plan log."}
   else{S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});saved="Imported as a free tab."}
   S.freetabs=S.freetabs.slice(0,80);if(kg)store.set("lastKg",String(kg));
-  const rec={id:Date.now(),date:g.date,label:ch.label||g.name||"Imported tab",mi,time,ms:mins*60000,pts:S.gpslog===false?[]:g.pts,saved,kg,asc:g.asc,splits:[]};
+  const rec={id:Date.now(),date:g.date,label:ch.label||g.name||"Imported tab",mi,time,ms:mins*60000,pts:S.gpslog===false?[]:g.pts,saved,kg,asc:g.asc,splits:[],...(g.hr?{hr:g.hr}:{})};
   const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();gpxImp={msg:saved};renderTrack();
 }
 document.addEventListener("change",ev=>{const t=ev.target;
@@ -4111,7 +4119,7 @@ function termsHTML(){return `<h4>What Bergen is</h4><p>Bergen gives general info
   <p>Nothing in these terms limits our responsibility for death or injury caused by our negligence, for fraud, or for anything else the law doesn't let us limit. Your legal rights as a consumer aren't affected.</p>
   <h4>Using it</h4><p>Bergen is for your own training. Please don't copy, resell or republish it. Some photos, videos, fonts and map data belong to others and keep their own licences.</p>
   <h4>Changes and law</h4><p>If we change these terms in a way that matters, Bergen will show them to you again. They're governed by the law of England and Wales. If you live in Scotland or Northern Ireland, you can also use your local courts and keep the protection of your local law.</p>`}
-function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen has no account, no adverts, no tracking and no analytics. Your dates, bodyweight, health check-ins, injuries, training log and GPS routes are stored on your phone. We can't see them.</p>
+function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen has no account, no adverts, no tracking and no analytics. Your dates, bodyweight, health check-ins, injuries, training log, GPS routes and any heart rate in watch files you import are stored on your phone. We can't see them.</p>
   <h4>When something does leave your phone</h4><ul>
   <li><b>Loading the app.</b> Bergen is hosted on GitHub Pages. GitHub records visitors' IP addresses for security.</li>
   <li><b>Weather.</b> When you ask for a forecast, your phone sends the route's location, not yours, to MET Norway, which logs it with your IP address.</li>
@@ -4136,6 +4144,29 @@ new MutationObserver(ms=>{for(const m of ms){const o=m.target;if(!o.classList||!
 document.addEventListener("keydown",e=>{if(e.key!=="Tab"||tourI>=0)return;const o=dlgOpen();if(!o)return;
   const f=[...o.querySelectorAll("button,a[href],input,select,textarea,summary,video[controls]")].filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
   if(e.shiftKey?i<=0:i===f.length-1||!o.contains(a)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}});
+
+/* ---------- bottom bar: iOS 26 and later can leave fixed bars floating mid-screen ----------
+   After the keyboard or a picker closes, WebKit sometimes keeps the visible area shifted, and draws anything pinned to the
+   screen in the wrong place while you scroll (WebKit bugs 297779 and 300523). No CSS avoids it. So the bar is hidden while the
+   keyboard is up, and once things settle the page moves 1 px and back and the bar is laid out afresh, which makes WebKit
+   measure the screen again. It does nothing on a phone that is behaving, beyond one check after a field closes. */
+(function(){const vv=window.visualViewport;if(!vv||!matchMedia("(pointer:coarse)").matches)return;
+  const root=document.documentElement,bar=document.querySelector("nav.nav");let tall={},timer=0,tried=false,closed=false;
+  const field=()=>{const e=document.activeElement;return !!e&&(e.tagName==="TEXTAREA"||e.tagName==="INPUT"&&!/^(checkbox|radio|file|button|date|time)$/.test(e.type))};
+  const zoomed=()=>Math.abs(vv.scale-1)>.02;
+  const full=()=>tall[innerWidth]=Math.max(tall[innerWidth]||0,innerHeight,vv.height);
+  const stuck=()=>vv.offsetTop>1||innerHeight-vv.height>120;
+  const keyboard=()=>{if(!zoomed())root.classList.toggle("kbup",field()&&full()-vv.height>120)};
+  const reseat=()=>{const y=scrollY,step=y>0?-1:1;scrollTo(0,y+step);bar.style.display="none";void bar.offsetHeight;
+    requestAnimationFrame(()=>{bar.style.display="";if(Math.abs(scrollY-(y+step))<1)scrollTo(0,y)})};
+  const settle=()=>{keyboard();if(document.hidden||field()||zoomed()||tourI>=0||dlgOpen())return;
+    if(!stuck())tried=false;if(closed||stuck()&&!tried){tried=stuck();closed=false;reseat()}};
+  const soon=(ms=250)=>{clearTimeout(timer);timer=setTimeout(settle,ms)};
+  vv.addEventListener("resize",()=>{keyboard();soon()});vv.addEventListener("scroll",()=>soon());
+  addEventListener("scroll",()=>soon(),{passive:true});addEventListener("pageshow",()=>soon());
+  document.addEventListener("visibilitychange",()=>soon());document.addEventListener("focusin",keyboard);
+  document.addEventListener("focusout",e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){closed=true;soon(350)}});
+  document.addEventListener("change",e=>{if(e.target.tagName==="SELECT"){closed=true;soon(350)}});full()})();
 
 
 /* ---------- views ---------- */
