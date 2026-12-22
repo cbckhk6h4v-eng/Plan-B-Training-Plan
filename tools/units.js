@@ -33,7 +33,8 @@ const UKM=[
  [uRe(`${U_N} kg-miles`),(m,a)=>`${Math.round(a.replace(/,/g,"")*M2K).toLocaleString("en-GB")} kg-km`],
  [uRe(`${U_N}\\s?[–-]\\s?${U_N} (?:mi|miles)\\b`),(m,a,b)=>`${uConv(a,1)}–${uConv(b,1)} km`],
  [uRe("miles (\\d+) and (\\d+)"),(m,a,b)=>`${uConv(a,1)} km and ${uConv(b,1)} km`],
- [uRe(`${U_N}-mile\\b(?! speed march)`),(m,a,i,s)=>a==="30"&&/^-mile march/.test(s.slice(i+2))?m:`${uConv(a,1)} km`],
+ /* the 9-mile speed march and 30-mile march are the names of commando tests */
+ [uRe(`${U_N}-mile\\b`),(m,a,i,s)=>/^(9-mile speed|30-mile) march/.test(s.slice(i))?m:`${uConv(a,1)} km`],
  [uRe(`${U_N} (loaded )?(?:mi|miles?)\\b`),(m,a,l)=>`${uConv(a,1)} ${l||""}km`],
  [uRe(`${U_N} mph\\b`),(m,a)=>`${Math.round(a*M2K)} km/h`],
  [/\bmin\/mile\b/g,"min/km"],[/\bkg-miles\b/g,"kg-km"],[/\b([Ll])oaded miles\b/g,"$1oaded km"],[/^(\s*)Miles?\b/,"$1Km"],[/\bmile splits\b/g,"km splits"],
