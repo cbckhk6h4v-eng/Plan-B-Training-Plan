@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-EulJNH8C0aAhju6mnv0ReBtE9TIlqIoVOynnvH56gLs=' 'sha256-qdXPCGl6HAyFyYXkpdJA99ksr6jA80mZ0wcuP3WifzE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-EulJNH8C0aAhju6mnv0ReBtE9TIlqIoVOynnvH56gLs=' 'sha256-eani+hyRBOnZ84RwswibdGB2oUqLSOBjc93jOwoE2ZA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: TAB Prep</title>
@@ -409,7 +409,6 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 
 <style>
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin-block:14px}
-@media (max-width:900px){.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.filters button{flex:none}}
 .filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:44px;font-weight:600;font-size:.9rem}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .demo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
@@ -3497,7 +3496,7 @@ const CPLAN={
     {d:"Fri",t:e||w>=15?"Recovery":"Easy run",x:[e||w>=15?"20–30 min easy walk or swim, mobility, check your feet":"30–40 min easy, conversational pace"]},
     L?{d:"Sat",k:1,t:`Long tab: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w,sm),
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
- rm:{name:"Royal Marines Commando recruit training",short:"RM recruit",
+ rm:{name:"Royal Marines Commando recruit training",short:"RM recruit",pick:"Royal Marines recruit",
   intro:"Royal Marines recruits train for 32 weeks at Lympstone, starting with a two-week orientation phase and ending with the commando tests. The course builds the speed marches and load carries for you, so what matters on day one is running, press-ups, sit-ups, pull-ups and confidence in water. This plan peaks for the fitness standards you face at the start of training, and brings in boots and light webbing from week 5. Set the date to the day you start at Lympstone.",
   src:[SRC.rmTrain,SRC.rmCpc,SRC.rmPjft,SRC.aacc,SRC.rm30,SRC.bcRm],
   stages:[
@@ -3519,7 +3518,7 @@ const CPLAN={
     {d:"Fri",t:t?"Recovery":[13,14].includes(w)?"Entry standards test":"Bodyweight circuit",x:t?["20–30 min easy walk, mobility, check your feet"]:[`${[13,14].includes(w)?"One set each, to a steady cadence":`${e?2:3} rounds, 60 s rest`}: ${r[0]} press-ups, ${r[1]} sit-ups, ${r[2]} overhand pull-ups`,...([13,14].includes(w)?["That's the standard for the start of training"]:["Burpees 3 × 15, plank 3 × 60 s"]),...(w>=9&&!e?["Fireman's carry: 4 × 100 m with a partner, or a 40 kg sandbag"]:[])]},
     {d:"Sat",t:`Long run or hill walk: ${this.long[w-1]} miles`,x:["Easy, off-road, on rough and wet ground where you can"]},
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
- aacc:{name:"All Arms Commando Course",short:"AACC",
+ aacc:{name:"All Arms Commando Course",short:"AACC",pick:"All Arms Commando (AACC)",
   intro:"The All Arms Commando Course is 13 weeks at the Commando Training Centre, straight after a 4-week preparation course at RM Chivenor. It's for trained personnel from any service, so the loads start early: you need the Potential Commando Physical Assessment (PCPA) and the swim test to begin, then you work up to the same four commando tests as Royal Marines recruits. This plan passes the PCPA first, then builds speed marches at 10 minutes a mile and the heavy load carry.",
   src:[SRC.aacc,SRC.bcAacc],
   stages:[
@@ -3555,7 +3554,7 @@ function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
   const start=parseD(S.cprep.date)?new Date(parseD(S.cprep.date).getTime()-16*6048e5):null;
   const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<label class="hit"><input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul></div></div>`}).join("");
-  return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.short)}</button>`).join("")}</div>`:""}
+  return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.pick||c.short)}</button>`).join("")}</div>`:""}
     <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
     <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
     ${P.aims?`<div class="ctl"><span>Your date is for</span><div class="seg" role="group" aria-label="Which course the date is for">${P.aims.map(([k,l,sm])=>`<button data-cprq="${k}" aria-pressed="${(S.cprep.rq||P.aims[0][0])===k}">${l}<span class="s">${sm}</span></button>`).join("")}</div></div>`:""}

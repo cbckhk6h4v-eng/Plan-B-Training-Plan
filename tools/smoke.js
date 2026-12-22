@@ -18,6 +18,9 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
   const ok=await p.evaluate(()=>!!document.querySelector("#v-today"));if(!ok)errs.push("The Today screen is missing: the page didn't build properly.");
   for(const v of views){await p.goto(base+"index.html#"+v);await p.waitForTimeout(250);
     const shown=await p.evaluate(id=>{const e=document.getElementById("v-"+id);return !!e&&!e.hidden&&e.textContent.trim().length>20},v);
+    // Option buttons must all be on screen: a row that scrolls sideways hides choices on a phone.
+    const cut=await p.evaluate(id=>[...document.querySelectorAll(`#v-${id} .filters`)].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.getAttribute("aria-label")||"unnamed"),v);
+    if(cut.length)errs.push(`#${v}: options run off the side of the screen in ${cut.join(", ")}`);
     if(!shown)errs.push(`#${v}: the screen didn't show any content`);console.log(`${shown?"ok  ":"FAIL"} #${v}`)}
   // With kilometres chosen, no miles should be left except event names and the unit choices themselves.
   await p.evaluate(()=>localStorage.setItem("bhp:units",'"km"'));await p.reload();
