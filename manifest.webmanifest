@@ -18,5 +18,47 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
+ ],
+ "description": "A day-by-day tabbing plan that works offline, from your first tab to selection courses.",
+ "categories": [
+  "fitness",
+  "sports"
+ ],
+ "screenshots": [
+  {
+   "src": "img/shots/today.webp",
+   "sizes": "585x1266",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Today"
+  },
+  {
+   "src": "img/shots/plan.webp",
+   "sizes": "585x1266",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Your plan"
+  },
+  {
+   "src": "img/shots/maps.webp",
+   "sizes": "585x1266",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Routes and maps"
+  },
+  {
+   "src": "img/shots/demos.webp",
+   "sizes": "585x1266",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Exercise demos"
+  },
+  {
+   "src": "img/shots/progress.webp",
+   "sizes": "585x1266",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Progress"
+  }
  ]
 }

@@ -208,20 +208,24 @@ function icsText(){
   const ev=(d,uid,sum,desc)=>["BEGIN:VEVENT",`UID:${uid}@bacs-hills-plan`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(addD(d,1))}`,`SUMMARY:${e(sum)}`,`DESCRIPTION:${e(desc)}`,"TRANSP:TRANSPARENT",
     "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${e(sum)}`,`TRIGGER:PT${hh}H${mm}M`,"END:VALARM",...eve(sum),"END:VEVENT"];
   const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bergen TAB Prep//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:Bergen training"];let n=0;
-  const p=plan(),end=p.selWeek||p.bacWeek;if(!end)return null;
+  const p=plan(),uk=pathId()==="uksf",cd=!uk&&PATHS[pathId()].cp?parseD(S.cprep.date):null,T=S.tier&&TIER[S.tier.id];
+  const end=uk&&(p.selWeek||p.bacWeek)||cd||(T?addD(parseD(S.tier.start),T.weeks*7-1):null);if(!end)return null;
   for(let d=monday(t);d<=end;d=addD(d,1)){
-    if(d<t)continue;const loc=blockWeekOn(d);if(!loc)continue;const ph=BYID[loc.id],di=(d.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
+    if(d<t)continue;const dp=dayPlanFor(d);if(!dp)continue;
+    if(dp.kind!=="uksf"){if(dp.x.r)continue;L.push(...ev(d,`${dp.kind}-${ymd(d)}`,dp.x.t,`${dp.title}.\n${dp.x.x.map(eqText).join("\n")}\nDetails in the Bergen app.`));n++;continue}
+    const loc=blockWeekOn(d);if(!loc)continue;const ph=BYID[loc.id],di=(d.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
     if(day[0].length===1&&day[0][0]==="rest")continue;
     const info=day[0].map(k=>sessInfo(k,ph,loc.week-1)),tg=weekTag(ph,loc.week);
     L.push(...ev(d,`${loc.id}-${loc.week}-${di}-${ymd(d)}`,`${info.map(x=>x.title).join(day[1]==="or"?" or ":" + ")}`,
       `${ph.name}, week ${loc.week}${tg?` (${tg.toLowerCase()} week)`:""}.\n${info.map(x=>`${x.title}: ${x.sub}`).join("\n")}\nDetails in the Bergen app.`));n++}
-  if(p.bacWeek&&p.bacWeek>=t){L.push(...ev(p.bacWeek,"bacs-start","BACs starts","Good luck."))}
-  if(p.selWeek&&p.selWeek>=t){L.push(...ev(p.selWeek,"selection-start","Selection (Hills) starts","Good luck."))}
+  if(cd&&cd>=t)L.push(...ev(cd,"course-start",`${PATHS[pathId()].name} starts`,"Good luck."));
+  if(uk&&p.bacWeek&&p.bacWeek>=t){L.push(...ev(p.bacWeek,"bacs-start","BACs starts","Good luck."))}
+  if(uk&&p.selWeek&&p.selWeek>=t){L.push(...ev(p.selWeek,"selection-start","Selection (Hills) starts","Good luck."))}
   L.push("END:VCALENDAR");return {text:L.map(fold).join("\r\n"),n};
 }
 async function doICS(mode){
-  const r=icsText(),msg=$("#calMsg");if(!r){msg.textContent="Add your BACs or Selection date first.";return}
-  const name="bacs-hills-plan.ics",file=new File([r.text],name,{type:"text/calendar"});
+  const r=icsText(),msg=$("#calMsg");if(!r){msg.textContent="Pick a tier on the Pathway screen, or add your course date above, first.";return}
+  const name="bergen-training.ics",file=new File([r.text],name,{type:"text/calendar"});
   if(mode==="share"&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Bergen training"});msg.textContent=`${r.n} sessions shared.`}catch(e){}return}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
   msg.textContent=`${r.n} sessions ready. On iPhone, tap "Add All" when Calendar opens. If nothing happens from the Home Screen app, open the site in Safari and tap Add to calendar there.`;
@@ -348,12 +352,15 @@ const KIT=[
  {id:"feetbefore",title:"Feet: before",items:["Toenails trimmed straight across a day or two before, not on the morning","Boots broken in, laces checked","Socks you've tabbed in before, no new pairs on a long tab","Known hot spots taped","Feet clean and dry"]},
  {id:"feetafter",title:"Feet: during and after",items:["Stop and sort a hot spot the moment you feel it","Change into dry socks if your feet get soaked and you can","Wash, dry and air your feet after the tab","Check for blisters, redness and swelling","Cover blisters with a blister plaster and keep the roof on","Pain on the bone that gets worse with load: stop tabbing and get it checked"]},
 ];
+const kitOpen=new Set(["tab"]);
+document.addEventListener("toggle",ev=>{const k=ev.target.dataset&&ev.target.dataset.kitl;if(k){if(ev.target.open)kitOpen.add(k);else kitOpen.delete(k)}if(ev.target.id==="wkTabs")wkTabsOpen=ev.target.open},true);
+let wkTabsOpen=false;
 function renderKit(){
   if($("#fuelBox"))$("#fuelBox").innerHTML=fuelPlannerR();
   $("#kitBox").innerHTML=KIT.map(l=>{const st=S.kit[l.id]||{},n=l.items.filter((_,i)=>st[i]).length;
-    return `<div class="card"><div class="ch"><h3>${esc(l.title)}</h3><span class="muted mono">${n}/${l.items.length}</span></div>
+    return `<details class="card kitlist" data-kitl="${l.id}"${kitOpen.has(l.id)?" open":""}><summary><h3>${esc(l.title)}</h3><span class="muted mono">${n}/${l.items.length}</span></summary>
       <div>${l.items.map((it,i)=>`<label><input type="checkbox" data-kit="${l.id}:${i}" ${st[i]?"checked":""}><span>${esc(it)}</span></label>`).join("")}</div>
-      <button class="btn" data-kitreset="${l.id}" style="justify-self:start">Reset list</button></div>`}).join("")+expectHTML();
+      <button class="btn" data-kitreset="${l.id}" style="justify-self:start">Reset list</button></details>`}).join("")+expectHTML();
 }
 
 /* ---------- events for the added features ---------- */
@@ -618,7 +625,7 @@ window.addEventListener("hashchange",()=>{if(location.hash==="#heritage")renderH
 if(location.hash==="#heritage")renderHeritage();
 
 /* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
-const BG={women:"cardiff",squad:"jungle",feedback:"malaya",sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
+const BG={settings:"oman",legal:"cardiff",women:"cardiff",squad:"jungle",feedback:"malaya",sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
 (function addBanners(){
   for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
     let head=sec.querySelector(":scope > .vhead");
@@ -752,7 +759,9 @@ function rdVerdict(r,base){
   const v=red.length||amb.length>=3?"back":amb.length?"hold":"push";return {v,why:[...red,...amb]};
 }
 const RDV={push:["Push","Good to go: do today's session as planned."],hold:["Hold","Train, but hold: do the session at the planned load with nothing extra. Take tabs at the slow end of the pace and keep strength sets a rep or two short of failure."],back:["Back off","Back off today: swap it for rest, an easy 30–45 minute walk without weight, or mobility. If it was a key session, use the missed-session help on Today to move it."]};
-function todayTitles(){const t=today(),loc=blockWeekOn(t);if(!loc)return null;const ph=BYID[loc.id],di=(t.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
+function todayTitles(){const t=today(),dp=dayPlanFor(t);if(!dp)return null;
+  if(dp.kind!=="uksf")return {rest:!!dp.x.r,txt:dp.x.t,done:!!(dp.kind==="cp"?S.cprep.done[dp.dk]:dp.x.key&&S.tier.done[dp.x.key])};
+  const loc=blockWeekOn(t);if(!loc)return null;const ph=BYID[loc.id],di=(t.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
   return {rest:day[0].length===1&&day[0][0]==="rest",txt:day[0].map(k=>sessInfo(k,ph,loc.week-1).title).join(day[1]==="or"?" or ":" + "),done:!!S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`]}}
 function renderReady(){
   const box=$("#readyBox");if(!box)return;const td=isoLocal(today()),saved=S.ready[td],base=rdBase();
@@ -782,7 +791,7 @@ function renderTodayReady(){
 function calCard(){
   const np="Notification" in window?Notification.permission:"none";
   return `<div class="card" id="calCard"><div class="ch"><h3>Session reminders</h3></div>
-    <p class="muted" style="font-size:.9rem">The dependable way on iPhone: put every session from today to Selection into your phone's calendar, each with alerts. If you change your dates or week layout, delete the old events and add them again.</p>
+    <p class="muted" style="font-size:.9rem">The dependable way on iPhone: put every session left in your plan into your phone's calendar, each with alerts. If you change your dates or week layout, delete the old events and add them again.</p>
     <div class="calrow"><div class="field"><label for="calTime">Morning alert</label><input type="time" id="calTime" value="${esc(S.calTime)}"></div>
       <div class="field"><label for="calEve">Evening before (optional)</label><input type="time" id="calEve" value="${esc(S.calEve)}"></div></div>
     <div class="calrow"><button class="btn solid" data-ics="open">Add to calendar</button>${navigator.canShare?`<button class="btn" data-ics="share">Share file</button>`:""}</div>
@@ -805,15 +814,33 @@ function checkNotify(){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkNotify()});setInterval(checkNotify,5*60000);setTimeout(checkNotify,3000);
 
 /* ---------- backup to a file ---------- */
-function backupData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("bhp:"))continue;const n=k.slice(4);if(n.startsWith("wx:")||n==="trk"||n==="restEnd"||n==="notified")continue;try{data[n]=JSON.parse(localStorage.getItem(k))}catch(e){}}
+function backupData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("bhp:"))continue;const n=k.slice(4);if(n.startsWith("wx:")||n==="trk"||n==="restEnd"||n==="notified"||n==="notifiedBk"||n==="bkSnooze")continue;try{data[n]=JSON.parse(localStorage.getItem(k))}catch(e){}}
   return {app:"bergen",v:1,saved:new Date().toISOString(),data}}
 function bkSummary(d){const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [[n(d.tablog)+n(d.freetabs),"tabs"],[n(d.log),"lifts"],[n(d.checkin),"check-ins"],[n(d.feet),"foot entries"],[n(d.ready),"morning checks"],[n(d.done),"sessions ticked"]].filter(x=>x[0]).map(x=>x.join(" ")).join(", ")||"no logged training"}
 function bkWhen(){const t=store.get("lastBackup",0);if(!t)return "Never backed up";const d=Math.floor((Date.now()-t)/864e5);return `Last backup ${d<1?"today":d===1?"yesterday":d+" days ago"}`}
-function renderBackup(){const w=$("#bkWhen");if(w)w.textContent=bkWhen();if(typeof renderEncBk==="function"&&$("#encBkSlot")&&!$("#encBk"))renderEncBk()}
+/* Reminder: a card on Today when there are new entries that aren't in a backup and the chosen time has passed. */
+const bkN=()=>{const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [S.tablog,S.freetabs,S.log,S.checkin,S.feet,S.ready,S.done,S.extra].reduce((a,x)=>a+n(x),0)+(S.tier?n(S.tier.done):0)+n(S.cprep.done)};
+function backupDone(){store.set("lastBackup",Date.now());store.set("bkCount",bkN());store.set("bkSnooze",0);renderBackup();renderToday();toast("Backup saved")}
+function backupDue(){const every=+store.get("bkEvery",14),n=bkN(),last=store.get("lastBackup",0);if(!every||!n)return null;
+  let first=store.get("firstLog",0);if(!first){first=Date.now();store.set("firstLog",first)}
+  if(Date.now()<store.get("bkSnooze",0))return null;
+  const fresh=last?n-store.get("bkCount",0):n,days=Math.floor((Date.now()-(last||first))/864e5);
+  if(last?fresh>=1&&days>=every:n>=10||n>=3&&days>=Math.min(every,7))return {fresh,days,last};return null}
+function backupNudgeHTML(){const d=backupDue();if(!d)return "";
+  return `<div class="card bknudge" id="bkNudge"><div class="ch"><h3>Back up your training</h3></div><p>${d.last?`Your last backup was ${d.days} days ago, and you've logged more since.`:`You have ${d.fresh} entries logged and no backup.`} Your log is only on this phone, so a lost phone means lost progress.</p>
+    <div class="ci-acts"><button class="btn solid" data-bk="save">Back up now</button><button class="btn" data-bksnooze>Remind me in 3 days</button></div></div>`}
+document.addEventListener("click",ev=>{if(ev.target.closest("[data-bksnooze]")){store.set("bkSnooze",Date.now()+3*864e5);renderToday();toast("We'll remind you in 3 days")}});
+document.addEventListener("change",ev=>{if(ev.target.id==="bkEvery"){store.set("bkEvery",+ev.target.value);store.set("bkSnooze",0);renderToday()}});
+function notifyBackup(){try{if(!S.notif||!("Notification" in window)||Notification.permission!=="granted"||!backupDue()||Date.now()-store.get("notifiedBk",0)<7*864e5)return;store.set("notifiedBk",Date.now());
+  navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification("Back up your training",{body:"Your log is only on this phone. It takes a few seconds.",tag:"bergen-backup",icon:"icon-192.png"})).catch(()=>{})}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")notifyBackup()});setTimeout(notifyBackup,6000);
+/* Ask the browser not to clear Bergen's data when the phone runs low on space. Only for the installed app, where it's granted or refused silently. */
+if(matchMedia("(display-mode: standalone)").matches&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+function renderBackup(){const w=$("#bkWhen");if(w)w.textContent=bkWhen();if($("#bkEvery"))$("#bkEvery").value=String(store.get("bkEvery",14));if(typeof renderEncBk==="function"&&$("#encBkSlot")&&!$("#encBk"))renderEncBk()}
 async function saveBackup(){
   const b=backupData(),name=`bergen-backup-${isoLocal(today())}.json`,file=new File([JSON.stringify(b)],name,{type:"application/json"}),m=$("#dataMsg");
-  const done=()=>{store.set("lastBackup",Date.now());renderBackup()};
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});done();m.textContent="Backup shared. Save it to Files or iCloud Drive.";return}catch(e){if(e&&e.name==="AbortError")return}}
+  const done=backupDone;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});done();m.textContent="Backup shared. Make sure it went somewhere other than this phone.";return}catch(e){if(e&&e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();done();m.textContent=`Saved ${name} (${bkSummary(b.data)}).`;
 }
 let bkPending=null;
@@ -828,7 +855,7 @@ function previewBackup(txt){const m=$("#dataMsg"),p=$("#bkPreview");
 function applyBackup(){
   if(!bkPending)return;if(trk){$("#dataMsg").textContent="Finish or discard the tab you're tracking first.";return}
   const keep=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("bhp:")&&!k.startsWith("bhp:wx:"))keep.push(k)}keep.forEach(k=>localStorage.removeItem(k));
-  Object.entries(bkPending.data).forEach(([k,v])=>store.set(k,v));store.set("lastBackup",Date.now());location.hash="#progress";location.reload();
+  Object.entries(bkPending.data).forEach(([k,v])=>store.set(k,v));store.set("lastBackup",Date.now());location.hash="#settings";location.reload();
 }
 
 /* ---------- events (round 3) ---------- */
@@ -875,21 +902,23 @@ const THEMES=[["auto","automatic","i-auto"],["light","light","i-sun"],["dark","d
 function applyTheme(t){const d=document.documentElement;if(t==="auto")delete d.dataset.theme;else d.dataset.theme=t;
   const th=THEMES.find(x=>x[0]===t)||THEMES[0],b=$("#themeBtn");if(b){b.setAttribute("aria-label",`Display: ${th[1]}. Tap to change`);b.title=`Display: ${th[1]}`;b.querySelector("use").setAttribute("href","#"+th[2])}
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="night"?"#000000":"#14201a"}
-function cycleTheme(){const cur=store.get("theme","auto"),i=THEMES.findIndex(x=>x[0]===cur),nx=THEMES[(i+1)%THEMES.length][0];store.set("theme",nx);applyTheme(nx);toast(`Display: ${THEMES.find(x=>x[0]===nx)[1]}`)}
+function cycleTheme(){const cur=store.get("theme","auto"),i=THEMES.findIndex(x=>x[0]===cur),nx=THEMES[(i+1)%THEMES.length][0];store.set("theme",nx);applyTheme(nx);const tp=$("#themePick");if(tp)tp.value=nx;toast(`Display: ${THEMES.find(x=>x[0]===nx)[1]}`)}
 let toastT=null;function toast(msg){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1800)}
 applyTheme(store.get("theme","auto"));
 
 /* ---------- More: search ---------- */
 function filterMore(q){q=q.trim().toLowerCase();let any=false;const items=[...document.querySelectorAll("#moreMenu a[data-more]")];
-  items.forEach(a=>{const hit=!q||(a.textContent+" "+(a.dataset.k||"")).toLowerCase().includes(q);a.hidden=!hit;if(hit)any=true});
+  items.forEach(a=>{const hit=!q||(a.textContent+" "+(a.dataset.k||"")).toLowerCase().includes(q);a.hidden=!hit||(!q&&a.classList.contains("msub"));if(hit)any=true});
   document.querySelectorAll("#moreMenu .mgrp").forEach(h=>{let n=h.nextElementSibling,vis=false;while(n&&n.tagName==="A"){if(!n.hidden)vis=true;n=n.nextElementSibling}h.hidden=!vis});
   $("#moreNone").hidden=any}
 
 /* ---------- first-time setup ---------- */
 let ob=null;
-function obOpen(){ob={step:0,goal:store.get("goal",""),exp:"0",bac:S.bac,sel:S.sel,bw:S.bw,kg:String(store.get("startKg","")),pace:String(store.get("startPace","")),msg:""};let o=$("#obOverlay");
+function obOpen(){ob={step:0,goal:store.get("goal",""),exp:"0",bac:S.bac,sel:S.sel,bw:S.bw,kg:String(store.get("startKg","")),pace:String(store.get("startPace","")),cpd:S.cprep.date||"",msg:""};let o=$("#obOverlay");
   if(!o){o=document.createElement("div");o.id="obOverlay";o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","obTitle");o.innerHTML=`<div class="sheet ob" id="obSheet"></div>`;document.body.append(o)}
   o.hidden=false;document.body.style.overflow="hidden";obRender()}
+/* Which dates to ask for: BACs and Hills for UKSF Selection, a course date where there's a prep plan, otherwise none. */
+const obDates=g=>g==="selection"?"uksf":PATHS[g]&&PATHS[g].cp?"course":"";
 function obClose(){$("#obOverlay").hidden=true;document.body.style.overflow="";store.set("onboarded",1);ob=null}
 function obFirstTab(){const p=plan(),first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];if(!first)return null;const ph=BYID[first[0]],tk=Object.keys(ph.tabs)[0];return {ph,start:first[1],t:ph.tabs[tk].weeks[0],title:ph.tabs[tk].title}}
 const GOALS=[["selection","UKSF Selection: BACs and the Hills","SAS, SBS and SRR selection: the 6-block plan built back from your dates"],["cambrian","Cambrian Patrol","Team patrol over about 48 hours"],["sta","STA Patrols Course","Long solo navigation with a heavy bergen"],["ranger","Ranger Qualification Course","Speed marches and 25 kg bergen marches"],["pcoy","P Company","Parachute Regiment and Airborne Forces selection"],["rm","Royal Marines recruit training","Getting ready for Lympstone"],["aacc","All Arms Commando Course","The commando course for serving soldiers"],["general","Getting fit to tab","No course in mind yet"]];
@@ -898,15 +927,21 @@ function obPlace(){const e=+ob.exp,g=ob.goal;let id=["foundation","intermediate"
   if(e>=1&&kg>0&&kg<10)id="foundation";if(id==="specialist")id=SPEC.has(g)?g:g==="selection"?"bac":"patrol";
   if(id==="patrol"&&g==="general")id="intermediate";if(id==="patrol"&&g==="rm")id="rm";return id}
 function obRender(){
-  const o=ob,steps=5,dots=`<div class="obdots" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<=o.step?"on":""}"></i>`).join("")}</div>`,nav=(next,back=true)=>`<div class="obnav">${back&&o.step?`<button class="btn" data-ob="back">Back</button>`:`<button class="btn" data-ob="skip">Skip for now</button>`}<button class="btn solid" data-ob="next">${next}</button></div>`,err=o.msg?`<p class="warn">${esc(o.msg)}</p>`:"";
+  const o=ob,path=o.step<2||obDates(o.goal)?[1,2,3]:[1,3],total=path.length,at=path.indexOf(o.step)+1,dots=o.only?"":`<div class="obdots" aria-hidden="true">${[0,...path,4].map(i=>`<i class="${i<=o.step?"on":""}"></i>`).join("")}</div>`,nav=next=>`<div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="next">${next}</button></div>`,err=o.msg?`<p class="warn" role="alert">${esc(o.msg)}</p>`:"";
   let body="";
-  if(o.step===0)body=`<div class="eyebrow">Welcome to Bergen</div><h2 id="obTitle">Let's set up your training</h2><p>Bergen takes you from your first tab to selection courses: a tabbing pathway in five tiers, and a full plan for Selection built back from your dates. Four quick questions. Everything stays on this phone.</p><p class="muted" style="font-size:.85rem">Load carriage is hard on the body. If you have a medical condition, an injury or haven't trained for a while, check with a doctor before you start, and stop if something hurts. Bergen isn't affiliated with or endorsed by the Ministry of Defence or the British Army.</p>${nav("Start",false)}`;
-  if(o.step===1)body=`<div class="eyebrow">Step 1 of ${steps-1}</div><h2 id="obTitle">What are you training for?</h2>
-    <div class="obgoals" role="radiogroup">${GOALS.map(([v,l,sm])=>`<label class="tog"><input type="radio" name="obGoal" value="${v}" data-obf="goal" ${o.goal===v?"checked":""}><span><b>${l}</b><br><small class="muted">${sm}</small></span></label>`).join("")}</div>${err}${nav("Next")}`;
-  if(o.step===2){const sel=o.goal==="selection";body=`<div class="eyebrow">Step 2 of ${steps-1}</div><h2 id="obTitle">${sel?"When are your tests?":"Any dates?"}</h2><p class="muted">${sel?"Add at least one. The plan counts back from them.":"Optional. If you also have BACs or Selection dates, add them and Bergen builds that plan too."} You can change these any time with the settings button.</p>
+  if(o.step===0)body=`<div class="eyebrow">${o.only?"Before you train":"Welcome to Bergen"}</div><h2 id="obTitle">${o.only?"Health and safety":"From your first tab to selection"}</h2>${o.only?"<p>We've updated the health warning and terms. Please read them once.</p>":"<p>A day-by-day tabbing plan that follows the course you're training for.</p>"}
+    <div class="obhealth"><b>Load carriage is hard on the body. See a doctor before you start if you:</b><ul>${HEALTH.map(x=>`<li>${x}</li>`).join("")}</ul><p><b>Stop and get help</b> if you get chest pain, feel faint or confused, are unusually breathless, or have pain that changes how you walk.</p></div>
+    <p class="muted" style="font-size:.88rem">Bergen is general training guidance, not medical advice. It isn't affiliated with or endorsed by the Ministry of Defence.</p>
+    <details><summary class="sum">Read the terms and privacy notice</summary><div class="legal obterms">${termsHTML()}${privacyHTML()}</div></details>
+    <div class="obnav" style="justify-content:flex-end"><button class="btn solid" data-ob="next">I understand and agree</button></div>`;
+  if(o.step===1)body=`<div class="eyebrow">Step 1 of ${total}</div><h2 id="obTitle">What are you training for?</h2>
+    <div class="obgoals" role="radiogroup" aria-labelledby="obTitle">${GOALS.map(([v,l,sm])=>`<label class="tog"><input type="radio" name="obGoal" value="${v}" data-obf="goal" ${o.goal===v?"checked":""}><span><b>${l}</b><br><small class="muted">${sm}</small></span></label>`).join("")}</div>${err}<div class="obnav"><button class="btn" data-ob="skip">Skip setup</button><button class="btn solid" data-ob="next">Next</button></div>`;
+  if(o.step===2)body=obDates(o.goal)==="uksf"?`<div class="eyebrow">Step 2 of ${total}</div><h2 id="obTitle">When are your tests?</h2><p class="muted">Add at least one. The plan counts back from them, and you can change them any time in Settings.</p>
     <div class="field"><label for="obBac">BACs start date</label><input type="date" id="obBac" data-obf="bac" value="${esc(o.bac)}"></div>
-    <div class="field"><label for="obSel">Selection (Hills) start date</label><input type="date" id="obSel" data-obf="sel" value="${esc(o.sel)}"></div>${err}${nav("Next")}`}
-  if(o.step===3)body=`<div class="eyebrow">Step 3 of ${steps-1}</div><h2 id="obTitle">Where are you starting from?</h2>
+    <div class="field"><label for="obSel">Selection (Hills) start date</label><input type="date" id="obSel" data-obf="sel" value="${esc(o.sel)}"></div>${err}${nav("Next")}`
+    :`<div class="eyebrow">Step 2 of ${total}</div><h2 id="obTitle">When does your course start?</h2><p class="muted">Leave it blank if you don't have a date yet. You can add it any time in Settings.</p>
+    <div class="field"><label for="obCp">${esc(PATHS[o.goal].name)}</label><input type="date" id="obCp" data-obf="cpd" value="${esc(o.cpd)}"></div>${err}${nav("Next")}`;
+  if(o.step===3)body=`<div class="eyebrow">Step ${at} of ${total}</div><h2 id="obTitle">Where are you starting from?</h2>
     <div class="field"><label for="obExp">Which is closest to you today?</label><select id="obExp" data-obf="exp">${EXP.map(([v,l])=>`<option value="${v}"${o.exp===v?" selected":""}>${l}</option>`).join("")}</select></div>
     <div class="ci-grid"><div class="field"><label for="obBw">Bodyweight (kg)</label><input type="number" id="obBw" data-obf="bw" inputmode="decimal" min="40" max="160" step="0.5" value="${esc(o.bw)}" placeholder="e.g. 80"></div>
     <div class="field"><label for="obKg">Bergen you can carry for an hour (kg)</label><input type="number" id="obKg" data-obf="kg" inputmode="decimal" min="0" max="60" step="0.5" value="${esc(o.kg)}" placeholder="0 if none"></div></div>
@@ -917,24 +952,32 @@ function obRender(){
       <div class="rung cur"><span class="rn">${rung(tid)+1}</span><span><b>${esc(T.name)}</b><small>${esc(T.sub)} · ${T.weeks} weeks, ending with a test: ${esc(T.test.title)}</small></span></div>
       <p>${esc(T.goal)}</p>
       ${f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtD(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the tab recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
-      <p class="muted" style="font-size:.88rem">Open <b>Today</b> each day: it shows one clear next step. Your tiers are under More → Tabbing pathway.</p>
+      <p class="muted" style="font-size:.88rem">Open <b>Today</b> each day: it shows one clear next step. Your tiers are under Plan → Pathway.</p>
       <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="done">Start training</button></div>
       <button class="btn" data-ob="tour" style="justify-self:center">Start and show me around the app</button>`}
-  $("#obSheet").innerHTML=dots+body;
+  $("#obSheet").innerHTML=dots+body;$("#obSheet").scrollTop=0;const h=$("#obTitle");h.tabIndex=-1;h.focus({preventScroll:true})
 }
 function obApply(){S.bac=ob.bac||"";S.sel=ob.sel||"";if(+ob.bw>0)S.bw=ob.bw;if(ob.kg!==""){store.set("startKg",+ob.kg||0);if(+ob.kg>0&&!store.get("lastKg",""))store.set("lastKg",String(ob.kg))}
   const pc=parsePace(ob.pace);if(pc){store.set("startPace",ob.pace);S.pace=String(Math.round(pc));store.set("lastCut",store.get("lastCut","")||mmss(pc*60))}
-  store.set("goal",ob.goal);save();$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll()}
+  store.set("goal",ob.goal);if(obDates(ob.goal)==="course"){S.cprep.c=PATHS[ob.goal].cp;S.cprep.date=ob.cpd||"";S.cprep.pinned=false}save();$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll()}
 function obAction(a){
   if(a==="skip"){obClose();return}
-  if(a==="back"){ob.step=Math.max(0,ob.step-1);ob.msg="";obRender();return}
+  if(a==="back"){ob.step=ob.step===3&&!obDates(ob.goal)?1:Math.max(1,ob.step-1);ob.msg="";obRender();return}
+  if(a==="next"&&ob.step===0){store.set("agreed",{v:TERMS_V,d:isoLocal(today())});if(ob.only){obClose();return}}
   if(a==="next"){if(ob.step===1&&!ob.goal){ob.msg="Pick one to continue.";obRender();return}
     if(ob.step===2&&ob.goal==="selection"&&!ob.bac&&!ob.sel){ob.msg="Add your BACs or Selection date to build the plan, or go back and pick another goal.";obRender();return}
-    ob.msg="";ob.step++;if(ob.step===4)obApply();obRender();return}
+    ob.msg="";ob.step+=ob.step===1&&!obDates(ob.goal)?2:1;if(ob.step===4)obApply();obRender();return}
   if(a==="tour"){obAction("done");tourStart();return}
   if(a==="done"){obApply();const tid=obPlace();setTier(tid,{unlocked:rung(tid),spec:SPEC.has(ob.goal)?ob.goal:"ranger"});obClose();location.hash="#today";show();renderToday()}
 }
-if(!S.bac&&!S.sel&&!store.get("onboarded",0))setTimeout(obOpen,400);
+/* Everyone reads the health warning and terms once, before training. The Emergency and legal screens are never blocked by it, and it never covers a tab being recorded. */
+const TERMS_V=1,HEALTH=["have a heart, lung or blood pressure condition, or diabetes","get chest pain, dizziness or blackouts","have a back, joint or bone injury, or have had a stress fracture","are pregnant, or gave birth in the last 6 months","take medicine that affects your heart, balance or how you handle heat","haven't exercised regularly in the last 3 months"];
+const agreedOK=()=>(store.get("agreed",null)||{}).v>=TERMS_V;
+function obGate(){const v=(location.hash||"#today").slice(1);if(ob||tourI>=0||v==="sos"||v==="legal")return;
+  const isNew=!S.bac&&!S.sel&&!S.tier&&!store.get("onboarded",0);if(isNew&&!agreedOK()){obOpen();return}
+  if(!agreedOK()&&!trk){obOpen();ob.only=true;obRender();return}
+  if(isNew){obOpen();ob.step=1;obRender()}}
+setTimeout(obGate,400);window.addEventListener("hashchange",()=>setTimeout(obGate,50));
 
 /* ---------- Today: weekly ring, streak and one next action ---------- */
 function weekRing(ph,wk){const sc=weekSched(ph,wk,S.opt),pl=sc.map((d,i)=>i).filter(i=>!(sc[i][0].length===1&&sc[i][0][0]==="rest"));return {done:pl.filter(i=>S.done[`${ph.id}:${wk}:${S.opt}:${i}`]).length,n:pl.length}}
@@ -945,7 +988,7 @@ function heroStats(ph,wk){const r=weekRing(ph,wk),st=streakDays(),C=2*Math.PI*24
     <div class="hstreak"><b>${st}</b><small>${st===1?"session":"sessions"} in a row</small></div></div>`}
 function nextAction(ph,wk,di,live){
   if(!live&&S.tier&&TIER[S.tier.id])return tierToday();
-  if(!live)return !S.bac&&!S.sel?{t:"Set up your plan",s:"Your test dates, bodyweight and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:null;
+  if(!live)return !S.bac&&!S.sel?{t:"Choose your course",s:"Your goal, dates and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:null;
   const t=today(),td=isoLocal(t),day=weekSched(ph,wk,S.opt)[di],rest=day[0].length===1&&day[0][0]==="rest",dk=`${ph.id}:${wk}:${S.opt}:${di}`;
   if(!S.ready[td]&&new Date().getHours()<12)return {t:"Do your morning check",s:"30 seconds: push, hold or back off today",href:"#ready",ic:"i-heart"};
   if(!rest&&!S.done[dk]){const tab=day[0].find(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[wk-1]);
@@ -1152,7 +1195,7 @@ function renderCprep(){const box=$("#cprepBox");if(box)box.innerHTML=cprepHTML(S
 function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
   const start=parseD(S.cprep.date)?new Date(parseD(S.cprep.date).getTime()-16*6048e5):null;
-  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul></div></div>`}).join("");
+  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<label class="hit"><input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul></div></div>`}).join("");
   return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.short)}</button>`).join("")}</div>`:""}
     <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
     <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
@@ -1173,7 +1216,7 @@ function renderTiers(){
   const box=$("#tierBox");if(!box)return;renderCprep();
   if(!S.tier){box.innerHTML=`<div class="card"><h3>Find your starting tier</h3><p>Pick the tier that matches what you can do now. Each one ends with a test tab; pass it to move up.</p>
     <div class="tierpick">${TIERS.map(T=>`<button class="btn" data-tierset="${T.id}"><b>${esc(T.name)}</b><small>${esc(T.sub)}</small></button>`).join("")}</div>
-    <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never tabbed or carry under 10 kg, and Intermediate if you already tab with 10–20 kg.</p></div>${tierLadder()}${standardsCard()}`;return}
+    <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never tabbed or carry under 10 kg, and Intermediate if you already tab with 10–20 kg.</p></div>${standardsCard()}`;return}
   const T=TIER[S.tier.id],w=tierWeek(),r=S.tier.tests[T.id],nx=nextTierId(T.id);
   const weeks=T.plan.map((wk,wi)=>{const n=wi+1,last=n===T.weeks;
     return `<details class="tweek"${n===w?" open":""}><summary><b>Week ${n}</b>${n===w?` <span class="tag key">This week</span>`:""}<span class="muted">${wk.map(x=>`${x[0]} mi`).join(" · ")}${last?" · test":""}</span></summary>
@@ -1224,9 +1267,10 @@ function tierToday(){if(!S.tier)return null;const T=TIER[S.tier.id],w=tierWeek()
   if(w===T.weeks&&!testPassed(T.id))return {t:`${T.name} test: ${T.test.title}`,s:T.test.how,href:"#track",attr:`data-trk="tiertest:${T.id}"`,ic:"i-track"};
   return {t:`${T.name}: this week's tabs are done`,s:"Rest, stretch and look after your feet.",href:"#tiers",ic:"i-recovery",calm:true}}
 function tierWeekCard(){const T=TIER[S.tier.id],w=tierWeek(),tabs=tierTabs(w);
-  return `<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>This week's tabs</h3><a href="#tiers" class="muted" style="font-size:.85rem">Pathway</a></div>
-    ${tabs.map(x=>`<div class="ttab card"><label><input type="checkbox" data-tierdone="${x.key}" ${S.tier.done[x.key]?"checked":""}><span><b>${x.t.mi} miles · ${x.t.kg} kg · ${x.t.pace} min/mile${x.t.eased?" · eased":""}</b><small>${esc(x.t.what)}</small></span></label><a class="btn" href="#track" data-trk="${x.key}">Record</a></div>`).join("")}
-    ${w===T.weeks?`<div class="ttab card test"><span><b>Test: ${esc(T.test.title)}</b><small>${esc(T.test.how)}</small></span><a class="btn solid" href="#track" data-trk="tiertest:${T.id}">Record test</a></div>`:""}`}
+  return `<details class="card kitlist" id="wkTabs"${wkTabsOpen?" open":""}><summary><h3>This week's tabs</h3><span class="muted">${tabs.filter(x=>S.tier.done[x.key]).length} of ${tabs.length} done</span></summary>
+    ${tabs.map(x=>`<div class="ttab"><label><input type="checkbox" data-tierdone="${x.key}" ${S.tier.done[x.key]?"checked":""}><span><b>${x.t.mi} miles · ${x.t.kg} kg · ${x.t.pace} min/mile${x.t.eased?" · eased":""}</b><small>${esc(x.t.what)}</small></span></label><a class="btn" href="#track" data-trk="${x.key}">Record</a></div>`).join("")}
+    ${w===T.weeks?`<div class="ttab test"><span><b>Test: ${esc(T.test.title)}</b><small>${esc(T.test.how)}</small></span><a class="btn solid" href="#track" data-trk="tiertest:${T.id}">Record test</a></div>`:""}</details>`}
+document.addEventListener("change",ev=>{if(ev.target.dataset.tierdone&&ev.target.closest("#v-today"))renderToday()});
 
 /* ================= Plan tab by pathway ================= */
 /* The Plan tab follows the course you're training for. "BACs and the Hills" is the everyday name for UKSF Selection only,
@@ -1274,7 +1318,7 @@ function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tie
   if(last)days.push({d:"Sat",k:1,t:`Test: ${T.test.title}`,x:[T.test.how],key:`tiertest:${id}`,test:1});else if(tabs[1])days.push(tab("Sat",tabs[1]));else days.push({d:"Sat",t:"Easy walk",x:["45 min, no load"]});
   days.push(tabs[2]?tab("Sun",tabs[2]):{d:"Sun",r:1,t:"Rest",x:["Rest, stretch, and plan next week's routes"]});return {T,days,cur}}
 function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cur?tierWeek():0,start=cur?parseD(S.tier.start):null;
-  const rows=days.map((x,i)=>{const dn=x.key&&!x.test&&cur&&S.tier.done[x.key];const tick=x.key&&!x.test&&cur?`<input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}">`:"<span></span>";
+  const rows=days.map((x,i)=>{const dn=x.key&&!x.test&&cur&&S.tier.done[x.key];const tick=x.key&&!x.test&&cur?`<label class="hit"><input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`:"<span></span>";
    const rec=x.key&&cur?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
    return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul>${rec}</div></div>`}).join("");
   return `<div class="card"><div class="ch"><h3>${esc(T.name)}: week ${w} of ${T.weeks}</h3>${cur?`<span class="tag key">Your tier</span>`:`<a class="btn" href="#tiers">Pathway</a>`}</div><p class="muted">${esc(T.goal)}</p>
@@ -1290,7 +1334,7 @@ function renderPathPlan(){const box=$("#pathPlan");if(!box)return;const pid=path
   $("#planTitle").textContent=P.road;$("#timeline").hidden=!main;$("#phase").hidden=!main;
   const seg=id=>`<button class="cp-seg" data-pstage="${id}" aria-pressed="${id===planStage}">${id===cur?'<span class="pill now">You</span>':""}<span class="n">${esc(STAGE_NAME[id])}</span><span class="d">${id==="bac"?"16 weeks to BACs":id==="hills"?"24 weeks to the Hills":SPEC.has(id)&&P.cp?"16 weeks to the course":`${TIER[id].weeks} weeks`}</span></button>`;
   let body="";
-  if(main)body=`<p class="muted" style="font-size:.9rem;margin:6px 0 0">Six 8-week blocks worked back from your BACs and Hills dates${S.bac||S.sel?"":" (add them under Today → Your dates)"}. Tap a block to open it.</p>`;
+  if(main)body=`<p class="muted" style="font-size:.9rem;margin:6px 0 0">Six 8-week blocks worked back from your BACs and Hills dates${S.bac||S.sel?"":" (add them in <a href=\"#settings\">Settings</a>)"}. Tap a block to open it.</p>`;
   else if(SPEC.has(planStage)&&P.cp)body=cprepHTML(P.cp,false,"cpDatePl")+`<p class="muted" style="font-size:.85rem">The ${T.weeks}-week tier tabs and the ${esc(T.test.title.toLowerCase())} test are on the <a href="#tiers">Pathway</a> screen.</p>`;
   else if(T)body=tierPlanHTML(planStage);
   box.innerHTML=`<p style="max-width:72ch;margin-top:4px">${esc(P.aka)}</p>
@@ -1557,11 +1601,11 @@ function injuryHTML(){const f=injuryFlags();if(!f.length)return "";
 const STD_CHECKED="December 2026";
 const STD_KIND={pcoy:["official","Published standard"],rm:["based","Based on the endurance course"],aacc:["official","Published standard"],foundation:["own","Bergen's own"],intermediate:["based","Based on an old Army test"],patrol:["own","Bergen's own"],ranger:["official","Published standard"],sta:["unofficial","Unofficial"],bac:["official","Published standard"],hills:["unofficial","Unofficial, from open sources"]};
 function standardsCard(){
-  return `<div class="card" id="standards"><div class="ch"><h3>Every test and where it comes from</h3></div>
+  return `<details class="card kitlist" id="standards"><summary><h3>Every test and where it comes from</h3></summary>
     <p class="muted" style="font-size:.9rem">Published standards come from the Army's own pages or Soldier magazine. Where the Army doesn't publish one, Bergen says so. Sources last checked ${STD_CHECKED}: standards change, so confirm yours with your unit or joining instructions.</p>
     <div class="stdlist">${TIERS.map(T=>{const [k,l]=STD_KIND[T.id]||["own","Bergen's own"];
       return `<div class="std"><div class="std-h"><b>${esc(T.name)}</b><span class="pill std-${k}">${l}</span></div><span>${esc(T.test.title)}</span><small>${T.test.src?"Source: "+T.test.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(", "):"Set by Bergen"}</small></div>`}).join("")}</div>
-    <p class="muted" style="font-size:.82rem">Bergen isn't affiliated with or endorsed by the Ministry of Defence, the British Army or UK Special Forces.</p></div>`;
+    <p class="muted" style="font-size:.82rem">Bergen isn't affiliated with or endorsed by the Ministry of Defence, the British Army or UK Special Forces.</p></details>`;
 }
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-ease]");if(t){ev.preventDefault();easeAction(t.dataset.ease)}});
 
@@ -1675,7 +1719,7 @@ async function decBackup(o,pass){const k=await bkKey(pass,unb64(o.salt));const p
 var encPending=null;
 async function saveEncBackup(){const p=$("#bkPass"),m=$("#dataMsg");if(!p||p.value.length<8){m.textContent="Choose a passphrase of at least 8 characters. You'll need it to restore.";return}
   const o=await encBackup(p.value),name=`bergen-backup-${isoLocal(today())}.bergen`,file=new File([JSON.stringify(o)],name,{type:"application/octet-stream"});p.value="";
-  const done=()=>{store.set("lastBackup",Date.now());renderBackup()};
+  const done=backupDone;
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});done();m.textContent="Encrypted backup shared. Open it on your other device with the same passphrase.";return}catch(e){if(e&&e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();done();m.textContent=`Saved ${name}, encrypted with your passphrase.`}
 async function openEncBackup(){const p=$("#bkPass"),m=$("#dataMsg");if(!encPending)return;if(!p||!p.value){m.textContent="Enter the passphrase this backup was saved with.";return}
@@ -1825,8 +1869,8 @@ function dayItemHTML(dp,isToday){
     return dp.day[0].map((k,i)=>{const s=sessInfo(k,dp.ph,w);return (i?`<div class="orjoin">${dp.day[1]==="or"?"or":"and"}</div>`:"")+`<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${dp.ph.id}" data-wk="${dp.wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(eqText(s.sub))}</small></span><span class="go" aria-hidden="true">›</span></button>`}).join("")
       +(rest?"":`<label class="donebtn"><input type="checkbox" data-done="${dp.dk}" ${S.done[dp.dk]?"checked":""}> ${S.done[dp.dk]?"Done":"Mark as done"}</label>`)}
   const x=dp.x;let tick="<span></span>",dn=false;
-  if(dp.kind==="cp"&&!x.r){dn=!!S.cprep.done[dp.dk];tick=`<input type="checkbox" data-cpdone="${dp.dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}">`}
-  if(dp.kind==="tier"&&x.key&&!x.test){dn=!!S.tier.done[x.key];tick=`<input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}">`}
+  if(dp.kind==="cp"&&!x.r){dn=!!S.cprep.done[dp.dk];tick=`<label class="hit"><input type="checkbox" data-cpdone="${dp.dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}"></label>`}
+  if(dp.kind==="tier"&&x.key&&!x.test){dn=!!S.tier.done[x.key];tick=`<label class="hit"><input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}"></label>`}
   const rec=dp.kind==="tier"&&x.key&&isToday?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
   const more=x.r?"":`<a class="btn" href="#plan" data-plango="${dp.kind}:${dp.kind==="tier"?dp.w:dp.dk.split(":")[1]}" style="justify-self:start;margin-top:6px">Open in the plan</a>`;
   return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul><div class="ci-acts">${rec}${more}</div>${x.r?"":`<p class="muted" style="font-size:.8rem;margin:4px 0 0">Tap an exercise with ▶ to see the demo.</p>`}</div></div></div>`}
@@ -1842,7 +1886,7 @@ function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(t
   xaDraft=xaDraft&&xaDraft.date===ds?xaDraft:{date:ds,type:"run",min:"",mi:"",kg:"",rpe:"",note:""};
   box.innerHTML=`<div class="card dayplan"><div class="daynav"><button class="btn" data-dayoff="-1" aria-label="Previous day">‹</button><div><b>${nm}</b><small>${DAYSL[di]} ${fmtD(d)}</small></div><button class="btn" data-dayoff="1" aria-label="Next day">›</button></div>
     ${isToday?"":`<button class="btn" data-dayoff="0" style="justify-self:center">Back to today</button>`}
-    ${showPlan?(dp?`<div class="eyebrow">${esc(dp.title)}</div>${dayItemHTML(dp,isToday)}`:`<p class="muted">Nothing in your plan for this date. ${S.tier||S.bac||S.sel?"It's outside your current plan's dates.":`Pick a pathway on the <a href="#tiers">Pathway</a> screen, or add your dates below.`}</p>`):""}
+    ${showPlan?(dp?`<div class="eyebrow">${esc(dp.title)}</div>${dayItemHTML(dp,isToday)}`:`<p class="muted">Nothing in your plan for this date. ${S.tier||S.bac||S.sel?"It's outside your current plan's dates.":`Pick a tier on the <a href="#tiers">Pathway</a> screen, or add your dates in <a href="#settings">Settings</a>.`}</p>`):""}
     ${xs.length?`<h4 class="xah">Extra activity</h4><ul class="xalist">${xs.map(xaLine).join("")}</ul>`:""}
     ${dayOff>0?"":`<details class="xaform"><summary class="sum">Log extra activity${isToday?"":` for ${fmtD(d)}`}</summary>
       <div class="ci-grid"><div class="field"><label for="xaType">What</label><select id="xaType" data-xa="type">${XA.map(([k,l])=>`<option value="${k}"${xaDraft.type===k?" selected":""}>${l}</option>`).join("")}</select></div>
@@ -1867,65 +1911,66 @@ document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.datase
 
 /* ================= guided tour: walks through every screen with a spotlight; start any time from the ? button, More → Take the tour, settings, or #tour ================= */
 const TOUR=[
-  {t:"Welcome to Bergen",c:"A quick walk round every part of the app, about two minutes. Use Next and Back, or the arrow keys. Leave whenever you like: the ? button at the top brings the tour back any time."},
-  {v:"today",s:"#todayHero",t:"Today",c:"Your home screen. Where you are in the plan, how many of this week's sessions you've done, and your streak."},
-  {v:"today",s:"#todayNext",t:"Your next step",c:"One clear thing to do now: the morning check, today's session, or a test when it's due."},
+  {q:1,t:"Welcome to Bergen",c:"The main parts of the app, in about a minute. Use Next and Back, or the arrow keys. The ? button at the top brings the tour back any time."},
+  {v:"today",q:1,s:"#todayHero",t:"Today",c:"Your home screen. Where you are in the plan, how many of this week's sessions you've done, and your streak."},
+  {v:"today",q:1,s:"#todayNext",t:"Your next step",c:"One clear thing to do now: the morning check, today's session, or a test when it's due."},
   {v:"today",s:"#todaySess",t:"Today's sessions",c:"Tap a session to open it in the plan with the weights, reps and coaching."},
   {s:"#themeBtn",t:"Display",c:"Switch between automatic, light, dark and a red night mode that keeps your night vision on early starts."},
-  {s:"#setupBtn",t:"Your dates and settings",c:"Test dates, bodyweight, text size and the taper week. You can also run the first-time setup again from here."},
-  {v:"plan",s:"#pathPlan",t:"The plan",c:"The Plan tab follows the course you're training for: change it under Training for, and tap a stage to see it day by day. For UKSF Selection it's BACs and the Hills, six 8-week blocks worked back from your dates."},
+  {v:"plan",q:1,s:"#pathPlan",t:"The plan",c:"The Plan tab follows the course you're training for: change it under Training for, and tap a stage to see it day by day. For UKSF Selection it's BACs and the Hills, six 8-week blocks worked back from your dates."},
   {v:"plan",s:"#weeks",alt:"#pathPlan .cp-weeks",t:"Weeks and options",c:"Pick a week and a schedule option. The plan below changes to match."},
-  {v:"plan",s:"#c-strA",t:"Session cards",c:"Every lift with its sets and reps. Log your weights and reps here, tick the day off, and tap a lift's name to watch its demo."},
+  {v:"plan",s:"#c-strA",alt:"#pathPlan .cp-day",t:"Session cards",c:"Every lift with its sets and reps. Log your weights and reps here, tick the day off, and tap a lift's name to watch its demo."},
   {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"A video or photo sequence for every lift, with step-by-step coaching. They're saved in the app and play with no signal."},
-  {v:"routes",s:"#routeList>*",t:"Hill routes",c:"Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lakes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
+  {v:"routes",q:1,s:"#routeList>*",t:"Hill routes",c:"Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lakes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
   {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps on the 1 km National Grid. Save an area once with signal and it works offline. Tap the map for a grid reference."},
-  {v:"tiers",s:"#tierBox",t:"Tabbing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"More → Train"},
-  {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of tabs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"More → Train → Tabbing pathway"},
-  {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"More → Train → Tabbing pathway"},
-  {v:"track",s:"#gpxImport",t:"Import from your watch",c:"Recorded a tab on a Garmin, Strava or Apple Watch? Import the GPX file and Bergen logs it against your plan.",w:"More → Train → Tab recorder"},
-  {v:"tiers",s:"#cprepBox",t:"Course prep plans",c:"16-week plans for the Ranger, STA patrols, P Company and commando courses, counted back from your course date.",w:"More → Train → Tabbing pathway"},
-  {v:"track",s:"#trackBox",t:"Tab recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons; spoken updates read your splits out.",w:"More → Train"},
-  {v:"sim",s:"#simBox",t:"Test-day simulator",c:"Checkpoint target times for a test route, set against your own recorded splits.",w:"More → Train"},
-  {v:"ready",s:"#readyBox",t:"Morning check",c:"Thirty seconds on sleep, resting heart rate and soreness tells you to push, hold or back off today.",w:"More → Train"},
-  {v:"drills",s:"#drillBox",t:"Navigation drills",c:"Practise grid references and bearings, and calibrate your pace count.",w:"More → Train"},
-  {v:"mind",s:"#breathBox",t:"Mental skills",c:"A guided box-breathing timer, plus visualisation and self-talk for the hard moments.",w:"More → Train"},
-  {v:"podcasts",s:"#podList>*",t:"Podcasts",c:"Long interviews for long tabs. They play through Spotify.",w:"More → Train"},
-  {v:"progress",s:"#v-progress .vhead",t:"Progress",c:"Weekly check-in, training load, lift and tab charts, a weekly summary to share, and backup. Your privacy settings are here too.",w:"More → Plan"},
-  {v:"kit",s:"#fuelBox",t:"Kit, food and water",c:"Plan food and water for a route, including refill points and hot days, then work through the kit checklists.",w:"More → Plan"},
-  {v:"guide",s:"#refgrid",t:"Guide",c:"Every session and every phase explained, plus your fitness screen results.",w:"More → Plan"},
-  {v:"recovery",s:"#v-recovery .vhead",t:"Recovery and injuries",c:"How to avoid the common training injuries, and what to do if one starts.",w:"More → Recover"},
-  {v:"feet",s:"#feetBox",t:"Foot log",c:"Log hot spots and blisters against your boots, socks and prep, so you learn what works for your feet.",w:"More → Recover"},
-  {v:"tips",s:"#v-tips .vhead",t:"Tabbing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start tabbing.",w:"More → Learn"},
-  {v:"heritage",s:"#v-heritage .vhead",t:"Heritage",c:"The story of UK Special Forces from 1941 to today, in photos, with lessons to take into training.",w:"More → Learn"},
-  {v:"women",s:"#v-women .vhead",t:"Training for women",c:"Load, stride, pelvic floor, periods and kit fit: what the research says and what to do about it.",w:"More → Learn"},
-  {v:"squad",s:"#squadBox",t:"Coach & buddies",c:"Send your week to a coach or a mate inside a link, and take each other on in a weekly challenge.",w:"More → Share"},
-  {v:"feedback",s:"#fbBox",t:"Send feedback",c:"Report a bug or ask for a feature. It decides what gets built next.",w:"More → Share"},
-  {v:"sos",s:"#v-sos .vhead",t:"Emergency",c:"Your grid reference to read out to 999, and first aid for bleeding, heat and cold. It's at the top of the More menu.",w:"More"},
-  {s:"#moreBtn",alt:"nav a[data-view=maps]",t:"More",c:"Everything that isn't in the bottom bar is here, in groups, with a search box. Type something like “feet” or “map”."},
-  {s:"#tourBtn",t:"That's the tour",c:"Tap ? at the top any time to take it again. It's also under More → Learn, and in your settings."}];
-let tourI=-1,tourFrom="today",tourRaf=0;
+  {v:"tiers",q:1,s:"#tierBox",t:"Tabbing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
+  {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of tabs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
+  {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"Plan → Pathway"},
+  {v:"track",s:"#gpxImport",t:"Import from your watch",c:"Recorded a tab on a Garmin, Strava or Apple Watch? Import the GPX file and Bergen logs it against your plan.",w:"More → Tab recorder"},
+  {v:"tiers",s:"#cprepBox",t:"Course prep plans",c:"16-week plans for the Ranger, STA patrols, P Company and commando courses, counted back from your course date.",w:"Plan → Pathway"},
+  {v:"track",q:1,s:"#trackBox",t:"Tab recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons; spoken updates read your splits out.",w:"More → Tab recorder"},
+  {v:"sim",s:"#simBox",t:"Test-day simulator",c:"Checkpoint target times for a test route, set against your own recorded splits.",w:"Plan → Test day"},
+  {v:"ready",q:1,s:"#readyBox",t:"Morning check",c:"Thirty seconds on sleep, resting heart rate and soreness tells you to push, hold or back off today.",w:"More → Body & recovery"},
+  {v:"drills",s:"#drillBox",t:"Navigation drills",c:"Practise grid references and bearings, and calibrate your pace count.",w:"More → Navigation & mindset"},
+  {v:"mind",s:"#breathBox",t:"Mental skills",c:"A guided box-breathing timer, plus visualisation and self-talk for the hard moments.",w:"More → Navigation & mindset"},
+  {v:"podcasts",s:"#podList>*",t:"Podcasts",c:"Long interviews for long tabs. They play through Spotify.",w:"More → Podcasts & history"},
+  {v:"progress",s:"#v-progress .vhead",t:"Progress",c:"Weekly check-in, training load, lift and tab charts, and a weekly summary to share.",w:"More → Progress"},
+  {v:"kit",s:"#fuelBox",t:"Kit, food and water",c:"Plan food and water for a route, including refill points and hot days, then work through the kit checklists.",w:"More → Kit, food & water"},
+  {v:"guide",s:"#refgrid",t:"Guide",c:"Every session and every phase explained, plus your fitness screen results.",w:"More → Tabbing guide"},
+  {v:"recovery",s:"#v-recovery .vhead",t:"Recovery and injuries",c:"How to avoid the common training injuries, and what to do if one starts.",w:"More → Body & recovery"},
+  {v:"feet",s:"#feetBox",t:"Foot log",c:"Log hot spots and blisters against your boots, socks and prep, so you learn what works for your feet.",w:"More → Body & recovery"},
+  {v:"tips",s:"#v-tips .vhead",t:"Tabbing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start tabbing.",w:"More → Tabbing guide"},
+  {v:"heritage",s:"#v-heritage .vhead",t:"Heritage",c:"The story of UK Special Forces from 1941 to today, in photos, with lessons to take into training.",w:"More → Podcasts & history"},
+  {v:"women",s:"#v-women .vhead",t:"Training for women",c:"Load, stride, pelvic floor, periods and kit fit: what the research says and what to do about it.",w:"More → Body & recovery"},
+  {v:"squad",s:"#squadBox",t:"Coach & buddies",c:"Send your week to a coach or a mate inside a link, and take each other on in a weekly challenge.",w:"More → Progress → Coach & buddies"},
+  {v:"feedback",s:"#fbBox",t:"Send feedback",c:"Report a bug or ask for a feature. It decides what gets built next.",w:"More → Send feedback"},
+  {v:"sos",q:1,s:"#v-sos .vhead",t:"Emergency",c:"Your grid reference to read out to 999, and first aid for bleeding, heat and cold. It's at the top of the More menu.",w:"More"},
+  {q:1,s:"#moreBtn",alt:"nav a[data-view=maps]",t:"More",c:"Everything else is here. Search finds any screen: try “feet” or “backup”."},
+  {q:1,s:"#setupBtn",t:"Settings",c:"Your dates, colours, text size, reminders, privacy and backup. Your log is only on this phone, so back it up when Bergen reminds you."},
+  {q:1,s:"#tourBtn",t:"That's the tour",c:"Tap ? at the top any time to take it again."}];
+/* The short tour shows the steps marked q; the last step offers the rest. */
+let tourI=-1,tourFrom="today",tourRaf=0,TL=TOUR.filter(x=>x.q),tourAll=false;
 function tourEl(){let o=$("#tourLayer");if(o)return o;o=document.createElement("div");o.id="tourLayer";o.className="tour";o.hidden=true;
   o.innerHTML=`<div class="tour-hole" id="tourHole"></div><div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourT" aria-describedby="tourC" tabindex="-1"></div>`;document.body.append(o);return o}
-function tourStart(){const h=(location.hash||"#today").slice(1);tourFrom=VIEWS.includes(h)?h:"today";setMore(false);const d=$("#demoOverlay");if(d&&!d.hidden)closeDemo();
-  if(ob)obClose();tourEl().hidden=false;document.documentElement.classList.add("touring");tourGo(0)}
+function tourStart(all){tourAll=all===true;TL=tourAll?TOUR:TOUR.filter(x=>x.q);const h=(location.hash||"#today").slice(1);tourFrom=VIEWS.includes(h)?h:"today";setMore(false);const d=$("#demoOverlay");if(d&&!d.hidden)closeDemo();
+  if(ob){if(!agreedOK())return;obClose()}tourEl().hidden=false;document.documentElement.classList.add("touring");tourGo(0)}
 function tourEnd(){tourI=-1;$("#tourLayer").hidden=true;document.documentElement.classList.remove("touring");store.set("toured",1);
   if(location.hash.slice(1)!==tourFrom){location.hash="#"+tourFrom}else show();window.scrollTo(0,0);setTimeout(()=>{const b=$("#tourBtn");if(b)b.focus({preventScroll:true})},50)}
 function tourTarget(st){for(const s of [st.s,st.alt].filter(Boolean)){const e=document.querySelector(s);if(e&&e.getClientRects().length&&e.offsetWidth)return e}return null}
-function tourGo(i){if(i<0||i>=TOUR.length)return;tourI=i;const st=TOUR[i],h=(location.hash||"#today").slice(1);
+function tourGo(i){if(i<0||i>=TL.length)return;tourI=i;const st=TL[i],h=(location.hash||"#today").slice(1);
   if(st.v&&h!==st.v){location.hash="#"+st.v;show()}
-  const card=$("#tourCard"),n=TOUR.length;
+  const card=$("#tourCard"),n=TL.length;
   card.innerHTML=`<div class="tour-top"><span class="eyebrow">${i?`${i} of ${n-1}`:"Tour"}</span><button class="iconbtn tour-x" data-tour-act="end" aria-label="Close the tour"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <div class="obdots" aria-hidden="true">${TOUR.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
+    <div class="obdots" aria-hidden="true">${TL.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
     <h3 id="tourT">${esc(st.t)}</h3><p id="tourC">${esc(st.c)}</p>${st.w?`<p class="muted tour-w">Find it: ${esc(st.w)}</p>`:""}
-    <div class="obnav">${i?`<button class="btn" data-tour-act="back">Back</button>`:`<button class="btn" data-tour-act="end">Not now</button>`}<button class="btn solid" data-tour-act="${i===n-1?"end":"next"}">${i===0?"Start the tour":i===n-1?"Done":"Next"}</button></div>`;
-  const e=tourTarget(st);if(e){const r=e.getBoundingClientRect(),ins=tourInsets(),room=innerHeight-ins.top-ins.bot;
+    <div class="obnav">${i?`<button class="btn" data-tour-act="back">Back</button>`:`<button class="btn" data-tour-act="end">Not now</button>`}<button class="btn solid" data-tour-act="${i===n-1?"end":"next"}">${i===0?"Start the tour":i===n-1?"Done":"Next"}</button></div>${i===n-1&&!tourAll?`<button class="btn" data-tour-act="all" style="justify-self:center">Show me every screen</button>`:""}`;
+  const e=tourTarget(st);if(e&&e.tagName==="DETAILS")e.open=true;if(e){const r=e.getBoundingClientRect(),ins=tourInsets(),room=innerHeight-ins.top-ins.bot;
     const y=r.height<room*.5?scrollY+r.top-ins.top-(room*.5-r.height)/2-room*.12:scrollY+r.top-ins.top-12;
     if(getComputedStyle(e).position!=="fixed"&&!e.closest("header,nav"))window.scrollTo(0,Math.max(0,y));else if(e.closest("header"))window.scrollTo(0,0)}
   else if(!st.s)window.scrollTo(0,0);
   tourPlace();requestAnimationFrame(tourPlace);setTimeout(tourPlace,250);
   const f=card.querySelector(".obnav .solid");if(f)f.focus({preventScroll:true})}
 function tourInsets(){const nv=document.querySelector("nav.nav").getBoundingClientRect();return nv.top>innerHeight/2?{top:8,bot:innerHeight-nv.top+8}:{top:Math.max(8,nv.bottom+8),bot:8}}
-function tourPlace(){if(tourI<0)return;const st=TOUR[tourI],e=st.s?tourTarget(st):null,hole=$("#tourHole"),card=$("#tourCard"),ins=tourInsets(),pad=6,vw=innerWidth,vh=innerHeight,ch=card.offsetHeight,cw=card.offsetWidth;
+function tourPlace(){if(tourI<0)return;const st=TL[tourI],e=st.s?tourTarget(st):null,hole=$("#tourHole"),card=$("#tourCard"),ins=tourInsets(),pad=6,vw=innerWidth,vh=innerHeight,ch=card.offsetHeight,cw=card.offsetWidth;
   if(!e){hole.hidden=true;card.style.left=Math.max(12,(vw-cw)/2)+"px";card.style.top=Math.max(12,(vh-ch)/2)+"px";return}
   const r=e.getBoundingClientRect(),inChrome=!!e.closest("header,nav"),lo=inChrome?0:ins.top,hi=inChrome?vh:vh-ins.bot;
   let top=Math.max(r.top-pad,lo),bot=Math.min(r.bottom+pad,hi);const gap=12,need=ch+gap+8;
@@ -1935,7 +1980,7 @@ function tourPlace(){if(tourI<0)return;const st=TOUR[tourI],e=st.s?tourTarget(st
   hole.hidden=false;Object.assign(hole.style,{top:top+"px",left:left+"px",width:Math.max(0,right-left)+"px",height:Math.max(0,bot-top)+"px"});
   cy=Math.min(Math.max(8,cy),vh-ch-8);
   const cx=Math.min(Math.max(12,(left+right)/2-cw/2),vw-cw-12);card.style.left=cx+"px";card.style.top=cy+"px"}
-function tourAct(a){if(a==="next")tourGo(tourI+1);if(a==="back")tourGo(tourI-1);if(a==="end")tourEnd()}
+function tourAct(a){if(a==="next")tourGo(tourI+1);if(a==="back")tourGo(tourI-1);if(a==="end")tourEnd();if(a==="all"){tourAll=true;TL=TOUR;tourGo(1)}}
 document.addEventListener("click",ev=>{const t=ev.target;
   const ta=t.closest("[data-tour-act]");if(ta){ev.preventDefault();ev.stopPropagation();tourAct(ta.dataset.tourAct);return}
   if(tourI>=0&&t.closest("#tourLayer")){ev.preventDefault();ev.stopPropagation();return}
@@ -1943,10 +1988,55 @@ document.addEventListener("click",ev=>{const t=ev.target;
 document.addEventListener("keydown",e=>{if(tourI<0)return;
   if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();tourEnd();return}
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
-  if(e.key==="ArrowRight"){e.preventDefault();tourGo(Math.min(tourI+1,TOUR.length-1))}if(e.key==="ArrowLeft"){e.preventDefault();tourGo(Math.max(tourI-1,0))}
+  if(e.key==="ArrowRight"){e.preventDefault();tourGo(Math.min(tourI+1,TL.length-1))}if(e.key==="ArrowLeft"){e.preventDefault();tourGo(Math.max(tourI-1,0))}
   if(e.key==="Tab"){const f=[...$("#tourCard").querySelectorAll("button")];if(!f.length)return;const a=f[0],z=f[f.length-1];
     if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!$("#tourCard").contains(document.activeElement)){e.preventDefault();a.focus()}}},true);
 const tourRe=()=>{if(tourI<0)return;cancelAnimationFrame(tourRaf);tourRaf=requestAnimationFrame(tourPlace)};
 addEventListener("resize",tourRe);addEventListener("scroll",tourRe,{passive:true});
 window.addEventListener("hashchange",()=>{if(location.hash==="#tour"){history.replaceState(null,"","#today");show();tourStart()}});
 if(location.hash==="#tour"){history.replaceState(null,"","#today");setTimeout(tourStart,500)}
+
+/* ================= settings screen, health warning, terms, privacy and credits ================= */
+function renderSettings(){const pid=pathId(),P=PATHS[pid],uk=pid==="uksf";
+  $("#setGoal").textContent=P.name;document.querySelectorAll("#setup .uksf").forEach(e=>e.hidden=!uk);
+  $("#setCpBox").hidden=!P.cp;if(P.cp){$("#setCp").value=S.cprep.date;$("#setCpBox label").textContent=`${P.name} start date`}
+  $("#themePick").value=store.get("theme","auto");$("#textSize").value=String(store.get("textSize",100));$("#taperOn").value=S.taper===false?"0":"1";
+  $("#calSlot").innerHTML=calCard();renderBackup()}
+document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.id==="themePick"){store.set("theme",t.value);applyTheme(t.value);return}
+  if(t.id==="setCp"){S.cprep.c=PATHS[pathId()].cp||S.cprep.c;save();renderToday()}});
+const LEGAL_DATE="22 December 2026";
+function healthHTML(){return `<h4>See a doctor before you start if you:</h4><ul>${HEALTH.map(x=>`<li>${x}</li>`).join("")}</ul>
+  <h4>While you train</h4><ul><li>Stop and call 999 for chest pain, collapse, confusion, or signs of heat illness or hypothermia. The <a href="#sos">Emergency screen</a> works with no signal.</li><li>Stop and get checked for pain on a bone, pain that changes how you walk, or numb hands or arms under the bergen.</li><li>Weights are guides. Start with what you can carry well, and don't add weight and distance in the same week.</li><li>Drink to thirst, eat on long tabs, and train with someone or leave your route and return time with someone.</li></ul>
+  <p>Bergen is written for adults. If you're under 18, use it only with the agreement of a parent or guardian and the staff who train you, and use lighter loads than shown.</p>`}
+function termsHTML(){return `<h4>What Bergen is</h4><p>Bergen gives general information about training for loaded marches and military courses. It isn't medical advice, personal coaching or an official course document. It isn't affiliated with or endorsed by the Ministry of Defence, the British Army, the Royal Navy or UK Special Forces.</p>
+  <h4>Your part</h4><ul><li>Decide whether you're fit to train each day, and stop when something is wrong.</li><li>Follow your joining instructions, your unit and your PTI where they differ from Bergen.</li><li>On the hill, carry the paper map and a compass and know how to use them. Bergen's maps, routes, GPS, weather and timings can be wrong or out of date, so don't rely on them for your safety.</li><li>Keep your own backups. We can't recover your data, because we never have it.</li></ul>
+  <h4>What we promise</h4><p>We take reasonable care over what's in Bergen, but we don't promise that you'll pass a course or stay free of injury, or that the app will always be available or free of mistakes. Readiness scores and time estimates are only estimates.</p>
+  <p>Nothing in these terms limits our responsibility for death or injury caused by our negligence, for fraud, or for anything else the law doesn't let us limit. Your legal rights as a consumer aren't affected.</p>
+  <h4>Using it</h4><p>Bergen is for your own training. Please don't copy, resell or republish it. Some photos, videos, fonts and map data belong to others and keep their own licences.</p>
+  <h4>Changes and law</h4><p>If we change these terms in a way that matters, Bergen will show them to you again. They're governed by the law of England and Wales. If you live in Scotland or Northern Ireland, you can also use your local courts and keep the protection of your local law.</p>`}
+function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen has no account, no adverts, no tracking and no analytics. Your dates, bodyweight, health check-ins, injuries, training log and GPS routes are stored on your phone. We can't see them.</p>
+  <h4>When something does leave your phone</h4><ul>
+  <li><b>Loading the app.</b> Bergen is hosted on GitHub Pages. GitHub records visitors' IP addresses for security.</li>
+  <li><b>Weather.</b> When you ask for a forecast, your phone sends the route's location, not yours, to MET Norway, which logs it with your IP address.</li>
+  <li><b>Podcasts.</b> Spotify's player loads only when you tap Play here, and Spotify may then use cookies and collect data under its own policy.</li>
+  <li><b>Links.</b> Other websites you open from Bergen have their own policies.</li>
+  <li><b>What you choose to send.</b> Backups, weekly summaries, coach links and your grid reference go only where you send them. Anyone with a coach link can read the numbers in it.</li>
+  <li><b>Feedback.</b> If you email us, we get your email address and what you wrote, and use them only to reply and fix things. GitHub posts are public.</li></ul>
+  <h4>Location</h4><p>GPS is used only while you record a tab, take a pace count, show yourself on the map or ask for your grid reference. You can stop saving routes, delete them, or wipe everything in <a href="#settings">Settings</a>.</p>
+  <h4>Your rights</h4><p>You can ask to see or delete any feedback you've sent us by emailing <a href="mailto:${FEEDBACK_EMAIL}">${FEEDBACK_EMAIL}</a>. If you're unhappy with how we handle it, you can complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.</p>`}
+function renderLegal(){const box=$("#legalBox");if(!box||box.dataset.done)return;box.dataset.done=1;
+  const c=(id,h,b)=>`<div class="card legal" id="${id}"><div class="ch"><h3>${h}</h3></div>${b}</div>`;
+  box.innerHTML=c("lgHealth","Health warning",healthHTML())+c("lgTerms","Terms of use",`<p class="muted">Last updated ${LEGAL_DATE}</p>`+termsHTML())+c("lgPrivacy","Privacy notice",`<p class="muted">Last updated ${LEGAL_DATE}</p>`+privacyHTML())
+   +c("lgCredits","Credits",`<ul><li><b>Exercise videos and photos:</b> Wikimedia Commons and the Free Exercise DB. Each one is credited where it appears.</li><li><b>Maps:</b> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, with contours from Terrain Tiles.</li><li><b>Weather:</b> <a href="https://www.met.no/en">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</li><li><b>Map viewer:</b> Leaflet (BSD 2-clause). <b>Fonts:</b> Barlow Condensed and Source Sans 3 (SIL Open Font License).</li>
+   <li><b>Background photos,</b> all from Wikimedia Commons, cropped and toned, with every face blurred: "British SAS soldiers in Oman" and "SAS parachutists descending into the jungle, Malaya" (IWM BF 11094), British Army official photographers, Imperial War Museums, public domain; "22 SAS, Malaya, November 1957", British official photographer, public domain; "SAS parachute down to HMS Cardiff", Ken Griffiths, public domain. Other banners use photos credited on the <a href="#heritage">History</a> screen.</li></ul>`)}
+
+/* ---------- dialogs: keep the keyboard and screen reader inside, and put focus back afterwards ---------- */
+let dlgFrom=null;
+const dlgOpen=()=>[...document.querySelectorAll(".overlay")].filter(o=>!o.hidden).pop();
+new MutationObserver(ms=>{for(const m of ms){const o=m.target;if(!o.classList||!o.classList.contains("overlay"))continue;
+  if(!o.hidden){if(!o.contains(document.activeElement)){dlgFrom=document.activeElement;const h=o.querySelector("h2,h3,button");if(h){if(h.tagName!=="BUTTON")h.tabIndex=-1;h.focus({preventScroll:true})}}}
+  else if(dlgFrom&&dlgFrom.isConnected&&dlgFrom!==document.body){dlgFrom.focus({preventScroll:true});dlgFrom=null}}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
+document.addEventListener("keydown",e=>{if(e.key!=="Tab"||tourI>=0)return;const o=dlgOpen();if(!o)return;
+  const f=[...o.querySelectorAll("button,a[href],input,select,textarea,summary,video[controls]")].filter(x=>!x.disabled&&x.getClientRects().length);if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
+  if(e.shiftKey?i<=0:i===f.length-1||!o.contains(a)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}});
