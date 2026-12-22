@@ -437,6 +437,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .kitlist>summary h3{flex:1}
 .kitlist>summary::after{content:"";width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 2px;flex:none}
 .kitlist[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+/* The bottom bar steps aside while the on-screen keyboard is up (see "bottom bar" in features.js) */
+@media (max-width:900px){html.kbup nav.nav{display:none}}
 /* ---------- first-time setup ---------- */
 .obhealth{background:var(--warn-soft);border-radius:var(--r-sm);padding:14px 16px;display:grid;gap:8px;font-size:.95rem}
 .obhealth ul{margin:0;padding-left:20px;display:grid;gap:3px}
