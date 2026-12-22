@@ -1145,6 +1145,9 @@ if(S.tier&&TIER[S.tier.id]&&S.tier.pv!==2){const T=TIER[S.tier.id],dn=S.tier.don
   T.plan.forEach((wk,wi)=>{const ks=[0,1,2].map(i=>`tier:${T.id}:${wi+1}:${i}`),n=ks.filter(k=>dn[k]).length;ks.forEach((k,i)=>{if(i<Math.min(n,wk.length))dn[k]=1;else delete dn[k]});
     ks.forEach((k,i)=>{if(!lg[k])return;const to=ks.slice(0,Math.min(i,wk.length)).find(x=>!lg[x]);if(to){lg[to]=lg[k];delete lg[k]}})});
   S.tier.pv=2;save()}
+/* Optional second tab for one-tab weeks, from Intermediate up: half the week's main tab (3 to 5 miles) at three quarters of its weight.
+   It isn't ticked and doesn't count towards the week. Never in easy weeks, test weeks, tapers or an eased week. */
+const optTab=(mi,kg)=>`Optional second tab instead: ${Math.min(5,Math.max(3,Math.round(mi)/2))} miles with ${Math.round(kg*0.75)} kg at a brisk walk. Skip it if anything hurts or you're still tired from your last tab.`;
 const tierKey=(w,i)=>`tier:${S.tier.id}:${w}:${i}`;
 function tierTabs(w){const T=TIER[S.tier.id],cur=w===tierWeek();return T.plan[w-1].map(([mi,kg,pace,what],i)=>{const t=cur?easeT({mi,kg,pace,what}):{mi,kg,pace,what};return {key:tierKey(w,i),t,label:`${T.name} wk ${w} · ${what} · ${t.kg} kg, ${t.mi} mi`}})}
 function tierTestChoice(){const T=TIER[S.tier.id],x=T.test;return {key:`tiertest:${T.id}`,label:`${T.name} test · ${x.title}`,t:{mi:x.mi,kg:x.kg,pace:mmss(x.min/x.mi*60)}}}
@@ -1161,8 +1164,10 @@ const CP_EASY=w=>[4,8,12].includes(w);
 const PCOY_TESTS={n:"P Company Test Week",k:"official",note:"Times are for Regulars, with Reserves in brackets, from Forces News (2026), the MOD (2019) and Wikipedia. The scoring and pass mark aren't released. Published times for the 20-miler range from 4 hours to 4:30, so quicker is safer.",rows:[["10-miler","35 lb (16 kg) bergen, water and a weapon in 1:50 (2:00)"],["Trainasium","Aerial confidence course: pass or fail"],["Log race","A team of eight carries a 60 kg log for 1.9 miles. Aim for under 20 minutes"],["Steeplechase","2.2 miles cross-country, then an assault course: 19 minutes (20)"],["2-miler","35 lb bergen, weapon and helmet in 18 minutes (19)"],["20-miler","35 lb bergen and weapon in 4:30. Reserves don't do it"],["Stretcher race","Team carry of an 80 kg stretcher for 5 miles. Aim for under 50 minutes"],["Milling","60 seconds of controlled aggression against someone your size"]]};
 const CDO_TESTS={n:"Commando tests",k:"official",note:"All with 9.6 kg (21 lb) of equipment and a weapon.",rows:[["Endurance course","6 miles in 73 minutes, then a shooting test"],["Tarzan assault course","13 minutes"],["9-mile speed march","90 minutes, as a formed body"],["30-miler","30 miles over Dartmoor in 8 hours, with safety stores as well"]]};
 /* A 0 in a plan's tab list means no tab that day. One tab a week is the norm; two only in the peak weeks (9, 10, 11, 13 and 14). */
-const CP_NOFAST=w=>({d:"Wed",t:"Hill walk or easy bike",x:["45–60 min without the bergen","One loaded tab this week is enough: save your legs for Saturday"]});
-const CP_NOLONG=w=>({d:"Sat",t:w>=15||CP_EASY(w)?"Easy walk":"Hill walk or easy run",x:[w>=15||CP_EASY(w)?"45 min, no load":"60–90 min without the bergen, on hills if you can"]});
+/* o: the week's one tab, [miles, kg], when a short optional second tab fits (not in easy weeks or the taper) */
+const cpOpt=(w,o)=>o&&!CP_EASY(w)&&w<15?optTab(o[0],o[1]):"One loaded tab this week is enough";
+const CP_NOFAST=(w,o)=>({d:"Wed",t:"Hill walk or easy bike",x:["45–60 min without the bergen",cpOpt(w,o)]});
+const CP_NOLONG=(w,o)=>{const q=w>=15||CP_EASY(w);return {d:"Sat",t:q?"Easy walk":"Hill walk or easy run",x:[q?"45 min, no load":"60–90 min without the bergen, on hills if you can",cpOpt(w,o)]}};
 const CPLAN={
  ranger:{name:"Ranger Qualification Course",short:"Ranger",
   intro:"Start with the Ranger Preparation Course (RPC), which explains the route through the Ranger Qualification Course (Initial Assessment), RQC(IA), and the full Ranger Qualification Course (RQC). Pick which course your date is for: the RQC(IA) version builds to the day-one march, and the RQC version to the full set of speed marches. Published standards: the day-one 15 km march with 25 kg in under 2:15, solo speed marches of 2 miles in 18 minutes and 3 miles in 33 minutes with 18.2 kg, 12 miles with a 25 kg bergen in under 3 hours, the rope hangs (25 s arms only; 15 s carrying 30 kg using legs), and Level 7 on the Soldier Conditioning Assessment.",
@@ -1183,10 +1188,10 @@ const CPLAN={
    return [
     {d:"Mon",t:"Strength A",x:[`Trap bar deadlift or back squat: ${CP_STR(w)}`,`Weighted pull-ups: ${CP_STR(w)}`,"Push press 3 × 5, farmer carry 4 × 40 m",`Rope or bar hang, arms only, feet raised: 3 × ${w>=15?20:arm} s`]},
     {d:"Tue",t:"Run intervals",x:[this.ints[w-1],"10 min easy warm-up and cool-down"]},
-    sm?{d:"Wed",k:1,t:`Speed march: ${sm[0]} miles, ${sm[1]} kg webbing and daysack`,x:[sm[3]||`Target ${sm[2]} min/mile, on your own`,"Shuffle the flats, walk hard up hills. Weight excludes rifle and helmet."]}:CP_NOFAST(w),
+    sm?{d:"Wed",k:1,t:`Speed march: ${sm[0]} miles, ${sm[1]} kg webbing and daysack`,x:[sm[3]||`Target ${sm[2]} min/mile, on your own`,"Shuffle the flats, walk hard up hills. Weight excludes rifle and helmet."]}:CP_NOFAST(w,b),
     {d:"Thu",t:"Strength B",x:["Rear-foot-elevated split squat 3 × 8 each leg, Romanian deadlift 3 × 8","Bent-over row 3 × 8, loaded step-ups 3 × 10 each leg",enc?`Rope hang with legs, carrying ${enc} kg (vest or bergen): 3 × ${w>=12?15:10} s`:"Core: side plank and leg raises, 3 rounds",[5,9,11,13].includes(w)?"Soldier Conditioning Assessment practice: 2 km run, trap bar deadlift, press-ups in 60 seconds, pull-ups. Note your level for each":"Calf raises 3 × 15, slow on the way down"]},
     {d:"Fri",t:e||w>=15?"Recovery":"Easy run",x:[e||w>=15?"20–30 min easy walk or swim, mobility, check your feet":"30–40 min easy, conversational pace"]},
-    b?{d:"Sat",k:1,t:`Bergen march: ${b[0]} miles, ${b[1]} kg`,x:[b[3]||`About ${b[2]} min/mile on mixed ground`,"Weight excludes water. Practise drinking and eating on the move."]}:CP_NOLONG(w),
+    b?{d:"Sat",k:1,t:`Bergen march: ${b[0]} miles, ${b[1]} kg`,x:[b[3]||`About ${b[2]} min/mile on mixed ground`,"Weight excludes water. Practise drinking and eating on the move."]}:CP_NOLONG(w,sm),
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
  sta:{name:"Surveillance and Reconnaissance Patrols Course (SRPC)",short:"STA patrols (SRPC)",
   intro:"STA patrols are selected on the Surveillance and Reconnaissance Patrols Course (SRPC). In the Army Reserve it's run by the Honourable Artillery Company as a two-phase, arduous course open to all arms, with a pass rate of about 10%; passing gives the Special Observer qualification. Older published accounts of the HAC course list swimming tests, navigation tests, long marches over rough ground with heavy loads, a ten-day final exercise, and a Brecon Beacons march of about 45 km in 13 hours with a 25 kg (55 lb) bergen. The Regular course at 4/73 Battery has been described as 18 weeks, starting with endurance and navigation. Neither publishes current standards, so this plan builds long solo days on the hill, back-to-back days, swimming, and the patience for observation work, and peaks with a 32 km day.",
@@ -1200,7 +1205,7 @@ const CPLAN={
    return [
     {d:"Mon",t:"Strength A",x:[`Back squat or trap bar deadlift: ${CP_STR(w)}`,`Pull-ups: ${CP_STR(w)}`,"Loaded step-ups 3 × 10 each leg, farmer carry 4 × 40 m","Calf raises 3 × 15, slow on the way down"]},
     {d:"Tue",k:be?1:0,t:be?"Best-effort tab":"Run",x:[run,be?"Flat or rolling, on your own, as fast as you can hold. Note your time.":"Warm up and cool down for 10 min"]},
-    {d:"Wed",t:"Map and observation",x:[`Plan next weekend's route at home: grid references, bearings, legs, timings and escape routes`,`Observation drill: stay still and alert for ${this.obs[w-1]} min, logging everything you see (Mental skills)`,"Optional: 45 min easy run or bike"]},
+    {d:"Wed",t:"Map and observation",x:[`Plan next weekend's route at home: grid references, bearings, legs, timings and escape routes`,`Observation drill: stay still and alert for ${this.obs[w-1]} min, logging everything you see (Mental skills)`,"Optional: 45 min easy run or bike",...(bb||be||e||w>=15?[]:[optTab(L[0]/1.609,L[1])])]},
     {d:"Thu",t:"Strength B",x:["Romanian deadlift 3 × 8, split squat 3 × 8 each leg","Bent-over row 3 × 8, push press 3 × 5","Core: side plank, leg raises and back extensions, 3 rounds","Foot and ankle work: single-leg balance 3 × 30 s each side"]},
     {d:"Fri",t:bb?"Rest":"Swim",r:bb?1:0,x:[bb?"Rest before a long weekend: pack, check kit, sort your feet":`Swim ${Math.min(40,20+w*2)} min continuous, any stroke, then 5 min treading water${w>=7?" in clothes if your pool allows":""}`]},
     {d:"Sat",k:1,t:`Solo hill navigation: ${L[0]} km, ${L[1]} kg`,x:[L[2]||(e?"Easy week: steady, no time pressure":"On open hill, visiting the checkpoints you planned"),"Log your timing at each checkpoint against the plan. Use a route from Hill routes or Maps."]},
@@ -1240,10 +1245,10 @@ const CPLAN={
    return [
     {d:"Mon",t:"Strength A",x:[`Trap bar deadlift or back squat: ${CP_STR(w)}`,`Pull-ups: ${CP_STR(w)}`,"Push press 3 × 5, farmer carry 4 × 40 m","Core: side plank and leg raises, 3 rounds"]},
     {d:"Tue",t:"Run",x:[this.ints[w-1],"10 min easy warm-up and cool-down"]},
-    sm?{d:"Wed",k:1,t:`Fast tab: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Shuffle the flats and downhills, walk hard up hills. Carry water on top of the weight."]}:CP_NOFAST(w),
+    sm?{d:"Wed",k:1,t:`Fast tab: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Shuffle the flats and downhills, walk hard up hills. Carry water on top of the weight."]}:CP_NOFAST(w,L),
     {d:"Thu",t:"Strength B and carries",x:["Rear-foot-elevated split squat 3 × 8 each leg, Romanian deadlift 3 × 8","Bent-over row 3 × 8, loaded step-ups 3 × 10 each leg",w<5?"Sandbag carry: 20 kg on one shoulder, 4 × 200 m, switch shoulders":w<9?"Log race practice: 25–30 kg sandbag on one shoulder, 4 × 400 m at a jog":"Stretcher race practice: carry 35–40 kg (sandbag or a partner) 6 × 200 m, jog between","Heights: climbing wall or high ropes once a fortnight, if you can"]},
     {d:"Fri",t:e||w>=15?"Recovery":"Easy run",x:[e||w>=15?"20–30 min easy walk or swim, mobility, check your feet":"30–40 min easy, conversational pace"]},
-    L?{d:"Sat",k:1,t:`Long tab: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w),
+    L?{d:"Sat",k:1,t:`Long tab: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w,sm),
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
  rm:{name:"Royal Marines Commando recruit training",short:"RM recruit",
   intro:"Royal Marines recruits train for 32 weeks at Lympstone, starting with a two-week orientation phase and ending with the commando tests. The course builds the speed marches and load carries for you, so what matters on day one is running, press-ups, sit-ups, pull-ups and confidence in water. This plan peaks for the fitness standards you face at the start of training, and brings in boots and light webbing from week 5. Set the date to the day you start at Lympstone.",
@@ -1283,10 +1288,10 @@ const CPLAN={
     {d:"Mon",t:"Strength A and ropes",x:[`Trap bar deadlift or back squat: ${CP_STR(w)}`,`Weighted pull-ups: ${CP_STR(w)}`,w<7?"Rope climbs: 4 × 1 climb, legs and arms; practise the rope technique":"Rope climbs: 3 × 30 ft, one wearing 15 lb webbing","Farmer carry 4 × 40 m"]},
     {d:"Tue",t:"Run",x:[this.ints[w-1],"10 min easy warm-up and cool-down"]},
     xc?{d:"Wed",k:1,t:"Endurance course practice",x:["6 miles cross-country in boots and 9.6 kg webbing, through mud and shallow water only where it's safe","Aim for under 73 minutes","Never go into deep or fast water, and never alone"]}:
-     sm?{d:"Wed",k:1,t:`Speed march: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Webbing and daysack. Shuffle the flats, walk hard up hills. The test is done as a formed body, so practise holding an even pace."]}:CP_NOFAST(w),
+     sm?{d:"Wed",k:1,t:`Speed march: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Webbing and daysack. Shuffle the flats, walk hard up hills. The test is done as a formed body, so practise holding an even pace."]}:CP_NOFAST(w,L),
     {d:"Thu",t:"Strength B",x:["Rear-foot-elevated split squat 3 × 8 each leg, Romanian deadlift 3 × 8","Fireman's carry: 4 × 200 m, aiming for 90 seconds each","Bent-over row 3 × 8, push-ups 3 × max","Assault course practice if you can reach one: one circuit against the clock"]},
     {d:"Fri",t:e||w>=15?"Recovery":"Swim",x:[e||w>=15?"20–30 min easy walk or swim, mobility, check your feet":`Swim ${Math.min(40,20+w*2)} min continuous, then 3 min treading water${w>=5?", in clothes if your pool allows":""}`]},
-    L?{d:"Sat",k:1,t:`Long march: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w),
+    L?{d:"Sat",k:1,t:`Long march: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w,xc?[6,9.6]:sm),
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}}
 };
 S.cprep=store.get("cprep",{c:"ranger",date:"",done:{},wk:1});KEYS.push("cprep");
@@ -1426,7 +1431,7 @@ function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tie
   const tab=(d,x)=>({d,k:1,t:`Tab: ${x.t.mi} miles with ${x.t.kg} kg`,x:[`${x.t.what}${x.t.eased?" (eased)":""}`,`${x.t.pace} min/mile${mins(x)}. Weight excludes food and water.`],key:x.key});
   /* one tab goes on Saturday; two go Tuesday and Saturday, or Saturday and Sunday for a back-to-back weekend */
   const b2b=tabs.length>1&&/Sunday/.test(tabs[1].t.what),fast=tabs.length>1&&!b2b?tabs[0]:null,sat=fast?tabs[1]:tabs[0],sun=b2b?tabs[1]:null;
-  const days=[{d:"Mon",t:"Strength A",x:easy?["Easy week: one set of each exercise below, at a weight that feels easy, then 15 minutes of mobility",...str[0].map(l=>l.replace(/\b\d+ × (\d+|max)/g,"1 × $1"))]:str[0]},fast?tab("Tue",fast):{d:"Tue",t:id==="foundation"?"Brisk walk":"Hill walk or easy run",x:[id==="foundation"?"30–45 min without the bergen":"40–60 min without the bergen, on hills if you can","This replaces a second tab: one loaded tab a week is enough for most weeks"]},
+  const days=[{d:"Mon",t:"Strength A",x:easy?["Easy week: one set of each exercise below, at a weight that feels easy, then 15 minutes of mobility",...str[0].map(l=>l.replace(/\b\d+ × (\d+|max)/g,"1 × $1"))]:str[0]},fast?tab("Tue",fast):{d:"Tue",t:id==="foundation"?"Brisk walk":"Hill walk or easy run",x:[id==="foundation"?"30–45 min without the bergen":"40–60 min without the bergen, on hills if you can",id!=="foundation"&&!easy&&!last&&tabs.length===1&&!sat.t.eased?optTab(sat.t.mi,sat.t.kg):"One loaded tab this week is enough"]},
    {d:"Wed",t:id==="foundation"?"Easy walk or run":"Easy run",x:[id==="foundation"?"20–30 min, conversational pace":"30–40 min, conversational pace","Check your feet and boots afterwards"]},
    {d:"Thu",t:last||easy?"Mobility and core":"Strength B",x:last||easy?["20 min mobility, then leg raises, side plank and back extensions, 2 rounds"]:str[1]},
    {d:"Fri",r:1,t:"Rest",x:["Rest, sort your feet and pack for the weekend"]}];
