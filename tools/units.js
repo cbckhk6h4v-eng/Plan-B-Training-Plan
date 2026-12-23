@@ -17,7 +17,7 @@ const uPaceIn=p=>{const v=uMin(p);return isKm()&&v!=null?uClock(v/M2K):p},uPaceO
 const uVal=t=>t.dataset.u==="mi"?uOut(t.value):t.dataset.u==="pace"?uPaceOut(t.value):t.value;
 
 /* TAB is short for Tactical Advance to Battle, so it is always written in capitals. Logs saved before Dec 2026 have "Tab" in their labels; this fixes them on screen without touching the saved data. */
-const capTab=s=>String(s??"").replace(/\btab(?=(?:s|bing|bed)?\b)/gi,"TAB");
+const capTab=s=>String(s??"").replace(/\btabbing\b/gi,"TAB'ing").replace(/\btabbed\b/gi,"TAB'd").replace(/\btab(?=s?\b)/gi,"TAB");
 
 /* "8 miles" and "12.8 km" are the same published march, so 8 miles is shown as 12.8, not 12.9. Whole numbers stay tidy; recorded distances (two decimals) stay exact. */
 function uConv(txt,toKm){const n=+String(txt).replace(/,/g,""),dp=(/\.(\d+)/.exec(txt)||["",""])[1].length,v=toKm?(n===8&&dp<2?12.8:n*M2K):n/M2K;
