@@ -10,6 +10,7 @@ PODS = load("podcasts.json") if os.path.exists(D + "podcasts.json") else []
 VID = load("videos.json") if os.path.exists(D + "videos.json") else {}
 AREA = {"Brecon Beacons": "brecon", "Dartmoor": "dartmoor", "Lake District": "lakes"}
 LL = Transformer.from_crs(27700, 4326, always_xy=True)
+LLIE = Transformer.from_crs(29903, 4326, always_xy=True)  # Irish Grid, for routes in Northern Ireland
 
 for k, v in VID.items():
     if k in EX: EX[k]["video"] = v
@@ -17,9 +18,9 @@ for k, v in VID.items():
 def gpx(r):
     e = lambda s: html.escape(str(s), quote=True)
     pt = lambda tag, c, ind: (f'{ind}<{tag} lat="{c["lat"]}" lon="{c["lon"]}">' + (f'<ele>{c["h"]}</ele>' if c.get("h") else "")
-                              + f'<name>{e(c["name"])}</name><desc>OS grid {e(c["gr"])}</desc></{tag}>')
+                              + f'<name>{e(c["name"])}</name><desc>{"Irish grid" if c.get("grid") == "ie" else "OS grid"} {e(c["gr"])}</desc></{tag}>')
     cp = {c["name"]: c for c in r["cps"]}
-    trk = "".join(f'<trkpt lat="{la:.6f}" lon="{lo:.6f}"/>' for lo, la in (LL.transform(x, y) for x, y in r["track"]))
+    trk = "".join(f'<trkpt lat="{la:.6f}" lon="{lo:.6f}"/>' for lo, la in ((LLIE if r.get("grid") == "ie" else LL).transform(x, y) for x, y in r["track"]))
     return "\n".join([
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<gpx version="1.1" creator="Bergen: TAB Prep" xmlns="http://www.topografix.com/GPX/1/1">',
@@ -34,7 +35,8 @@ os.makedirs("routes", exist_ok=True)
 for r in R:
     r.pop("gpx", None)
     t = TR[r["id"]]
-    r["track"], r["track_km"], r["leg_kinds"], r["mapid"] = t["track"], t["track_km"], t["legs"], AREA[r["area"]]
+    r["track"], r["track_km"], r["leg_kinds"] = t["track"], t["track_km"], t["legs"]
+    r["mapid"] = r.get("mapid") or AREA.get(r["area"])  # None: no offline map for this route
     g = gpx(r)
     open(f"routes/{r['id']}.gpx", "w", encoding="utf-8").write(g)
     r["gpx"] = g

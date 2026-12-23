@@ -519,7 +519,7 @@ details.safe .safety{margin:0;padding:0 12px 12px}
 </style>
 <section class="view wrap" id="v-maps" aria-label="Maps" hidden>
   <h2>Offline maps</h2>
-  <p class="muted" style="max-width:72ch;margin-top:6px">Contour maps of eight training areas on the 1 km National Grid. Save an area once with signal and it works offline. Tap the map for a grid reference, ◎ for your position, or the ruler to measure a distance.</p>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Contour maps of nine training areas on the 1 km National Grid. Save an area once with signal and it works offline. Tap the map for a grid reference, ◎ for your position, or the ruler to measure a distance.</p>
   <div class="mapbar">
     <div class="filters" id="mapAreas" style="margin:0"></div>
     <span class="pair"><label for="mapRoute" class="muted">Show route</label><select id="mapRoute"></select></span>
@@ -1097,8 +1097,8 @@ function renderRoutes(){
     const legs=r.legs.map(l=>`<tr><td>${idx[l.from]===0?"S":idx[l.from]} → ${idx[l.to]===0?"S":idx[l.to]}</td><td>${esc(l.to)}</td><td class="num">${String(l.grid_bearing).padStart(3,"0")}°</td><td class="num">${l.km.toFixed(1)} km</td></tr>`).join("");
     const cps=r.cps.map((c,i)=>`<tr><td><b>${i===0?"S":i}</b> ${esc(c.name)}</td><td class="num">${esc(c.gr)}</td><td class="num">${c.h?c.h+" m":""}</td><td class="num">${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}</td><td class="muted" style="font-size:.8rem">${esc(c.src)}</td></tr>`).join("");
     return `<article class="card route" id="route-${r.id}">
-      <div class="mapbox">${mapSVG(r)}<span class="muted" style="font-size:.78rem">Sketch on the 1 km National Grid, north up. S is the start. The solid line follows mapped paths; dashed parts cross pathless ground in a straight line.</span>
-        <div class="acts"><button class="btn" data-copygpx="${r.id}">Copy GPX</button><button class="btn" data-dlgpx="${r.id}">Download GPX</button><a class="btn solid" href="#map-${r.id}">Offline map</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${r.cps[0].lat}&amp;mlon=${r.cps[0].lon}#map=13/${r.cps[0].lat}/${r.cps[0].lon}">OpenStreetMap ↗</a></div>
+      <div class="mapbox">${mapSVG(r)}<span class="muted" style="font-size:.78rem" data-nounit>Sketch on the 1 km ${r.grid==="ie"?"Irish Grid":"National Grid"}, north up. S is the start. The solid line follows mapped paths; dashed parts cross pathless ground in a straight line.</span>
+        <div class="acts"><button class="btn" data-copygpx="${r.id}">Copy GPX</button><button class="btn" data-dlgpx="${r.id}">Download GPX</button>${r.mapid?`<a class="btn solid" href="#map-${r.id}">Offline map</a>`:""}<a class="btn" href="https://www.openstreetmap.org/?mlat=${r.cps[0].lat}&amp;mlon=${r.cps[0].lon}#map=13/${r.cps[0].lat}/${r.cps[0].lon}">OpenStreetMap ↗</a></div>
         <span class="muted" style="font-size:.78rem" id="gpxmsg-${r.id}" role="status"></span></div>
       <div style="display:grid;gap:10px;min-width:0;align-content:start">
         <div class="eyebrow">${esc(r.area)} · ${esc(r.map)}</div><h3>${esc(r.name)}</h3>
@@ -1106,7 +1106,7 @@ function renderRoutes(){
         <p>${esc(r.notes)}</p><p class="muted" style="font-size:.88rem">${esc(r.path_note)}</p>
         <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Legs: grid bearings and distances</summary><div class="tbl"><table><thead><tr><th>Leg</th><th>To</th><th>Grid bearing</th><th>Straight</th></tr></thead><tbody>${legs}</tbody></table></div>
           <p class="muted" style="font-size:.82rem;margin-top:6px">These are grid bearings. Adjust for magnetic variation using the figure on your map before you walk on a compass bearing.</p></details>
-        <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Checkpoints: grid references and sources</summary><div class="tbl"><table class="stack"><thead><tr><th>Checkpoint</th><th>OS grid ref</th><th>Height</th><th>Lat, long</th><th>Source</th></tr></thead><tbody>${cps}</tbody></table></div></details>
+        <details><summary style="cursor:pointer;font-weight:600;min-height:32px">Checkpoints: grid references and sources</summary><div class="tbl"><table class="stack"><thead><tr><th>Checkpoint</th><th>${r.grid==="ie"?"Irish grid ref":"OS grid ref"}</th><th>Height</th><th>Lat, long</th><th>Source</th></tr></thead><tbody>${cps}</tbody></table></div></details>
         ${routeExtras(r,pace)}
       </div></article>`}).join("");
 }

@@ -502,7 +502,7 @@ function renderSOS(){
 }
 function sosResult(x){
   const g6=OSGB.ref(x.E,x.N,6),g10=OSGB.ref(x.E,x.N,10);let near=null;
-  ROUTES.forEach(r=>r.cps.forEach(c=>{const d=Math.hypot(c.E-x.E,c.N-x.N);if(!near||d<near.d)near={c,d}}));
+  ROUTES.forEach(r=>r.cps.forEach(c=>{if(c.grid==="ie")return;const d=Math.hypot(c.E-x.E,c.N-x.N);if(!near||d<near.d)near={c,d}}));
   const b=near?Math.round((Math.atan2(near.c.E-x.E,near.c.N-x.N)*180/Math.PI+360)%360):0;
   const msg=`EMERGENCY. My grid reference is ${g6} (${x.lat.toFixed(5)}, ${x.lon.toFixed(5)}).`;
   return `${g6?`<div class="grbig mono">${g6}</div><p class="mono muted">${g10} · ±${Math.round(x.acc)} m · ${new Date(x.t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</p>`:`<p>You're outside the OS National Grid.</p>`}
@@ -2065,7 +2065,7 @@ const TOUR=[
   {v:"plan",s:"#c-strA",alt:"#pathPlan .cp-day",t:"Session cards",c:"Every lift with its sets and reps. Log your weights and reps here, tick the day off, and tap a lift's name to watch its demo."},
   {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"A video or photo sequence for every lift, plus stretches, mobility and foam rolling, with step-by-step coaching. They're saved in the app and play with no signal."},
   {v:"routes",q:1,s:"#routeList>*",t:"Hill routes",c:"Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lakes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
-  {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of eight areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
+  {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of nine areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
   {v:"tiers",q:1,s:"#tierBox",t:"Tabbing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, Parachute Regiment, All Arms P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
   {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of tabs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
   {v:"tiers",s:"#fitCard",alt:"#tierBox",t:"Army fitness scores",c:"In Foundation and Intermediate, enter your run, throw, lift and job-task results. Three steps on each test build to the Army's pass mark, or to a trained soldier's average where there isn't one.",w:"Plan → Pathway"},
