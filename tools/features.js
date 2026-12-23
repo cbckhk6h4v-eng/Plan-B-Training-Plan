@@ -36,6 +36,53 @@ function setsBtn(ph,sk,i,ex){
   return `<button class="setbtn${got>=n?" full":""}" data-sets="${sk}:${i}">${got>=n?"✓ All sets done":`Log sets ${got}/${n}`}</button>`;
 }
 let setsCtx=null;
+
+/* ---------- a tickbox for every exercise in a strength session ----------
+   S.exdone holds the ticks. UKSF blocks use the same key as the set log (block:week:session:n, plus "core"); every other plan uses
+   the day's own done key plus the exercise's place in the day. Ticking the last exercise marks the day done and unticking one
+   clears it, but never on a day that also has a tab to do. The day's done flag stays the only record that a day is complete. */
+S.exdone=store.get("exdone",{});KEYS.push("exdone");
+const exRow=(k,on,name,opt)=>`<label class="hit extick"><input type="checkbox" data-extick="${k}"${opt?" data-exopt":""} ${on?"checked":""} aria-label="Done: ${esc(name)}"></label>`;
+const setsFull=(k,n)=>(S.sets[k]||[]).filter(x=>x&&x.done).length>=n;
+/* an exercise counts as ticked once every set is logged, unless it was unticked by hand (stored as 0) */
+function exOn(ph,wk,sk,i){const k=logKey(ph.id,wk,sk,i);return k in S.exdone?!!S.exdone[k]:i!=="core"&&setsFull(k,ph[sk].ex[i].sets[wk-1])}
+const exList=(ph,sk)=>["core",...ph[sk].ex.map((_,i)=>i)];
+const strCount=(ph,wk,sk)=>exList(ph,sk).filter(i=>exOn(ph,wk,sk,i)).length;
+const strAll=(ph,wk,sk)=>strCount(ph,wk,sk)===exList(ph,sk).length;
+function exProg(ph,wk,sk){if(!ph[sk]||!ph[sk].ex)return "";const n=strCount(ph,wk,sk);return n?` · ${n} of ${exList(ph,sk).length} ticked`:""}
+/* the one way exercise ticks change a day's done flag. kind: uksf, cp or tier */
+function setDayDone(kind,key,on){const o=kind==="uksf"?S.done:kind==="cp"?S.cprep.done:S.tier&&S.tier.done;if(!o)return;
+  if(on)o[key]=o[key]||(kind==="tier"?isoLocal(today()):1);else delete o[key];save();
+  if(typeof deCheck==="function")deCheck(key)}
+/* the day this session fills on its own (or as one of two choices) this week, or null */
+function strDay(ph,wk,sk){const sc=weekSched(ph,wk,S.opt),i=sc.findIndex(d=>d[0].includes(sk));if(i<0)return null;
+  const todo=sc[i][0].filter(k=>!(k.startsWith("tab")&&!tabFor(ph,k,wk-1)));return todo.length===1||sc[i][1]==="or"?`${ph.id}:${wk}:${S.opt}:${i}`:null}
+function strChange(ph,wk,sk,change){const was=strAll(ph,wk,sk);change();const now=strAll(ph,wk,sk);
+  if(was!==now){const d=strDay(ph,wk,sk);if(d)setDayDone("uksf",d,now)}save()}
+/* Plan text: which days are strength work, and how a line such as "Romanian deadlift 3 × 8, split squat 3 × 8 each leg" splits into exercises.
+   A comma starts a new exercise only when both sides have their own sets, so "4 × 40 m, switch shoulders" stays whole. */
+const EX_DAY=/strength|circuit|\bcore\b|job tasks|entry standards/i,EX_NOTE=/^(Easy week|That's the)/,EX_OPT=/^Heights:|if you can reach one/;
+const exDay=x=>!x.r&&!x.key&&EX_DAY.test(x.t);
+function exSplit(l){const out=[];l.split(/, (?=then )|, /).forEach(p=>{const last=out.length-1,sets=/\d × /;
+  if(last>=0&&!(/^then /.test(p)||(sets.test(p)&&sets.test(out[last]))))out[last]+=", "+p;else out.push(p.replace(/^then /,""))});
+  return out.map(p=>p[0].toUpperCase()+p.slice(1))}
+/* the lines of a plan day: exercises with tickboxes on strength days you can tick, plain bullets otherwise */
+function dayLines(x,kind,key){const li=(y,c="")=>`<li${c}>${linkEx(eqText(y))}</li>`;
+  if(!key||!exDay(x))return `<ul>${x.x.map(y=>li(y)).join("")}</ul>`;
+  const note=x.acts?x.x:x.x.filter(l=>EX_NOTE.test(l)),acts=x.acts||x.x.filter(l=>!EX_NOTE.test(l)).flatMap(exSplit);
+  return `${note.length?`<ul>${note.map(y=>li(y)).join("")}</ul>`:""}<ul class="exlist" data-exday="${kind}|${key}">${acts.map((y,i)=>{const k=`${key}:${i}`,on=!!S.exdone[k];
+    return `<li${on?' class="exd"':""}>${exRow(k,on,eqText(y),EX_OPT.test(y))}<span>${linkEx(eqText(y))}</span></li>`}).join("")}</ul>`}
+/* a day ticked on one screen shows as ticked on the others */
+document.addEventListener("change",ev=>{const t=ev.target;if(!t.dataset.cpdone&&!t.dataset.tierdone)return;const v=t.closest(".view");if(!v)return;
+  setTimeout(()=>{if(v.id!=="v-today")renderToday();if(v.id!=="v-plan")renderPathPlan();if(v.id!=="v-tiers")renderTiers()},0)});
+document.addEventListener("change",ev=>{const t=ev.target,k=t.dataset.extick;if(!k)return;const set=()=>{S.exdone[k]=t.checked?1:0},box=t.closest("[data-exday]");
+  if(!box){const [p,wk,sk]=k.split(":");strChange(BYID[p],+wk,sk,set);const y=scrollY;rerenderPhaseKeep();renderToday();scrollTo(0,y);
+    const e=document.querySelector(`[data-extick="${k}"]`);if(e)e.focus({preventScroll:true});return}
+  set();save();t.closest("li").classList.toggle("exd",t.checked);
+  const [kind,key]=box.dataset.exday.split("|"),need=[...box.querySelectorAll("[data-extick]:not([data-exopt])")],now=need.every(e=>e.checked),was=need.every(e=>e===t?!e.checked:e.checked);
+  if(need.includes(t)&&now!==was){setDayDone(kind,key,now);const day=box.closest(".cp-day"),d=day.querySelector("[data-cpdone],[data-tierdone]");day.classList.toggle("done",now);if(d)d.checked=now}
+  const v=t.closest(".view").id;renderToday();if(v!=="v-plan")renderPathPlan();if(v!=="v-tiers")renderCprep();
+  if(!t.isConnected){const e=document.querySelector(`#${v} [data-extick="${k}"]`);if(e)e.focus({preventScroll:true})}});
 function openSets(sk,i){
   const ph=BYID[S.phase],ex=ph[sk].ex[i],w=S.week-1;setsCtx={sk,i};
   const k=logKey(ph.id,S.week,sk,i),n=ex.sets[w],reps=ex.reps[w],kg=exKg(ph,ex,w),arr=S.sets[k]||[];
@@ -52,10 +99,11 @@ function openSets(sk,i){
 function closeSets(){$("#setsOverlay").hidden=true;document.body.style.overflow="";setsCtx=null;rerenderPhaseKeep()}
 function setDone(j){
   const ph=BYID[S.phase],{sk,i}=setsCtx,ex=ph[sk].ex[i],w=S.week-1,k=logKey(ph.id,S.week,sk,i);
-  const arr=S.sets[k]=S.sets[k]||[],v=arr[j]=arr[j]||{};
-  if(v.done){v.done=false}else{
+  const arr=S.sets[k]=S.sets[k]||[],v=arr[j]=arr[j]||{},was=setsFull(k,ex.sets[w]);
+  strChange(ph,S.week,sk,()=>{v.done=!v.done;if(was!==setsFull(k,ex.sets[w]))delete S.exdone[k]});
+  if(v.done){
     const kgIn=$(`[data-setf="${j}:kg"]`),rIn=$(`[data-setf="${j}:reps"]`),kg=exKg(ph,ex,w);
-    v.kg=kgIn?(kgIn.value||(kg?String(kg):"")):"";v.reps=rIn.value||(typeof ex.reps[w]==="number"?String(ex.reps[w]):"");v.done=true;v.date=isoLocal(today());
+    v.kg=kgIn?(kgIn.value||(kg?String(kg):"")):"";v.reps=rIn.value||(typeof ex.reps[w]==="number"?String(ex.reps[w]):"");v.date=isoLocal(today());
     if(j<ex.sets[w]-1)startRest(restSecs(ph),`Rest before set ${j+2}`);
   }
   const best=arr.filter(x=>x&&x.done&&+x.kg>0&&+x.reps>0).sort((a,b)=>oneRM(+b.kg,+b.reps)-oneRM(+a.kg,+a.reps))[0];
@@ -774,7 +822,7 @@ function rdVerdict(r,base){
 }
 const RDV={push:["Push","Good to go: do today's session as planned."],hold:["Hold","Train, but hold: do the session at the planned load with nothing extra. Take tabs at the slow end of the pace and keep strength sets a rep or two short of failure."],back:["Back off","Back off today: swap it for rest, an easy 30–45 minute walk without weight, or mobility. If it was a key session, use the missed-session help on Today to move it."]};
 function todayTitles(){if(rhOn()){const r=rhToday();return {rest:false,txt:`Rehab: ${r.t}`,done:!!r.rest}}const t=today(),dp=dayPlanFor(t);if(!dp)return null;
-  if(dp.kind!=="uksf")return {rest:!!dp.x.r,txt:dp.x.t,done:!!(dp.kind==="cp"?S.cprep.done[dp.dk]:dp.x.key&&S.tier.done[dp.x.key])};
+  if(dp.kind!=="uksf")return {rest:!!dp.x.r,txt:dp.x.t,done:!!(dp.kind==="cp"?S.cprep.done[dp.dk]:S.tier.done[dp.x.key||dp.x.dk])};
   const loc=blockWeekOn(t);if(!loc)return null;const ph=BYID[loc.id],di=(t.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
   return {rest:day[0].length===1&&day[0][0]==="rest",txt:day[0].map(k=>sessInfo(k,ph,loc.week-1).title).join(day[1]==="or"?" or ":" + "),done:!!S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`]}}
 function renderReady(){
@@ -1163,7 +1211,7 @@ const LADDER=["foundation","intermediate","patrol","specialist"];
 const SPEC=new Set(TIERS.filter(t=>t.track==="specialist").map(t=>t.id)),rung=id=>SPEC.has(id)?3:id==="bac"?4:id==="hills"?5:LADDER.indexOf(id);
 S.tier=store.get("tier",null);KEYS.push("tier");
 function tierWeek(){if(!S.tier)return 1;const T=TIER[S.tier.id],d=Math.floor((today()-parseD(S.tier.start))/6048e5)+1;return Math.max(1,Math.min(T.weeks,d))}
-function setTier(id,opts={}){const prev=S.tier||{};S.tier={id,start:isoLocal(monday(today())),done:prev.id===id?prev.done||{}:{},tests:prev.tests||{},spec:SPEC.has(id)?id:prev.spec||opts.spec||"ranger",unlocked:Math.max(prev.unlocked||0,rung(id),opts.unlocked||0),pv:2};save()}
+function setTier(id,opts={}){const prev=S.tier||{};if(prev.id!==id)Object.keys(S.exdone).forEach(k=>{if(k.startsWith("day:"))delete S.exdone[k]});S.tier={id,start:isoLocal(monday(today())),done:prev.id===id?prev.done||{}:{},tests:prev.tests||{},spec:SPEC.has(id)?id:prev.spec||opts.spec||"ranger",unlocked:Math.max(prev.unlocked||0,rung(id),opts.unlocked||0),pv:2};save()}
 /* Dec 2026: the tiers went from two or three tabs a week to about one. Ticks and logged tabs are stored by position in the week,
    so close them up onto the tabs that are left: one done tab in the old week counts for one in the new week. */
 if(S.tier&&TIER[S.tier.id]&&S.tier.pv!==2){const T=TIER[S.tier.id],dn=S.tier.done||(S.tier.done={}),lg=S.tablog||{};
@@ -1332,7 +1380,7 @@ function renderCprep(){const box=$("#cprepBox");if(box)box.innerHTML=cprepHTML(S
 function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
   const start=parseD(S.cprep.date)?new Date(parseD(S.cprep.date).getTime()-16*6048e5):null;
-  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<label class="hit"><input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul></div></div>`}).join("");
+  const days=P.week(w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<label class="hit"><input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`}<div><span class="dn">${x.d}${start?" · "+fmtD(new Date(monday(start).getTime()+((w-1)*7+i)*864e5)):""}</span><b>${esc(x.t)}</b>${dayLines(x,"cp",k)}</div></div>`}).join("");
   return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.pick||c.short)}</button>`).join("")}</div>`:""}
     <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
     <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
@@ -1461,11 +1509,13 @@ function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tie
    {d:"Thu",t:last||easy?"Mobility and core":"Strength B",x:last||easy?["20 min mobility, then leg raises, side plank and back extensions, 2 rounds"]:str[1]},
    {d:"Fri",r:1,t:"Rest",x:["Rest, sort your feet and pack for the weekend"]}];
   if(last)days.push({d:"Sat",k:1,t:`Test: ${T.test.title}`,x:[T.test.how],key:`tiertest:${id}`,test:1});else if(sat)days.push(tab("Sat",sat));else days.push({d:"Sat",t:"Easy walk",x:["45 min, no load"]});
-  days.push(sun?tab("Sun",sun):last&&id==="patrol"?{d:"Sun",k:1,t:"Test, day two: 8 miles",x:["The morning after, with the same bergen. Tick it when you enter your result."]}:{d:"Sun",r:1,t:"Rest",x:["Rest, stretch, and plan next week's routes"]});return {T,days:fitDays(id,w,days,tabs.some(x=>x.t.eased)),cur}}
+  days.push(sun?tab("Sun",sun):last&&id==="patrol"?{d:"Sun",k:1,t:"Test, day two: 8 miles",x:["The morning after, with the same bergen. Tick it when you enter your result."]}:{d:"Sun",r:1,t:"Rest",x:["Rest, stretch, and plan next week's routes"]});
+  /* strength days have no tab to record, so they get a done key of their own */
+  return {T,days:fitDays(id,w,days,tabs.some(x=>x.t.eased)).map((x,i)=>cur&&exDay(x)?{...x,dk:`day:${id}:${w}:${i}`}:x),cur}}
 function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cur?tierWeek():0,start=cur?parseD(S.tier.start):null;
-  const rows=days.map((x,i)=>{const dn=x.key&&!x.test&&cur&&S.tier.done[x.key];const tick=x.key&&!x.test&&cur?`<label class="hit"><input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`:"<span></span>";
+  const rows=days.map((x,i)=>{const dk=x.key||x.dk,dn=dk&&!x.test&&cur&&S.tier.done[dk];const tick=dk&&!x.test&&cur?`<label class="hit"><input type="checkbox" data-tierdone="${dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`:"<span></span>";
    const rec=x.key&&cur?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
-   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul>${fitLine(x,cur)}${rec}</div></div>`}).join("");
+   return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(monday(start),(w-1)*7+i)):""}</span><b>${esc(x.t)}</b>${dayLines(x,"tier",x.dk)}${fitLine(x,cur)}${rec}</div></div>`}).join("");
   return `<div class="card"><div class="ch"><h3>${esc(T.name)}: week ${w} of ${T.weeks}</h3>${cur?`<span class="tag key">Your tier</span>`:`<a class="btn" href="#tiers">Pathway</a>`}</div><p class="muted">${esc(T.goal)}</p>
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:T.weeks},(_,i)=>`<button data-pwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${rows}</div>
@@ -2018,14 +2068,14 @@ const EXLINK_RE=new RegExp(`\\b(${EXLINK.map(x=>`(${x[0]})`).join("|")})`,"gi");
 function linkEx(t){const h=esc(t);return h.replace(EXLINK_RE,(m,...g)=>{const i=g.slice(1,EXLINK.length+1).findIndex(x=>x!==undefined),id=i>=0?EXLINK[i][1]:null;return id&&EX[id.split(",")[0]]?`<button class="exname" data-demo="${id}"><span class="play" aria-hidden="true">▶</span>${m}</button>`:m})}
 function dayItemHTML(dp,isToday){
   if(dp.kind==="uksf"){const w=dp.wk-1,rest=dp.day[0].length===1&&dp.day[0][0]==="rest";
-    return dp.day[0].map((k,i)=>{const s=sessInfo(k,dp.ph,w);return (i?`<div class="orjoin">${dp.day[1]==="or"?"or":"and"}</div>`:"")+`<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${dp.ph.id}" data-wk="${dp.wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(eqText(s.sub))}</small></span><span class="go" aria-hidden="true">›</span></button>`}).join("")
+    return dp.day[0].map((k,i)=>{const s=sessInfo(k,dp.ph,w);return (i?`<div class="orjoin">${dp.day[1]==="or"?"or":"and"}</div>`:"")+`<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${dp.ph.id}" data-wk="${dp.wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(eqText(s.sub))}${exProg(dp.ph,dp.wk,k)}</small></span><span class="go" aria-hidden="true">›</span></button>`}).join("")
       +(rest?"":`<label class="donebtn"><input type="checkbox" data-done="${dp.dk}" ${S.done[dp.dk]?"checked":""}> ${S.done[dp.dk]?"Done":"Mark as done"}</label>`)}
   const x=dp.x;let tick="<span></span>",dn=false;
   if(dp.kind==="cp"&&!x.r){dn=!!S.cprep.done[dp.dk];tick=`<label class="hit"><input type="checkbox" data-cpdone="${dp.dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}"></label>`}
-  if(dp.kind==="tier"&&x.key&&!x.test){dn=!!S.tier.done[x.key];tick=`<label class="hit"><input type="checkbox" data-tierdone="${x.key}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}"></label>`}
+  if(dp.kind==="tier"&&(x.key||x.dk)&&!x.test){const dk=x.key||x.dk;dn=!!S.tier.done[dk];tick=`<label class="hit"><input type="checkbox" data-tierdone="${dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}"></label>`}
   const rec=dp.kind==="tier"&&x.key&&isToday?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
   const more=x.r?"":`<a class="btn" href="#plan" data-plango="${dp.kind}:${dp.kind==="tier"?dp.w:dp.dk.split(":")[1]}" style="justify-self:start;margin-top:6px">Open in the plan</a>`;
-  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b><ul>${x.x.map(y=>`<li>${linkEx(eqText(y))}</li>`).join("")}</ul>${fitLine(x,true)}<div class="ci-acts">${rec}${more}</div>${x.r?"":`<p class="muted" style="font-size:.8rem;margin:4px 0 0">Tap an exercise with ▶ to see the demo.</p>`}</div></div></div>`}
+  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b>${dayLines(x,dp.kind,dp.kind==="cp"?dp.dk:x.dk)}${fitLine(x,true)}<div class="ci-acts">${rec}${more}</div>${x.r?"":`<p class="muted" style="font-size:.8rem;margin:4px 0 0">Tap an exercise with ▶ to see the demo.</p>`}</div></div></div>`}
 document.addEventListener("click",ev=>{const g=ev.target.closest("[data-plango]");if(!g)return;const [k,w]=g.dataset.plango.split(":");
   if(k==="tier"&&S.tier){planSeen=S.tier.id;planStage=S.tier.id;planWk=+w}
   if(k==="cp"){S.cprep.wk=+w;S.cprep.pinned=true;save()}});
@@ -2070,7 +2120,7 @@ const TOUR=[
   {s:"#themeBtn",t:"Display",c:"Switch between automatic, light, dark and a red night mode that keeps your night vision on early starts."},
   {v:"plan",q:1,s:"#pathPlan",t:"The plan",c:"The Plan tab follows the course you're training for: change it under Training for, and tap a stage to see it day by day. For UKSF Selection it's BACs and the Hills, six 8-week blocks worked back from your dates."},
   {v:"plan",s:"#weeks",alt:"#pathPlan .cp-weeks",t:"Weeks and options",c:"Pick a week and a schedule option. The plan below changes to match."},
-  {v:"plan",s:"#c-strA",alt:"#pathPlan .cp-day",t:"Session cards",c:"Every lift with its sets and reps. Log your weights and reps here, tick the day off, and tap a lift's name to watch its demo."},
+  {v:"plan",s:"#c-strA",alt:"#pathPlan .cp-day",t:"Session cards",c:"Every lift with its sets and reps. Tick each exercise as you finish it, log your weights and reps, tick the day off, and tap a lift's name to watch its demo."},
   {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"A video or photo sequence for every lift, plus stretches, mobility and foam rolling, with step-by-step coaching. They're saved in the app and play with no signal."},
   {v:"routes",q:1,s:"#routeList>*",t:"Hill routes",c:"Checkpoint routes across Great Britain and the Mournes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
   {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of ten areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},

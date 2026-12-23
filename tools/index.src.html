@@ -348,6 +348,10 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
 .exname:hover{text-decoration-color:var(--accent)}
 .play{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--paper);font-size:.72rem;margin-right:6px;vertical-align:1px}
 .kg{font-weight:600} .kg small{font-weight:400;color:var(--muted);margin-left:4px}
+.exline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.extick input{width:22px;height:22px;margin:0;accent-color:var(--accent)}
+.exline .extick{margin:0 0 0 -11px}
+.exd .exname,.exd b,.exlist .exd{color:var(--muted)}
 .logcell{display:flex;gap:4px;align-items:center}
 .logcell input{width:68px;padding:6px;font-size:16px}
 .logcell span{font-size:.75rem;color:var(--muted)}
@@ -987,9 +991,10 @@ function renderPhase(){
     const slots=items.map((k,i)=>(i>0?`<div class="joiner">${join}</div>`:"")+chip(k,ph,w)).join("");
     return `<div class="day${done?" done":""}"><div class="dh"><span class="dn">${DAYS[di]}</span><span class="dd">${wkStart?fmtD(addD(wkStart,di)):""}</span></div><div class="slots">${slots}</div><label class="tick"><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>`}).join("");
   const used=new Set();Object.values(ph.sched).forEach(s=>s.forEach(d=>d[0].forEach(k=>used.add(k))));
-  const strCard=k=>{const s=ph[k];const rows=s.ex.map((ex,i)=>{const sw=eqText(ex.name),swp=sw!==ex.name;return `<tr><td><span class="ser">${ex.ser}</span>${swp?`<b>${esc(sw)}</b><span class="focus">Instead of ${exBtn(ex.name)}</span>`:exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${swp?`<span class="muted" style="font-size:.85rem">${eqLoadNote()}</span>`:loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}${ex.load.type==="text"?"":setsBtn(ph,k,i,ex)}</td></tr>`}).join("");
+  const coreRow=k=>{const on=exOn(ph,S.week,k,"core");return `<tr${on?' class="exd"':""}><td><div class="exline">${exRow(logKey(ph.id,S.week,k,"core"),on,"Core circuit")}<div><b>Core circuit</b><span class="focus">${ph.core[0]} ${exBtn2("leg_raise","leg raises")}, ${ph.core[1]} ${exBtn2("side_plank","side plank")}, ${ph.core[2]} ${exBtn2("back_ext","back extensions")}</span></div></div></td><td class="num">${S.week===8||(ph.id==="spp2"&&S.week===4)?2:3} rounds</td><td></td><td></td></tr>`};
+  const strCard=k=>{const s=ph[k];const rows=coreRow(k)+s.ex.map((ex,i)=>{const sw=eqText(ex.name),swp=sw!==ex.name,on=exOn(ph,S.week,k,i);return `<tr${on?' class="exd"':""}><td><div class="exline">${exRow(logKey(ph.id,S.week,k,i),on,sw)}<div><span class="ser">${ex.ser}</span>${swp?`<b>${esc(sw)}</b><span class="focus">Instead of ${exBtn(ex.name)}</span>`:exBtn(ex.name)}<span class="focus">${esc(ex.focus)}</span></div></div></td><td class="num">${ex.sets[w]} × ${ex.reps[w]}</td><td>${swp?`<span class="muted" style="font-size:.85rem">${eqLoadNote()}</span>`:loadCell(ph,ex,w)}</td><td>${logCell(ph,k,i,ex)}${ex.load.type==="text"?"":setsBtn(ph,k,i,ex)}</td></tr>`}).join("");
     return `<div class="card wide" id="c-${k}"><div class="ch"><h3>${s.title}</h3><span class="tag key">Key session</span></div>
-      <p class="muted">Start with the core circuit. ${ph.id==="spp1"||ph.id==="spp2"?"Do 2a and 2b as a superset.":"Do 1a between your build-up sets for 1b."} Rest ${ph.rest} between sets. Weights are rounded to the nearest 2.5 kg. Tap an exercise to see the demo, and log your heaviest full set.</p>
+      <p class="muted">Start with the core circuit. ${ph.id==="spp1"||ph.id==="spp2"?"Do 2a and 2b as a superset.":"Do 1a between your build-up sets for 1b."} Rest ${ph.rest} between sets. Weights are rounded to the nearest 2.5 kg. Tick each exercise as you finish it. Tap its name to see the demo, and log your heaviest full set.</p>
       <div class="tbl"><table class="stack extable"><thead><tr><th>Exercise</th><th>Sets × reps</th><th>Load</th><th>Your top set</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
   let cards="";["strA","strB","str"].forEach(k=>{if(ph[k])cards+=strCard(k)});
   const tabKeys=Object.keys(ph.tabs);
@@ -1354,7 +1359,7 @@ function renderToday(){
   if(!ph){$("#todaySess").innerHTML=S.tier&&TIER[S.tier.id]&&!(loc&&loc.event)?(rhOn()?"":tierWeekCard()):"";$("#todayWeek").innerHTML="";$("#todayWeek").style.display="none";return}
   $("#todayWeek").style.display="";
   const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);
-  const line=(k)=>{const s=sessInfo(k,ph,w);return `<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${ph.id}" data-wk="${wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></span><span class="go" aria-hidden="true">›</span></button>`};
+  const line=(k)=>{const s=sessInfo(k,ph,w);return `<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${ph.id}" data-wk="${wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}${live?exProg(ph,wk,k):""}</small></span><span class="go" aria-hidden="true">›</span></button>`};
   const day=sched[live?di:0],dk=`${ph.id}:${wk}:${S.opt}:${live?di:0}`;
   $("#todaySess").innerHTML=rhFold(`<div class="ch" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${live?"Today's training":"Day 1"}</h3><span class="muted" style="font-size:.85rem">Tap a session for the details</span></div>
     ${day[0].map((k,i)=>(i?`<div class="orjoin">${day[1]==="or"?"or":"and"}</div>`:"")+line(k)).join("")}
