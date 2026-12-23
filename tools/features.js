@@ -775,7 +775,7 @@ function rdVerdict(r,base){
 }
 const RDV={push:["Push","Good to go: do today's session as planned."],hold:["Hold","Train, but hold: do the session at the planned load with nothing extra. Take tabs at the slow end of the pace and keep strength sets a rep or two short of failure."],back:["Back off","Back off today: swap it for rest, an easy 30–45 minute walk without weight, or mobility. If it was a key session, use the missed-session help on Today to move it."]};
 function todayTitles(){if(rhOn()){const r=rhToday();return {rest:false,txt:`Rehab: ${r.t}`,done:!!r.rest}}const t=today(),dp=dayPlanFor(t);if(!dp)return null;
-  if(dp.kind!=="uksf")return {rest:!!dp.x.r,txt:dp.x.t,done:!!(S.daydone[isoLocal(t)]||dp.kind==="cp"?S.cprep.done[dp.dk]:dp.x.key&&S.tier.done[dp.x.key])};
+  if(dp.kind!=="uksf")return {rest:!!dp.x.r,txt:dp.x.t,done:!!(S.daydone[isoLocal(t)]||(dp.kind==="cp"?S.cprep.done[dp.dk]:dp.x.key&&S.tier.done[dp.x.key]))};
   const loc=blockWeekOn(t);if(!loc)return null;const ph=BYID[loc.id],di=(t.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
   return {rest:day[0].length===1&&day[0][0]==="rest",txt:day[0].map(k=>sessInfo(k,ph,loc.week-1).title).join(day[1]==="or"?" or ":" + "),done:!!(S.daydone[isoLocal(t)]||S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`])}}
 function renderReady(){
