@@ -66,7 +66,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
-input[type=date],input[type=number],input[type=text],input[type=time],input[type=password],select,textarea{font-family:var(--f-mono);font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;min-width:0;min-height:44px}
+input[type=date],input[type=number],input[type=text],input[type=time],input[type=tel],input[type=datetime-local],input[type=password],select,textarea{font-family:var(--f-mono);font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;min-width:0;min-height:44px}
 .btn{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:600;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
 .btn:hover{background:var(--accent-soft)}
 .btn.solid{background:var(--accent);color:var(--paper)}
@@ -237,6 +237,8 @@ nav.nav a.more{display:none}
   <a href="#tiers" data-more="tiers" class="msub" hidden data-k="tiers rft scr sca army fitness test scores bleep run throw pull levels beginner intermediate cambrian patrol sta ranger course test ladder progression"><svg aria-hidden="true"><use href="#i-ladder"/></svg><span>Tabbing pathway<small>Foundation to Cambrian, STA and Ranger</small></span></a>
   <a href="#sim" data-more="sim" class="msub" hidden data-k="fan dance simulator checkpoint times race test day cut-off splits rehearsal"><svg aria-hidden="true"><use href="#i-flag"/></svg><span>Test-day simulator<small>Checkpoint targets against your splits</small></span></a>
   <a href="#maps" data-more="maps" class="msub" hidden data-k="brecon dartmoor lakes offline"><svg aria-hidden="true"><use href="#i-maps"/></svg><span>Maps<small>Offline contour maps</small></span></a>
+  <a href="#routecard" data-more="routecard" class="msub" hidden data-k="route card plan checkpoints bearings legs naismith timings print navigation"><svg aria-hidden="true"><use href="#i-routes"/></svg><span>Route card<small>Plan legs, bearings, climb and times</small></span></a>
+  <a href="#back" data-more="back" class="msub" hidden data-k="expected back safety message solo alone friend overdue late check in down safe share route"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Expected back<small>Leave your route and return time</small></span></a>
   <a href="#squad" data-more="squad" class="msub" hidden data-k="coach buddy friend partner pti squad challenge leaderboard compare send week"><svg aria-hidden="true"><use href="#i-squad"/></svg><span>Coach &amp; buddies<small>Send your week, weekly challenge</small></span></a>
   <a href="#feet" data-more="feet" class="msub" hidden data-k="blister boots socks tape"><svg aria-hidden="true"><use href="#i-foot"/></svg><span>Foot log<small>Blisters, hot spots, boots and socks</small></span></a>
   <a href="#recovery" data-more="recovery" class="msub" hidden data-k="injury stress fracture shin knee back stretch sleep heat cold"><svg aria-hidden="true"><use href="#i-recovery"/></svg><span>Recovery &amp; injuries<small>Avoid the common training and selection injuries</small></span></a>
@@ -479,7 +481,7 @@ details.safe .safety{margin:0;padding:0 12px 12px}
 </style>
 <section class="view wrap" id="v-routes" aria-label="Hill routes" hidden>
   <h2>Hill routes to practise on</h2>
-  <p class="muted" style="max-width:72ch;margin-top:6px">Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lake District, with grid references, leg bearings and a GPX file for your watch. Navigate them with map and compass, the way Hills tests it.</p>
+  <p class="muted" style="max-width:72ch;margin-top:6px">Checkpoint routes across Great Britain and the Mournes, with grid references, leg bearings and a GPX file for your watch. Navigate them with map and compass, the way Hills tests it.</p>
   <details class="safe"><summary><span>⚠ Before you go: kit, firing ranges, weather</span></summary><div class="safety">
     <div class="card"><h3>Before every route</h3><p>Carry the OS Explorer map named on the route and a compass, and leave your route and expected return time with someone. Each GPX has a track that follows mapped paths where they exist, and runs straight across pathless ground (much of the north moor on Dartmoor). Don't follow a straight section blindly over crags or bog.</p></div>
     <div class="card"><h3>Dartmoor firing ranges</h3><p>Both Dartmoor routes enter or border live firing ranges. Check the <a href="https://www.gov.uk/government/publications/dartmoor-firing-programme">Dartmoor firing programme</a> before you go, and never enter when red flags are flying (red lamps at night).</p></div>
@@ -1152,17 +1154,21 @@ function buildMap(a){
   if(!window.L){$("#lmap").innerHTML='<p style="padding:16px">The map viewer is still loading. Try again in a moment.</p>';return}
   if(lmap&&lmapArea===a)return;
   if(lmap){if(mruler)rulerSet(false);lmap.remove();lmap=null;routeLayer=null;locLayer=null}
-  const m=MAPS[a];
-  const crs=L.extend({},L.CRS.Simple,{transformation:new L.Transformation(1/MAPRES,-m.x0/MAPRES,-1/MAPRES,m.y1/MAPRES)});
-  const bounds=L.latLngBounds([[m.y0,m.x0],[m.y1,m.x1]]);
-  lmap=L.map("lmap",{crs,minZoom:0,maxZoom:5,zoomSnap:1,maxBounds:bounds.pad(0.15),attributionControl:true,zoomControl:true});
-  L.tileLayer(`maps/${a}/{z}/{x}_{y}.webp`,{minZoom:0,maxZoom:5,maxNativeZoom:3,tileSize:256,bounds,noWrap:true,
-    attribution:'© OpenStreetMap contributors, Overture Maps, Terrain Tiles'}).addTo(lmap);
-  lmap.attributionControl.setPrefix(false);
-  lmap.fitBounds(bounds);lmapArea=a;
+  lmap=areaMap("lmap",a);lmapArea=a;
   lmap.on("click",ev=>{const E=ev.latlng.lng,N=ev.latlng.lat;if(rulerTap(E,N))return;const G=mapGrid(a);$("#gridref").textContent=`Tapped: ${G.ref(E,N,8)}  (E ${Math.round(E)}, N ${Math.round(N)}${G.ie?", Irish Grid":""})`;
     L.popup({closeButton:false,autoClose:true}).setLatLng(ev.latlng).setContent(`<b style="font-family:var(--f-mono)">${G.ref(E,N,8)}</b>`).openOn(lmap)});
   if(locWatch!==null){locLayer=null}
+}
+/* One area's tiles on its own metre grid. Used by the Maps screen and the route card builder. */
+function areaMap(el,a){
+  const m=MAPS[a];
+  const crs=L.extend({},L.CRS.Simple,{transformation:new L.Transformation(1/MAPRES,-m.x0/MAPRES,-1/MAPRES,m.y1/MAPRES)});
+  const bounds=L.latLngBounds([[m.y0,m.x0],[m.y1,m.x1]]);
+  const map=L.map(el,{crs,minZoom:0,maxZoom:5,zoomSnap:1,maxBounds:bounds.pad(0.15),attributionControl:true,zoomControl:true});
+  L.tileLayer(`maps/${a}/{z}/{x}_{y}.webp`,{minZoom:0,maxZoom:5,maxNativeZoom:3,tileSize:256,bounds,noWrap:true,
+    attribution:'© OpenStreetMap contributors, Overture Maps, Terrain Tiles'}).addTo(map);
+  map.attributionControl.setPrefix(false);
+  map.fitBounds(bounds);return map;
 }
 function drawRoute(id){
   if(!lmap)return;if(routeLayer){routeLayer.remove();routeLayer=null}
@@ -1191,14 +1197,14 @@ function toggleLocate(){
     err=>{$("#gridref").textContent=err.code===1?"Location permission was refused. Allow it in your browser settings.":"Couldn't get your location. Try again in the open.";b.setAttribute("aria-pressed","false");navigator.geolocation.clearWatch(locWatch);locWatch=null},
     {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
 }
-async function mapSavedCount(a){if(!("caches" in window))return 0;try{const c=await caches.open("bhp-maps"),keys=await c.keys(),pre=`/maps/${a}/`;return keys.filter(k=>k.url.includes(pre)).length}catch(e){return 0}}
+async function mapSavedCount(a){if(!("caches" in window))return 0;try{const c=await caches.open("bhp-maps"),keys=await c.keys(),pre=`/maps/${a}/`;return keys.filter(k=>k.url.includes(pre)&&k.url.endsWith(".webp")).length}catch(e){return 0}}
 async function saveMap(a,btn){
   if(!("caches" in window)){$("#offmsg-"+a).textContent="This browser can't save maps. Install the app from the hosted link first.";return}
-  const urls=tileURLs(a),c=await caches.open("bhp-maps"),bar=$("#offbar-"+a);btn.disabled=true;let done=0,fail=0;
+  const urls=[...tileURLs(a),hgtURL(a)],c=await caches.open("bhp-maps"),bar=$("#offbar-"+a);btn.disabled=true;let done=0,fail=0;
   const have=new Set((await c.keys()).map(k=>new URL(k.url).pathname.replace(/^.*?\/maps\//,"maps/")));
   const todo=urls.filter(u=>!have.has(u));done=urls.length-todo.length;bar.max=urls.length;bar.value=done;
   for(let i=0;i<todo.length;i+=12){await Promise.all(todo.slice(i,i+12).map(u=>fetchT(u,20000).then(r=>{if(!r.ok)throw 0;return c.put(u,r)}).catch(()=>{fail++})));done=Math.min(urls.length,done+12);bar.value=done;$("#offmsg-"+a).textContent=`Saving… ${Math.round(done/urls.length*100)}%`}
-  btn.disabled=false;$("#offmsg-"+a).textContent=fail?`${fail} tiles didn't download. Tap again when you have a better signal.`:"Saved. This map now works with no signal.";renderOffline();
+  btn.disabled=false;$("#offmsg-"+a).textContent=fail?`${fail} files didn't download. Tap again when you have a better signal.`:"Saved. This map now works with no signal.";renderOffline();
 }
 async function removeMap(a){const c=await caches.open("bhp-maps");const keys=await c.keys();await Promise.all(keys.filter(k=>k.url.includes(`/maps/${a}/`)).map(k=>c.delete(k)));renderOffline()}
 async function renderOffline(){
@@ -1344,7 +1350,7 @@ function renderToday(){
   renderTodayReady();renderTodayDay();
   $("#todayHero").innerHTML=`<div class="hero photo">${head}${S.bac||S.sel?`<div class="count">${cd}</div>`:""}</div>`;
   $("#todayNext").innerHTML=nextActionHTML(ph,wk,di,!!(loc&&loc.id));
-  $("#todayCount").innerHTML=rhBanner()+backupNudgeHTML()+countdownHTML()+easeHTML()+injuryHTML()+(readyTarget()&&!rhOn()?readyCard(readyTarget(),true):"");
+  $("#todayCount").innerHTML=ebBanner()+rhBanner()+backupNudgeHTML()+countdownHTML()+easeHTML()+injuryHTML()+(readyTarget()&&!rhOn()?readyCard(readyTarget(),true):"");
   if(!ph){$("#todaySess").innerHTML=S.tier&&TIER[S.tier.id]&&!(loc&&loc.event)?(rhOn()?"":tierWeekCard()):"";$("#todayWeek").innerHTML="";$("#todayWeek").style.display="none";return}
   $("#todayWeek").style.display="";
   const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);
@@ -1379,12 +1385,13 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{
 /*__FEATURES_JS__*/
 /*__COACH_JS__*/
 /*__MAPVIEW_JS__*/
+/*__HILL_JS__*/
 /*__QUIZ_JS__*/
 
 /* ---------- views ---------- */
-const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","quiz","kit","sos","mind","tips","ready","feet","recovery","rehab","heritage","tiers","sim","women","squad","feedback","settings","legal"];
+const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","quiz","kit","sos","mind","tips","ready","feet","recovery","rehab","heritage","tiers","sim","women","squad","feedback","settings","legal","routecard","back"];
 /* Screens that belong together share a row of tabs at the top. The first in each group is the one More (or the bottom bar) opens. */
-const HUBS=[[["plan","Plan"],["tiers","Pathway"],["sim","Test day"]],[["routes","Routes"],["maps","Maps"]],[["progress","My progress"],["squad","Coach & buddies"]],
+const HUBS=[[["plan","Plan"],["tiers","Pathway"],["sim","Test day"]],[["routes","Routes"],["maps","Maps"],["routecard","Route card"],["back","Expected back"]],[["progress","My progress"],["squad","Coach & buddies"]],
   [["ready","Check"],["feet","Feet"],["recovery","Injuries"],["rehab","Rehab"],["women","Women"]],[["tips","Tabbing tips"],["guide","Sessions explained"]],[["drills","Navigation"],["quiz","Map quiz"],["mind","Mindset"]],[["podcasts","Podcasts"],["heritage","History"]]];
 const HUB={},TITLES={today:"Today",demos:"Exercise demos",track:"Tab recorder",kit:"Kit, food and water",sos:"Emergency",feedback:"Send feedback",settings:"Settings",legal:"Health, terms and privacy"};
 HUBS.forEach(h=>{const root=h[0][0];h.forEach(([v,label])=>{HUB[v]=root;TITLES[v]=label;
@@ -1409,7 +1416,7 @@ function show(){
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
   if(v==="podcasts"&&!$("#podList").children.length)renderPods();
-  if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin()}if(v==="settings")renderSettings();if(v==="legal")renderLegal();if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="sim")renderSim();if(v==="drills")renderPaceCal();if(v==="feet")renderFeet();if(v==="rehab")renderRehab();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="quiz")renderQuiz();if(v==="kit")renderKit();if(v==="guide")renderRef();
+  if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin()}if(v==="settings")renderSettings();if(v==="legal")renderLegal();if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="sim")renderSim();if(v==="routecard")renderCard();if(v==="back")renderBack();if(v==="drills")renderPaceCal();if(v==="feet")renderFeet();if(v==="rehab")renderRehab();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="quiz")renderQuiz();if(v==="kit")renderKit();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
 function renderAll(){renderStatus();renderTimeline();renderPhase();renderPathPlan();renderToday()}

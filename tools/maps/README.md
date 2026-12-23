@@ -15,3 +15,7 @@ These made the tiles in `maps/` and the tracks in `tools/data/tracks.json`. They
 ## Irish Grid areas
 
 An area listed in `GRID` in `areas.py` (only `mourne`, EPSG:29903) is downloaded, rendered and tiled on the Irish Grid, and `tile.py` marks it `"grid": "ie"` in `maps.json`. The app then gives Irish grid references for taps and your location on that map, and draws imported GPX files and recorded tabs with their Irish Grid points. `render_map.py` treats heights below 0 as sea level, since the Mournes map reaches the coast.
+
+## Heights for the route card
+
+`python3 tools/maps/heights.py [AREA...]`, run from the repository root, writes `maps/<area>/heights.bin`: ground heights on a 50 m grid, which the route card uses to work out climb with no signal. It also updates each area's download size in `tools/data/maps.json`. Run it for any new area after its tiles are in `maps/`. The file format is described at the top of the script.

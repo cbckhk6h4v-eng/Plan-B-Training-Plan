@@ -12,6 +12,7 @@ let trkEN={};
 function mapTracks(){return store.get("tracks",[]).filter(t=>t.pts&&t.pts.length>1).map(t=>({id:"trk:"+t.id,name:`${fmtD(parseD(t.date))} ${(t.label||"Tab").split(" · ")[0]}`,pts:trkEN[t.id]=trkEN[t.id]||t.pts.map(p=>OSGB.fromWGS(p[0],p[1]).map(Math.round)),pie:trkEN['ie'+t.id]=trkEN['ie'+t.id]||t.pts.map(p=>OSGB.fromWGSie(p[0],p[1]).map(Math.round)),cps:[]}))}
 /* Everything that can be drawn on one map area: Bergen's routes, imported files and recorded tabs. */
 function mapLines(a){return [["Bergen's routes",ROUTES.filter(r=>r.mapid===a).map(r=>({id:r.id,name:r.name,km:r.track_km,pts:r.track,cps:r.cps}))],
+  ["Your route cards",cards().filter(c=>c.a===a&&c.cps.length>1).map(c=>({id:"card:"+c.id,name:c.name||"Route card",pts:hillRoute("card:"+c.id).line,cps:c.cps.map((p,i)=>({E:p.E,N:p.N,h:p.h,name:rcName(c,i),gr:gRef([p.E,p.N],mapGrid(a).ie)}))}))],
   ["Your GPX files",forArea(a,mapGpx())],["Your recorded tabs",forArea(a,mapTracks())]]}
 const mapLine=id=>id?mapLines(S.marea).flatMap(x=>x[1]).find(x=>x.id===id):null;
 function mapRouteOpts(){return `<option value="">None</option>`+mapLines(S.marea).filter(x=>x[1].length).map(([n,L])=>`<optgroup label="${n}">${L.map(r=>`<option value="${esc(r.id)}"${S.mroute===r.id?" selected":""}>${esc(r.name)} (${(r.km||mapKm(r.pts)).toFixed(1)} km)</option>`).join("")}</optgroup>`).join("")}

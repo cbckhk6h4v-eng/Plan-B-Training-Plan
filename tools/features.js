@@ -103,10 +103,11 @@ function renderTrack(){
   if(!trk){
     const ch=tabChoices();if(trkPick===null||!ch.some(c=>c.key===trkPick))trkPick=ch[0].key;
     const last=store.get("lasttrk",null),cc=ch.find(x=>x.key===trkPick);if(!trkDraft||trkDraft.pick!==trkPick)trkDraft=trkDefaults(cc);
-    box.innerHTML=`<div class="card"><label for="trkSel" class="muted" style="font-size:.85rem">Which tab?</label><select id="trkSel">${ch.map(c=>`<option value="${c.key}"${c.key===trkPick?" selected":""}>${esc(c.label)}</option>`).join("")}</select>
+    box.innerHTML=`${ebBanner()}<div class="card"><label for="trkSel" class="muted" style="font-size:.85rem">Which tab?</label><select id="trkSel">${ch.map(c=>`<option value="${c.key}"${c.key===trkPick?" selected":""}>${esc(c.label)}</option>`).join("")}</select>
       ${(()=>{const c=ch.find(x=>x.key===trkPick),tg=trkTarget(c&&c.t);return tg?`<div class="trk-target"><span class="fact">${tg.kg} kg</span>${tg.mi?`<span class="fact">${tg.mi} miles</span>`:""}<span class="fact">${esc(tg.paceTxt)}</span></div>`:""})()}
       <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="trkKg">Bergen weight (kg)</label><input type="number" id="trkKg" data-trkd="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(trkDraft.kg)}"></div>
         <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" data-u="pace" inputmode="decimal" placeholder="${uPaceIn("15:00")}" value="${esc(uPaceIn(trkDraft.cut))}"></div></div>
+      ${nvPickHTML()}
       <label class="tog"><input type="checkbox" id="trkGlove" ${store.get("glove",true)?"checked":""}><span><b>Glove mode</b>: big numbers and big buttons for cold hands and a phone in a chest pouch</span></label>
       <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target, read out through your headphones so the phone can stay in a pocket</span></label>
       <div class="field" style="margin-top:6px"><label for="trkVoiceEvery">Read out</label><select id="trkVoiceEvery" data-nounit>${[["mi","Every mile"],["half","Every half mile"],["km","Every kilometre"]].map(([v,l])=>`<option value="${v}"${store.get("voiceEvery",UNIT)===v?" selected":""}>${l}</option>`).join("")}</select></div>
@@ -115,7 +116,7 @@ function renderTrack(){
       <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p></div>
       <div class="trk-acts"><button class="btn go" data-trkact="start">Start tab</button></div>
       ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
-      ${last?`<div class="card"><div class="ch"><h3>Last tab</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${uClock(uPace(last.ms/60000/last.mi))}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${(splitSet(last)[0]||[]).length?`<details><summary class="sum" data-nounit>${splitSet(last)[1]==="km"?"Km":"Mile"} splits</summary>${splitsHTML(last)}</details>`:""}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
+      ${last?`<div class="card"><div class="ch"><h3>Last tab</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${uClock(uPace(last.ms/60000/last.mi))}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${(splitSet(last)[0]||[]).length?`<details><summary class="sum" data-nounit>${splitSet(last)[1]==="km"?"Km":"Mile"} splits</summary>${splitsHTML(last)}</details>`:""}${nvSaved(last)}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
     return;
   }
   const tg=trk.target,el=trkElapsed(),mi=trk.dist/M_PER_MI,avg=mi>0.05?el/60000/mi:null;
@@ -128,6 +129,7 @@ function renderTrack(){
   const acc=trk.acc;$("#trackBox").classList.toggle("glove",!!trk.glove);
   $("#trackBox").innerHTML=`<div class="eyebrow">${esc(trk.label)}${trk.kg?` · ${fmtKg(trk.kg)} kg`:""}${tg?` · target ${esc(tg.paceTxt)}`:""}</div>
     <div class="gps"><i class="${acc==null?"":acc<=20?"ok":"weak"}"></i>${acc==null?"Waiting for GPS…":`GPS ±${Math.round(acc)} m`}${trk.running?"":" · paused"}</div>
+    ${nvHTML()}
     <div class="trk-big"><div class="main"><b id="trkTime">${hms(el)}</b><span>Time</span></div>
       <div><b>${uD(mi,2)}</b><span>Miles${tg&&tg.mi?` of ${uPlan(tg.mi)}`:""}</span></div>
       <div><b>${avg?uClock(uPace(avg)):"–"}</b><span>Average min/mile</span></div>
@@ -139,6 +141,7 @@ function renderTrack(){
     ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
     ${trk.pts.length>1?trackSVG(trk.pts):""}
     ${(splitSet(trk)[0]||[]).length?`<h3 style="font-size:1.1rem" data-nounit>${splitSet(trk)[1]==="km"?"Km":"Mile"} splits</h3>${splitsHTML(trk)}`:""}
+    ${trk.nav?"":nvPickHTML(true)}${ebBanner()}
     <button class="btn" data-trkact="discard" style="justify-self:start">Discard this tab</button>`;
 }
 function trackSVG(pts){
@@ -156,6 +159,7 @@ function watchGPS(on){
 function onPos(p){
   if(!trk)return;const c=p.coords;trk.acc=c.accuracy;trkMsg="";
   if(trk.running&&c.altitude!=null&&!(c.altitudeAccuracy>25)){const a=c.altitude;if(trk.eref==null)trk.eref=a;else if(a-trk.eref>=4){trk.asc=(trk.asc||0)+a-trk.eref;trk.eref=a}else if(trk.eref-a>=4)trk.eref=a}
+  nvFix(c,p.timestamp||Date.now());
   if(trk.running&&c.accuracy<=35){
     const pt=[c.latitude,c.longitude,p.timestamp||Date.now()];
     if(trk.last){const d=hav(trk.last,pt),dt=(pt[2]-trk.last[2])/1000;
@@ -167,6 +171,7 @@ function onPos(p){
     if(S.gpslog===false)trk.pts.length=0;
     store.set("trk",trk);
   }
+  nvFlush();
   if(!$("#v-track").hidden)renderTrack();
 }
 function trkAction(a){
@@ -175,16 +180,16 @@ function trkAction(a){
     const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);if(!(c&&c.t&&c.t.rehab))store.set("lastCut",dr.cut);
     const gl=store.get("glove",true),vo=store.get("voice",false);if(vo)say(`Tab started. Updates ${({half:"every half mile",km:"every kilometre"})[store.get("voiceEvery",UNIT)]||"every mile"}.`);
     trk={glove:gl,voice:vo,kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],splitsK:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
-    store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
+    unlockAudio();nvStart(nvPick.id,nvPick.rev);nvPick={id:"",rev:false};store.set("trk",trk);window.scrollTo(0,0);watchGPS(true);keepAwake(true);startTrkTick()}
   if(a==="voicetest"){unlockAudio();say(voiceSample());return}
   if(a==="voice"&&trk){trk.voice=!trk.voice;store.set("voice",trk.voice);store.set("trk",trk);if(trk.voice)say("Voice on")}
   if(a==="glove"&&trk){trk.glove=!trk.glove;store.set("glove",trk.glove);store.set("trk",trk)}
   if(a==="pause"&&trk){trk.elapsed=trkElapsed();trk.running=false;trk.last=null;store.set("trk",trk);watchGPS(false);keepAwake(false)}
   if(a==="resume"&&trk){trk.running=true;trk.runStart=Date.now();trk.last=null;store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
-  if(a==="discard"&&trk){if(!confirmDiscard())return renderTrack();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false)}
+  if(a==="discard"&&trk){if(!confirmDiscard())return renderTrack();nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false)}
   if(a!=="start")$("#trackBox").classList.remove("glove");
   if(a==="finish"&&trk){
-    if(trk.dist<80){if(!confirmDiscard("Under 0.05 miles recorded, so there's nothing to save. Tap Finish again to close it without saving."))return renderTrack();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);trkMsg="";return renderTrack()}
+    if(trk.dist<80){if(!confirmDiscard("Under 0.05 miles recorded, so there's nothing to save. Tap Finish again to close it without saving."))return renderTrack();nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);trkMsg="";return renderTrack()}
     const ms=trkElapsed(),mi=trk.dist/M_PER_MI,mins=ms/60000,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`;let saved;
     if(trk.key&&trk.key.startsWith("tier")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);
       if(trk.key.startsWith("tiertest:")&&S.tier){const id=trk.key.split(":")[1],pass=id===S.tier.id&&id!=="patrol"?recordTest(id,mi,trk.kg||0,mins,trk.date):false;
@@ -194,8 +199,8 @@ function trkAction(a){
     else if(trk.key&&trk.key.startsWith("rehab")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);saved="Saved. Now log your worst pain on the Rehab screen, so Bergen can set your next step."}
     else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${trk.label.split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
     else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free tab."}
-    const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],splitsK:trk.splitsK||[],cut:trk.cut};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
-    trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
+    const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],splitsK:trk.splitsK||[],cut:trk.cut,nav:nvRec()};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
+    nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
   }
   renderTrack();
 }
@@ -473,7 +478,7 @@ function wxHTML(rec,top){
 }
 function routeExtras(r,pace){
   const sp=routeSplits(r,pace);
-  return `${daylightHTML(r,sp.mins)}
+  return `${hillActs(r)}${daylightHTML(r,sp.mins)}
     <details><summary class="sum">Pacing: checkpoint splits</summary>${sp.html}</details>
     <details data-wx="${r.id}"><summary class="sum">Weather on the tops (3 days)</summary><div id="wx-${r.id}"></div></details>`;
 }
@@ -634,7 +639,7 @@ window.addEventListener("hashchange",()=>{if(location.hash==="#heritage")renderH
 if(location.hash==="#heritage")renderHeritage();
 
 /* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
-const BG={rehab:"cardiff",settings:"oman",legal:"cardiff",women:"cardiff",squad:"jungle",feedback:"malaya",sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",quiz:"../heritage/geilen",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
+const BG={routecard:"malaya",back:"cardiff",rehab:"cardiff",settings:"oman",legal:"cardiff",women:"cardiff",squad:"jungle",feedback:"malaya",sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",quiz:"../heritage/geilen",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
 (function addBanners(){
   for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
     let head=sec.querySelector(":scope > .vhead");
@@ -823,7 +828,7 @@ function checkNotify(){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkNotify()});setInterval(checkNotify,5*60000);setTimeout(checkNotify,3000);
 
 /* ---------- backup to a file ---------- */
-function backupData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("bhp:"))continue;const n=k.slice(4);if(n.startsWith("wx:")||n==="trk"||n==="restEnd"||n==="notified"||n==="notifiedBk"||n==="bkSnooze")continue;try{data[n]=JSON.parse(localStorage.getItem(k))}catch(e){}}
+function backupData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("bhp:"))continue;const n=k.slice(4);if(n.startsWith("wx:")||n==="trk"||n==="nav"||n==="back"||n==="restEnd"||n==="notified"||n==="notifiedBk"||n==="bkSnooze")continue;try{data[n]=JSON.parse(localStorage.getItem(k))}catch(e){}}
   return {app:"bergen",v:1,saved:new Date().toISOString(),data}}
 function bkSummary(d){const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [[n(d.tablog)+n(d.freetabs),"tabs"],[n(d.log),"lifts"],[n(d.checkin),"check-ins"],[n(d.feet),"foot entries"],[n(d.ready),"morning checks"],[n(d.done),"sessions ticked"]].filter(x=>x[0]).map(x=>x.join(" ")).join(", ")||"no logged training"}
 function bkWhen(){const t=store.get("lastBackup",0);if(!t)return "Never backed up";const d=Math.floor((Date.now()-t)/864e5);return `Last backup ${d<1?"today":d===1?"yesterday":d+" days ago"}`}
@@ -863,7 +868,7 @@ function previewBackup(txt){const m=$("#dataMsg"),p=$("#bkPreview");
 }
 function applyBackup(){
   if(!bkPending)return;if(trk){$("#dataMsg").textContent="Finish or discard the tab you're tracking first.";return}
-  const keep=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("bhp:")&&!k.startsWith("bhp:wx:"))keep.push(k)}keep.forEach(k=>localStorage.removeItem(k));
+  const keep=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("bhp:")&&!k.startsWith("bhp:wx:")&&k!=="bhp:back")keep.push(k)}keep.forEach(k=>localStorage.removeItem(k));
   Object.entries(bkPending.data).forEach(([k,v])=>store.set(k,v));store.set("lastBackup",Date.now());location.hash="#settings";location.reload();
 }
 
@@ -1025,6 +1030,7 @@ function splitMsg(){if(!trk||!trk.voice||store.get("voiceEvery",UNIT)!=="mi")ret
   if(trk.cut&&avg>trk.cut)msg+=" Slower than cut-off.";return msg}
 /* everything else that's spoken during a tab: half-mile or km updates, drifting behind target, halfway, last mile */
 function voiceCues(q){if(!trk)return;if(!trk.voice){return}
+  q.unshift(...nvTake());
   const u=store.get("voiceEvery",UNIT),el=trkElapsed(),mi=trk.dist/M_PER_MI,tg=trk.target,avg=mi>0?el/60000/mi:0;trk.vDiffSaid=trk.vDiffSaid&&q.length?1:0;
   if(u!=="mi"){const step=u==="km"?1000:M_PER_MI/2,n=Math.floor(trk.dist/step);if(n>(trk.vn||0)){trk.vn=n;let m=`${u==="km"?`${n} kilometre${n>1?"s":""}`:spkMi(n/2)}. ${u==="km"&&(trk.splitsK||[]).length===n?`Split ${spk((trk.splitsK[n-1]-(trk.splitsK[n-2]||0))/60000)}. `:""}Time ${spkT(el)}. Average ${spk(uPace(avg))} a ${uOne()}.`;
     if(tg&&tg.pace){const diff=mi*tg.pace-el/60000;m+=` ${spk(Math.abs(diff))} ${diff>=0?"ahead of":"behind"} target.`;trk.vDiffSaid=1}q.unshift(m)}}
@@ -2066,15 +2072,17 @@ const TOUR=[
   {v:"plan",s:"#weeks",alt:"#pathPlan .cp-weeks",t:"Weeks and options",c:"Pick a week and a schedule option. The plan below changes to match."},
   {v:"plan",s:"#c-strA",alt:"#pathPlan .cp-day",t:"Session cards",c:"Every lift with its sets and reps. Log your weights and reps here, tick the day off, and tap a lift's name to watch its demo."},
   {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"A video or photo sequence for every lift, plus stretches, mobility and foam rolling, with step-by-step coaching. They're saved in the app and play with no signal."},
-  {v:"routes",q:1,s:"#routeList>*",t:"Hill routes",c:"Seven checkpoint routes in the Brecon Beacons, Dartmoor and the Lakes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
+  {v:"routes",q:1,s:"#routeList>*",t:"Hill routes",c:"Checkpoint routes across Great Britain and the Mournes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
   {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of ten areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
+  {v:"routecard",s:"#rcTop",t:"Route card",c:"Tap your checkpoints on the map and Bergen fills in the legs, bearings, climb and timings. Print it, or follow it with GPS.",w:"Routes → Route card"},
+  {v:"back",s:"#backBox .card",t:"Expected back",c:"Going alone? Send a friend your route, kit and return time from your own phone, then tell them when you're down.",w:"Routes → Expected back"},
   {v:"tiers",q:1,s:"#tierBox",t:"Tabbing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, Parachute Regiment, All Arms P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
   {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of tabs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
   {v:"tiers",s:"#fitCard",alt:"#tierBox",t:"Army fitness scores",c:"In Foundation and Intermediate, enter your run, throw, lift and job-task results. Three steps on each test build to the Army's pass mark, or to a trained soldier's average where there isn't one.",w:"Plan → Pathway"},
   {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"Plan → Pathway"},
   {v:"track",s:"#gpxImport",t:"Import from your watch",c:"Recorded a tab on a Garmin, Strava or Apple Watch? Import the GPX file and Bergen logs it against your plan.",w:"More → Tab recorder"},
   {v:"tiers",s:"#cprepBox",t:"Course prep plans",c:"A 16-week plan for each course, counted back from your start date, with every test listed stage by stage.",w:"Plan → Pathway"},
-  {v:"track",q:1,s:"#trackBox",t:"Tab recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons; spoken updates read your splits out.",w:"More → Tab recorder"},
+  {v:"track",q:1,s:"#trackBox",t:"Tab recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons; spoken updates read your splits out. Choose a route to follow and it shows the next checkpoint and warns you if you drift off.",w:"More → Tab recorder"},
   {v:"sim",s:"#simBox",t:"Test-day simulator",c:"Checkpoint target times for a test route, set against your own recorded splits.",w:"Plan → Test day"},
   {v:"ready",q:1,s:"#readyBox",t:"Morning check",c:"Thirty seconds on sleep, resting heart rate and soreness tells you to push, hold or back off today.",w:"More → Body & recovery"},
   {v:"drills",s:"#drillBox",t:"Navigation drills",c:"Practise grid references and bearings, and calibrate your pace count.",w:"More → Navigation & mindset"},
@@ -2156,7 +2164,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="themePick"){store.set("theme",t.value);applyTheme(t.value);return}
   if(t.id==="setCp"){S.cprep.c=PATHS[pathId()].cp||S.cprep.c;save();renderToday()}});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-unit]");if(b)setUnit(b.dataset.unit)});
-const LEGAL_DATE="22 December 2026";
+const LEGAL_DATE="23 December 2026";
 function healthHTML(){return `<h4>See a doctor before you start if you:</h4><ul>${HEALTH.map(x=>`<li>${x}</li>`).join("")}</ul>
   <h4>While you train</h4><ul><li>Stop and call 999 for chest pain, collapse, confusion, or signs of heat illness or hypothermia. The <a href="#sos">Emergency screen</a> works with no signal.</li><li>Stop and get checked for pain on a bone, pain that changes how you walk, or numb hands or arms under the bergen.</li><li>Weights are guides. Start with what you can carry well, and don't add weight and distance in the same week.</li><li>Drink to thirst, eat on long tabs, and train with someone or leave your route and return time with someone.</li></ul>
   <p>Bergen is written for adults. If you're under 18, use it only with the agreement of a parent or guardian and the staff who train you, and use lighter loads than shown.</p>`}
@@ -2166,13 +2174,13 @@ function termsHTML(){return `<h4>What Bergen is</h4><p>Bergen gives general info
   <p>Nothing in these terms limits our responsibility for death or injury caused by our negligence, for fraud, or for anything else the law doesn't let us limit. Your legal rights as a consumer aren't affected.</p>
   <h4>Using it</h4><p>Bergen is for your own training. Please don't copy, resell or republish it. Some photos, videos, fonts and map data belong to others and keep their own licences.</p>
   <h4>Changes and law</h4><p>If we change these terms in a way that matters, Bergen will show them to you again. They're governed by the law of England and Wales. If you live in Scotland or Northern Ireland, you can also use your local courts and keep the protection of your local law.</p>`}
-function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen has no account, no adverts, no tracking and no analytics. Your dates, bodyweight, health check-ins, injuries, training log, GPS routes and any heart rate in watch files you import are stored on your phone. We can't see them.</p>
+function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen has no account, no adverts, no tracking and no analytics. Your dates, bodyweight, health check-ins, injuries, training log, GPS routes route cards, and any heart rate in watch files you import are stored on your phone. We can't see them.</p>
   <h4>When something does leave your phone</h4><ul>
   <li><b>Loading the app.</b> Bergen is hosted on GitHub Pages. GitHub records visitors' IP addresses for security.</li>
   <li><b>Weather.</b> When you ask for a forecast, your phone sends the route's location, not yours, to MET Norway, which logs it with your IP address.</li>
   <li><b>Podcasts.</b> Spotify's player loads only when you tap Play here, and Spotify may then use cookies and collect data under its own policy.</li>
   <li><b>Links.</b> Other websites you open from Bergen have their own policies.</li>
-  <li><b>What you choose to send.</b> Backups, weekly summaries, coach links and your grid reference go only where you send them. A coach link opens only with the code you give that person, and stops opening in Bergen after 14 days. A weekly summary or an unencrypted backup can be read by anyone who gets it.</li>
+  <li><b>What you choose to send.</b> Backups, weekly summaries, coach links, "expected back" messages and your grid reference go only where you send them. The names, phone number and car details you type for an "expected back" message stay on your phone, and in your backups. A coach link opens only with the code you give that person, and stops opening in Bergen after 14 days. A weekly summary or an unencrypted backup can be read by anyone who gets it.</li>
   <li><b>Feedback.</b> If you email us, we get your email address and what you wrote, and use them only to reply and fix things. GitHub posts are public.</li></ul>
   <h4>Location</h4><p>GPS is used only while you record a tab, take a pace count, show yourself on the map or ask for your grid reference. You can stop saving routes, delete them, or wipe everything in <a href="#settings">Settings</a>.</p>
   <h4>Your rights</h4><p>You can ask to see or delete any feedback you've sent us by emailing <a href="mailto:${FEEDBACK_EMAIL}">${FEEDBACK_EMAIL}</a>. If you're unhappy with how we handle it, you can complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.</p>`}
