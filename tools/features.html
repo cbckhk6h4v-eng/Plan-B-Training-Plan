@@ -85,6 +85,48 @@ html.touring .moremenu{display:none}
   <div id="trackBox" style="display:grid;gap:14px;margin-top:12px"></div>
 </section>
 
+<style>
+/* ---------- following a route, expected back, route cards ---------- */
+.nv h3{font-size:1.8rem}.nvbig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nvbig.two{grid-template-columns:1fr 1fr}
+.nvbig div{display:grid;align-content:start}.nvbig b{font-family:var(--f-display);font-size:clamp(1.6rem,7.5vw,2.3rem);line-height:1.05}.nvbig span{font-size:.8rem;color:var(--muted)}
+.glove .nv h3{font-size:2.2rem}.glove .nvacts .btn{min-height:56px}
+.nvmap{width:100%;background:var(--paper);border-radius:var(--r-sm)}
+.nvacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.nvacts .btn{justify-content:center}
+.nvlist ol{list-style:none;margin:0;padding:0}.nvlist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.nvlist li.on{color:var(--key-ink);font-weight:600}.nvlist small{display:block;color:var(--muted);font-weight:400}
+.eback.late{border-color:var(--key)}.ebtext{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--accent-soft);padding:12px 14px;border-radius:var(--r-sm);font-size:.93rem}
+#backBox .field input{width:100%;min-width:0}#backBox .ci-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.ebkit{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}.ebkit legend{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0}
+.ebkit label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.ebkit input{width:22px;height:22px;flex:none;accent-color:var(--sup)}
+main a.ebnote{color:var(--ink);text-decoration:none;gap:2px;padding:14px 16px;border-left:4px solid var(--accent);margin-bottom:14px}#trackBox a.ebnote{margin:0}main a.ebnote.late{border-left-color:var(--key);background:var(--key-soft)}.ebnote span{color:var(--muted)}
+#rcMap{height:min(60vh,560px);min-height:340px;width:100%;background:#f6f3e8}
+.rcref{display:flex;gap:8px;align-items:end;margin-block:10px}.rcref .field{flex:1;max-width:260px}
+.rcpts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.rcpts .card{padding:12px;gap:8px}.rcrow{display:flex;gap:6px;align-items:center}.rcrow input{flex:1;min-width:0}.rcrow .iconbtn{flex:none;min-width:44px;min-height:44px;font-size:1.1rem;color:var(--ink)}.rcrow .iconbtn:disabled{opacity:.35}
+.cpn{flex:none;width:26px;height:26px;line-height:22px;text-align:center;border:2px solid var(--key);border-radius:50%;font-weight:700;font-size:.85rem}
+.rctab td,.rctab th{padding:6px 5px;vertical-align:top}.rctab small{color:var(--muted)}
+#cardPrint{display:none}
+@media print{
+  body.printcard:not(.printsum) > *:not(#cardPrint){display:none!important}
+  body.printcard:not(.printsum){background:#fff}
+  body.printcard:not(.printsum) #cardPrint{display:block;color:#000;--ink:#000;--muted:#444;--line:#999;--surface:#fff;--grid:#bbb;--water:#456;--key:#000;font-size:10.5pt}
+  #cardPrint h1{font-size:20pt;margin:0 0 4pt}#cardPrint p{margin:0 0 6pt}#cardPrint table{width:100%;border-collapse:collapse}#cardPrint td,#cardPrint th{border:1px solid #888;padding:4pt;font-size:9.5pt;color:#000}
+  #cardPrint tr,#cardPrint .rcsk{break-inside:avoid}#cardPrint .rcnote{width:30%}#cardPrint .rcsk{margin:10pt 0}#cardPrint .rcsk svg{width:100%;max-height:88mm}#cardPrint .tbl{overflow:visible}
+}
+</style>
+<section class="view wrap" id="v-back" aria-label="Expected back" hidden>
+  <div class="vhead"><h2>Expected back</h2><p>Going out alone? Send a friend your route, kit and return time from your own phone, then tell them when you're down. Bergen can't alert them for you, so they need to know what to do if they don't hear from you.</p></div>
+  <div id="backBox" style="display:grid;gap:14px;margin-top:12px"></div>
+</section>
+<section class="view wrap" id="v-routecard" data-nounit aria-label="Route card" hidden>
+  <div class="vhead"><h2>Route card</h2><p>Tap your checkpoints on the map and Bergen fills in the legs, grid bearings, climb and timings. Work the card out by hand first if you're practising for a course, then compare.</p></div>
+  <div id="rcTop" style="margin-block:12px"></div>
+  <div class="mapwrap"><div id="rcMap" role="application" aria-label="Map for adding checkpoints"></div>
+    <div class="mapbtns"><button data-rc="fit" aria-label="Zoom to the route" title="Zoom to the route">⤢</button><button id="rcUndo" data-rc="undo" hidden aria-label="Remove the last checkpoint" title="Remove the last checkpoint">↶</button></div></div>
+  <div class="rcref"><div class="field"><label for="rcRef">Add by grid reference</label><input type="text" id="rcRef" maxlength="16" autocomplete="off" autocapitalize="characters" placeholder="SO 012 215"></div><button class="btn" data-rc="ref">Add</button></div>
+  <p class="muted" id="rcMsg" role="status" style="font-size:.88rem;min-height:1.4em"></p>
+  <div id="rcPts"></div><div id="rcTime" style="margin-top:14px"></div><div id="rcLegs" style="margin-top:14px"></div>
+  <p class="credit" style="margin-top:12px">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Heights from Terrain Tiles. This card is for practice and planning: carry the paper map and a compass on the hill.</p>
+</section>
+
 <section class="view wrap" data-nounit id="v-drills" aria-label="Navigation drills" hidden>
   <div class="vhead"><h2>Navigation drills</h2><p>Quick map-reading practice using the real checkpoints from the hill routes: grid references, grid bearings, back bearings, distances, magnetic variation and Naismith timings. Work them out on paper first, then pick an answer.</p></div>
   <div class="filters" id="drillAreas"></div>
