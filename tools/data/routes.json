@@ -1,1 +1,1978 @@
-[{"id": "fan-dance", "area": "Brecon Beacons", "name": "Fan Dance", "map": "OS Explorer OL12", "type": "Out and back", "pts": ["Storey Arms car park", "Corn Du", "Pen y Fan", "Bwlch ar y Fan (the Gap)", "Torpantau car park", "Bwlch ar y Fan (the Gap)", "Pen y Fan", "Corn Du", "Storey Arms car park"], "path_km": 24, "path_note": "About 24 km on the ground (comparable published routes give 21.8–24 km with about 1,100 m of ascent).", "notes": "The classic selection test route. Up from Storey Arms to Pen y Fan, down Jacob's Ladder towards the Gap, then south along the old Roman road (Gap Road) past the Neuadd reservoirs to Torpantau, and back the same way. Paths are clear in good weather. In cloud the summit plateau and Jacob's Ladder need care.", "legs": [{"from": "Storey Arms car park", "to": "Corn Du", "grid_bearing": 68, "km": 2.69}, {"from": "Corn Du", "to": "Pen y Fan", "grid_bearing": 68, "km": 0.54}, {"from": "Pen y Fan", "to": "Bwlch ar y Fan (the Gap)", "grid_bearing": 118, "km": 2.14}, {"from": "Bwlch ar y Fan (the Gap)", "to": "Torpantau car park", "grid_bearing": 139, "km": 3.84}, {"from": "Torpantau car park", "to": "Bwlch ar y Fan (the Gap)", "grid_bearing": 319, "km": 3.84}, {"from": "Bwlch ar y Fan (the Gap)", "to": "Pen y Fan", "grid_bearing": 298, "km": 2.14}, {"from": "Pen y Fan", "to": "Corn Du", "grid_bearing": 248, "km": 0.54}, {"from": "Corn Du", "to": "Storey Arms car park", "grid_bearing": 248, "km": 2.69}], "straight_km": 18.4, "cps": [{"name": "Storey Arms car park", "gr": "SN 982 203", "h": null, "lat": 51.87241, "lon": -3.479347, "src": "walkingbritain.co.uk", "E": 298250, "N": 220350}, {"name": "Corn Du", "gr": "SO 007 213", "h": 873, "lat": 51.881849, "lon": -3.443335, "src": "summitpost / Wikipedia", "E": 300750, "N": 221350}, {"name": "Pen y Fan", "gr": "SO 012 215", "h": 886, "lat": 51.883735, "lon": -3.43613, "src": "Wikipedia", "E": 301250, "N": 221550}, {"name": "Bwlch ar y Fan (the Gap)", "gr": "SO 03141 20555", "h": 600, "lat": 51.875124, "lon": -3.408386, "src": "RCAHMW place-names; height komoot", "E": 303141, "N": 220555}, {"name": "Torpantau car park", "gr": "SO 056 176", "h": null, "lat": 51.849444, "lon": -3.371157, "src": "walkingbritain.co.uk", "E": 305650, "N": 217650}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Fan Dance (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>\n  <wpt lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></wpt>\n  <wpt lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></wpt>\n  <wpt lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></wpt>\n  <wpt lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></wpt>\n  <wpt lat=\"51.849444\" lon=\"-3.371157\"><name>Torpantau car park</name><desc>OS grid SO 056 176</desc></wpt>\n  <rte><name>Fan Dance</name>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n    <rtept lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>\n    <rtept lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.849444\" lon=\"-3.371157\"><name>Torpantau car park</name><desc>OS grid SO 056 176</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>\n    <rtept lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "beacons-horseshoe", "area": "Brecon Beacons", "name": "Beacons Horseshoe", "map": "OS Explorer OL12", "type": "Circuit", "pts": ["Pont Cwmyfedwen car park", "Bwlch ar y Fan (the Gap)", "Fan y Big", "Bwlch ar y Fan (the Gap)", "Cribyn", "Pen y Fan", "Corn Du", "Pont Cwmyfedwen car park"], "path_km": 17, "path_note": "Estimate: 16–19 km. Published horseshoe walks from the Taf Fechan side run 13.8–18.5 km with 640–720 m of ascent, and the Fan y Big out-and-back adds more.", "notes": "All four main tops from the Taf Fechan side. Go north up the Gap Road, out to Fan y Big and back to the Gap, then over Cribyn, Pen y Fan and Corn Du. Return south along the Craig Gwaun Taf ridge back to the forest.", "legs": [{"from": "Pont Cwmyfedwen car park", "to": "Bwlch ar y Fan (the Gap)", "grid_bearing": 345, "km": 4.25}, {"from": "Bwlch ar y Fan (the Gap)", "to": "Fan y Big", "grid_bearing": 79, "km": 0.52}, {"from": "Fan y Big", "to": "Bwlch ar y Fan (the Gap)", "grid_bearing": 259, "km": 0.52}, {"from": "Bwlch ar y Fan (the Gap)", "to": "Cribyn", "grid_bearing": 319, "km": 1.05}, {"from": "Cribyn", "to": "Pen y Fan", "grid_bearing": 279, "km": 1.22}, {"from": "Pen y Fan", "to": "Corn Du", "grid_bearing": 248, "km": 0.54}, {"from": "Corn Du", "to": "Pont Cwmyfedwen car park", "grid_bearing": 144, "km": 6.02}], "straight_km": 14.1, "cps": [{"name": "Pont Cwmyfedwen car park", "gr": "SO 042 164", "h": null, "lat": 51.838419, "lon": -3.391143, "src": "Natural Resources Wales", "E": 304250, "N": 216450}, {"name": "Bwlch ar y Fan (the Gap)", "gr": "SO 03141 20555", "h": 600, "lat": 51.875124, "lon": -3.408386, "src": "RCAHMW place-names; height komoot", "E": 303141, "N": 220555}, {"name": "Fan y Big", "gr": "SO 036 206", "h": 719, "lat": 51.876066, "lon": -3.401021, "src": "Natural Resources Wales", "E": 303650, "N": 220650}, {"name": "Cribyn", "gr": "SO 024 213", "h": 795, "lat": 51.882149, "lon": -3.418645, "src": "summitpost / Wikipedia", "E": 302450, "N": 221350}, {"name": "Pen y Fan", "gr": "SO 012 215", "h": 886, "lat": 51.883735, "lon": -3.43613, "src": "Wikipedia", "E": 301250, "N": 221550}, {"name": "Corn Du", "gr": "SO 007 213", "h": 873, "lat": 51.881849, "lon": -3.443335, "src": "summitpost / Wikipedia", "E": 300750, "N": 221350}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Beacons Horseshoe (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>\n  <wpt lat=\"51.838419\" lon=\"-3.391143\"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></wpt>\n  <wpt lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></wpt>\n  <wpt lat=\"51.876066\" lon=\"-3.401021\"><ele>719</ele><name>Fan y Big</name><desc>OS grid SO 036 206</desc></wpt>\n  <wpt lat=\"51.882149\" lon=\"-3.418645\"><ele>795</ele><name>Cribyn</name><desc>OS grid SO 024 213</desc></wpt>\n  <wpt lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></wpt>\n  <wpt lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></wpt>\n  <rte><name>Beacons Horseshoe</name>\n    <rtept lat=\"51.838419\" lon=\"-3.391143\"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.876066\" lon=\"-3.401021\"><ele>719</ele><name>Fan y Big</name><desc>OS grid SO 036 206</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.882149\" lon=\"-3.418645\"><ele>795</ele><name>Cribyn</name><desc>OS grid SO 024 213</desc></rtept>\n    <rtept lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>\n    <rtept lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>\n    <rtept lat=\"51.838419\" lon=\"-3.391143\"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "fan-fawr", "area": "Brecon Beacons", "name": "Fan Fawr extension", "map": "OS Explorer OL12", "type": "Out and back", "pts": ["Storey Arms car park", "Fan Fawr", "Storey Arms car park"], "path_km": 3.7, "path_note": "About 3.7 km out and back on the mapped path from Storey Arms. Steep in places.", "notes": "A short, steep pull west of the A470. Add it after a Fan Dance lap for extra climb, or use it on its own to practise compass work: the top is broad and featureless.", "legs": [{"from": "Storey Arms car park", "to": "Fan Fawr", "grid_bearing": 232, "km": 1.64}, {"from": "Fan Fawr", "to": "Storey Arms car park", "grid_bearing": 52, "km": 1.64}], "straight_km": 3.3, "cps": [{"name": "Storey Arms car park", "gr": "SN 982 203", "h": null, "lat": 51.87241, "lon": -3.479347, "src": "walkingbritain.co.uk", "E": 298250, "N": 220350}, {"name": "Fan Fawr", "gr": "SN 969 193", "h": 734, "lat": 51.863183, "lon": -3.497924, "src": "Wikipedia", "E": 296950, "N": 219350}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Fan Fawr extension (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>\n  <wpt lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></wpt>\n  <wpt lat=\"51.863183\" lon=\"-3.497924\"><ele>734</ele><name>Fan Fawr</name><desc>OS grid SN 969 193</desc></wpt>\n  <rte><name>Fan Fawr extension</name>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n    <rtept lat=\"51.863183\" lon=\"-3.497924\"><ele>734</ele><name>Fan Fawr</name><desc>OS grid SN 969 193</desc></rtept>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "north-moor", "area": "Dartmoor", "name": "North Moor high tors", "map": "OS Explorer OL28", "type": "Circuit", "pts": ["Rowtor (Sandpits) car park", "Yes Tor", "High Willhays", "Great Links Tor", "Fur Tor", "Cut Hill", "Hangingstone Hill", "Rowtor (Sandpits) car park"], "path_km": 28, "path_note": "Estimate: 26–30 km. Much of it is rough moorland and bog with few paths.", "notes": "The highest and most remote ground on Dartmoor, and true navigation country: tussocks, peat hags and few paths, the same terrain the Ten Tors event uses. Fur Tor and Cut Hill are a long way from any road. The whole route is inside the Okehampton firing range.", "legs": [{"from": "Rowtor (Sandpits) car park", "to": "Yes Tor", "grid_bearing": 216, "km": 2.7}, {"from": "Yes Tor", "to": "High Willhays", "grid_bearing": 182, "km": 0.91}, {"from": "High Willhays", "to": "Great Links Tor", "grid_bearing": 230, "km": 3.91}, {"from": "Great Links Tor", "to": "Fur Tor", "grid_bearing": 133, "km": 5.23}, {"from": "Fur Tor", "to": "Cut Hill", "grid_bearing": 112, "km": 1.08}, {"from": "Cut Hill", "to": "Hangingstone Hill", "grid_bearing": 29, "km": 3.89}, {"from": "Hangingstone Hill", "to": "Rowtor (Sandpits) car park", "grid_bearing": 341, "km": 6.55}], "straight_km": 24.3, "cps": [{"name": "Rowtor (Sandpits) car park", "gr": "SX 596 923", "h": null, "lat": 50.713789, "lon": -3.989334, "src": "Dartmoor National Park Authority", "E": 259650, "N": 92350}, {"name": "Yes Tor", "gr": "SX 58084 90156", "h": 619, "lat": 50.693691, "lon": -4.010657, "src": "Ordnance Survey trig pillar", "E": 258084, "N": 90156}, {"name": "High Willhays", "gr": "SX 580 892", "h": 621, "lat": 50.68554, "lon": -4.010789, "src": "Wikipedia", "E": 258050, "N": 89250}, {"name": "Great Links Tor", "gr": "SX 550 867", "h": 589, "lat": 50.662333, "lon": -4.052248, "src": "Wikipedia (List of hills of Devon)", "E": 255050, "N": 86750}, {"name": "Fur Tor", "gr": "SX 588 831", "h": 572, "lat": 50.630913, "lon": -3.997145, "src": "Wikipedia / BBC Countryfile", "E": 258850, "N": 83150}, {"name": "Cut Hill", "gr": "SX 598 827", "h": 603, "lat": 50.627559, "lon": -3.982863, "src": "Wikipedia", "E": 259850, "N": 82750}, {"name": "Hangingstone Hill", "gr": "SX 617 861", "h": 603, "lat": 50.658571, "lon": -3.957286, "src": "Wikipedia", "E": 261750, "N": 86150}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>North Moor high tors (Dartmoor) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL28.</desc></metadata>\n  <wpt lat=\"50.713789\" lon=\"-3.989334\"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></wpt>\n  <wpt lat=\"50.693691\" lon=\"-4.010657\"><ele>619</ele><name>Yes Tor</name><desc>OS grid SX 58084 90156</desc></wpt>\n  <wpt lat=\"50.68554\" lon=\"-4.010789\"><ele>621</ele><name>High Willhays</name><desc>OS grid SX 580 892</desc></wpt>\n  <wpt lat=\"50.662333\" lon=\"-4.052248\"><ele>589</ele><name>Great Links Tor</name><desc>OS grid SX 550 867</desc></wpt>\n  <wpt lat=\"50.630913\" lon=\"-3.997145\"><ele>572</ele><name>Fur Tor</name><desc>OS grid SX 588 831</desc></wpt>\n  <wpt lat=\"50.627559\" lon=\"-3.982863\"><ele>603</ele><name>Cut Hill</name><desc>OS grid SX 598 827</desc></wpt>\n  <wpt lat=\"50.658571\" lon=\"-3.957286\"><ele>603</ele><name>Hangingstone Hill</name><desc>OS grid SX 617 861</desc></wpt>\n  <rte><name>North Moor high tors</name>\n    <rtept lat=\"50.713789\" lon=\"-3.989334\"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></rtept>\n    <rtept lat=\"50.693691\" lon=\"-4.010657\"><ele>619</ele><name>Yes Tor</name><desc>OS grid SX 58084 90156</desc></rtept>\n    <rtept lat=\"50.68554\" lon=\"-4.010789\"><ele>621</ele><name>High Willhays</name><desc>OS grid SX 580 892</desc></rtept>\n    <rtept lat=\"50.662333\" lon=\"-4.052248\"><ele>589</ele><name>Great Links Tor</name><desc>OS grid SX 550 867</desc></rtept>\n    <rtept lat=\"50.630913\" lon=\"-3.997145\"><ele>572</ele><name>Fur Tor</name><desc>OS grid SX 588 831</desc></rtept>\n    <rtept lat=\"50.627559\" lon=\"-3.982863\"><ele>603</ele><name>Cut Hill</name><desc>OS grid SX 598 827</desc></rtept>\n    <rtept lat=\"50.658571\" lon=\"-3.957286\"><ele>603</ele><name>Hangingstone Hill</name><desc>OS grid SX 617 861</desc></rtept>\n    <rtept lat=\"50.713789\" lon=\"-3.989334\"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "princetown", "area": "Dartmoor", "name": "Princetown tors", "map": "OS Explorer OL28", "type": "Circuit", "pts": ["Princetown car park", "North Hessary Tor", "Great Mis Tor", "Cox Tor", "Princetown car park"], "path_km": 16, "path_note": "Estimate: about 16 km, depending on the line you take back.", "notes": "A shorter western Dartmoor loop with good tracks out of Princetown, past the North Hessary mast, then open moor to Great Mis Tor and Cox Tor. Good for a midweek loaded tab. Great Mis Tor is on the edge of the Merrivale firing range.", "legs": [{"from": "Princetown car park", "to": "North Hessary Tor", "grid_bearing": 305, "km": 1.32}, {"from": "North Hessary Tor", "to": "Great Mis Tor", "grid_bearing": 329, "km": 3.18}, {"from": "Great Mis Tor", "to": "Cox Tor", "grid_bearing": 257, "km": 3.18}, {"from": "Cox Tor", "to": "Princetown car park", "grid_bearing": 116, "km": 6.44}], "straight_km": 14.1, "cps": [{"name": "Princetown car park", "gr": "SX 589 734", "h": 421, "lat": 50.543759, "lon": -3.992048, "src": "Dartmoor National Park Authority; height visorando", "E": 258950, "N": 73450}, {"name": "North Hessary Tor", "gr": "SX 57873 74216", "h": 517, "lat": 50.550382, "lon": -4.00753, "src": "Ordnance Survey trig pillar", "E": 257873, "N": 74216}, {"name": "Great Mis Tor", "gr": "SX 562 769", "h": 538, "lat": 50.574556, "lon": -4.031481, "src": "Wikipedia", "E": 256250, "N": 76950}, {"name": "Cox Tor", "gr": "SX 531 762", "h": null, "lat": 50.567494, "lon": -4.074954, "src": "Wikipedia (List of Dartmoor tors)", "E": 253150, "N": 76250}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Princetown tors (Dartmoor) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL28.</desc></metadata>\n  <wpt lat=\"50.543759\" lon=\"-3.992048\"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></wpt>\n  <wpt lat=\"50.550382\" lon=\"-4.00753\"><ele>517</ele><name>North Hessary Tor</name><desc>OS grid SX 57873 74216</desc></wpt>\n  <wpt lat=\"50.574556\" lon=\"-4.031481\"><ele>538</ele><name>Great Mis Tor</name><desc>OS grid SX 562 769</desc></wpt>\n  <wpt lat=\"50.567494\" lon=\"-4.074954\"><name>Cox Tor</name><desc>OS grid SX 531 762</desc></wpt>\n  <rte><name>Princetown tors</name>\n    <rtept lat=\"50.543759\" lon=\"-3.992048\"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></rtept>\n    <rtept lat=\"50.550382\" lon=\"-4.00753\"><ele>517</ele><name>North Hessary Tor</name><desc>OS grid SX 57873 74216</desc></rtept>\n    <rtept lat=\"50.574556\" lon=\"-4.031481\"><ele>538</ele><name>Great Mis Tor</name><desc>OS grid SX 562 769</desc></rtept>\n    <rtept lat=\"50.567494\" lon=\"-4.074954\"><name>Cox Tor</name><desc>OS grid SX 531 762</desc></rtept>\n    <rtept lat=\"50.543759\" lon=\"-3.992048\"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "fairfield", "area": "Lake District", "name": "Fairfield Horseshoe", "map": "OS Explorer OL7", "type": "Circuit", "pts": ["Ambleside (Rydal Road)", "Nab Scar", "Heron Pike", "Great Rigg", "Fairfield", "Hart Crag", "Dove Crag", "High Pike", "Low Pike", "Ambleside (Rydal Road)"], "path_km": 17, "path_note": "About 16.5–17 km with roughly 1,050 m of ascent.", "notes": "A classic ridge round of eight fells on good paths. The summit of Fairfield is a broad stony plateau with crags to the north. In mist, take a careful bearing off it towards Hart Crag.", "legs": [{"from": "Ambleside (Rydal Road)", "to": "Nab Scar", "grid_bearing": 326, "km": 3.38}, {"from": "Nab Scar", "to": "Heron Pike", "grid_bearing": 0, "km": 1.0}, {"from": "Heron Pike", "to": "Great Rigg", "grid_bearing": 357, "km": 2.1}, {"from": "Great Rigg", "to": "Fairfield", "grid_bearing": 13, "km": 1.33}, {"from": "Fairfield", "to": "Hart Crag", "grid_bearing": 117, "km": 1.12}, {"from": "Hart Crag", "to": "Dove Crag", "grid_bearing": 143, "km": 1.0}, {"from": "Dove Crag", "to": "High Pike", "grid_bearing": 180, "km": 1.6}, {"from": "High Pike", "to": "Low Pike", "grid_bearing": 186, "km": 1.0}, {"from": "Low Pike", "to": "Ambleside (Rydal Road)", "grid_bearing": 177, "km": 3.31}], "straight_km": 15.8, "cps": [{"name": "Ambleside (Rydal Road)", "gr": "NY 375 045", "h": null, "lat": 54.432516, "lon": -2.964216, "src": "walkingbritain.co.uk", "E": 337550, "N": 504550}, {"name": "Nab Scar", "gr": "NY 356 073", "h": 450, "lat": 54.457439, "lon": -2.99411, "src": "summitpost Wainwright list", "E": 335650, "N": 507350}, {"name": "Heron Pike", "gr": "NY 356 083", "h": 612, "lat": 54.466424, "lon": -2.994328, "src": "summitpost Wainwright list", "E": 335650, "N": 508350}, {"name": "Great Rigg", "gr": "NY 355 104", "h": 766, "lat": 54.485281, "lon": -2.996329, "src": "Wikipedia", "E": 335550, "N": 510450}, {"name": "Fairfield", "gr": "NY 358 117", "h": 873, "lat": 54.497001, "lon": -2.991982, "src": "Wikipedia", "E": 335850, "N": 511750}, {"name": "Hart Crag", "gr": "NY 368 112", "h": 822, "lat": 54.492634, "lon": -2.976438, "src": "summitpost Wainwright list", "E": 336850, "N": 511250}, {"name": "Dove Crag", "gr": "NY 374 104", "h": 792, "lat": 54.485519, "lon": -2.967006, "src": "haroldstreet.org.uk", "E": 337450, "N": 510450}, {"name": "High Pike", "gr": "NY 374 088", "h": 656, "lat": 54.471142, "lon": -2.966667, "src": "summitpost Wainwright list", "E": 337450, "N": 508850}, {"name": "Low Pike", "gr": "NY 373 078", "h": 508, "lat": 54.462144, "lon": -2.967998, "src": "haroldstreet.org.uk", "E": 337350, "N": 507850}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Fairfield Horseshoe (Lake District) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL7.</desc></metadata>\n  <wpt lat=\"54.432516\" lon=\"-2.964216\"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></wpt>\n  <wpt lat=\"54.457439\" lon=\"-2.99411\"><ele>450</ele><name>Nab Scar</name><desc>OS grid NY 356 073</desc></wpt>\n  <wpt lat=\"54.466424\" lon=\"-2.994328\"><ele>612</ele><name>Heron Pike</name><desc>OS grid NY 356 083</desc></wpt>\n  <wpt lat=\"54.485281\" lon=\"-2.996329\"><ele>766</ele><name>Great Rigg</name><desc>OS grid NY 355 104</desc></wpt>\n  <wpt lat=\"54.497001\" lon=\"-2.991982\"><ele>873</ele><name>Fairfield</name><desc>OS grid NY 358 117</desc></wpt>\n  <wpt lat=\"54.492634\" lon=\"-2.976438\"><ele>822</ele><name>Hart Crag</name><desc>OS grid NY 368 112</desc></wpt>\n  <wpt lat=\"54.485519\" lon=\"-2.967006\"><ele>792</ele><name>Dove Crag</name><desc>OS grid NY 374 104</desc></wpt>\n  <wpt lat=\"54.471142\" lon=\"-2.966667\"><ele>656</ele><name>High Pike</name><desc>OS grid NY 374 088</desc></wpt>\n  <wpt lat=\"54.462144\" lon=\"-2.967998\"><ele>508</ele><name>Low Pike</name><desc>OS grid NY 373 078</desc></wpt>\n  <rte><name>Fairfield Horseshoe</name>\n    <rtept lat=\"54.432516\" lon=\"-2.964216\"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></rtept>\n    <rtept lat=\"54.457439\" lon=\"-2.99411\"><ele>450</ele><name>Nab Scar</name><desc>OS grid NY 356 073</desc></rtept>\n    <rtept lat=\"54.466424\" lon=\"-2.994328\"><ele>612</ele><name>Heron Pike</name><desc>OS grid NY 356 083</desc></rtept>\n    <rtept lat=\"54.485281\" lon=\"-2.996329\"><ele>766</ele><name>Great Rigg</name><desc>OS grid NY 355 104</desc></rtept>\n    <rtept lat=\"54.497001\" lon=\"-2.991982\"><ele>873</ele><name>Fairfield</name><desc>OS grid NY 358 117</desc></rtept>\n    <rtept lat=\"54.492634\" lon=\"-2.976438\"><ele>822</ele><name>Hart Crag</name><desc>OS grid NY 368 112</desc></rtept>\n    <rtept lat=\"54.485519\" lon=\"-2.967006\"><ele>792</ele><name>Dove Crag</name><desc>OS grid NY 374 104</desc></rtept>\n    <rtept lat=\"54.471142\" lon=\"-2.966667\"><ele>656</ele><name>High Pike</name><desc>OS grid NY 374 088</desc></rtept>\n    <rtept lat=\"54.462144\" lon=\"-2.967998\"><ele>508</ele><name>Low Pike</name><desc>OS grid NY 373 078</desc></rtept>\n    <rtept lat=\"54.432516\" lon=\"-2.964216\"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></rtept>\n  </rte>\n</gpx>"}, {"id": "scafell", "area": "Lake District", "name": "Scafell Pike from Seathwaite", "map": "OS Explorer OL6", "type": "Circuit", "pts": ["Seathwaite Farm", "Stockley Bridge", "Esk Hause", "Scafell Pike", "Styhead Tarn", "Stockley Bridge", "Seathwaite Farm"], "path_km": 14, "path_note": "About 13–15 km with roughly 950 m of ascent.", "notes": "England's highest summit by the Grains Gill and Esk Hause route, returning by the Corridor Route to Sty Head. The ground near the summit is rough boulder field. Seathwaite is one of the wettest places in England, so expect streams in spate.", "legs": [{"from": "Seathwaite Farm", "to": "Stockley Bridge", "grid_bearing": 183, "km": 1.24}, {"from": "Stockley Bridge", "to": "Esk Hause", "grid_bearing": 182, "km": 2.78}, {"from": "Esk Hause", "to": "Scafell Pike", "grid_bearing": 243, "km": 2.01}, {"from": "Scafell Pike", "to": "Styhead Tarn", "grid_bearing": 15, "km": 2.69}, {"from": "Styhead Tarn", "to": "Stockley Bridge", "grid_bearing": 48, "km": 1.62}, {"from": "Stockley Bridge", "to": "Seathwaite Farm", "grid_bearing": 3, "km": 1.24}], "straight_km": 11.6, "cps": [{"name": "Seathwaite Farm", "gr": "NY 23515 12165", "h": 131, "lat": 54.499017, "lon": -3.1825, "src": "summitpost", "E": 323515, "N": 512165}, {"name": "Stockley Bridge", "gr": "NY 23455 10930", "h": 198, "lat": 54.487911, "lon": -3.183106, "src": "summitpost", "E": 323455, "N": 510930}, {"name": "Esk Hause", "gr": "NY 233 081", "h": 759, "lat": 54.462917, "lon": -3.184004, "src": "Wikipedia (Lake District passes)", "E": 323350, "N": 508150}, {"name": "Scafell Pike", "gr": "NY 215 072", "h": 978, "lat": 54.454555, "lon": -3.211527, "src": "summitpost Wainwright list", "E": 321550, "N": 507250}, {"name": "Styhead Tarn", "gr": "NY 222 098", "h": null, "lat": 54.478024, "lon": -3.201418, "src": "leaney.org", "E": 322250, "N": 509850}], "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Scafell Pike from Seathwaite (Lake District) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL6.</desc></metadata>\n  <wpt lat=\"54.499017\" lon=\"-3.1825\"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></wpt>\n  <wpt lat=\"54.487911\" lon=\"-3.183106\"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></wpt>\n  <wpt lat=\"54.462917\" lon=\"-3.184004\"><ele>759</ele><name>Esk Hause</name><desc>OS grid NY 233 081</desc></wpt>\n  <wpt lat=\"54.454555\" lon=\"-3.211527\"><ele>978</ele><name>Scafell Pike</name><desc>OS grid NY 215 072</desc></wpt>\n  <wpt lat=\"54.478024\" lon=\"-3.201418\"><name>Styhead Tarn</name><desc>OS grid NY 222 098</desc></wpt>\n  <rte><name>Scafell Pike from Seathwaite</name>\n    <rtept lat=\"54.499017\" lon=\"-3.1825\"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></rtept>\n    <rtept lat=\"54.487911\" lon=\"-3.183106\"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></rtept>\n    <rtept lat=\"54.462917\" lon=\"-3.184004\"><ele>759</ele><name>Esk Hause</name><desc>OS grid NY 233 081</desc></rtept>\n    <rtept lat=\"54.454555\" lon=\"-3.211527\"><ele>978</ele><name>Scafell Pike</name><desc>OS grid NY 215 072</desc></rtept>\n    <rtept lat=\"54.478024\" lon=\"-3.201418\"><name>Styhead Tarn</name><desc>OS grid NY 222 098</desc></rtept>\n    <rtept lat=\"54.487911\" lon=\"-3.183106\"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></rtept>\n    <rtept lat=\"54.499017\" lon=\"-3.1825\"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></rtept>\n  </rte>\n</gpx>"}]
+[
+ {
+  "id": "fan-dance",
+  "area": "Brecon Beacons",
+  "name": "Fan Dance",
+  "map": "OS Explorer OL12",
+  "type": "Out and back",
+  "pts": [
+   "Storey Arms car park",
+   "Corn Du",
+   "Pen y Fan",
+   "Bwlch ar y Fan (the Gap)",
+   "Torpantau car park",
+   "Bwlch ar y Fan (the Gap)",
+   "Pen y Fan",
+   "Corn Du",
+   "Storey Arms car park"
+  ],
+  "path_km": 24,
+  "path_note": "About 24 km on the ground (comparable published routes give 21.8–24 km with about 1,100 m of ascent).",
+  "notes": "The classic selection test route. Up from Storey Arms to Pen y Fan, down Jacob's Ladder towards the Gap, then south along the old Roman road (Gap Road) past the Neuadd reservoirs to Torpantau, and back the same way. Paths are clear in good weather. In cloud the summit plateau and Jacob's Ladder need care.",
+  "legs": [
+   {
+    "from": "Storey Arms car park",
+    "to": "Corn Du",
+    "grid_bearing": 68,
+    "km": 2.69
+   },
+   {
+    "from": "Corn Du",
+    "to": "Pen y Fan",
+    "grid_bearing": 68,
+    "km": 0.54
+   },
+   {
+    "from": "Pen y Fan",
+    "to": "Bwlch ar y Fan (the Gap)",
+    "grid_bearing": 118,
+    "km": 2.14
+   },
+   {
+    "from": "Bwlch ar y Fan (the Gap)",
+    "to": "Torpantau car park",
+    "grid_bearing": 139,
+    "km": 3.84
+   },
+   {
+    "from": "Torpantau car park",
+    "to": "Bwlch ar y Fan (the Gap)",
+    "grid_bearing": 319,
+    "km": 3.84
+   },
+   {
+    "from": "Bwlch ar y Fan (the Gap)",
+    "to": "Pen y Fan",
+    "grid_bearing": 298,
+    "km": 2.14
+   },
+   {
+    "from": "Pen y Fan",
+    "to": "Corn Du",
+    "grid_bearing": 248,
+    "km": 0.54
+   },
+   {
+    "from": "Corn Du",
+    "to": "Storey Arms car park",
+    "grid_bearing": 248,
+    "km": 2.69
+   }
+  ],
+  "straight_km": 18.4,
+  "cps": [
+   {
+    "name": "Storey Arms car park",
+    "gr": "SN 982 203",
+    "h": null,
+    "lat": 51.87241,
+    "lon": -3.479347,
+    "src": "walkingbritain.co.uk",
+    "E": 298250,
+    "N": 220350
+   },
+   {
+    "name": "Corn Du",
+    "gr": "SO 007 213",
+    "h": 873,
+    "lat": 51.881849,
+    "lon": -3.443335,
+    "src": "summitpost / Wikipedia",
+    "E": 300750,
+    "N": 221350
+   },
+   {
+    "name": "Pen y Fan",
+    "gr": "SO 012 215",
+    "h": 886,
+    "lat": 51.883735,
+    "lon": -3.43613,
+    "src": "Wikipedia",
+    "E": 301250,
+    "N": 221550
+   },
+   {
+    "name": "Bwlch ar y Fan (the Gap)",
+    "gr": "SO 03141 20555",
+    "h": 600,
+    "lat": 51.875124,
+    "lon": -3.408386,
+    "src": "RCAHMW place-names; height komoot",
+    "E": 303141,
+    "N": 220555
+   },
+   {
+    "name": "Torpantau car park",
+    "gr": "SO 056 176",
+    "h": null,
+    "lat": 51.849444,
+    "lon": -3.371157,
+    "src": "walkingbritain.co.uk",
+    "E": 305650,
+    "N": 217650
+   }
+  ],
+  "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Fan Dance (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>\n  <wpt lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></wpt>\n  <wpt lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></wpt>\n  <wpt lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></wpt>\n  <wpt lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></wpt>\n  <wpt lat=\"51.849444\" lon=\"-3.371157\"><name>Torpantau car park</name><desc>OS grid SO 056 176</desc></wpt>\n  <rte><name>Fan Dance</name>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n    <rtept lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>\n    <rtept lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.849444\" lon=\"-3.371157\"><name>Torpantau car park</name><desc>OS grid SO 056 176</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>\n    <rtept lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n  </rte>\n</gpx>"
+ },
+ {
+  "id": "beacons-horseshoe",
+  "area": "Brecon Beacons",
+  "name": "Beacons Horseshoe",
+  "map": "OS Explorer OL12",
+  "type": "Circuit",
+  "pts": [
+   "Pont Cwmyfedwen car park",
+   "Bwlch ar y Fan (the Gap)",
+   "Fan y Big",
+   "Bwlch ar y Fan (the Gap)",
+   "Cribyn",
+   "Pen y Fan",
+   "Corn Du",
+   "Pont Cwmyfedwen car park"
+  ],
+  "path_km": 17,
+  "path_note": "Estimate: 16–19 km. Published horseshoe walks from the Taf Fechan side run 13.8–18.5 km with 640–720 m of ascent, and the Fan y Big out-and-back adds more.",
+  "notes": "All four main tops from the Taf Fechan side. Go north up the Gap Road, out to Fan y Big and back to the Gap, then over Cribyn, Pen y Fan and Corn Du. Return south along the Craig Gwaun Taf ridge back to the forest.",
+  "legs": [
+   {
+    "from": "Pont Cwmyfedwen car park",
+    "to": "Bwlch ar y Fan (the Gap)",
+    "grid_bearing": 345,
+    "km": 4.25
+   },
+   {
+    "from": "Bwlch ar y Fan (the Gap)",
+    "to": "Fan y Big",
+    "grid_bearing": 79,
+    "km": 0.52
+   },
+   {
+    "from": "Fan y Big",
+    "to": "Bwlch ar y Fan (the Gap)",
+    "grid_bearing": 259,
+    "km": 0.52
+   },
+   {
+    "from": "Bwlch ar y Fan (the Gap)",
+    "to": "Cribyn",
+    "grid_bearing": 319,
+    "km": 1.05
+   },
+   {
+    "from": "Cribyn",
+    "to": "Pen y Fan",
+    "grid_bearing": 279,
+    "km": 1.22
+   },
+   {
+    "from": "Pen y Fan",
+    "to": "Corn Du",
+    "grid_bearing": 248,
+    "km": 0.54
+   },
+   {
+    "from": "Corn Du",
+    "to": "Pont Cwmyfedwen car park",
+    "grid_bearing": 144,
+    "km": 6.02
+   }
+  ],
+  "straight_km": 14.1,
+  "cps": [
+   {
+    "name": "Pont Cwmyfedwen car park",
+    "gr": "SO 042 164",
+    "h": null,
+    "lat": 51.838419,
+    "lon": -3.391143,
+    "src": "Natural Resources Wales",
+    "E": 304250,
+    "N": 216450
+   },
+   {
+    "name": "Bwlch ar y Fan (the Gap)",
+    "gr": "SO 03141 20555",
+    "h": 600,
+    "lat": 51.875124,
+    "lon": -3.408386,
+    "src": "RCAHMW place-names; height komoot",
+    "E": 303141,
+    "N": 220555
+   },
+   {
+    "name": "Fan y Big",
+    "gr": "SO 036 206",
+    "h": 719,
+    "lat": 51.876066,
+    "lon": -3.401021,
+    "src": "Natural Resources Wales",
+    "E": 303650,
+    "N": 220650
+   },
+   {
+    "name": "Cribyn",
+    "gr": "SO 024 213",
+    "h": 795,
+    "lat": 51.882149,
+    "lon": -3.418645,
+    "src": "summitpost / Wikipedia",
+    "E": 302450,
+    "N": 221350
+   },
+   {
+    "name": "Pen y Fan",
+    "gr": "SO 012 215",
+    "h": 886,
+    "lat": 51.883735,
+    "lon": -3.43613,
+    "src": "Wikipedia",
+    "E": 301250,
+    "N": 221550
+   },
+   {
+    "name": "Corn Du",
+    "gr": "SO 007 213",
+    "h": 873,
+    "lat": 51.881849,
+    "lon": -3.443335,
+    "src": "summitpost / Wikipedia",
+    "E": 300750,
+    "N": 221350
+   }
+  ],
+  "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Beacons Horseshoe (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>\n  <wpt lat=\"51.838419\" lon=\"-3.391143\"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></wpt>\n  <wpt lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></wpt>\n  <wpt lat=\"51.876066\" lon=\"-3.401021\"><ele>719</ele><name>Fan y Big</name><desc>OS grid SO 036 206</desc></wpt>\n  <wpt lat=\"51.882149\" lon=\"-3.418645\"><ele>795</ele><name>Cribyn</name><desc>OS grid SO 024 213</desc></wpt>\n  <wpt lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></wpt>\n  <wpt lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></wpt>\n  <rte><name>Beacons Horseshoe</name>\n    <rtept lat=\"51.838419\" lon=\"-3.391143\"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.876066\" lon=\"-3.401021\"><ele>719</ele><name>Fan y Big</name><desc>OS grid SO 036 206</desc></rtept>\n    <rtept lat=\"51.875124\" lon=\"-3.408386\"><ele>600</ele><name>Bwlch ar y Fan (the Gap)</name><desc>OS grid SO 03141 20555</desc></rtept>\n    <rtept lat=\"51.882149\" lon=\"-3.418645\"><ele>795</ele><name>Cribyn</name><desc>OS grid SO 024 213</desc></rtept>\n    <rtept lat=\"51.883735\" lon=\"-3.43613\"><ele>886</ele><name>Pen y Fan</name><desc>OS grid SO 012 215</desc></rtept>\n    <rtept lat=\"51.881849\" lon=\"-3.443335\"><ele>873</ele><name>Corn Du</name><desc>OS grid SO 007 213</desc></rtept>\n    <rtept lat=\"51.838419\" lon=\"-3.391143\"><name>Pont Cwmyfedwen car park</name><desc>OS grid SO 042 164</desc></rtept>\n  </rte>\n</gpx>"
+ },
+ {
+  "id": "fan-fawr",
+  "area": "Brecon Beacons",
+  "name": "Fan Fawr extension",
+  "map": "OS Explorer OL12",
+  "type": "Out and back",
+  "pts": [
+   "Storey Arms car park",
+   "Fan Fawr",
+   "Storey Arms car park"
+  ],
+  "path_km": 3.7,
+  "path_note": "About 3.7 km out and back on the mapped path from Storey Arms. Steep in places.",
+  "notes": "A short, steep pull west of the A470. Add it after a Fan Dance lap for extra climb, or use it on its own to practise compass work: the top is broad and featureless.",
+  "legs": [
+   {
+    "from": "Storey Arms car park",
+    "to": "Fan Fawr",
+    "grid_bearing": 232,
+    "km": 1.64
+   },
+   {
+    "from": "Fan Fawr",
+    "to": "Storey Arms car park",
+    "grid_bearing": 52,
+    "km": 1.64
+   }
+  ],
+  "straight_km": 3.3,
+  "cps": [
+   {
+    "name": "Storey Arms car park",
+    "gr": "SN 982 203",
+    "h": null,
+    "lat": 51.87241,
+    "lon": -3.479347,
+    "src": "walkingbritain.co.uk",
+    "E": 298250,
+    "N": 220350
+   },
+   {
+    "name": "Fan Fawr",
+    "gr": "SN 969 193",
+    "h": 734,
+    "lat": 51.863183,
+    "lon": -3.497924,
+    "src": "Wikipedia",
+    "E": 296950,
+    "N": 219350
+   }
+  ],
+  "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Fan Fawr extension (Brecon Beacons) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL12.</desc></metadata>\n  <wpt lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></wpt>\n  <wpt lat=\"51.863183\" lon=\"-3.497924\"><ele>734</ele><name>Fan Fawr</name><desc>OS grid SN 969 193</desc></wpt>\n  <rte><name>Fan Fawr extension</name>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n    <rtept lat=\"51.863183\" lon=\"-3.497924\"><ele>734</ele><name>Fan Fawr</name><desc>OS grid SN 969 193</desc></rtept>\n    <rtept lat=\"51.87241\" lon=\"-3.479347\"><name>Storey Arms car park</name><desc>OS grid SN 982 203</desc></rtept>\n  </rte>\n</gpx>"
+ },
+ {
+  "id": "north-moor",
+  "area": "Dartmoor",
+  "name": "North Moor high tors",
+  "map": "OS Explorer OL28",
+  "type": "Circuit",
+  "pts": [
+   "Rowtor (Sandpits) car park",
+   "Yes Tor",
+   "High Willhays",
+   "Great Links Tor",
+   "Fur Tor",
+   "Cut Hill",
+   "Hangingstone Hill",
+   "Rowtor (Sandpits) car park"
+  ],
+  "path_km": 28,
+  "path_note": "Estimate: 26–30 km. Much of it is rough moorland and bog with few paths.",
+  "notes": "The highest and most remote ground on Dartmoor, and true navigation country: tussocks, peat hags and few paths, the same terrain the Ten Tors event uses. Fur Tor and Cut Hill are a long way from any road. The whole route is inside the Okehampton firing range.",
+  "legs": [
+   {
+    "from": "Rowtor (Sandpits) car park",
+    "to": "Yes Tor",
+    "grid_bearing": 216,
+    "km": 2.7
+   },
+   {
+    "from": "Yes Tor",
+    "to": "High Willhays",
+    "grid_bearing": 182,
+    "km": 0.91
+   },
+   {
+    "from": "High Willhays",
+    "to": "Great Links Tor",
+    "grid_bearing": 230,
+    "km": 3.91
+   },
+   {
+    "from": "Great Links Tor",
+    "to": "Fur Tor",
+    "grid_bearing": 133,
+    "km": 5.23
+   },
+   {
+    "from": "Fur Tor",
+    "to": "Cut Hill",
+    "grid_bearing": 112,
+    "km": 1.08
+   },
+   {
+    "from": "Cut Hill",
+    "to": "Hangingstone Hill",
+    "grid_bearing": 29,
+    "km": 3.89
+   },
+   {
+    "from": "Hangingstone Hill",
+    "to": "Rowtor (Sandpits) car park",
+    "grid_bearing": 341,
+    "km": 6.55
+   }
+  ],
+  "straight_km": 24.3,
+  "cps": [
+   {
+    "name": "Rowtor (Sandpits) car park",
+    "gr": "SX 596 923",
+    "h": null,
+    "lat": 50.713789,
+    "lon": -3.989334,
+    "src": "Dartmoor National Park Authority",
+    "E": 259650,
+    "N": 92350
+   },
+   {
+    "name": "Yes Tor",
+    "gr": "SX 58084 90156",
+    "h": 619,
+    "lat": 50.693691,
+    "lon": -4.010657,
+    "src": "Ordnance Survey trig pillar",
+    "E": 258084,
+    "N": 90156
+   },
+   {
+    "name": "High Willhays",
+    "gr": "SX 580 892",
+    "h": 621,
+    "lat": 50.68554,
+    "lon": -4.010789,
+    "src": "Wikipedia",
+    "E": 258050,
+    "N": 89250
+   },
+   {
+    "name": "Great Links Tor",
+    "gr": "SX 550 867",
+    "h": 589,
+    "lat": 50.662333,
+    "lon": -4.052248,
+    "src": "Wikipedia (List of hills of Devon)",
+    "E": 255050,
+    "N": 86750
+   },
+   {
+    "name": "Fur Tor",
+    "gr": "SX 588 831",
+    "h": 572,
+    "lat": 50.630913,
+    "lon": -3.997145,
+    "src": "Wikipedia / BBC Countryfile",
+    "E": 258850,
+    "N": 83150
+   },
+   {
+    "name": "Cut Hill",
+    "gr": "SX 598 827",
+    "h": 603,
+    "lat": 50.627559,
+    "lon": -3.982863,
+    "src": "Wikipedia",
+    "E": 259850,
+    "N": 82750
+   },
+   {
+    "name": "Hangingstone Hill",
+    "gr": "SX 617 861",
+    "h": 603,
+    "lat": 50.658571,
+    "lon": -3.957286,
+    "src": "Wikipedia",
+    "E": 261750,
+    "N": 86150
+   }
+  ],
+  "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>North Moor high tors (Dartmoor) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL28.</desc></metadata>\n  <wpt lat=\"50.713789\" lon=\"-3.989334\"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></wpt>\n  <wpt lat=\"50.693691\" lon=\"-4.010657\"><ele>619</ele><name>Yes Tor</name><desc>OS grid SX 58084 90156</desc></wpt>\n  <wpt lat=\"50.68554\" lon=\"-4.010789\"><ele>621</ele><name>High Willhays</name><desc>OS grid SX 580 892</desc></wpt>\n  <wpt lat=\"50.662333\" lon=\"-4.052248\"><ele>589</ele><name>Great Links Tor</name><desc>OS grid SX 550 867</desc></wpt>\n  <wpt lat=\"50.630913\" lon=\"-3.997145\"><ele>572</ele><name>Fur Tor</name><desc>OS grid SX 588 831</desc></wpt>\n  <wpt lat=\"50.627559\" lon=\"-3.982863\"><ele>603</ele><name>Cut Hill</name><desc>OS grid SX 598 827</desc></wpt>\n  <wpt lat=\"50.658571\" lon=\"-3.957286\"><ele>603</ele><name>Hangingstone Hill</name><desc>OS grid SX 617 861</desc></wpt>\n  <rte><name>North Moor high tors</name>\n    <rtept lat=\"50.713789\" lon=\"-3.989334\"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></rtept>\n    <rtept lat=\"50.693691\" lon=\"-4.010657\"><ele>619</ele><name>Yes Tor</name><desc>OS grid SX 58084 90156</desc></rtept>\n    <rtept lat=\"50.68554\" lon=\"-4.010789\"><ele>621</ele><name>High Willhays</name><desc>OS grid SX 580 892</desc></rtept>\n    <rtept lat=\"50.662333\" lon=\"-4.052248\"><ele>589</ele><name>Great Links Tor</name><desc>OS grid SX 550 867</desc></rtept>\n    <rtept lat=\"50.630913\" lon=\"-3.997145\"><ele>572</ele><name>Fur Tor</name><desc>OS grid SX 588 831</desc></rtept>\n    <rtept lat=\"50.627559\" lon=\"-3.982863\"><ele>603</ele><name>Cut Hill</name><desc>OS grid SX 598 827</desc></rtept>\n    <rtept lat=\"50.658571\" lon=\"-3.957286\"><ele>603</ele><name>Hangingstone Hill</name><desc>OS grid SX 617 861</desc></rtept>\n    <rtept lat=\"50.713789\" lon=\"-3.989334\"><name>Rowtor (Sandpits) car park</name><desc>OS grid SX 596 923</desc></rtept>\n  </rte>\n</gpx>"
+ },
+ {
+  "id": "princetown",
+  "area": "Dartmoor",
+  "name": "Princetown tors",
+  "map": "OS Explorer OL28",
+  "type": "Circuit",
+  "pts": [
+   "Princetown car park",
+   "North Hessary Tor",
+   "Great Mis Tor",
+   "Cox Tor",
+   "Princetown car park"
+  ],
+  "path_km": 16,
+  "path_note": "Estimate: about 16 km, depending on the line you take back.",
+  "notes": "A shorter western Dartmoor loop with good tracks out of Princetown, past the North Hessary mast, then open moor to Great Mis Tor and Cox Tor. Good for a midweek loaded tab. Great Mis Tor is on the edge of the Merrivale firing range.",
+  "legs": [
+   {
+    "from": "Princetown car park",
+    "to": "North Hessary Tor",
+    "grid_bearing": 305,
+    "km": 1.32
+   },
+   {
+    "from": "North Hessary Tor",
+    "to": "Great Mis Tor",
+    "grid_bearing": 329,
+    "km": 3.18
+   },
+   {
+    "from": "Great Mis Tor",
+    "to": "Cox Tor",
+    "grid_bearing": 257,
+    "km": 3.18
+   },
+   {
+    "from": "Cox Tor",
+    "to": "Princetown car park",
+    "grid_bearing": 116,
+    "km": 6.44
+   }
+  ],
+  "straight_km": 14.1,
+  "cps": [
+   {
+    "name": "Princetown car park",
+    "gr": "SX 589 734",
+    "h": 421,
+    "lat": 50.543759,
+    "lon": -3.992048,
+    "src": "Dartmoor National Park Authority; height visorando",
+    "E": 258950,
+    "N": 73450
+   },
+   {
+    "name": "North Hessary Tor",
+    "gr": "SX 57873 74216",
+    "h": 517,
+    "lat": 50.550382,
+    "lon": -4.00753,
+    "src": "Ordnance Survey trig pillar",
+    "E": 257873,
+    "N": 74216
+   },
+   {
+    "name": "Great Mis Tor",
+    "gr": "SX 562 769",
+    "h": 538,
+    "lat": 50.574556,
+    "lon": -4.031481,
+    "src": "Wikipedia",
+    "E": 256250,
+    "N": 76950
+   },
+   {
+    "name": "Cox Tor",
+    "gr": "SX 531 762",
+    "h": null,
+    "lat": 50.567494,
+    "lon": -4.074954,
+    "src": "Wikipedia (List of Dartmoor tors)",
+    "E": 253150,
+    "N": 76250
+   }
+  ],
+  "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Princetown tors (Dartmoor) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL28.</desc></metadata>\n  <wpt lat=\"50.543759\" lon=\"-3.992048\"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></wpt>\n  <wpt lat=\"50.550382\" lon=\"-4.00753\"><ele>517</ele><name>North Hessary Tor</name><desc>OS grid SX 57873 74216</desc></wpt>\n  <wpt lat=\"50.574556\" lon=\"-4.031481\"><ele>538</ele><name>Great Mis Tor</name><desc>OS grid SX 562 769</desc></wpt>\n  <wpt lat=\"50.567494\" lon=\"-4.074954\"><name>Cox Tor</name><desc>OS grid SX 531 762</desc></wpt>\n  <rte><name>Princetown tors</name>\n    <rtept lat=\"50.543759\" lon=\"-3.992048\"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></rtept>\n    <rtept lat=\"50.550382\" lon=\"-4.00753\"><ele>517</ele><name>North Hessary Tor</name><desc>OS grid SX 57873 74216</desc></rtept>\n    <rtept lat=\"50.574556\" lon=\"-4.031481\"><ele>538</ele><name>Great Mis Tor</name><desc>OS grid SX 562 769</desc></rtept>\n    <rtept lat=\"50.567494\" lon=\"-4.074954\"><name>Cox Tor</name><desc>OS grid SX 531 762</desc></rtept>\n    <rtept lat=\"50.543759\" lon=\"-3.992048\"><ele>421</ele><name>Princetown car park</name><desc>OS grid SX 589 734</desc></rtept>\n  </rte>\n</gpx>"
+ },
+ {
+  "id": "fairfield",
+  "area": "Lake District",
+  "name": "Fairfield Horseshoe",
+  "map": "OS Explorer OL7",
+  "type": "Circuit",
+  "pts": [
+   "Ambleside (Rydal Road)",
+   "Nab Scar",
+   "Heron Pike",
+   "Great Rigg",
+   "Fairfield",
+   "Hart Crag",
+   "Dove Crag",
+   "High Pike",
+   "Low Pike",
+   "Ambleside (Rydal Road)"
+  ],
+  "path_km": 17,
+  "path_note": "About 16.5–17 km with roughly 1,050 m of ascent.",
+  "notes": "A classic ridge round of eight fells on good paths. The summit of Fairfield is a broad stony plateau with crags to the north. In mist, take a careful bearing off it towards Hart Crag.",
+  "legs": [
+   {
+    "from": "Ambleside (Rydal Road)",
+    "to": "Nab Scar",
+    "grid_bearing": 326,
+    "km": 3.38
+   },
+   {
+    "from": "Nab Scar",
+    "to": "Heron Pike",
+    "grid_bearing": 0,
+    "km": 1.0
+   },
+   {
+    "from": "Heron Pike",
+    "to": "Great Rigg",
+    "grid_bearing": 357,
+    "km": 2.1
+   },
+   {
+    "from": "Great Rigg",
+    "to": "Fairfield",
+    "grid_bearing": 13,
+    "km": 1.33
+   },
+   {
+    "from": "Fairfield",
+    "to": "Hart Crag",
+    "grid_bearing": 117,
+    "km": 1.12
+   },
+   {
+    "from": "Hart Crag",
+    "to": "Dove Crag",
+    "grid_bearing": 143,
+    "km": 1.0
+   },
+   {
+    "from": "Dove Crag",
+    "to": "High Pike",
+    "grid_bearing": 180,
+    "km": 1.6
+   },
+   {
+    "from": "High Pike",
+    "to": "Low Pike",
+    "grid_bearing": 186,
+    "km": 1.0
+   },
+   {
+    "from": "Low Pike",
+    "to": "Ambleside (Rydal Road)",
+    "grid_bearing": 177,
+    "km": 3.31
+   }
+  ],
+  "straight_km": 15.8,
+  "cps": [
+   {
+    "name": "Ambleside (Rydal Road)",
+    "gr": "NY 375 045",
+    "h": null,
+    "lat": 54.432516,
+    "lon": -2.964216,
+    "src": "walkingbritain.co.uk",
+    "E": 337550,
+    "N": 504550
+   },
+   {
+    "name": "Nab Scar",
+    "gr": "NY 356 073",
+    "h": 450,
+    "lat": 54.457439,
+    "lon": -2.99411,
+    "src": "summitpost Wainwright list",
+    "E": 335650,
+    "N": 507350
+   },
+   {
+    "name": "Heron Pike",
+    "gr": "NY 356 083",
+    "h": 612,
+    "lat": 54.466424,
+    "lon": -2.994328,
+    "src": "summitpost Wainwright list",
+    "E": 335650,
+    "N": 508350
+   },
+   {
+    "name": "Great Rigg",
+    "gr": "NY 355 104",
+    "h": 766,
+    "lat": 54.485281,
+    "lon": -2.996329,
+    "src": "Wikipedia",
+    "E": 335550,
+    "N": 510450
+   },
+   {
+    "name": "Fairfield",
+    "gr": "NY 358 117",
+    "h": 873,
+    "lat": 54.497001,
+    "lon": -2.991982,
+    "src": "Wikipedia",
+    "E": 335850,
+    "N": 511750
+   },
+   {
+    "name": "Hart Crag",
+    "gr": "NY 368 112",
+    "h": 822,
+    "lat": 54.492634,
+    "lon": -2.976438,
+    "src": "summitpost Wainwright list",
+    "E": 336850,
+    "N": 511250
+   },
+   {
+    "name": "Dove Crag",
+    "gr": "NY 374 104",
+    "h": 792,
+    "lat": 54.485519,
+    "lon": -2.967006,
+    "src": "haroldstreet.org.uk",
+    "E": 337450,
+    "N": 510450
+   },
+   {
+    "name": "High Pike",
+    "gr": "NY 374 088",
+    "h": 656,
+    "lat": 54.471142,
+    "lon": -2.966667,
+    "src": "summitpost Wainwright list",
+    "E": 337450,
+    "N": 508850
+   },
+   {
+    "name": "Low Pike",
+    "gr": "NY 373 078",
+    "h": 508,
+    "lat": 54.462144,
+    "lon": -2.967998,
+    "src": "haroldstreet.org.uk",
+    "E": 337350,
+    "N": 507850
+   }
+  ],
+  "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Fairfield Horseshoe (Lake District) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL7.</desc></metadata>\n  <wpt lat=\"54.432516\" lon=\"-2.964216\"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></wpt>\n  <wpt lat=\"54.457439\" lon=\"-2.99411\"><ele>450</ele><name>Nab Scar</name><desc>OS grid NY 356 073</desc></wpt>\n  <wpt lat=\"54.466424\" lon=\"-2.994328\"><ele>612</ele><name>Heron Pike</name><desc>OS grid NY 356 083</desc></wpt>\n  <wpt lat=\"54.485281\" lon=\"-2.996329\"><ele>766</ele><name>Great Rigg</name><desc>OS grid NY 355 104</desc></wpt>\n  <wpt lat=\"54.497001\" lon=\"-2.991982\"><ele>873</ele><name>Fairfield</name><desc>OS grid NY 358 117</desc></wpt>\n  <wpt lat=\"54.492634\" lon=\"-2.976438\"><ele>822</ele><name>Hart Crag</name><desc>OS grid NY 368 112</desc></wpt>\n  <wpt lat=\"54.485519\" lon=\"-2.967006\"><ele>792</ele><name>Dove Crag</name><desc>OS grid NY 374 104</desc></wpt>\n  <wpt lat=\"54.471142\" lon=\"-2.966667\"><ele>656</ele><name>High Pike</name><desc>OS grid NY 374 088</desc></wpt>\n  <wpt lat=\"54.462144\" lon=\"-2.967998\"><ele>508</ele><name>Low Pike</name><desc>OS grid NY 373 078</desc></wpt>\n  <rte><name>Fairfield Horseshoe</name>\n    <rtept lat=\"54.432516\" lon=\"-2.964216\"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></rtept>\n    <rtept lat=\"54.457439\" lon=\"-2.99411\"><ele>450</ele><name>Nab Scar</name><desc>OS grid NY 356 073</desc></rtept>\n    <rtept lat=\"54.466424\" lon=\"-2.994328\"><ele>612</ele><name>Heron Pike</name><desc>OS grid NY 356 083</desc></rtept>\n    <rtept lat=\"54.485281\" lon=\"-2.996329\"><ele>766</ele><name>Great Rigg</name><desc>OS grid NY 355 104</desc></rtept>\n    <rtept lat=\"54.497001\" lon=\"-2.991982\"><ele>873</ele><name>Fairfield</name><desc>OS grid NY 358 117</desc></rtept>\n    <rtept lat=\"54.492634\" lon=\"-2.976438\"><ele>822</ele><name>Hart Crag</name><desc>OS grid NY 368 112</desc></rtept>\n    <rtept lat=\"54.485519\" lon=\"-2.967006\"><ele>792</ele><name>Dove Crag</name><desc>OS grid NY 374 104</desc></rtept>\n    <rtept lat=\"54.471142\" lon=\"-2.966667\"><ele>656</ele><name>High Pike</name><desc>OS grid NY 374 088</desc></rtept>\n    <rtept lat=\"54.462144\" lon=\"-2.967998\"><ele>508</ele><name>Low Pike</name><desc>OS grid NY 373 078</desc></rtept>\n    <rtept lat=\"54.432516\" lon=\"-2.964216\"><name>Ambleside (Rydal Road)</name><desc>OS grid NY 375 045</desc></rtept>\n  </rte>\n</gpx>"
+ },
+ {
+  "id": "scafell",
+  "area": "Lake District",
+  "name": "Scafell Pike from Seathwaite",
+  "map": "OS Explorer OL6",
+  "type": "Circuit",
+  "pts": [
+   "Seathwaite Farm",
+   "Stockley Bridge",
+   "Esk Hause",
+   "Scafell Pike",
+   "Styhead Tarn",
+   "Stockley Bridge",
+   "Seathwaite Farm"
+  ],
+  "path_km": 14,
+  "path_note": "About 13–15 km with roughly 950 m of ascent.",
+  "notes": "England's highest summit by the Grains Gill and Esk Hause route, returning by the Corridor Route to Sty Head. The ground near the summit is rough boulder field. Seathwaite is one of the wettest places in England, so expect streams in spate.",
+  "legs": [
+   {
+    "from": "Seathwaite Farm",
+    "to": "Stockley Bridge",
+    "grid_bearing": 183,
+    "km": 1.24
+   },
+   {
+    "from": "Stockley Bridge",
+    "to": "Esk Hause",
+    "grid_bearing": 182,
+    "km": 2.78
+   },
+   {
+    "from": "Esk Hause",
+    "to": "Scafell Pike",
+    "grid_bearing": 243,
+    "km": 2.01
+   },
+   {
+    "from": "Scafell Pike",
+    "to": "Styhead Tarn",
+    "grid_bearing": 15,
+    "km": 2.69
+   },
+   {
+    "from": "Styhead Tarn",
+    "to": "Stockley Bridge",
+    "grid_bearing": 48,
+    "km": 1.62
+   },
+   {
+    "from": "Stockley Bridge",
+    "to": "Seathwaite Farm",
+    "grid_bearing": 3,
+    "km": 1.24
+   }
+  ],
+  "straight_km": 11.6,
+  "cps": [
+   {
+    "name": "Seathwaite Farm",
+    "gr": "NY 23515 12165",
+    "h": 131,
+    "lat": 54.499017,
+    "lon": -3.1825,
+    "src": "summitpost",
+    "E": 323515,
+    "N": 512165
+   },
+   {
+    "name": "Stockley Bridge",
+    "gr": "NY 23455 10930",
+    "h": 198,
+    "lat": 54.487911,
+    "lon": -3.183106,
+    "src": "summitpost",
+    "E": 323455,
+    "N": 510930
+   },
+   {
+    "name": "Esk Hause",
+    "gr": "NY 233 081",
+    "h": 759,
+    "lat": 54.462917,
+    "lon": -3.184004,
+    "src": "Wikipedia (Lake District passes)",
+    "E": 323350,
+    "N": 508150
+   },
+   {
+    "name": "Scafell Pike",
+    "gr": "NY 215 072",
+    "h": 978,
+    "lat": 54.454555,
+    "lon": -3.211527,
+    "src": "summitpost Wainwright list",
+    "E": 321550,
+    "N": 507250
+   },
+   {
+    "name": "Styhead Tarn",
+    "gr": "NY 222 098",
+    "h": null,
+    "lat": 54.478024,
+    "lon": -3.201418,
+    "src": "leaney.org",
+    "E": 322250,
+    "N": 509850
+   }
+  ],
+  "gpx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"BACs &amp; Hills Training Plan\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n  <metadata><name>Scafell Pike from Seathwaite (Lake District) – checkpoints</name><desc>Checkpoint route: straight lines between checkpoints, not a path track. Navigate on the ground with OS Explorer OL6.</desc></metadata>\n  <wpt lat=\"54.499017\" lon=\"-3.1825\"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></wpt>\n  <wpt lat=\"54.487911\" lon=\"-3.183106\"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></wpt>\n  <wpt lat=\"54.462917\" lon=\"-3.184004\"><ele>759</ele><name>Esk Hause</name><desc>OS grid NY 233 081</desc></wpt>\n  <wpt lat=\"54.454555\" lon=\"-3.211527\"><ele>978</ele><name>Scafell Pike</name><desc>OS grid NY 215 072</desc></wpt>\n  <wpt lat=\"54.478024\" lon=\"-3.201418\"><name>Styhead Tarn</name><desc>OS grid NY 222 098</desc></wpt>\n  <rte><name>Scafell Pike from Seathwaite</name>\n    <rtept lat=\"54.499017\" lon=\"-3.1825\"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></rtept>\n    <rtept lat=\"54.487911\" lon=\"-3.183106\"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></rtept>\n    <rtept lat=\"54.462917\" lon=\"-3.184004\"><ele>759</ele><name>Esk Hause</name><desc>OS grid NY 233 081</desc></rtept>\n    <rtept lat=\"54.454555\" lon=\"-3.211527\"><ele>978</ele><name>Scafell Pike</name><desc>OS grid NY 215 072</desc></rtept>\n    <rtept lat=\"54.478024\" lon=\"-3.201418\"><name>Styhead Tarn</name><desc>OS grid NY 222 098</desc></rtept>\n    <rtept lat=\"54.487911\" lon=\"-3.183106\"><ele>198</ele><name>Stockley Bridge</name><desc>OS grid NY 23455 10930</desc></rtept>\n    <rtept lat=\"54.499017\" lon=\"-3.1825\"><ele>131</ele><name>Seathwaite Farm</name><desc>OS grid NY 23515 12165</desc></rtept>\n  </rte>\n</gpx>"
+ },
+ {
+  "id": "carneddau",
+  "area": "Eryri (Snowdonia)",
+  "name": "Carneddau from Ogwen",
+  "map": "OS Explorer OL17",
+  "type": "Circuit",
+  "pts": [
+   "Ogwen Cottage",
+   "Pen yr Ole Wen",
+   "Carnedd Dafydd",
+   "Carnedd Llewelyn",
+   "Pen yr Helgi Du",
+   "Tal y Braich",
+   "Ogwen Cottage"
+  ],
+  "path_km": 18,
+  "path_note": "About 17–19 km with roughly 1,150 m of ascent.",
+  "notes": "The big, high Carneddau plateau: three tops over 1,000 m. The climb up Pen yr Ole Wen from Ogwen is relentlessly steep. The ground between Carnedd Dafydd and Carnedd Llewelyn is broad, stony and featureless, so it's a real compass test in cloud. The drop to Bwlch Eryl Farchog before Pen yr Helgi Du is a short, exposed scramble. Return along the reservoir leat track and the old road beside the A5.",
+  "legs": [
+   {
+    "from": "Ogwen Cottage",
+    "to": "Pen yr Ole Wen",
+    "grid_bearing": 24,
+    "km": 1.75
+   },
+   {
+    "from": "Pen yr Ole Wen",
+    "to": "Carnedd Dafydd",
+    "grid_bearing": 32,
+    "km": 1.3
+   },
+   {
+    "from": "Carnedd Dafydd",
+    "to": "Carnedd Llewelyn",
+    "grid_bearing": 57,
+    "km": 2.39
+   },
+   {
+    "from": "Carnedd Llewelyn",
+    "to": "Pen yr Helgi Du",
+    "grid_bearing": 131,
+    "km": 1.98
+   },
+   {
+    "from": "Pen yr Helgi Du",
+    "to": "Tal y Braich",
+    "grid_bearing": 178,
+    "km": 2.6
+   },
+   {
+    "from": "Tal y Braich",
+    "to": "Ogwen Cottage",
+    "grid_bearing": 269,
+    "km": 5.0
+   }
+  ],
+  "straight_km": 15.0,
+  "min_climb": 86,
+  "cps": [
+   {
+    "name": "Ogwen Cottage",
+    "gr": "SH 649 603",
+    "h": null,
+    "lat": 53.123166,
+    "lon": -4.019615,
+    "src": "Checked against terrain height data",
+    "E": 264950,
+    "N": 360350
+   },
+   {
+    "name": "Pen yr Ole Wen",
+    "gr": "SH 656 619",
+    "h": 978,
+    "lat": 53.137716,
+    "lon": -4.009832,
+    "src": "Checked against terrain height data",
+    "E": 265650,
+    "N": 361950
+   },
+   {
+    "name": "Carnedd Dafydd",
+    "gr": "SH 663 630",
+    "h": 1044,
+    "lat": 53.147774,
+    "lon": -3.999834,
+    "src": "Checked against terrain height data",
+    "E": 266350,
+    "N": 363050
+   },
+   {
+    "name": "Carnedd Llewelyn",
+    "gr": "SH 683 643",
+    "h": 1064,
+    "lat": 53.159951,
+    "lon": -3.970484,
+    "src": "Checked against terrain height data",
+    "E": 268350,
+    "N": 364350
+   },
+   {
+    "name": "Pen yr Helgi Du",
+    "gr": "SH 698 630",
+    "h": 833,
+    "lat": 53.148642,
+    "lon": -3.947535,
+    "src": "Checked against terrain height data",
+    "E": 269850,
+    "N": 363050
+   },
+   {
+    "name": "Tal y Braich",
+    "gr": "SH 699 604",
+    "h": null,
+    "lat": 53.125308,
+    "lon": -3.944985,
+    "src": "Checked against terrain height data",
+    "E": 269950,
+    "N": 360450
+   }
+  ],
+  "mapid": "eryri"
+ },
+ {
+  "id": "glyderau",
+  "area": "Eryri (Snowdonia)",
+  "name": "Glyderau from Ogwen",
+  "map": "OS Explorer OL17",
+  "type": "Circuit",
+  "pts": [
+   "Ogwen Cottage",
+   "Y Garn",
+   "Glyder Fawr",
+   "Glyder Fach",
+   "Bwlch Tryfan",
+   "Ogwen Cottage"
+  ],
+  "path_km": 11,
+  "path_note": "About 10–12 km with roughly 1,000 m of ascent.",
+  "notes": "Rough, rocky mountain ground. Up past Llyn Idwal to Y Garn, then along to the boulder-strewn plateau of Glyder Fawr and Glyder Fach. The descent to Bwlch Tryfan is steep scree. Go back down past Llyn Bochlwyd. With a bergen on, the boulders slow you right down, so allow extra time.",
+  "legs": [
+   {
+    "from": "Ogwen Cottage",
+    "to": "Y Garn",
+    "grid_bearing": 246,
+    "km": 1.97
+   },
+   {
+    "from": "Y Garn",
+    "to": "Glyder Fawr",
+    "grid_bearing": 145,
+    "km": 1.94
+   },
+   {
+    "from": "Glyder Fawr",
+    "to": "Glyder Fach",
+    "grid_bearing": 74,
+    "km": 1.46
+   },
+   {
+    "from": "Glyder Fach",
+    "to": "Bwlch Tryfan",
+    "grid_bearing": 50,
+    "km": 0.78
+   },
+   {
+    "from": "Bwlch Tryfan",
+    "to": "Ogwen Cottage",
+    "grid_bearing": 319,
+    "km": 1.98
+   }
+  ],
+  "straight_km": 8.1,
+  "min_climb": 54,
+  "cps": [
+   {
+    "name": "Ogwen Cottage",
+    "gr": "SH 649 603",
+    "h": null,
+    "lat": 53.123166,
+    "lon": -4.019615,
+    "src": "Checked against terrain height data",
+    "E": 264950,
+    "N": 360350
+   },
+   {
+    "name": "Y Garn",
+    "gr": "SH 631 595",
+    "h": 947,
+    "lat": 53.11552,
+    "lon": -4.046154,
+    "src": "Checked against terrain height data",
+    "E": 263150,
+    "N": 359550
+   },
+   {
+    "name": "Glyder Fawr",
+    "gr": "SH 642 579",
+    "h": 1001,
+    "lat": 53.101428,
+    "lon": -4.029053,
+    "src": "Checked against terrain height data",
+    "E": 264250,
+    "N": 357950
+   },
+   {
+    "name": "Glyder Fach",
+    "gr": "SH 656 583",
+    "h": 994,
+    "lat": 53.105376,
+    "lon": -4.008324,
+    "src": "Checked against terrain height data",
+    "E": 265650,
+    "N": 358350
+   },
+   {
+    "name": "Bwlch Tryfan",
+    "gr": "SH 662 588",
+    "h": null,
+    "lat": 53.110019,
+    "lon": -3.999576,
+    "src": "Checked against terrain height data",
+    "E": 266250,
+    "N": 358850
+   }
+  ],
+  "mapid": "eryri"
+ },
+ {
+  "id": "kinder",
+  "area": "Dark Peak",
+  "name": "Kinder Scout circuit",
+  "map": "OS Explorer OL1",
+  "type": "Circuit",
+  "pts": [
+   "Edale (Old Nag's Head)",
+   "Ringing Roger",
+   "Crookstone Knoll",
+   "Top of Fair Brook (north edge)",
+   "Kinder Downfall",
+   "Kinder Low",
+   "Brown Knoll",
+   "Lord's Seat (Rushup Edge)",
+   "Mam Tor",
+   "Hollins Cross",
+   "Edale (Old Nag's Head)"
+  ],
+  "path_km": 27,
+  "path_note": "About 25–28 km with roughly 1,100 m of ascent.",
+  "notes": "Round the edges of the Kinder plateau, then back along the Great Ridge. The edge paths are clear, but the middle of Kinder is a maze of peat groughs with no features at all. It's excellent bearing and pacing practice if you cut across it. Expect bog after rain.",
+  "legs": [
+   {
+    "from": "Edale (Old Nag's Head)",
+    "to": "Ringing Roger",
+    "grid_bearing": 14,
+    "km": 1.24
+   },
+   {
+    "from": "Ringing Roger",
+    "to": "Crookstone Knoll",
+    "grid_bearing": 60,
+    "km": 2.2
+   },
+   {
+    "from": "Crookstone Knoll",
+    "to": "Top of Fair Brook (north edge)",
+    "grid_bearing": 278,
+    "km": 4.75
+   },
+   {
+    "from": "Top of Fair Brook (north edge)",
+    "to": "Kinder Downfall",
+    "grid_bearing": 266,
+    "km": 1.6
+   },
+   {
+    "from": "Kinder Downfall",
+    "to": "Kinder Low",
+    "grid_bearing": 189,
+    "km": 1.92
+   },
+   {
+    "from": "Kinder Low",
+    "to": "Brown Knoll",
+    "grid_bearing": 168,
+    "km": 1.94
+   },
+   {
+    "from": "Brown Knoll",
+    "to": "Lord's Seat (Rushup Edge)",
+    "grid_bearing": 120,
+    "km": 3.36
+   },
+   {
+    "from": "Lord's Seat (Rushup Edge)",
+    "to": "Mam Tor",
+    "grid_bearing": 82,
+    "km": 1.51
+   },
+   {
+    "from": "Mam Tor",
+    "to": "Hollins Cross",
+    "grid_bearing": 45,
+    "km": 1.27
+   },
+   {
+    "from": "Hollins Cross",
+    "to": "Edale (Old Nag's Head)",
+    "grid_bearing": 319,
+    "km": 1.98
+   }
+  ],
+  "straight_km": 21.8,
+  "min_climb": 0,
+  "cps": [
+   {
+    "name": "Edale (Old Nag's Head)",
+    "gr": "SK 123 860",
+    "h": null,
+    "lat": 53.37117,
+    "lon": -1.815848,
+    "src": "Checked against terrain height data",
+    "E": 412350,
+    "N": 386050
+   },
+   {
+    "name": "Ringing Roger",
+    "gr": "SK 126 872",
+    "h": null,
+    "lat": 53.38195,
+    "lon": -1.811292,
+    "src": "Checked against terrain height data",
+    "E": 412650,
+    "N": 387250
+   },
+   {
+    "name": "Crookstone Knoll",
+    "gr": "SK 145 883",
+    "h": null,
+    "lat": 53.391789,
+    "lon": -1.782678,
+    "src": "Checked against terrain height data",
+    "E": 414550,
+    "N": 388350
+   },
+   {
+    "name": "Top of Fair Brook (north edge)",
+    "gr": "SK 098 890",
+    "h": null,
+    "lat": 53.398188,
+    "lon": -1.853329,
+    "src": "Checked against terrain height data",
+    "E": 409850,
+    "N": 389050
+   },
+   {
+    "name": "Kinder Downfall",
+    "gr": "SK 082 889",
+    "h": null,
+    "lat": 53.397316,
+    "lon": -1.877395,
+    "src": "Checked against terrain height data",
+    "E": 408250,
+    "N": 388950
+   },
+   {
+    "name": "Kinder Low",
+    "gr": "SK 079 870",
+    "h": 633,
+    "lat": 53.380243,
+    "lon": -1.881953,
+    "src": "Checked against terrain height data",
+    "E": 407950,
+    "N": 387050
+   },
+   {
+    "name": "Brown Knoll",
+    "gr": "SK 083 851",
+    "h": 569,
+    "lat": 53.363158,
+    "lon": -1.87599,
+    "src": "Checked against terrain height data",
+    "E": 408350,
+    "N": 385150
+   },
+   {
+    "name": "Lord's Seat (Rushup Edge)",
+    "gr": "SK 112 834",
+    "h": 550,
+    "lat": 53.347824,
+    "lon": -1.832472,
+    "src": "Checked against terrain height data",
+    "E": 411250,
+    "N": 383450
+   },
+   {
+    "name": "Mam Tor",
+    "gr": "SK 127 836",
+    "h": 517,
+    "lat": 53.349588,
+    "lon": -1.809932,
+    "src": "Checked against terrain height data",
+    "E": 412750,
+    "N": 383650
+   },
+   {
+    "name": "Hollins Cross",
+    "gr": "SK 136 845",
+    "h": null,
+    "lat": 53.357656,
+    "lon": -1.796374,
+    "src": "Checked against terrain height data",
+    "E": 413650,
+    "N": 384550
+   }
+  ],
+  "mapid": "peak"
+ },
+ {
+  "id": "bleaklow",
+  "area": "Dark Peak",
+  "name": "Bleaklow navigation loop",
+  "map": "OS Explorer OL1",
+  "type": "Circuit",
+  "pts": [
+   "Snake Pass summit",
+   "Bleaklow Head",
+   "Higher Shelf Stones",
+   "Snake Pass summit"
+  ],
+  "path_km": 8,
+  "path_note": "About 7–9 km. Paved Pennine Way north, then pathless peat.",
+  "notes": "Short and hard to navigate. North up the Pennine Way to Bleaklow Head, then across peat hags to Higher Shelf Stones, near the 1948 B-29 crash site, and back over open moor to the road. In mist every grough looks the same: navigate on timings and pace count.",
+  "legs": [
+   {
+    "from": "Snake Pass summit",
+    "to": "Bleaklow Head",
+    "grid_bearing": 8,
+    "km": 3.03
+   },
+   {
+    "from": "Bleaklow Head",
+    "to": "Higher Shelf Stones",
+    "grid_bearing": 195,
+    "km": 1.14
+   },
+   {
+    "from": "Higher Shelf Stones",
+    "to": "Snake Pass summit",
+    "grid_bearing": 183,
+    "km": 1.9
+   }
+  ],
+  "straight_km": 6.1,
+  "min_climb": 0,
+  "cps": [
+   {
+    "name": "Snake Pass summit",
+    "gr": "SK 088 929",
+    "h": null,
+    "lat": 53.433261,
+    "lon": -1.86826,
+    "src": "Checked against terrain height data",
+    "E": 408850,
+    "N": 392950
+   },
+   {
+    "name": "Bleaklow Head",
+    "gr": "SK 092 959",
+    "h": 633,
+    "lat": 53.460219,
+    "lon": -1.862153,
+    "src": "Checked against terrain height data",
+    "E": 409250,
+    "N": 395950
+   },
+   {
+    "name": "Higher Shelf Stones",
+    "gr": "SK 089 948",
+    "h": 621,
+    "lat": 53.450337,
+    "lon": -1.866702,
+    "src": "Checked against terrain height data",
+    "E": 408950,
+    "N": 394850
+   }
+  ],
+  "mapid": "peak"
+ },
+ {
+  "id": "elan-reservoirs",
+  "area": "Elan Valley",
+  "name": "Elan reservoirs",
+  "map": "OS Explorer 200",
+  "type": "Out and back",
+  "pts": [
+   "Elan Valley visitor centre",
+   "Pen y Garreg dam",
+   "Craig Goch dam",
+   "Pen y Garreg dam",
+   "Elan Valley visitor centre"
+  ],
+  "path_km": 14,
+  "path_note": "About 13–15 km on the Elan Valley Trail and the reservoir road.",
+  "notes": "A steady loaded tab on a firm, gently climbing trail past three dams. It's good for holding a set pace with heavy weight, and easy to cut short. The open hills either side are the same empty, featureless ground as the Hills phase.",
+  "legs": [
+   {
+    "from": "Elan Valley visitor centre",
+    "to": "Pen y Garreg dam",
+    "grid_bearing": 324,
+    "km": 3.08
+   },
+   {
+    "from": "Pen y Garreg dam",
+    "to": "Craig Goch dam",
+    "grid_bearing": 313,
+    "km": 2.19
+   },
+   {
+    "from": "Craig Goch dam",
+    "to": "Pen y Garreg dam",
+    "grid_bearing": 133,
+    "km": 2.19
+   },
+   {
+    "from": "Pen y Garreg dam",
+    "to": "Elan Valley visitor centre",
+    "grid_bearing": 144,
+    "km": 3.08
+   }
+  ],
+  "straight_km": 10.5,
+  "min_climb": 0,
+  "cps": [
+   {
+    "name": "Elan Valley visitor centre",
+    "gr": "SN 928 646",
+    "h": null,
+    "lat": 52.269532,
+    "lon": -3.571675,
+    "src": "Checked against terrain height data",
+    "E": 292850,
+    "N": 264650
+   },
+   {
+    "name": "Pen y Garreg dam",
+    "gr": "SN 910 671",
+    "h": null,
+    "lat": 52.291645,
+    "lon": -3.598851,
+    "src": "Checked against terrain height data",
+    "E": 291050,
+    "N": 267150
+   },
+   {
+    "name": "Craig Goch dam",
+    "gr": "SN 894 686",
+    "h": null,
+    "lat": 52.304805,
+    "lon": -3.622793,
+    "src": "Checked against terrain height data",
+    "E": 289450,
+    "N": 268650
+   }
+  ],
+  "mapid": "elan"
+ },
+ {
+  "id": "gorllwyn",
+  "area": "Elan Valley",
+  "name": "Gorllwyn bog trot",
+  "map": "OS Explorer 200",
+  "type": "Out and back",
+  "pts": [
+   "Elan Valley visitor centre",
+   "Gorllwyn",
+   "Elan Valley visitor centre"
+  ],
+  "path_km": 13,
+  "path_note": "About 12–14 km. Mostly pathless tussock and bog.",
+  "notes": "Pure navigation: a broad, wet, featureless top with nothing to aim off from. Expect slow going through tussocks and bog, just like the long days in the Hills phase. Practise walking a bearing with the bergen on, then check your timings and pace count against the map.",
+  "legs": [
+   {
+    "from": "Elan Valley visitor centre",
+    "to": "Gorllwyn",
+    "grid_bearing": 191,
+    "km": 5.61
+   },
+   {
+    "from": "Gorllwyn",
+    "to": "Elan Valley visitor centre",
+    "grid_bearing": 11,
+    "km": 5.61
+   }
+  ],
+  "straight_km": 11.2,
+  "min_climb": 0,
+  "cps": [
+   {
+    "name": "Elan Valley visitor centre",
+    "gr": "SN 928 646",
+    "h": null,
+    "lat": 52.269532,
+    "lon": -3.571675,
+    "src": "Checked against terrain height data",
+    "E": 292850,
+    "N": 264650
+   },
+   {
+    "name": "Gorllwyn",
+    "gr": "SN 917 591",
+    "h": 613,
+    "lat": 52.219888,
+    "lon": -3.586025,
+    "src": "Checked against terrain height data",
+    "E": 291750,
+    "N": 259150
+   }
+  ],
+  "mapid": "elan"
+ },
+ {
+  "id": "carmarthen-fans",
+  "area": "Black Mountain",
+  "name": "Carmarthen Fans",
+  "map": "OS Explorer OL12",
+  "type": "Out and back",
+  "pts": [
+   "Llyn y Fan Fach car park",
+   "Llyn y Fan Fach",
+   "Picws Du",
+   "Fan Foel",
+   "Fan Brycheiniog",
+   "Fan Foel",
+   "Picws Du",
+   "Llyn y Fan Fach car park"
+  ],
+  "path_km": 13,
+  "path_note": "About 12–14 km with roughly 750 m of ascent.",
+  "notes": "Up the waterworks track to Llyn y Fan Fach, then along the escarpment edge over Picws Du and Fan Foel to Fan Brycheiniog, and back. There are big drops on the north side of the edge, and the tops are exposed to the wind. Quieter than the central Beacons.",
+  "legs": [
+   {
+    "from": "Llyn y Fan Fach car park",
+    "to": "Llyn y Fan Fach",
+    "grid_bearing": 169,
+    "km": 2.04
+   },
+   {
+    "from": "Llyn y Fan Fach",
+    "to": "Picws Du",
+    "grid_bearing": 90,
+    "km": 0.9
+   },
+   {
+    "from": "Picws Du",
+    "to": "Fan Foel",
+    "grid_bearing": 61,
+    "km": 1.03
+   },
+   {
+    "from": "Fan Foel",
+    "to": "Fan Brycheiniog",
+    "grid_bearing": 146,
+    "km": 0.72
+   },
+   {
+    "from": "Fan Brycheiniog",
+    "to": "Fan Foel",
+    "grid_bearing": 326,
+    "km": 0.72
+   },
+   {
+    "from": "Fan Foel",
+    "to": "Picws Du",
+    "grid_bearing": 241,
+    "km": 1.03
+   },
+   {
+    "from": "Picws Du",
+    "to": "Llyn y Fan Fach car park",
+    "grid_bearing": 327,
+    "km": 2.39
+   }
+  ],
+  "straight_km": 8.8,
+  "min_climb": 53,
+  "cps": [
+   {
+    "name": "Llyn y Fan Fach car park",
+    "gr": "SN 799 238",
+    "h": null,
+    "lat": 51.900221,
+    "lon": -3.746255,
+    "src": "Checked against terrain height data",
+    "E": 279950,
+    "N": 223850
+   },
+   {
+    "name": "Llyn y Fan Fach",
+    "gr": "SN 803 218",
+    "h": null,
+    "lat": 51.882334,
+    "lon": -3.739749,
+    "src": "Checked against terrain height data",
+    "E": 280350,
+    "N": 221850
+   },
+   {
+    "name": "Picws Du",
+    "gr": "SN 812 218",
+    "h": 749,
+    "lat": 51.882527,
+    "lon": -3.72668,
+    "src": "Checked against terrain height data",
+    "E": 281250,
+    "N": 221850
+   },
+   {
+    "name": "Fan Foel",
+    "gr": "SN 821 223",
+    "h": 781,
+    "lat": 51.887211,
+    "lon": -3.713782,
+    "src": "Checked against terrain height data",
+    "E": 282150,
+    "N": 222350
+   },
+   {
+    "name": "Fan Brycheiniog",
+    "gr": "SN 825 217",
+    "h": 802,
+    "lat": 51.881903,
+    "lon": -3.707768,
+    "src": "Checked against terrain height data",
+    "E": 282550,
+    "N": 221750
+   }
+  ],
+  "mapid": "blackmtn"
+ },
+ {
+  "id": "three-peaks",
+  "area": "Yorkshire Dales",
+  "name": "Yorkshire Three Peaks",
+  "map": "OS Explorer OL2",
+  "type": "Circuit",
+  "pts": [
+   "Horton-in-Ribblesdale",
+   "Pen-y-ghent",
+   "Ribblehead",
+   "Whernside",
+   "Ingleborough",
+   "Horton-in-Ribblesdale"
+  ],
+  "path_km": 39,
+  "path_note": "About 38–40 km with roughly 1,600 m of ascent.",
+  "notes": "A well-known long test: all three peaks in one day, traditionally in under 12 hours. Good paths, with stone-flagged sections and limestone that's slippery when wet. Use it as a long loaded day before a course. Ribblehead is a natural halfway admin stop.",
+  "legs": [
+   {
+    "from": "Horton-in-Ribblesdale",
+    "to": "Pen-y-ghent",
+    "grid_bearing": 77,
+    "km": 3.08
+   },
+   {
+    "from": "Pen-y-ghent",
+    "to": "Ribblehead",
+    "grid_bearing": 309,
+    "km": 9.45
+   },
+   {
+    "from": "Ribblehead",
+    "to": "Whernside",
+    "grid_bearing": 308,
+    "km": 3.42
+   },
+   {
+    "from": "Whernside",
+    "to": "Ingleborough",
+    "grid_bearing": 178,
+    "km": 6.91
+   },
+   {
+    "from": "Ingleborough",
+    "to": "Horton-in-Ribblesdale",
+    "grid_bearing": 106,
+    "km": 6.96
+   }
+  ],
+  "straight_km": 29.8,
+  "min_climb": 0,
+  "cps": [
+   {
+    "name": "Horton-in-Ribblesdale",
+    "gr": "SD 808 726",
+    "h": null,
+    "lat": 54.149313,
+    "lon": -2.294683,
+    "src": "Checked against terrain height data",
+    "E": 380850,
+    "N": 472650
+   },
+   {
+    "name": "Pen-y-ghent",
+    "gr": "SD 838 733",
+    "h": 694,
+    "lat": 54.155708,
+    "lon": -2.248791,
+    "src": "Checked against terrain height data",
+    "E": 383850,
+    "N": 473350
+   },
+   {
+    "name": "Ribblehead",
+    "gr": "SD 765 793",
+    "h": null,
+    "lat": 54.209348,
+    "lon": -2.36104,
+    "src": "Checked against terrain height data",
+    "E": 376550,
+    "N": 479350
+   },
+   {
+    "name": "Whernside",
+    "gr": "SD 738 814",
+    "h": 736,
+    "lat": 54.228089,
+    "lon": -2.402619,
+    "src": "Checked against terrain height data",
+    "E": 373850,
+    "N": 481450
+   },
+   {
+    "name": "Ingleborough",
+    "gr": "SD 741 745",
+    "h": 723,
+    "lat": 54.166093,
+    "lon": -2.397422,
+    "src": "Checked against terrain height data",
+    "E": 374150,
+    "N": 474550
+   }
+  ],
+  "mapid": "dales"
+ },
+ {
+  "id": "mourne-wall",
+  "area": "Mourne Mountains",
+  "grid": "ie",
+  "name": "Mourne Wall",
+  "map": "OSNI 1:25,000 Mournes map",
+  "type": "Circuit",
+  "pts": [
+   "Carrick Little car park",
+   "Slieve Binnian",
+   "Slieve Muck",
+   "Slieve Meelbeg",
+   "Slieve Meelmore",
+   "Slieve Bearnagh",
+   "Slieve Commedagh",
+   "Slieve Donard",
+   "Carrick Little car park"
+  ],
+  "path_km": 35,
+  "path_note": "About 33–36 km with roughly 3,000 m of ascent.",
+  "notes": "Follows the Mourne Wall over the main peaks of the Mournes. It's a classic hard one-day challenge: steep climbs one after another, with the wall as a handrail in mist. Grid references use the Irish Grid, as on OSNI maps, so set your GPS or app to the Irish Grid. There's no offline map for this area: carry the OSNI map.",
+  "legs": [
+   {
+    "from": "Carrick Little car park",
+    "to": "Slieve Binnian",
+    "grid_bearing": 301,
+    "km": 2.92
+   },
+   {
+    "from": "Slieve Binnian",
+    "to": "Slieve Muck",
+    "grid_bearing": 292,
+    "km": 4.22
+   },
+   {
+    "from": "Slieve Muck",
+    "to": "Slieve Meelbeg",
+    "grid_bearing": 35,
+    "km": 3.52
+   },
+   {
+    "from": "Slieve Meelbeg",
+    "to": "Slieve Meelmore",
+    "grid_bearing": 32,
+    "km": 0.94
+   },
+   {
+    "from": "Slieve Meelmore",
+    "to": "Slieve Bearnagh",
+    "grid_bearing": 135,
+    "km": 0.99
+   },
+   {
+    "from": "Slieve Bearnagh",
+    "to": "Slieve Commedagh",
+    "grid_bearing": 80,
+    "km": 3.35
+   },
+   {
+    "from": "Slieve Commedagh",
+    "to": "Slieve Donard",
+    "grid_bearing": 129,
+    "km": 1.42
+   },
+   {
+    "from": "Slieve Donard",
+    "to": "Carrick Little car park",
+    "grid_bearing": 192,
+    "km": 5.92
+   }
+  ],
+  "straight_km": 23.3,
+  "min_climb": 204,
+  "cps": [
+   {
+    "name": "Carrick Little car park",
+    "gr": "J 345 219",
+    "h": null,
+    "lat": 54.129039,
+    "lon": -5.942483,
+    "src": "Checked against terrain height data",
+    "E": 334550,
+    "N": 321950,
+    "grid": "ie"
+   },
+   {
+    "name": "Slieve Binnian",
+    "gr": "J 320 234",
+    "h": 747,
+    "lat": 54.143154,
+    "lon": -5.980045,
+    "src": "Checked against terrain height data",
+    "E": 332050,
+    "N": 323450,
+    "grid": "ie"
+   },
+   {
+    "name": "Slieve Muck",
+    "gr": "J 281 250",
+    "h": 674,
+    "lat": 54.158506,
+    "lon": -6.039006,
+    "src": "Checked against terrain height data",
+    "E": 328150,
+    "N": 325050,
+    "grid": "ie"
+   },
+   {
+    "name": "Slieve Meelbeg",
+    "gr": "J 301 279",
+    "h": 708,
+    "lat": 54.184041,
+    "lon": -6.007158,
+    "src": "Checked against terrain height data",
+    "E": 330150,
+    "N": 327950,
+    "grid": "ie"
+   },
+   {
+    "name": "Slieve Meelmore",
+    "gr": "J 306 287",
+    "h": 680,
+    "lat": 54.191096,
+    "lon": -5.999158,
+    "src": "Checked against terrain height data",
+    "E": 330650,
+    "N": 328750,
+    "grid": "ie"
+   },
+   {
+    "name": "Slieve Bearnagh",
+    "gr": "J 313 280",
+    "h": 739,
+    "lat": 54.184633,
+    "lon": -5.988746,
+    "src": "Checked against terrain height data",
+    "E": 331350,
+    "N": 328050,
+    "grid": "ie"
+   },
+   {
+    "name": "Slieve Commedagh",
+    "gr": "J 346 286",
+    "h": 767,
+    "lat": 54.189165,
+    "lon": -5.937965,
+    "src": "Checked against terrain height data",
+    "E": 334650,
+    "N": 328650,
+    "grid": "ie"
+   },
+   {
+    "name": "Slieve Donard",
+    "gr": "J 357 277",
+    "h": 850,
+    "lat": 54.180796,
+    "lon": -5.921531,
+    "src": "Checked against terrain height data",
+    "E": 335750,
+    "N": 327750,
+    "grid": "ie"
+   }
+  ]
+ },
+ {
+  "id": "butser",
+  "area": "South Downs",
+  "name": "Butser and Old Winchester Hill",
+  "map": "OS Explorer OL3",
+  "type": "Out and back",
+  "pts": [
+   "Queen Elizabeth Country Park",
+   "Butser Hill",
+   "Old Winchester Hill",
+   "Butser Hill",
+   "Queen Elizabeth Country Park"
+  ],
+  "path_km": 22,
+  "path_note": "About 21–23 km on the South Downs Way with roughly 700 m of ascent.",
+  "notes": "Chalk downland on good tracks: fast, firm and rolling, which suits pace work and speed marches. Butser Hill's climb is steep both ways. There's no offline map for this area, but the South Downs Way is well signed.",
+  "legs": [
+   {
+    "from": "Queen Elizabeth Country Park",
+    "to": "Butser Hill",
+    "grid_bearing": 354,
+    "km": 1.81
+   },
+   {
+    "from": "Butser Hill",
+    "to": "Old Winchester Hill",
+    "grid_bearing": 272,
+    "km": 7.1
+   },
+   {
+    "from": "Old Winchester Hill",
+    "to": "Butser Hill",
+    "grid_bearing": 92,
+    "km": 7.1
+   },
+   {
+    "from": "Butser Hill",
+    "to": "Queen Elizabeth Country Park",
+    "grid_bearing": 174,
+    "km": 1.81
+   }
+  ],
+  "straight_km": 17.8,
+  "min_climb": 73,
+  "cps": [
+   {
+    "name": "Queen Elizabeth Country Park",
+    "gr": "SU 718 185",
+    "h": null,
+    "lat": 50.961904,
+    "lon": -0.978282,
+    "src": "Checked against terrain height data",
+    "E": 471850,
+    "N": 118550
+   },
+   {
+    "name": "Butser Hill",
+    "gr": "SU 716 203",
+    "h": 270,
+    "lat": 50.978112,
+    "lon": -0.980775,
+    "src": "walklakes.co.uk hill list",
+    "E": 471650,
+    "N": 120350
+   },
+   {
+    "name": "Old Winchester Hill",
+    "gr": "SU 645 205",
+    "h": 197,
+    "lat": 50.980749,
+    "lon": -1.081859,
+    "src": "Checked against terrain height data",
+    "E": 464550,
+    "N": 120550
+   }
+  ]
+ },
+ {
+  "id": "ridgeway",
+  "area": "The Ridgeway",
+  "name": "Ridgeway: Overton Hill to Barbury Castle",
+  "map": "OS Explorer 157",
+  "type": "Out and back",
+  "pts": [
+   "Overton Hill (Ridgeway start)",
+   "Hackpen Hill",
+   "Barbury Castle",
+   "Hackpen Hill",
+   "Overton Hill (Ridgeway start)"
+  ],
+  "path_km": 20,
+  "path_note": "About 19–21 km on a wide chalk byway.",
+  "notes": "The western end of England's oldest road: a broad, firm track along open downs. It's ideal for fast loaded tabs and speed marches close to Tidworth, Bulford and Swindon. There's little shelter in wind or sun. There's no offline map for this area, but the route is waymarked.",
+  "legs": [
+   {
+    "from": "Overton Hill (Ridgeway start)",
+    "to": "Hackpen Hill",
+    "grid_bearing": 9,
+    "km": 6.79
+   },
+   {
+    "from": "Hackpen Hill",
+    "to": "Barbury Castle",
+    "grid_bearing": 53,
+    "km": 2.5
+   },
+   {
+    "from": "Barbury Castle",
+    "to": "Hackpen Hill",
+    "grid_bearing": 233,
+    "km": 2.5
+   },
+   {
+    "from": "Hackpen Hill",
+    "to": "Overton Hill (Ridgeway start)",
+    "grid_bearing": 189,
+    "km": 6.79
+   }
+  ],
+  "straight_km": 18.6,
+  "min_climb": 0,
+  "cps": [
+   {
+    "name": "Overton Hill (Ridgeway start)",
+    "gr": "SU 118 680",
+    "h": null,
+    "lat": 51.41135,
+    "lon": -1.831006,
+    "src": "Checked against terrain height data",
+    "E": 411850,
+    "N": 168050
+   },
+   {
+    "name": "Hackpen Hill",
+    "gr": "SU 129 747",
+    "h": null,
+    "lat": 51.471569,
+    "lon": -1.814947,
+    "src": "Checked against terrain height data",
+    "E": 412950,
+    "N": 174750
+   },
+   {
+    "name": "Barbury Castle",
+    "gr": "SU 149 762",
+    "h": null,
+    "lat": 51.485007,
+    "lon": -1.78609,
+    "src": "Checked against terrain height data",
+    "E": 414950,
+    "N": 176250
+   }
+  ]
+ }
+]
