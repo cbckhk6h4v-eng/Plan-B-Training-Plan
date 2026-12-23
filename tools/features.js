@@ -302,7 +302,7 @@ function renderCheckin(){
 let drill=null;const dscore=store.get("dscore",{n:0,ok:0,best:0,streak:0});
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function cpPool(){const m=new Map();ROUTES.forEach(r=>{if(S.darea!=="All"&&r.area!==S.darea)return;r.cps.forEach(c=>{if(c.E&&c.N&&!m.has(c.name))m.set(c.name,{...c,area:r.area})})});return [...m.values()]}
+function cpPool(area=S.darea){const m=new Map();ROUTES.forEach(r=>{if(area!=="All"&&r.area!==area)return;r.cps.forEach(c=>{if(c.E&&c.N&&!m.has(c.name))m.set(c.name,{...c,area:r.area})})});return [...m.values()]}
 const gr6=(c,e=c.E,n=c.N)=>`${c.gr.split(" ")[0]} ${String(Math.floor(e%100000/100)).padStart(3,"0")} ${String(Math.floor(n%100000/100)).padStart(3,"0")}`;
 const brg=(a,b)=>Math.round((Math.atan2(b.E-a.E,b.N-a.N)*180/Math.PI+360)%360)%360;
 const km=(a,b)=>Math.hypot(b.E-a.E,b.N-a.N)/1000;
@@ -310,33 +310,36 @@ function uniqOpts(right,cands,eq,n=4){const o=[right];for(const c of cands){if(o
 function newDrill(){
   const pool=cpPool();if(pool.length<4){drill=null;return}
   if(Math.random()<0.35){const nd=navDrill(pool);if(nd){drill=nd;return}}
-  const type=pick(["gr","gr","bearing","dist","which"]);
+  drill=makeDrill(pick(["gr","gr","bearing","dist","which"]),pool);
+}
+/* One question of the given type from these checkpoints, or null if none fits. The map quiz uses it too. */
+function makeDrill(type,pool){
   if(type==="gr"||type==="which"){
     const c=pick(pool),right=gr6(c),e=Math.floor(c.E%100000/100),n=Math.floor(c.N%100000/100),pre=c.gr.split(" ")[0],f=v=>String((v+1000)%1000).padStart(3,"0");
     if(type==="which"){const opts=shuffle(uniqOpts(c.name,shuffle(pool.map(p=>p.name)),(a,b)=>a===b));
-      drill={type,q:`Which checkpoint is at grid reference ${right}?`,opts,right:opts.indexOf(c.name),why:`${c.name} (${c.area}) is at ${right}${c.h?`, ${c.h} m`:""}.`};return}
+      return {type,q:`Which checkpoint is at grid reference ${right}?`,opts,right:opts.indexOf(c.name),why:`${c.name} (${c.area}) is at ${right}${c.h?`, ${c.h} m`:""}.`}}
     const cands=shuffle([`${pre} ${f(n)} ${f(e)}`,`${pre} ${f(e+4)} ${f(n)}`,`${pre} ${f(e)} ${f(n-4)}`,`${pre} ${f(e-10)} ${f(n)}`,`${pre} ${f(e)} ${f(n+10)}`,`${pre} ${f(e-5)} ${f(n+5)}`]);
     const opts=shuffle(uniqOpts(right,cands,(a,b)=>a===b));
-    drill={type,q:"What's the six-figure grid reference of the dot?",svg:grSVG(c),opts,right:opts.indexOf(right),
-      why:`Eastings first ("along the corridor, then up the stairs"): the dot is ${(c.E%1000/100).toFixed(0)} tenths east of easting ${String(Math.floor(c.E/1000)%100).padStart(2,"0")}, and ${(c.N%1000/100).toFixed(0)} tenths north of northing ${String(Math.floor(c.N/1000)%100).padStart(2,"0")}. That's ${right} (${c.name}).`};return}
-  let a,b,tries=0;do{a=pick(pool);b=pick(pool);tries++}while((a===b||km(a,b)<0.4||km(a,b)>12)&&tries<200);if(tries>=200){drill=null;return}
+    return {type,q:"What's the six-figure grid reference of the dot?",svg:grSVG(c),opts,right:opts.indexOf(right),
+      why:`Eastings first ("along the corridor, then up the stairs"): the dot is ${Math.floor(c.E%1000/100)} tenths east of easting ${String(Math.floor(c.E/1000)%100).padStart(2,"0")}, and ${Math.floor(c.N%1000/100)} tenths north of northing ${String(Math.floor(c.N/1000)%100).padStart(2,"0")}. That's ${right} (${c.name}).`}}
+  let a,b,tries=0;do{a=pick(pool);b=pick(pool);tries++}while((a===b||km(a,b)<0.4||km(a,b)>12)&&tries<200);if(tries>=200)return null;
   const head=`From <b>${esc(a.name)}</b> (${gr6(a)}) to <b>${esc(b.name)}</b> (${gr6(b)})`,dE=(b.E-a.E)/1000,dN=(b.N-a.N)/1000;
   const work=`The second point is ${Math.abs(dE).toFixed(1)} km ${dE>=0?"east":"west"} and ${Math.abs(dN).toFixed(1)} km ${dN>=0?"north":"south"} of the first.`;
   if(type==="bearing"){const r=brg(a,b),f=x=>((Math.round(x)%360)+360)%360;
     const opts=shuffle(uniqOpts(r,shuffle([f(r+180),f(90-r),f(r+45),f(r-45),f(360-r),f(r+90)]),(x,y)=>Math.min(Math.abs(x-y),360-Math.abs(x-y))<15));
-    drill={type,q:`${head}: what's the grid bearing?`,opts:opts.map(x=>String(x).padStart(3,"0")+"°"),right:opts.indexOf(r),
-      why:`${work} So the grid bearing is ${String(r).padStart(3,"0")}°, and the back bearing is ${String((r+180)%360).padStart(3,"0")}°. Remember to convert to a magnetic bearing using the variation printed on your map.`};return}
+    return {type,q:`${head}: what's the grid bearing?`,opts:opts.map(x=>String(x).padStart(3,"0")+"°"),right:opts.indexOf(r),
+      why:`${work} So the grid bearing is ${String(r).padStart(3,"0")}°, and the back bearing is ${String((r+180)%360).padStart(3,"0")}°. Remember to convert to a magnetic bearing using the variation printed on your map.`}}
   const d=km(a,b),cands=shuffle([d*1.6,d*0.6,d+2,Math.max(0.2,d-1.5),d*2.2,d+3.5]),opts=shuffle(uniqOpts(d,cands,(x,y)=>Math.abs(x-y)<0.3));
-  drill={type,q:`${head}: how far is it in a straight line?`,opts:opts.map(x=>x.toFixed(1)+" km"),right:opts.indexOf(d),
+  return {type,q:`${head}: how far is it in a straight line?`,opts:opts.map(x=>x.toFixed(1)+" km"),right:opts.indexOf(d),
     why:`${work} By Pythagoras that's √(${Math.abs(dE).toFixed(1)}² + ${Math.abs(dN).toFixed(1)}²) = ${d.toFixed(1)} km. On the ground, with the climb and the path, it'll be further.`};
 }
-function grSVG(c){
+function grSVG(c,dots){ /* dots: lettered points to draw instead of c itself */
   const x0=Math.floor(c.E/1000)*1000-(c.E%1000<500?1000:0),y0=Math.floor(c.N/1000)*1000-(c.N%1000<500?1000:0),S2=120,P=24,X=e=>P+(e-x0)/1000*S2,Y=n=>P+2*S2-(n-y0)/1000*S2;
   let g="";for(let i=0;i<=2;i++){const e=x0+i*1000,n=y0+i*1000;
     g+=`<line x1="${X(e)}" y1="${P}" x2="${X(e)}" y2="${P+2*S2}" stroke="#3d7fa6" stroke-width="1"/><text x="${X(e)}" y="${P-6}" text-anchor="middle">${String(Math.floor(e/1000)%100).padStart(2,"0")}</text>`;
     g+=`<line x1="${P}" y1="${Y(n)}" x2="${P+2*S2}" y2="${Y(n)}" stroke="#3d7fa6" stroke-width="1"/><text x="${P-5}" y="${Y(n)+3}" text-anchor="end">${String(Math.floor(n/1000)%100).padStart(2,"0")}</text>`}
   for(let i=1;i<20;i++){if(i%10===0)continue;const e=x0+i*100,n=y0+i*100;g+=`<line x1="${X(e)}" y1="${P+2*S2}" x2="${X(e)}" y2="${P+2*S2-(i%5?4:7)}" stroke="#3d7fa6"/><line x1="${P}" y1="${Y(n)}" x2="${P+(i%5?4:7)}" y2="${Y(n)}" stroke="#3d7fa6"/>`}
-  return `<svg viewBox="0 0 ${2*S2+2*P} ${2*S2+2*P}" role="img" aria-label="Grid squares with a dot to read">${g}<circle cx="${X(c.E)}" cy="${Y(c.N)}" r="5" fill="#bf5418" stroke="#fff" stroke-width="1.5"/><text x="${2*S2+P}" y="${2*S2+2*P-5}" text-anchor="end">1 km squares · ticks every 100 m</text></svg>`;
+  return `<svg viewBox="0 0 ${2*S2+2*P} ${2*S2+2*P}" role="img" aria-label="Grid squares with a dot to read">${g}${(dots||[c]).map(d=>`<circle cx="${X(d.E)}" cy="${Y(d.N)}" r="5" fill="#bf5418" stroke="#fff" stroke-width="1.5"/>${d.l?`<text x="${X(d.E)+8}" y="${Y(d.N)-6}" class="ql">${d.l}</text>`:""}`).join("")}<text x="${2*S2+P}" y="${2*S2+2*P-5}" text-anchor="end">1 km squares · ticks every 100 m</text></svg>`;
 }
 function renderDrills(){
   const areas=["All",...new Set(ROUTES.map(r=>r.area))];
@@ -631,7 +634,7 @@ window.addEventListener("hashchange",()=>{if(location.hash==="#heritage")renderH
 if(location.hash==="#heritage")renderHeritage();
 
 /* ---------- screen banners: archive photos (faces blurred) under a dark wash so text stays readable ---------- */
-const BG={rehab:"cardiff",settings:"oman",legal:"cardiff",women:"cardiff",squad:"jungle",feedback:"malaya",sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
+const BG={rehab:"cardiff",settings:"oman",legal:"cardiff",women:"cardiff",squad:"jungle",feedback:"malaya",sim:"oman",tiers:"malaya",recovery:"cardiff",ready:"../heritage/stirling",feet:"jungle",today:"oman",plan:"../heritage/e21337",demos:"jungle",routes:"malaya",maps:"../heritage/geilen",podcasts:"../heritage/italy",progress:"oman",guide:"cardiff",track:"../heritage/sfsg2014",drills:"malaya",kit:"../heritage/sbs1944",sos:"cardiff",mind:"jungle",quiz:"../heritage/geilen",tips:"../heritage/e21337",heritage:"../heritage/e21337"};
 (function addBanners(){
   for(const [v,img] of Object.entries(BG)){const sec=$("#v-"+v);if(!sec||v==="today")continue;
     let head=sec.querySelector(":scope > .vhead");
@@ -1822,8 +1825,7 @@ document.addEventListener("click",ev=>{const t=ev.target;if(t.closest("[data-gis
 
 /* ---------- navigation skills: extra drill types ---------- */
 /* Naismith: 5 km/h on the flat plus 1 minute for every 10 m of climb. Magnetic variation: if magnetic north is west of grid, add it to a grid bearing; if east, take it off. */
-function navDrill(pool){
-  const type=pick(["naismith","naismith","magnetic","back"]);
+function navDrill(pool,type=pick(["naismith","naismith","magnetic","back"])){
   if(type==="magnetic"){const g=Math.floor(Math.random()*360),v=1+Math.floor(Math.random()*4),west=Math.random()<0.5,r=((west?g+v:g-v)+360)%360,f=x=>String(((x%360)+360)%360).padStart(3,"0")+"°";
     const opts=shuffle(uniqOpts(r,shuffle([west?g-v:g+v,g,g+2*v,g-2*v]),(a,b)=>((a-b)%360+360)%360===0));
     return {type,q:`Your grid bearing is ${f(g)}. The map says magnetic north is ${v}° ${west?"west":"east"} of grid north. What do you set on the compass?`,opts:opts.map(f),right:opts.indexOf(r),
@@ -2076,6 +2078,7 @@ const TOUR=[
   {v:"sim",s:"#simBox",t:"Test-day simulator",c:"Checkpoint target times for a test route, set against your own recorded splits.",w:"Plan → Test day"},
   {v:"ready",q:1,s:"#readyBox",t:"Morning check",c:"Thirty seconds on sleep, resting heart rate and soreness tells you to push, hold or back off today.",w:"More → Body & recovery"},
   {v:"drills",s:"#drillBox",t:"Navigation drills",c:"Practise grid references and bearings, and calibrate your pace count.",w:"More → Navigation & mindset"},
+  {v:"quiz",s:"#quizBox",t:"Map reading quiz",c:"Ten quick questions on grid references, contours and bearings. Your scores show which skills are weak, and you can practise just those.",w:"More → Navigation & mindset → Map quiz"},
   {v:"mind",s:"#breathBox",t:"Mental skills",c:"A guided box-breathing timer, plus visualisation and self-talk for the hard moments.",w:"More → Navigation & mindset"},
   {v:"podcasts",s:"#podList>*",t:"Podcasts",c:"Long interviews for long tabs. They play through Spotify.",w:"More → Podcasts & history"},
   {v:"progress",s:"#v-progress .vhead",t:"Progress",c:"Weekly check-in, training load, lift and tab charts, and a weekly summary to share.",w:"More → Progress"},

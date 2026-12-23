@@ -227,7 +227,7 @@ nav.nav a.more{display:none}
   <a href="#kit" data-more="kit" data-k="packing list fuel water food refill"><svg aria-hidden="true"><use href="#i-kit"/></svg><span>Kit, food &amp; water<small>Checklists, route water planner</small></span></a>
   <h4 class="mgrp">Learn</h4>
   <a href="#tips" data-more="tips" data-k="bergen bergan rucksack plce virtus pack fit beginner"><svg aria-hidden="true"><use href="#i-tips"/></svg><span>Tabbing guide<small>Beginner tips, every session explained</small></span></a>
-  <a href="#drills" data-more="drills" data-k="map compass nav pace count beads calibration 100 m night"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation &amp; mindset<small>Map drills, pace count, breathing</small></span></a>
+  <a href="#drills" data-more="drills" data-k="map compass nav pace count beads calibration 100 m night"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Navigation &amp; mindset<small>Map quiz, drills, pace count, breathing</small></span></a>
   <a href="#podcasts" data-more="podcasts" data-k="music spotify listen motivation"><svg aria-hidden="true"><use href="#i-podcasts"/></svg><span>Podcasts &amp; history<small>For long tabs and rest days</small></span></a>
   <h4 class="mgrp">Bergen</h4>
   <a href="#settings" data-more="settings" data-k="settings backup restore export privacy wipe delete gps location dates bodyweight theme dark night text size calendar notification reminder taper setup"><svg aria-hidden="true"><use href="#i-cog"/></svg><span>Settings &amp; backup<small>Dates, display, reminders, privacy</small></span></a>
@@ -243,6 +243,7 @@ nav.nav a.more{display:none}
   <a href="#rehab" data-more="rehab" class="msub" hidden data-k="rehab rehabilitation injured injury physio return comeback shin splints knee acl cruciate ligament achilles calf ankle sprain plantar heel back pain stress fracture"><svg aria-hidden="true"><use href="#i-recovery"/></svg><span>Rehab<small>From injury back to tabbing, step by step</small></span></a>
   <a href="#women" data-more="women" class="msub" hidden data-k="women female woman servicewomen pelvic floor periods menstrual cycle bra stride stress fracture iron"><svg aria-hidden="true"><use href="#i-women"/></svg><span>Training for women<small>Load, pelvic floor, periods, kit fit</small></span></a>
   <a href="#guide" data-more="guide" class="msub" hidden data-k="sessions explained phases how"><svg aria-hidden="true"><use href="#i-guide"/></svg><span>Guide<small>Every session, every phase</small></span></a>
+  <a href="#quiz" data-more="quiz" class="msub" hidden data-k="map reading quiz test questions grid reference contours bearings spur re-entrant col score weak spots"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Map reading quiz<small>Grid references, contours, bearings</small></span></a>
   <a href="#mind" data-more="mind" class="msub" hidden data-k="breathing stress focus"><svg aria-hidden="true"><use href="#i-mind"/></svg><span>Mental skills<small>Box breathing, visualisation</small></span></a>
   <a href="#heritage" data-more="heritage" class="msub" hidden data-k="history sas sbs photos"><svg aria-hidden="true"><use href="#i-heritage"/></svg><span>Heritage<small>From L Detachment to today, in photos</small></span></a>
   <a href="#tour" data-more="tour" class="msub" hidden data-tour data-k="tour help how to use walkthrough features intro demonstration show me around"><svg aria-hidden="true"><use href="#i-help"/></svg><span>Take the tour<small>A quick walk round every feature</small></span></a>
@@ -1378,12 +1379,13 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{
 /*__FEATURES_JS__*/
 /*__COACH_JS__*/
 /*__MAPVIEW_JS__*/
+/*__QUIZ_JS__*/
 
 /* ---------- views ---------- */
-const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","kit","sos","mind","tips","ready","feet","recovery","rehab","heritage","tiers","sim","women","squad","feedback","settings","legal"];
+const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","quiz","kit","sos","mind","tips","ready","feet","recovery","rehab","heritage","tiers","sim","women","squad","feedback","settings","legal"];
 /* Screens that belong together share a row of tabs at the top. The first in each group is the one More (or the bottom bar) opens. */
 const HUBS=[[["plan","Plan"],["tiers","Pathway"],["sim","Test day"]],[["routes","Routes"],["maps","Maps"]],[["progress","My progress"],["squad","Coach & buddies"]],
-  [["ready","Check"],["feet","Feet"],["recovery","Injuries"],["rehab","Rehab"],["women","Women"]],[["tips","Tabbing tips"],["guide","Sessions explained"]],[["drills","Navigation"],["mind","Mindset"]],[["podcasts","Podcasts"],["heritage","History"]]];
+  [["ready","Check"],["feet","Feet"],["recovery","Injuries"],["rehab","Rehab"],["women","Women"]],[["tips","Tabbing tips"],["guide","Sessions explained"]],[["drills","Navigation"],["quiz","Map quiz"],["mind","Mindset"]],[["podcasts","Podcasts"],["heritage","History"]]];
 const HUB={},TITLES={today:"Today",demos:"Exercise demos",track:"Tab recorder",kit:"Kit, food and water",sos:"Emergency",feedback:"Send feedback",settings:"Settings",legal:"Health, terms and privacy"};
 HUBS.forEach(h=>{const root=h[0][0];h.forEach(([v,label])=>{HUB[v]=root;TITLES[v]=label;
   const n=document.createElement("nav");n.className="subnav";n.setAttribute("aria-label",`${h[0][1]} screens`);n.innerHTML=h.map(([x,l])=>`<a href="#${x}"${x===v?' aria-current="page"':""}>${esc(l)}</a>`).join("");$("#v-"+v).prepend(n)})});
@@ -1407,7 +1409,7 @@ function show(){
   if(v==="demos")renderDemos();if(v==="routes"){if(target&&S.area!=="All"&&!ROUTES.some(r=>"route-"+r.id===target&&r.area===S.area)){S.area="All";save()}renderRoutes()}
   if(v==="maps"){renderMaps();if(h.startsWith("map-"))$("#v-maps").scrollIntoView({block:"start"})}
   if(v==="podcasts"&&!$("#podList").children.length)renderPods();
-  if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin()}if(v==="settings")renderSettings();if(v==="legal")renderLegal();if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="sim")renderSim();if(v==="drills")renderPaceCal();if(v==="feet")renderFeet();if(v==="rehab")renderRehab();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="kit")renderKit();if(v==="guide")renderRef();
+  if(v==="progress"){renderProgress();renderWeekly();renderLoad();renderCheckin()}if(v==="settings")renderSettings();if(v==="legal")renderLegal();if(v==="ready")renderReady();if(v==="tiers")renderTiers();if(v==="sim")renderSim();if(v==="drills")renderPaceCal();if(v==="feet")renderFeet();if(v==="rehab")renderRehab();if(v==="sos")renderSOS();if(v==="mind")renderMind();if(v==="track")renderTrack();if(v==="drills")renderDrills();if(v==="quiz")renderQuiz();if(v==="kit")renderKit();if(v==="guide")renderRef();
   if(target){const e=document.getElementById(target);if(e){e.scrollIntoView({block:"start"});e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
 }
 function renderAll(){renderStatus();renderTimeline();renderPhase();renderPathPlan();renderToday()}
