@@ -150,8 +150,10 @@ function deOpen(){const d=deDay();if(!d||!d.done||ob||tourI>=0||trk||dlgOpen())r
 function deStill(){clearTimeout(deTimer);const o=$("#deOverlay");if(o)o.classList.remove("de-play")}
 function deClose(){const o=$("#deOverlay");if(!o||o.hidden)return;deStill();o.hidden=true;document.body.style.overflow="";
   setTimeout(()=>{const b=$("#todayEnd button");if(b&&document.activeElement===document.body)b.focus({preventScroll:true})},30)}
-/* called with the key of whatever was just ticked or saved: opens the screen if that finished today */
-function deCheck(key){const d=deDay();if(!d||d.rehab||!d.key||d.key!==key)return;
+/* call with the key of whatever was just ticked or saved: opens the screen if that finished today. It waits until the caller has finished,
+   because it redraws Today and the tick that was tapped goes with it */
+function deCheck(key){setTimeout(()=>deEnd(key))}
+function deEnd(key){const d=deDay();if(!d||d.rehab||!d.key||d.key!==key)return;
   if(deTicked(d.dp,d.ds)){if(d.how==="t")return;S.daydone[d.ds]="t";save();if(!$("#v-today").hidden)renderToday();deOpen()}
   else if(d.how==="t"){delete S.daydone[d.ds];save();if(!$("#v-today").hidden)renderToday()}}
 
@@ -166,5 +168,4 @@ document.addEventListener("click",ev=>{const t=ev.target,o=$("#deOverlay");
   if(t.closest("[data-deopen]")){deOpen();return}
   if(o&&!o.hidden&&(t===o||t.closest("[data-declose]")||o.contains(t)&&t.closest("a[href],[data-demo]")))deClose()});
 document.addEventListener("keydown",e=>{const o=$("#deOverlay");if(!o||o.hidden)return;if(e.key==="Escape")deClose();else if(o.classList.contains("de-play")&&e.key!=="Tab"){e.preventDefault();deStill()}});
-/* after the tick has been saved by its own handler */
-document.addEventListener("change",ev=>{const x=ev.target.dataset;if(!x)return;const k=x.done||x.tierdone||x.cpdone;if(k)setTimeout(()=>deCheck(k))});
+document.addEventListener("change",ev=>{const x=ev.target.dataset;if(!x)return;const k=x.done||x.tierdone||x.cpdone;if(k)deCheck(k)});

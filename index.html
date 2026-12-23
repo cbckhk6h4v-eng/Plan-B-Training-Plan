@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-xueUdHjIeRiprDAaKEdRB/An9abWqxjN9671hfbYZuE=' 'sha256-/czjEgAxreyxw1jbHhQ5lJOtYGW4wbvEIxnAoaFWNVs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-y4dh/D7G5HHtUp0B7T9qyl13NFB7WC+6unmzbR3KzI8=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-xueUdHjIeRiprDAaKEdRB/An9abWqxjN9671hfbYZuE=' 'sha256-CxQACqq9rp9twZrticRE9/Dm2LmgfX27dn4o64D3xzI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.met.no; frame-src https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bergen: TAB Prep</title>
@@ -5765,8 +5765,10 @@ function deOpen(){const d=deDay();if(!d||!d.done||ob||tourI>=0||trk||dlgOpen())r
 function deStill(){clearTimeout(deTimer);const o=$("#deOverlay");if(o)o.classList.remove("de-play")}
 function deClose(){const o=$("#deOverlay");if(!o||o.hidden)return;deStill();o.hidden=true;document.body.style.overflow="";
   setTimeout(()=>{const b=$("#todayEnd button");if(b&&document.activeElement===document.body)b.focus({preventScroll:true})},30)}
-/* called with the key of whatever was just ticked or saved: opens the screen if that finished today */
-function deCheck(key){const d=deDay();if(!d||d.rehab||!d.key||d.key!==key)return;
+/* call with the key of whatever was just ticked or saved: opens the screen if that finished today. It waits until the caller has finished,
+   because it redraws Today and the tick that was tapped goes with it */
+function deCheck(key){setTimeout(()=>deEnd(key))}
+function deEnd(key){const d=deDay();if(!d||d.rehab||!d.key||d.key!==key)return;
   if(deTicked(d.dp,d.ds)){if(d.how==="t")return;S.daydone[d.ds]="t";save();if(!$("#v-today").hidden)renderToday();deOpen()}
   else if(d.how==="t"){delete S.daydone[d.ds];save();if(!$("#v-today").hidden)renderToday()}}
 
@@ -5781,8 +5783,7 @@ document.addEventListener("click",ev=>{const t=ev.target,o=$("#deOverlay");
   if(t.closest("[data-deopen]")){deOpen();return}
   if(o&&!o.hidden&&(t===o||t.closest("[data-declose]")||o.contains(t)&&t.closest("a[href],[data-demo]")))deClose()});
 document.addEventListener("keydown",e=>{const o=$("#deOverlay");if(!o||o.hidden)return;if(e.key==="Escape")deClose();else if(o.classList.contains("de-play")&&e.key!=="Tab"){e.preventDefault();deStill()}});
-/* after the tick has been saved by its own handler */
-document.addEventListener("change",ev=>{const x=ev.target.dataset;if(!x)return;const k=x.done||x.tierdone||x.cpdone;if(k)setTimeout(()=>deCheck(k))});
+document.addEventListener("change",ev=>{const x=ev.target.dataset;if(!x)return;const k=x.done||x.tierdone||x.cpdone;if(k)deCheck(k)});
 
 
 /* ---------- views ---------- */
