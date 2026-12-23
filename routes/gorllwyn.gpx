@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Bergen: TAB Prep" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Gorllwyn bog trot (Elan Valley)</name><desc>Checkpoints, a checkpoint-to-checkpoint route, and a track that follows mapped paths where they exist (straight lines where the ground is pathless). Navigate with OS Explorer 200 and a compass.</desc></metadata>
+  <wpt lat="52.269532" lon="-3.571675"><name>Elan Valley visitor centre</name><desc>OS grid SN 928 646</desc></wpt>
+  <wpt lat="52.219888" lon="-3.586025"><ele>613</ele><name>Gorllwyn</name><desc>OS grid SN 917 591</desc></wpt>
+  <rte><name>Gorllwyn bog trot checkpoints</name>
+    <rtept lat="52.269532" lon="-3.571675"><name>Elan Valley visitor centre</name><desc>OS grid SN 928 646</desc></rtept>
+    <rtept lat="52.219888" lon="-3.586025"><ele>613</ele><name>Gorllwyn</name><desc>OS grid SN 917 591</desc></rtept>
+    <rtept lat="52.269532" lon="-3.571675"><name>Elan Valley visitor centre</name><desc>OS grid SN 928 646</desc></rtept>
+  </rte>
+  <trk><name>Gorllwyn bog trot track</name><trkseg><trkpt lat="52.269532" lon="-3.571675"/><trkpt lat="52.219888" lon="-3.586025"/><trkpt lat="52.269532" lon="-3.571675"/></trkseg></trk>
+</gpx>

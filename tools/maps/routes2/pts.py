@@ -1,0 +1,62 @@
+# name: (grid ref, height or None, grid) ; grid "os" (British) or "ie" (Irish)
+P={
+ # Eryri
+ "Ogwen Cottage":("SH649603",None,"os"),
+ "Pen yr Ole Wen":("SH656619",978,"os"),
+ "Carnedd Dafydd":("SH663630",1044,"os"),
+ "Carnedd Llewelyn":("SH683643",1064,"os"),
+ "Pen yr Helgi Du":("SH698630",833,"os"),
+ "Tal y Braich":("SH699604",None,"os"),
+ "Y Garn":("SH631595",947,"os"),
+ "Glyder Fawr":("SH642579",1001,"os"),
+ "Glyder Fach":("SH656583",994,"os"),
+ "Bwlch Tryfan":("SH662588",None,"os"),
+ # Peak
+ "Edale (Old Nag's Head)":("SK123860",None,"os"),
+ "Ringing Roger":("SK126872",None,"os"),
+ "Crookstone Knoll":("SK145883",None,"os"),
+ "Top of Fair Brook (north edge)":("SK098890",None,"os"),
+ "Kinder Downfall":("SK082889",None,"os"),
+ "Kinder Low":("SK079870",633,"os"),
+ "Brown Knoll":("SK083851",569,"os"),
+ "Lord's Seat (Rushup Edge)":("SK112834",550,"os"),
+ "Mam Tor":("SK127836",517,"os"),
+ "Hollins Cross":("SK136845",None,"os"),
+ "Snake Pass summit":("SK088929",None,"os"),
+ "Bleaklow Head":("SK092959",633,"os"),
+ "Higher Shelf Stones":("SK089948",621,"os"),
+ # Elan
+ "Elan Valley visitor centre":("SN928646",None,"os"),
+ "Pen y Garreg dam":("SN910671",None,"os"),
+ "Craig Goch dam":("SN894686",None,"os"),
+ "Gorllwyn":("SN917591",613,"os"),
+ # Black Mountain
+ "Llyn y Fan Fach car park":("SN799238",None,"os"),
+ "Llyn y Fan Fach":("SN803218",None,"os"),
+ "Picws Du":("SN812218",749,"os"),
+ "Fan Foel":("SN821223",781,"os"),
+ "Fan Brycheiniog":("SN825217",802,"os"),
+ # Dales
+ "Horton-in-Ribblesdale":("SD808726",None,"os"),
+ "Pen-y-ghent":("SD838733",694,"os"),
+ "Ribblehead":("SD765793",None,"os"),
+ "Whernside":("SD738814",736,"os"),
+ "Ingleborough":("SD741745",723,"os"),
+ # Mournes (Irish Grid)
+ "Carrick Little car park":("J345219",None,"ie"),
+ "Slieve Binnian":("J320234",747,"ie"),
+ "Slieve Muck":("J281250",674,"ie"),
+ "Slieve Meelbeg":("J301279",708,"ie"),
+ "Slieve Meelmore":("J306287",680,"ie"),
+ "Slieve Bearnagh":("J313280",739,"ie"),
+ "Slieve Commedagh":("J346286",767,"ie"),
+ "Slieve Donard":("J357277",850,"ie"),
+ # South Downs
+ "Queen Elizabeth Country Park":("SU718185",None,"os"),
+ "Butser Hill":("SU716203",270,"os"),
+ "Old Winchester Hill":("SU645205",197,"os"),
+ # Ridgeway
+ "Overton Hill (Ridgeway start)":("SU118680",None,"os"),
+ "Hackpen Hill":("SU129747",None,"os"),
+ "Barbury Castle":("SU149762",None,"os"),
+}
