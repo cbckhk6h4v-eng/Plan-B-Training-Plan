@@ -1,6 +1,6 @@
 import sys,os,math,json
 from PIL import Image;Image.MAX_IMAGE_PIXELS=None
-sys.path.insert(0,'/home/user/scripts');from areas import AREAS
+sys.path.insert(0,'/home/user/scripts');from areas import AREAS, GRID
 OUT=sys.argv[1];meta={}
 for a in sys.argv[2:] or AREAS:
     det=Image.open(f"/home/user/work/out/{a}_3.png").convert("RGB");ov=Image.open(f"/home/user/work/out/{a}_12.png").convert("RGB")
@@ -15,5 +15,6 @@ for a in sys.argv[2:] or AREAS:
                 fn=f"{d}/{tx}_{ty}.webp";t.save(fn,"WEBP",quality=72,method=4);n+=1;size+=os.path.getsize(fn)
     name,x0,x1,y0,y1=AREAS[a]
     meta[a]=dict(name=name,x0=x0,x1=x1,y0=y0,y1=y1,tiles=n,bytes=size,z=[dims[k] for k in sorted(dims)])
+    if a in GRID: meta[a]["grid"]="ie"
     print(a,n,round(size/1e6,1),"MB")
 json.dump(meta,open(f"{OUT}/maps.json","w"),indent=1)
