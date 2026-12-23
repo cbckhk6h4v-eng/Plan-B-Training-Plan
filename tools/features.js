@@ -329,7 +329,7 @@ function checkinWarnings(){
     if(prev&&+cur.bw>0&&+prev.bw>0&&(prev.bw-cur.bw)/prev.bw>0.02)out.push(`Bodyweight down ${fmtKg(prev.bw-cur.bw)} kg in a week: you're probably not eating enough for this much load carriage.`);
   }
   const wm=weekMiles(),tw=wm[wkKey]||0,past=[1,2,3].map(n=>wm[isoLocal(addD(monday(today()),-7*n))]||0).filter(x=>x>0);
-  if(past.length&&tw>0){const avg=past.reduce((a,b)=>a+b,0)/past.length;if(tw>avg*1.5&&tw-avg>3)out.push(`You've TABbed ${tw.toFixed(1)} miles this week against an average of ${avg.toFixed(1)} miles over the last few weeks. That's a big jump: build by small steps.`)}
+  if(past.length&&tw>0){const avg=past.reduce((a,b)=>a+b,0)/past.length;if(tw>avg*1.5&&tw-avg>3)out.push(`You've TAB'd ${tw.toFixed(1)} miles this week against an average of ${avg.toFixed(1)} miles over the last few weeks. That's a big jump: build by small steps.`)}
   return out;
 }
 function renderCheckin(){
@@ -412,8 +412,8 @@ function drillAnswer(i){if(!drill||drill.ans!=null)return;drill.ans=i;dscore.n++
 const KIT=[
  {id:"tab",title:"TAB day",items:["Pack weighed at this week's load (food and water on top)","Water: at least 2 litres, more in heat","Food and snacks for the time on your feet","Map and compass","Head torch and spare batteries","Waterproof jacket and trousers","Warm layer, hat and gloves","Spare socks","Blister kit and small first-aid kit","Phone charged, plus a power bank","Route and expected return time left with someone"]},
  {id:"hill",title:"Hill day extras",items:[...new Set(ROUTES.map(r=>r.map))].map(m=>`${m} if you're in its area`).concat(["Survival bag or group shelter","Whistle (six blasts is the distress signal)","Mountain forecast checked (MWIS or Met Office)","Dartmoor firing times checked, if you're on the north moor","GPX loaded on your watch or phone, as a backup to map and compass","Emergency plan: 999, ask for Police, then Mountain Rescue, and give your grid reference"])},
- {id:"feetbefore",title:"Feet: before",items:["Toenails trimmed straight across a day or two before, not on the morning","Boots broken in, laces checked","Socks you've TABbed in before, no new pairs on a long TAB","Known hot spots taped","Feet clean and dry"]},
- {id:"feetafter",title:"Feet: during and after",items:["Stop and sort a hot spot the moment you feel it","Change into dry socks if your feet get soaked and you can","Wash, dry and air your feet after the TAB","Check for blisters, redness and swelling","Cover blisters with a blister plaster and keep the roof on","Pain on the bone that gets worse with load: stop TABbing and get it checked"]},
+ {id:"feetbefore",title:"Feet: before",items:["Toenails trimmed straight across a day or two before, not on the morning","Boots broken in, laces checked","Socks you've TAB'd in before, no new pairs on a long TAB","Known hot spots taped","Feet clean and dry"]},
+ {id:"feetafter",title:"Feet: during and after",items:["Stop and sort a hot spot the moment you feel it","Change into dry socks if your feet get soaked and you can","Wash, dry and air your feet after the TAB","Check for blisters, redness and swelling","Cover blisters with a blister plaster and keep the roof on","Pain on the bone that gets worse with load: stop TAB'ing and get it checked"]},
 ];
 const kitOpen=new Set(["tab"]);
 document.addEventListener("toggle",ev=>{const k=ev.target.dataset&&ev.target.dataset.kitl;if(k){if(ev.target.open)kitOpen.add(k);else kitOpen.delete(k)}if(ev.target.id==="wkTabs")wkTabsOpen=ev.target.open},true);
@@ -970,8 +970,10 @@ let toastT=null;function toast(msg){let el=$("#toast");if(!el){el=document.creat
 applyTheme(store.get("theme","auto"));
 
 /* ---------- More: search ---------- */
-function filterMore(q){q=q.trim().toLowerCase();let any=false;const items=[...document.querySelectorAll("#moreMenu a[data-more]")];
-  items.forEach(a=>{const hit=!q||(a.textContent+" "+(a.dataset.k||"")).toLowerCase().includes(q);a.hidden=!hit||(!q&&a.classList.contains("msub"));if(hit)any=true});
+/* so "tabbing", "tab'ing" and "tabing" all find TAB'ing */
+const searchKey=s=>s.toLowerCase().replace(/['’]/g,"").replace(/tabb/g,"tab");
+function filterMore(q){q=searchKey(q.trim());let any=false;const items=[...document.querySelectorAll("#moreMenu a[data-more]")];
+  items.forEach(a=>{const hit=!q||searchKey(a.textContent+" "+(a.dataset.k||"")).includes(q);a.hidden=!hit||(!q&&a.classList.contains("msub"));if(hit)any=true});
   document.querySelectorAll("#moreMenu .mgrp").forEach(h=>{let n=h.nextElementSibling,vis=false;while(n&&n.tagName==="A"){if(!n.hidden)vis=true;n=n.nextElementSibling}h.hidden=!vis});
   $("#moreNone").hidden=any}
 
@@ -985,14 +987,14 @@ const obDates=g=>g==="selection"?"uksf":PATHS[g]&&PATHS[g].cp?"course":"";
 function obClose(){$("#obOverlay").hidden=true;document.body.style.overflow="";store.set("onboarded",1);ob=null}
 function obFirstTab(){const p=plan(),first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];if(!first)return null;const ph=BYID[first[0]],tk=Object.keys(ph.tabs)[0];return {ph,start:first[1],t:ph.tabs[tk].weeks[0],title:ph.tabs[tk].title}}
 const GOALS=[["selection","UKSF Selection: BACs and the Hills","SAS, SBS and SRR selection: the 6-block plan built back from your dates"],["cambrian","Cambrian Patrol","Team patrol over about 48 hours"],["sta","STA Patrols Course","Long solo navigation with a heavy bergen"],["ranger","Ranger Qualification Course","Speed marches and 25 kg bergen marches"],["para","Parachute Regiment recruit course","Joining the Paras from civilian life"],["pcoy","All Arms Pre-Parachute Selection","P Company for serving soldiers of any cap badge"],["rm","Royal Marines Commando recruit training","Getting ready for Lympstone"],["aacc","All Arms Commando Course","The commando course for serving soldiers"],["general","Getting fit to TAB","No course in mind yet"]];
-const EXP=[["0","New to TABbing, or I carry under 10 kg"],["1","I TAB now and then with 10–20 kg"],["2","I can TAB 8 miles with 20 kg in under 2 hours"],["3","I can TAB 12 miles with 25 kg in under 3 hours"]];
+const EXP=[["0","New to TAB'ing, or I carry under 10 kg"],["1","I TAB now and then with 10–20 kg"],["2","I can TAB 8 miles with 20 kg in under 2 hours"],["3","I can TAB 12 miles with 25 kg in under 3 hours"]];
 function obPlace(){const e=+ob.exp,g=ob.goal;let id=["foundation","intermediate","patrol","specialist"][e]||"foundation";const kg=+ob.kg;
   if(e>=1&&kg>0&&kg<10)id="foundation";if(id==="specialist")id=SPEC.has(g)?g:g==="selection"?"bac":"patrol";
   if(id==="patrol"&&g==="general")id="intermediate";if(id==="patrol"&&(g==="rm"||g==="para"))id=g;return id}
 function obRender(){
   const o=ob,path=o.step<2||obDates(o.goal)?[1,2,3]:[1,3],total=path.length,at=path.indexOf(o.step)+1,dots=o.only?"":`<div class="obdots" aria-hidden="true">${[0,...path,4].map(i=>`<i class="${i<=o.step?"on":""}"></i>`).join("")}</div>`,nav=next=>`<div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="next">${next}</button></div>`,err=o.msg?`<p class="warn" role="alert">${esc(o.msg)}</p>`:"";
   let body="";
-  if(o.step===0)body=`<div class="eyebrow">${o.only?"Before you train":"Welcome to Bergen"}</div><h2 id="obTitle">${o.only?"Health and safety":"From your first TAB to selection"}</h2>${o.only?"<p>We've updated the health warning and terms. Please read them once.</p>":"<p>A day-by-day TABbing plan that follows the course you're training for.</p>"}
+  if(o.step===0)body=`<div class="eyebrow">${o.only?"Before you train":"Welcome to Bergen"}</div><h2 id="obTitle">${o.only?"Health and safety":"From your first TAB to selection"}</h2>${o.only?"<p>We've updated the health warning and terms. Please read them once.</p>":"<p>A day-by-day TAB'ing plan that follows the course you're training for.</p>"}
     <div class="obhealth"><b>Load carriage is hard on the body. See a doctor before you start if you:</b><ul>${HEALTH.map(x=>`<li>${x}</li>`).join("")}</ul><p><b>Stop and get help</b> if you get chest pain, feel faint or confused, are unusually breathless, or have pain that changes how you walk.</p></div>
     <p class="muted" style="font-size:.88rem">Bergen is general training guidance, not medical advice. It isn't affiliated with or endorsed by the Ministry of Defence.</p>
     <details><summary class="sum">Read the terms and privacy notice</summary><div class="legal obterms">${termsHTML()}${privacyHTML()}</div></details>
@@ -1094,7 +1096,7 @@ function voiceCues(q){if(!trk)return;if(!trk.voice){return}
     mk("vDone",mi>=tg.mi,`That's ${isKm()?`${uConv(String(tg.mi),true)} kilometres`:`${tg.mi} miles`} in ${spkT(el)}. Finish and save when you're ready.`)}
   if(q.length)say(q.join(" "))}
 function voiceSample(){return `${store.get("voiceEvery",UNIT)==="km"?`3 kilometres. Split ${spk(9.25)}`:`Mile 3. Split ${spk(14.75)}`}. Average ${spk(uPace(15.1))} a ${uOne()}. 20 seconds behind target. Halfway. 45 minutes so far.`}
-document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=e.target.value.trim().toLowerCase(),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>x.querySelector("span").firstChild.textContent.toLowerCase().includes(q))||vis[0];if(a){e.preventDefault();const h=a.getAttribute("href");if(h[0]==="#")location.hash=h;else location.href=h}}});
+document.addEventListener("keydown",e=>{if(e.target.id==="moreQ"&&e.key==="Enter"){const q=searchKey(e.target.value.trim()),vis=[...document.querySelectorAll("#moreMenu a[data-more]")].filter(x=>!x.hidden),a=vis.find(x=>searchKey(x.querySelector("span").firstChild.textContent).includes(q))||vis[0];if(a){e.preventDefault();const h=a.getAttribute("href");if(h[0]==="#")location.hash=h;else location.href=h}}});
 
 /* ---------- option rows that swipe sideways on a phone ---------- */
 /* Every .filters row gets an arrow at each end while it has more options than fit. The rows are redrawn often, so this follows page changes. */
@@ -1133,11 +1135,11 @@ const SRC={
  fnR:["Forces News: Ranger selection, 2021","https://www.forcesnews.com/news/exclusive-ranger-regiment-selection-process-tackling-special-forces-roles"],
  sca:["The Tactical Athlete: SCA events","https://www.thetacticalathlete.co.uk/the-new-soldier-conditioning-assessment-for-the-british-army"]};
 const TIERS=[
- {id:"foundation",name:"Foundation",sub:"Start TABbing",weeks:6,
+ {id:"foundation",name:"Foundation",sub:"Start TAB'ing",weeks:6,
   goal:"Walk with a light bergen, get your boots, feet and packing sorted, and build the habit of a TAB every week.",
   plan:[[[3,8,"17:00","Flat, steady"]],[[4,8,"16:30","Flat"]],[[4,10,"16:30","Include a hill"]],[[3,8,"16:30","Easy week"]],
    [[4,12,"15:30","Flat"]],[]],
-  skills:["Boots broken in, socks tested, feet taped where you rub (TABbing tips, Foot log)","Bergen fitted and packed with the heavy kit close to your back","A steady walking pace without running","A TAB every week, ending with the 4-mile test","The three Army entry tests at the infantry pass mark (see Army fitness scores below)"],
+  skills:["Boots broken in, socks tested, feet taped where you rub (TAB'ing tips, Foot log)","Bergen fitted and packed with the heavy kit close to your back","A steady walking pace without running","A TAB every week, ending with the 4-mile test","The three Army entry tests at the infantry pass mark (see Army fitness scores below)"],
   test:{mi:4,kg:12,min:60,title:"4 miles with 12 kg in under 1 hour",how:"Flat or rolling ground, walking pace only, water on top of the 12 kg.",basis:"Bergen's own entry standard: 15 minutes a mile with a light load, the pace you need before loads go up."}},
  {id:"intermediate",name:"Intermediate",sub:"Regular TABs, heavier loads",weeks:8,
   goal:"TAB regularly against a set pace while the weight rises steadily from 12 to 20 kg, including hills.",
@@ -1165,7 +1167,7 @@ const TIERS=[
    [[12.5,22,"18:00","20 km hill navigation"]],[[6,22,"14:30","Flat"],[13.7,22,"19:00","22 km hill navigation"]],[[11,24,"17:00","Hills, Saturday"],[8,22,"17:00","Back-to-back, Sunday"]],[[8,20,"17:30","Easy week"]],
    [[10,22,"14:30","Best effort"],[14,24,"19:00","Hill navigation"]],[]],
   skills:["Navigate 20 km or more of open hill alone with accurate timings","A 10-mile best effort with about 20 kg","Recover overnight and go again the next day","Observation and patience: practise staying still and alert (Mental skills)"],
-  test:{mi:13.7,kg:22,min:270,title:"22 km of hill navigation with 22 kg in about 4½ hours",how:"On your own, on open hill, visiting checkpoints you've planned on the map.",basis:"The Army doesn't publish STA patrols standards. The Patrols Course (18 weeks, any cap badge, run by 4/73 Special Observation Post Battery) starts with an endurance and navigation module. These figures come from one first-hand account of 2012–14 courses, so treat them as a guide, not the standard.",src:[["Army Jobs answer, 2020","https://ask.jobs.army.mod.uk/discussions/what-route-would-i-need-to-take-to-become-a-sta-patrols-special-observer"],["Boot Camp & Military Fitness Institute","https://bootcampmilitaryfitnessinstitute.com/elite-special-forces/uk-elite-special-forces/473-sphinx-special-observation-post-battery-royal-artillery/"]]}},
+  test:{mi:13.7,kg:22,min:270,title:"22 km of hill navigation with 22 kg in about 4½ hours",how:"On your own, on open hill, visiting checkpoints you've planned on the map.",basis:"The Army doesn't publish STA patrol standards. The Patrols Course (18 weeks, any cap badge, run by 4/73 Special Observation Post Battery) starts with an endurance and navigation module. These figures come from one first-hand account of 2012–14 courses, so treat them as a guide, not the standard.",src:[["Army Jobs answer, 2020","https://ask.jobs.army.mod.uk/discussions/what-route-would-i-need-to-take-to-become-a-sta-patrols-special-observer"],["Boot Camp & Military Fitness Institute","https://bootcampmilitaryfitnessinstitute.com/elite-special-forces/uk-elite-special-forces/473-sphinx-special-observation-post-battery-royal-artillery/"]]}},
  {id:"para",name:"Specialist: Parachute Regiment recruit",sub:"Parachute Regiment recruit course",weeks:10,track:"specialist",
   goal:"Arrive at Catterick a strong runner who already moves well under the 35 lb (16 kg) P Company weight. The recruit course builds you up to the full distances.",
   plan:[[[4,10,"13:30","Fast TAB"]],[[6,10,"15:00","Long TAB"]],[[4,12,"13:15","Fast TAB"]],[[3,10,"14:00","Easy week"]],
@@ -1363,7 +1365,7 @@ const CPLAN={
     {d:"Tue",t:"Run",x:[this.ints[w-1],"10 min easy warm-up and cool-down"]},
     xc?{d:"Wed",k:1,t:"Endurance course practice",x:["6 miles cross-country in boots and 9.6 kg webbing, through mud and shallow water only where it's safe","Aim for under 73 minutes","Never go into deep or fast water, and never alone"]}:
      sm?{d:"Wed",k:1,t:`Speed march: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Webbing and daysack. Shuffle the flats, walk hard up hills. The test is done as a formed body, so practise holding an even pace."]}:CP_NOFAST(w,L),
-    {d:"Thu",t:"Strength B",x:["Rear-foot-elevated split squat 3 × 8 each leg, Romanian deadlift 3 × 8","Fireman's carry: 4 × 200 m, aiming for 90 seconds each","Bent-over row 3 × 8, push-ups 3 × max","Assault course practice if you can reach one: one circuit against the clock"]},
+    {d:"Thu",t:"Strength B",x:["Rear-foot-elevated split squat 3 × 8 each leg, Romanian deadlift 3 × 8","Fireman's carry: 4 × 200 m, aiming for 90 seconds each","Bent-over row 3 × 8, press-ups 3 × max","Assault course practice if you can reach one: one circuit against the clock"]},
     {d:"Fri",t:e||w>=15?"Recovery":"Swim",x:[e||w>=15?"20–30 min easy walk or swim, mobility, check your feet":`Swim ${Math.min(40,20+w*2)} min continuous, then 3 min treading water${w>=5?", in clothes if your pool allows":""}`]},
     L?{d:"Sat",k:1,t:`Long march: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w,xc?[6,9.6]:sm),
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}}
@@ -1392,7 +1394,7 @@ function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
    <div class="card"><div class="ch"><h3>${esc(B.n)}: week ${w}${CP_EASY(w)?" (easy week)":""}</h3></div><p class="muted">${esc(B.f)}</p>
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:16},(_,i)=>`<button data-cpwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${days}</div>
-    <p class="muted" style="font-size:.82rem;margin-top:10px">Orange = key session, green = supporting session, as in the main plan. Swap days to fit your week, but keep a day between the two key sessions. Easy weeks are on purpose. Stop and get checked if anything hurts sharply. See <a href="#demos">Exercise demos</a> for the lifts and <a href="#tips">TABbing tips</a> for loads and feet.</p></div>`}
+    <p class="muted" style="font-size:.82rem;margin-top:10px">Orange = key session, green = supporting session, as in the main plan. Swap days to fit your week, but keep a day between the two key sessions. Easy weeks are on purpose. Stop and get checked if anything hurts sharply. See <a href="#demos">Exercise demos</a> for the lifts and <a href="#tips">TAB'ing tips</a> for loads and feet.</p></div>`}
 document.addEventListener("click",ev=>{const t=ev.target;
   const c=t.closest("[data-cpc]");if(c){S.cprep.c=c.dataset.cpc;S.cprep.pinned=false;save();renderCprep();return}
   const rq=t.closest("[data-cprq]");if(rq){S.cprep.rq=rq.dataset.cprq;save();renderCprep();renderPathPlan();renderToday();return}
@@ -1405,7 +1407,7 @@ function renderTiers(){
   const box=$("#tierBox");if(!box)return;renderCprep();
   if(!S.tier){box.innerHTML=`<div class="card"><h3>Find your starting tier</h3><p>Pick the tier that matches what you can do now. Each one ends with a test TAB; pass it to move up.</p>
     <div class="tierpick">${TIERS.map(T=>`<button class="btn" data-tierset="${T.id}"><b>${esc(T.name)}</b><small>${esc(T.sub)}</small></button>`).join("")}</div>
-    <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never TABbed or carry under 10 kg, and Intermediate if you already TAB with 10–20 kg.</p></div>${standardsCard()}`;return}
+    <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never TAB'd or carry under 10 kg, and Intermediate if you already TAB with 10–20 kg.</p></div>${standardsCard()}`;return}
   const T=TIER[S.tier.id],w=tierWeek(),r=S.tier.tests[T.id],nx=nextTierId(T.id);
   const weeks=T.plan.map((wk,wi)=>{const n=wi+1,last=n===T.weeks;
     return `<details class="tweek"${n===w?" open":""}><summary><b>Week ${n}</b>${n===w?` <span class="tag key">This week</span>`:""}<span class="muted">${[...wk.map(x=>`${x[0]} mi`),...(last?["test"]:[])].join(" · ")}</span></summary>
@@ -1416,7 +1418,7 @@ function renderTiers(){
     <p>${esc(T.goal)}</p>
     <div class="bar" role="img" aria-label="Week ${w} of ${T.weeks}"><i style="width:${w/T.weeks*100}%"></i></div>
     <h4>By the end of this tier</h4><ul class="tlist">${T.skills.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
-    ${T.id==="foundation"?`<p class="muted" style="font-size:.9rem">New to this? Read <a href="#tips">TABbing tips</a> before your first TAB.</p>`:""}</div>
+    ${T.id==="foundation"?`<p class="muted" style="font-size:.9rem">New to this? Read <a href="#tips">TAB'ing tips</a> before your first TAB.</p>`:""}</div>
     ${tierMsg?`<div class="warn${tierMsg.startsWith("Passed")?" ok":""}">${esc(tierMsg)}</div>`:""}
     ${readyCard(T.id)}
     ${fitCard(T.id)}
@@ -1445,7 +1447,7 @@ function tierLadder(){
     ${TIERS.filter(t=>!t.track).map(row).join("")}<div class="rungsplit"><small class="muted">Tier 4 splits by course</small>${TIERS.filter(t=>t.track==="specialist").map(row).join("")}</div>
     <div class="rungsplit"><small class="muted">Tier 5: UKSF Selection, BACs (the Briefing Course) then the Hills (the aptitude phase). Open once you've passed Patrol</small>${TIERS.filter(t=>t.track==="uksf").map(row).join("")}</div>
     <div class="rung"><span class="rn">★</span><span><b>Day by day on the Plan tab</b><small>The Plan tab follows your course: BACs and the Hills for UKSF Selection, or the prep plan for your own course</small></span><a class="btn" href="#plan">Plan</a></div>
-    ${tierMsg&&tierMsg.startsWith("Tap")?"":""}<p class="muted" style="font-size:.82rem">Pass each tier's test to unlock the next. You can start higher if you can already pass the tier below's test: tap Start anyway twice.</p></div>`;
+    ${tierMsg&&tierMsg.startsWith("Tap")?"":""}<p class="muted" style="font-size:.82rem">Pass each tier's test to unlock the next. You can start higher if you can already pass the test for the tier below: tap Start anyway twice.</p></div>`;
 }
 function parseHM(x){x=String(x||"").trim();let m=/^(\d+):(\d{1,2})$/.exec(x);if(m)return +m[1]*60+ +m[2];m=/^(\d+(?:\.\d+)?)$/.exec(x);return m?+m[1]:null}
 function saveTierTest(){const T=TIER[S.tier.id],rx=tierRec,mins=parseHM(rx.time);if(!(mins>0)||!(+rx.mi>0)){tierMsg="Enter the miles and your time as h:mm.";renderTiers();return}
@@ -1484,7 +1486,7 @@ const PATHS={
   aka:"Known as the AACC. You need the PCPA (Potential Commando Physical Assessment) and the swim test to start, then the same four commando tests as Royal Marines recruits, for the Green Beret."},
  cambrian:{name:"Exercise Cambrian Patrol",road:"The road to Cambrian Patrol",stages:["foundation","intermediate","patrol"],
   aka:"Known as Ex Cambrian Patrol, or just Cambrian: the Army's long-distance patrolling test over the Welsh hills, about 48 hours as a patrol of eight."},
- general:{name:"Getting fit to TAB",road:"The road to TABbing fitness",stages:["foundation","intermediate","patrol"],
+ general:{name:"Getting fit to TAB",road:"The road to TAB'ing fitness",stages:["foundation","intermediate","patrol"],
   aka:"No course in mind yet. These tiers build the base every course needs; pick a course when you're ready and this plan follows it."}};
 const PATH_ORDER=["uksf","para","pcoy","rm","aacc","ranger","sta","cambrian","general"];
 const STAGE_NAME={foundation:"Foundation",intermediate:"Intermediate",patrol:"Patrol",ranger:"Ranger course prep",sta:"STA patrols prep",para:"Para recruit prep",pcoy:"All Arms P Company prep",rm:"RM recruit prep",aacc:"AACC prep",bac:"BACs",hills:"Hills"};
@@ -1572,7 +1574,7 @@ function renderSim(){
     <p class="muted" style="font-size:.85rem">${r.path_km} km. Leave the target blank to use your pace of ${pace} min/mile plus 10 minutes per 100 m of climb (${hmS(base)}); a target time spreads the same way across the legs, so climbs get more time. Selection and course cut-offs aren't published, so set the time you're training for.</p></div>
     <div class="card sim"><div class="ch"><h3>Checkpoint targets</h3><span class="muted mono">finish ${hmS(tgt)}</span></div>
       <div class="tbl"><table><thead><tr><th>Checkpoint</th><th>Target</th><th>You</th><th>+/−</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${tr&&auto.filter((a,i)=>i>0&&a==null).length?`<p class="muted" style="font-size:.85rem">Your recorded TAB didn't pass within 250 m of ${auto.filter((a,i)=>i>0&&a==null).length} checkpoint(s), so they're blank.</p>`:""}
+      ${tr&&auto.filter((a,i)=>i>0&&a==null).length?`<p class="muted" style="font-size:.85rem">Your recorded TAB didn't pass within 250 m of ${(n=>n===1?"1 checkpoint, so it's":n+" checkpoints, so they're")(auto.filter((a,i)=>i>0&&a==null).length)} blank.</p>`:""}
       ${verdict}
       <div class="ci-acts"><a class="btn" href="#track">Record a rehearsal</a><a class="btn" href="#routes">Route details</a></div></div>`;
 }
@@ -1903,12 +1905,12 @@ KIT.push(
  {id:"jibefore",title:"Course: before you go",items:["Read your joining instructions twice and check the kit list against them","Fitness test (PFA, ACMT or course entry test) in date, with proof if asked","Medical and dental checks done; any injuries declared","Two pairs of boots, both broken in; no new kit on the course","Admin kit: foot powder, tape, blister plasters, spare laces, sewing kit, bags for wet kit","Food for the journey and the first night","Taper done: arrive rested, not freshly sore"]},
  {id:"oncourse",title:"Course: daily admin",items:["Feet first: wash, dry, check and treat every night","Kit for tomorrow packed and checked before you sleep","Eat every meal you're given, and snack on the move","Drink to thirst, more in heat; watch your urine colour","Dry wet kit where you can; keep one set of dry kit sealed","Sleep whenever you can, even 20 minutes","Report injuries early: hiding one usually ends a course later"]});
 const EXPECT=[
- ["P Company","Eight events in test week: the 10-miler, trainasium, log race, steeplechase, 2-miler, 20-miler, stretcher race and milling. The 10-miler carries a 35 lb bergen plus water and a weapon."],
+ ["P Company","Eight events in Test Week: the 10-miler, trainasium, log race, steeplechase, 2-miler, 20-miler, stretcher race and milling. The 10-miler carries a 35 lb bergen plus water and a weapon."],
  ["Commando course (AACC)","13 weeks after a 4-week preparation course. Entry needs the PCPA, a swim test and in-date fitness tests. The four commando tests come at the end: endurance course, Tarzan assault course, 9-mile speed march and the 30-miler on Dartmoor."],
  ["Ranger Qualification Course","Day one starts with the 15 km march with 25 kg in under 2:15. Failing it means a return to unit."],
  ["UKSF Briefing Course","Six days, starting with the entry tests: the 12.8 km march with 15 kg in under 2 hours, a swim test and navigation theory."],
  ["UKSF Selection: Hills","Solo loaded navigation in the Brecon Beacons for about four weeks: the Fan Dance at the end of week one, ending with the Long Drag."],
- ["Cambrian Patrol","A patrol exercise of about 48 hours over up to about 40 miles, with kit of about 25 kg."]];
+ ["Cambrian Patrol","A patrol exercise of about 48 hours, covering up to about 40 miles with about 25 kg of kit."]];
 function expectHTML(){return `<div class="card"><div class="ch"><h3>What to expect on each course</h3></div>${EXPECT.map(([n,t])=>`<details><summary class="sum">${esc(n)}</summary><p style="font-size:.92rem">${esc(t)}</p></details>`).join("")}<p class="muted" style="font-size:.82rem">From the published sources on the Pathway screen. Your joining instructions take priority.</p></div>`}
 
 /* ---------- encrypted backup: move data between devices with a passphrase ---------- */
@@ -2127,7 +2129,7 @@ const TOUR=[
   {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of ten areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
   {v:"routecard",s:"#rcTop",t:"Route card",c:"Tap your checkpoints on the map and Bergen fills in the legs, bearings, climb and timings. Print it, or follow it with GPS.",w:"Routes → Route card"},
   {v:"back",s:"#backBox .card",t:"Expected back",c:"Going alone? Send a friend your route, kit and return time from your own phone, then tell them when you're down.",w:"Routes → Expected back"},
-  {v:"tiers",q:1,s:"#tierBox",t:"TABbing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, Parachute Regiment, All Arms P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
+  {v:"tiers",q:1,s:"#tierBox",t:"TAB'ing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, Parachute Regiment, All Arms P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
   {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of TABs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
   {v:"tiers",s:"#fitCard",alt:"#tierBox",t:"Army fitness scores",c:"In Foundation and Intermediate, enter your run, throw, lift and job-task results. Three steps on each test build to the Army's pass mark, or to a trained soldier's average where there isn't one.",w:"Plan → Pathway"},
   {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"Plan → Pathway"},
@@ -2142,11 +2144,11 @@ const TOUR=[
   {v:"podcasts",s:"#podList>*",t:"Podcasts",c:"Long interviews for long TABs. They play through Spotify.",w:"More → Podcasts & history"},
   {v:"progress",s:"#v-progress .vhead",t:"Progress",c:"Weekly check-in, training load, lift and TAB charts, and a weekly summary to share.",w:"More → Progress"},
   {v:"kit",s:"#fuelBox",t:"Kit, food and water",c:"Plan food and water for a route, including refill points and hot days, then work through the kit checklists.",w:"More → Kit, food & water"},
-  {v:"guide",s:"#refgrid",t:"Guide",c:"Every session and every phase explained, plus your fitness screen results.",w:"More → TABbing guide"},
+  {v:"guide",s:"#refgrid",t:"Guide",c:"Every session and every phase explained, plus your fitness screen results.",w:"More → TAB'ing guide"},
   {v:"recovery",s:"#v-recovery .vhead",t:"Recovery and injuries",c:"How to avoid the common training injuries, and what to do if one starts.",w:"More → Body & recovery"},
   {v:"rehab",s:"#rehabBox .card",t:"Rehab",c:"Hurt? Pick the injury, answer a safety check, and follow four stages from settling it to carrying your bergen again. Your plan waits.",w:"More → Body & recovery"},
   {v:"feet",s:"#feetBox",t:"Foot log",c:"Log hot spots and blisters against your boots, socks and prep, so you learn what works for your feet.",w:"More → Body & recovery"},
-  {v:"tips",s:"#v-tips .vhead",t:"TABbing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start TABbing.",w:"More → TABbing guide"},
+  {v:"tips",s:"#v-tips .vhead",t:"TAB'ing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start TAB'ing.",w:"More → TAB'ing guide"},
   {v:"heritage",s:"#v-heritage .vhead",t:"Heritage",c:"The story of UK Special Forces from 1941 to today, in photos, with lessons to take into training.",w:"More → Podcasts & history"},
   {v:"women",s:"#v-women .vhead",t:"Training for women",c:"Load, stride, pelvic floor, periods and kit fit: what the research says and what to do about it.",w:"More → Body & recovery"},
   {v:"squad",s:"#squadBox",t:"Coach & buddies",c:"Choose who can open your week. Each person gets a locked link and their own code. Take your mates on in a weekly challenge.",w:"More → Progress → Coach & buddies"},
@@ -2225,7 +2227,7 @@ function termsHTML(){return `<h4>What Bergen is</h4><p>Bergen gives general info
   <p>Nothing in these terms limits our responsibility for death or injury caused by our negligence, for fraud, or for anything else the law doesn't let us limit. Your legal rights as a consumer aren't affected.</p>
   <h4>Using it</h4><p>Bergen is for your own training. Please don't copy, resell or republish it. Some photos, videos, fonts and map data belong to others and keep their own licences.</p>
   <h4>Changes and law</h4><p>If we change these terms in a way that matters, Bergen will show them to you again. They're governed by the law of England and Wales. If you live in Scotland or Northern Ireland, you can also use your local courts and keep the protection of your local law.</p>`}
-function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen has no account, no adverts, no tracking and no analytics. Your dates, bodyweight, health check-ins, injuries, training log, GPS routes route cards, and any heart rate in watch files you import are stored on your phone. We can't see them.</p>
+function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen has no account, no adverts, no tracking and no analytics. Your dates, bodyweight, health check-ins, injuries, training log, GPS routes, route cards, and any heart rate in watch files you import are stored on your phone. We can't see them.</p>
   <h4>When something does leave your phone</h4><ul>
   <li><b>Loading the app.</b> Bergen is hosted on GitHub Pages. GitHub records visitors' IP addresses for security.</li>
   <li><b>Weather.</b> When you ask for a forecast, your phone sends the route's location, not yours, to MET Norway, which logs it with your IP address.</li>

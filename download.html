@@ -2,17 +2,17 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yoVCx/1NHMR+Hhndfd7qan9/hGwfmbhmYuqN9U0V0IA=' 'sha256-hM9UuaU4mTjkHGAmv3VSGiVH3gWJ/lRJyRI8LXachTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yoVCx/1NHMR+Hhndfd7qan9/hGwfmbhmYuqN9U0V0IA=' 'sha256-tNPVFUGyQ/IxcLv08kpKOl7Qu4d4DTjJWlrgQyDNQrY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Get Bergen: TAB Prep</title>
-<meta name="description" content="A day-by-day TABbing plan that works offline, from your first TAB to selection courses. Scan the code or open the link on your phone, then add it to your Home Screen.">
+<meta name="description" content="A day-by-day TAB'ing plan that works offline, from your first TAB to selection courses. Scan the code or open the link on your phone, then add it to your Home Screen.">
 <meta name="theme-color" content="#14201a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Get Bergen: TAB Prep">
-<meta property="og:description" content="A day-by-day TABbing plan that works offline, from your first TAB to selection courses. No account, no app store.">
+<meta property="og:description" content="A day-by-day TAB'ing plan that works offline, from your first TAB to selection courses. No account, no app store.">
 <meta property="og:image" content="https://cbckhk6h4v-eng.github.io/Plan-B-Training-Plan/icon-512.png">
 <meta property="og:url" content="https://cbckhk6h4v-eng.github.io/Plan-B-Training-Plan/download.html">
 <script>try{const t=JSON.parse(localStorage.getItem("bhp:theme")||'"auto"');if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -86,7 +86,7 @@ kbd{font:inherit;font-weight:700}
 <header><div class="wrap">
   <a class="back" href="index.html#today"><svg aria-hidden="true"><use href="#i-back"/></svg>Back to Bergen</a>
   <div class="brand"><img src="icon-192.png" alt="" width="72" height="72"><div><h1>Bergen</h1><p class="tag">TAB Prep</p></div></div>
-  <p class="lede">A day-by-day TABbing plan, from your first TAB to selection courses. It works with no signal, needs no account, and keeps your log on your phone. Free to use.</p>
+  <p class="lede">A day-by-day TAB'ing plan, from your first TAB to selection courses. It works with no signal, needs no account, and keeps your log on your phone. Free to use.</p>
 </div></header>
 <main><div class="wrap grid">
   <section class="card" id="look" aria-labelledby="lookh" style="grid-column:1/-1">
@@ -94,7 +94,7 @@ kbd{font:inherit;font-weight:700}
     <ul class="shots" tabindex="0" aria-label="Screens from Bergen">
       <li><img src="img/shots/today.webp" width="585" height="1266" loading="lazy" alt="The Today screen in Bergen"><b>Today</b><span>One clear next step, every day.</span></li>
       <li><img src="img/shots/plan.webp" width="585" height="1266" loading="lazy" alt="The Your plan screen in Bergen"><b>Your plan</b><span>Built back from your course date.</span></li>
-      <li><img src="img/shots/maps.webp" width="585" height="1266" loading="lazy" alt="The Routes and maps screen in Bergen"><b>Routes and maps</b><span>Seven hill routes with offline maps.</span></li>
+      <li><img src="img/shots/maps.webp" width="585" height="1266" loading="lazy" alt="The Routes and maps screen in Bergen"><b>Routes and maps</b><span>18 hill routes with offline maps.</span></li>
       <li><img src="img/shots/demos.webp" width="585" height="1266" loading="lazy" alt="The Exercise demos screen in Bergen"><b>Exercise demos</b><span>A video or photos for every lift.</span></li>
       <li><img src="img/shots/progress.webp" width="585" height="1266" loading="lazy" alt="The Progress screen in Bergen"><b>Progress</b><span>See your load build safely.</span></li>
     </ul>
@@ -180,7 +180,7 @@ function pick(id){tabs.forEach(t=>{const on=t.id===id;t.setAttribute("aria-selec
 tabs.forEach((t,i)=>{t.onclick=()=>pick(t.id);t.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=tabs[(i+d+tabs.length)%tabs.length];pick(n.id);n.focus()}}});
 pick(isIOS?"t-ios":isAnd?"t-and":"t-pc");
 // Share and copy.
-const shareData={title:"Bergen: TAB Prep",text:"Free TABbing planner for selection courses: UKSF, P Company, commando, Ranger and more. Works offline, no app store needed.",url:URL_};
+const shareData={title:"Bergen: TAB Prep",text:"Free TAB'ing planner for selection courses: UKSF, P Company, commando, Ranger and more. Works offline, no app store needed.",url:URL_};
 if(navigator.share){$("#share").hidden=false;$("#share").onclick=()=>navigator.share(shareData).catch(()=>{})}
 $("#copy").onclick=async()=>{const s=$("#copy span");try{await navigator.clipboard.writeText(URL_);s.textContent="Link copied"}catch(e){prompt("Copy this link",URL_);return}setTimeout(()=>s.textContent="Copy link",2000)};
 // Android and desktop Chrome/Edge: offer a one-tap install button.
