@@ -133,10 +133,10 @@ function tabChoices(){
   const out=[],seen=new Set(),add=(id,wk)=>{const ph=BYID[id];if(!ph)return;Object.keys(ph.tabs).forEach(k=>{const t=tabFor(ph,k,wk-1),key=`${id}:${wk}:${k}`;if(!t||seen.has(key))return;seen.add(key);
     out.push({key,label:`${ph.name} wk ${wk} · ${ph.tabs[k].title} · ${t.kg} kg, ${t.mi==="max"?"max distance":t.mi+" mi"}`,t})})};
   /* in rehab the plan's tabs are on hold: only the rehab step or a free tab */
-  if(rhOn()){if(S.rehab.stage===3&&rhToday().go){const x=rhLoadStep(S.rehab.step);out.push({key:`rehab:${S.rehab.step}`,label:`Rehab step ${S.rehab.step+1} · ${x.kg} kg, ${x.mi} mi`,t:x})}out.push({key:"",label:"Free tab (not in the plan)",t:null});return out}
+  if(rhOn()){if(S.rehab.stage===3&&rhToday().go){const x=rhLoadStep(S.rehab.step);out.push({key:`rehab:${S.rehab.step}`,label:`Rehab step ${S.rehab.step+1} · ${x.kg} kg, ${x.mi} mi`,t:x})}out.push({key:"",label:"Free TAB (not in the plan)",t:null});return out}
   const loc=locateToday();if(loc&&loc.id)add(loc.id,loc.week);if(S.phase&&BYID[S.phase]&&(S.bac||S.sel||!S.tier))add(S.phase,S.week);
   if(typeof S.tier!=="undefined"&&S.tier&&TIER[S.tier.id]){const w=tierWeek();tierTabs(w).forEach(x=>{if(!seen.has(x.key)){seen.add(x.key);out.push(x)}});if(w===TIER[S.tier.id].weeks){const tt=tierTestChoice();out.push(tt)}}
-  out.push({key:"",label:"Free tab (not in the plan)",t:null});return out;
+  out.push({key:"",label:"Free TAB (not in the plan)",t:null});return out;
 }
 let trkPick=null,trkDraft=null;
 const parsePace=x=>{x=String(x==null?"":x).trim();const m=/^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(x);if(!m)return null;const v=+m[1]+(+(m[2]||0))/60;return v>=5&&v<=40?v:null};
@@ -151,7 +151,7 @@ function renderTrack(){
   if(!trk){
     const ch=tabChoices();if(trkPick===null||!ch.some(c=>c.key===trkPick))trkPick=ch[0].key;
     const last=store.get("lasttrk",null),cc=ch.find(x=>x.key===trkPick);if(!trkDraft||trkDraft.pick!==trkPick)trkDraft=trkDefaults(cc);
-    box.innerHTML=`${ebBanner()}<div class="card"><label for="trkSel" class="muted" style="font-size:.85rem">Which tab?</label><select id="trkSel">${ch.map(c=>`<option value="${c.key}"${c.key===trkPick?" selected":""}>${esc(c.label)}</option>`).join("")}</select>
+    box.innerHTML=`${ebBanner()}<div class="card"><label for="trkSel" class="muted" style="font-size:.85rem">Which TAB?</label><select id="trkSel">${ch.map(c=>`<option value="${c.key}"${c.key===trkPick?" selected":""}>${esc(c.label)}</option>`).join("")}</select>
       ${(()=>{const c=ch.find(x=>x.key===trkPick),tg=trkTarget(c&&c.t);return tg?`<div class="trk-target"><span class="fact">${tg.kg} kg</span>${tg.mi?`<span class="fact">${tg.mi} miles</span>`:""}<span class="fact">${esc(tg.paceTxt)}</span></div>`:""})()}
       <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="trkKg">Bergen weight (kg)</label><input type="number" id="trkKg" data-trkd="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(trkDraft.kg)}"></div>
         <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" data-u="pace" inputmode="decimal" placeholder="${uPaceIn("15:00")}" value="${esc(uPaceIn(trkDraft.cut))}"></div></div>
@@ -160,11 +160,11 @@ function renderTrack(){
       <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target, read out through your headphones so the phone can stay in a pocket</span></label>
       <div class="field" style="margin-top:6px"><label for="trkVoiceEvery">Read out</label><select id="trkVoiceEvery" data-nounit>${[["mi","Every mile"],["half","Every half mile"],["km","Every kilometre"]].map(([v,l])=>`<option value="${v}"${store.get("voiceEvery",UNIT)===v?" selected":""}>${l}</option>`).join("")}</select></div>
       <p class="muted" style="font-size:.82rem">With a target pace it also warns you each time you drop another minute behind, says when you're back on target, and calls halfway and the last mile.</p><button class="btn" data-trkact="voicetest" type="button" style="justify-self:start">Hear a sample</button>
-      <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan tab it starts at the slow end of the target; set it to your course's standard for a test march.</p>
+      <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan TAB it starts at the slow end of the target; set it to your course's standard for a test march.</p>
       <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p></div>
-      <div class="trk-acts"><button class="btn go" data-trkact="start">Start tab</button></div>
+      <div class="trk-acts"><button class="btn go" data-trkact="start">Start TAB</button></div>
       ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
-      ${last?`<div class="card"><div class="ch"><h3>Last tab</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${uClock(uPace(last.ms/60000/last.mi))}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${(splitSet(last)[0]||[]).length?`<details><summary class="sum" data-nounit>${splitSet(last)[1]==="km"?"Km":"Mile"} splits</summary>${splitsHTML(last)}</details>`:""}${nvSaved(last)}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
+      ${last?`<div class="card"><div class="ch"><h3>Last TAB</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${uClock(uPace(last.ms/60000/last.mi))}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${(splitSet(last)[0]||[]).length?`<details><summary class="sum" data-nounit>${splitSet(last)[1]==="km"?"Km":"Mile"} splits</summary>${splitsHTML(last)}</details>`:""}${nvSaved(last)}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
     return;
   }
   const tg=trk.target,el=trkElapsed(),mi=trk.dist/M_PER_MI,avg=mi>0.05?el/60000/mi:null;
@@ -175,7 +175,7 @@ function renderTrack(){
     if(over>0)cutH=`<div class="warn cutwarn" role="alert"><b>Slower than cut-off.</b> Average ${uClock(uPace(avg))} against a cut-off of ${uClock(uPace(trk.cut))} ${uPer()}.${goal?need>0?` To finish ${goal} mi inside the cut-off, average ${uClock(uPace(need))} ${uPer()} for the last ${(goal-mi).toFixed(1)} mi.`:` You can't make the cut-off for ${goal} mi now: keep going safely and learn from the splits.`:""}</div>`;
     else cutH=`<div class="warn ok">Inside the cut-off by ${uClock(uPace(-over))} ${uPer()} (cut-off ${uClock(uPace(trk.cut))}).${cur&&cur>trk.cut?" Your last few minutes were slower than cut-off pace, so push on.":""}</div>`}
   const acc=trk.acc;$("#trackBox").classList.toggle("glove",!!trk.glove);
-  $("#trackBox").innerHTML=`<div class="eyebrow">${esc(trk.label)}${trk.kg?` · ${fmtKg(trk.kg)} kg`:""}${tg?` · target ${esc(tg.paceTxt)}`:""}</div>
+  $("#trackBox").innerHTML=`<div class="eyebrow">${esc(capTab(trk.label))}${trk.kg?` · ${fmtKg(trk.kg)} kg`:""}${tg?` · target ${esc(tg.paceTxt)}`:""}</div>
     <div class="gps"><i class="${acc==null?"":acc<=20?"ok":"weak"}"></i>${acc==null?"Waiting for GPS…":`GPS ±${Math.round(acc)} m`}${trk.running?"":" · paused"}</div>
     ${nvHTML()}
     <div class="trk-big"><div class="main"><b id="trkTime">${hms(el)}</b><span>Time</span></div>
@@ -190,7 +190,7 @@ function renderTrack(){
     ${trk.pts.length>1?trackSVG(trk.pts):""}
     ${(splitSet(trk)[0]||[]).length?`<h3 style="font-size:1.1rem" data-nounit>${splitSet(trk)[1]==="km"?"Km":"Mile"} splits</h3>${splitsHTML(trk)}`:""}
     ${trk.nav?"":nvPickHTML(true)}${ebBanner()}
-    <button class="btn" data-trkact="discard" style="justify-self:start">Discard this tab</button>`;
+    <button class="btn" data-trkact="discard" style="justify-self:start">Discard this TAB</button>`;
 }
 function trackSVG(pts){
   if(!pts||pts.length<2)return "";const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),c=Math.cos(la[0]*Math.PI/180);
@@ -224,9 +224,9 @@ function onPos(p){
 }
 function trkAction(a){
   if(a==="start"){if(!navigator.geolocation){trkMsg="This browser can't use GPS.";renderTrack();return}
-    const c=tabChoices().find(x=>x.key===trkPick)||{key:"",label:"Free tab",t:null};
+    const c=tabChoices().find(x=>x.key===trkPick)||{key:"",label:"Free TAB",t:null};
     const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);if(!(c&&c.t&&c.t.rehab))store.set("lastCut",dr.cut);
-    const gl=store.get("glove",true),vo=store.get("voice",false);if(vo)say(`Tab started. Updates ${({half:"every half mile",km:"every kilometre"})[store.get("voiceEvery",UNIT)]||"every mile"}.`);
+    const gl=store.get("glove",true),vo=store.get("voice",false);/* spoken text keeps "Tab" as a word: some voices spell out "TAB" */if(vo)say(`Tab started. Updates ${({half:"every half mile",km:"every kilometre"})[store.get("voiceEvery",UNIT)]||"every mile"}.`);
     trk={glove:gl,voice:vo,kg:+dr.kg>0?+dr.kg:null,cut:parsePace(dr.cut),asc:0,eref:null,splits:[],splitsK:[],key:c.key,label:c.label,target:trkTarget(c.t),elapsed:0,runStart:Date.now(),running:true,dist:0,last:null,pts:[],recent:[],acc:null,date:isoLocal(today())};
     unlockAudio();nvStart(nvPick.id,nvPick.rev);nvPick={id:"",rev:false};store.set("trk",trk);window.scrollTo(0,0);watchGPS(true);keepAwake(true);startTrkTick()}
   if(a==="voicetest"){unlockAudio();say(voiceSample());return}
@@ -246,15 +246,15 @@ function trkAction(a){
         if(id==="patrol"){tierRec={mi:mi.toFixed(1),kg:String(trk.kg||""),time:`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`,date:trk.date,d2:false}}}
       else{if(S.tier)S.tier.done[trk.key]=trk.date||isoLocal(today());saved="Saved and ticked off on your Pathway."}}
     else if(trk.key&&trk.key.startsWith("rehab")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);saved="Saved. Now log your worst pain on the Rehab screen, so Bergen can set your next step."}
-    else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${trk.label.split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
-    else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free tab."}
+    else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${capTab(trk.label).split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
+    else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free TAB."}
     const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],splitsK:trk.splitsK||[],cut:trk.cut,nav:nvRec()};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
     nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
   }
   renderTrack();if(fin)deCheck(fin);
 }
 let discardArmed=0;
-function confirmDiscard(m){if(Date.now()-discardArmed<4000){discardArmed=0;trkMsg="";return true}discardArmed=Date.now();trkMsg=m||"Tap Discard again to delete this tab.";return false}
+function confirmDiscard(m){if(Date.now()-discardArmed<4000){discardArmed=0;trkMsg="";return true}discardArmed=Date.now();trkMsg=m||"Tap Discard again to delete this TAB.";return false}
 function startTrkTick(){clearInterval(trkTick);trkTick=setInterval(()=>{if(!trk||!trk.running){clearInterval(trkTick);return}const e=$("#trkTime");if(e&&!$("#v-track").hidden)e.textContent=hms(trkElapsed())},1000)}
 if(trk&&trk.running){watchGPS(true);keepAwake(true);startTrkTick()}
 
@@ -320,16 +320,16 @@ function weekMiles(){const m={};const add=(d,mi)=>{if(!d||!(mi>0))return;const k
 function checkinWarnings(){
   const wkKey=isoLocal(monday(today())),keys=Object.keys(S.checkin).sort(),cur=S.checkin[wkKey]||S.checkin[keys[keys.length-1]],prevK=keys.filter(k=>k<(cur?cur.wk:wkKey)),prev=prevK.length?S.checkin[prevK[prevK.length-1]]:null,out=[];
   if(cur){
-    if(cur.feet==="pain")out.push("Foot pain or swelling: don't load it. Pain on the bone that gets worse when you carry weight can be a stress fracture, so get it checked by a doctor or physio before your next tab.");
-    if(cur.feet==="blisters")out.push("Blisters: cover them with a blister plaster and keep the roof on. Find the cause (socks, laces, boots) before the next long tab, and get any that look infected checked.");
-    if(cur.feet==="hot")out.push("Hot spots: tape them before the next tab and stop to sort them the moment you feel them.");
+    if(cur.feet==="pain")out.push("Foot pain or swelling: don't load it. Pain on the bone that gets worse when you carry weight can be a stress fracture, so get it checked by a doctor or physio before your next TAB.");
+    if(cur.feet==="blisters")out.push("Blisters: cover them with a blister plaster and keep the roof on. Find the cause (socks, laces, boots) before the next long TAB, and get any that look infected checked.");
+    if(cur.feet==="hot")out.push("Hot spots: tape them before the next TAB and stop to sort them the moment you feel them.");
     if(+cur.sore>=4)out.push(prev&&+prev.sore>=4?"Very sore two weeks running: your body isn't keeping up. Swap supporting sessions for rest this week and think about an early deload.":"Very sore this week: turn the next supporting session into rest or an easy walk.");
     if(cur.sleep&&+cur.sleep<6.5)out.push(`Averaging ${cur.sleep} h sleep: recovery suffers under about 7 hours. Protect your sleep before adding training.`);
     if(+cur.energy&&+cur.energy<=2&&prev&&+prev.energy<=2)out.push("Low energy two weeks running: a sign of doing too much or eating too little. Ease off and eat more.");
     if(prev&&+cur.bw>0&&+prev.bw>0&&(prev.bw-cur.bw)/prev.bw>0.02)out.push(`Bodyweight down ${fmtKg(prev.bw-cur.bw)} kg in a week: you're probably not eating enough for this much load carriage.`);
   }
   const wm=weekMiles(),tw=wm[wkKey]||0,past=[1,2,3].map(n=>wm[isoLocal(addD(monday(today()),-7*n))]||0).filter(x=>x>0);
-  if(past.length&&tw>0){const avg=past.reduce((a,b)=>a+b,0)/past.length;if(tw>avg*1.5&&tw-avg>3)out.push(`You've tabbed ${tw.toFixed(1)} miles this week against an average of ${avg.toFixed(1)} miles over the last few weeks. That's a big jump: build by small steps.`)}
+  if(past.length&&tw>0){const avg=past.reduce((a,b)=>a+b,0)/past.length;if(tw>avg*1.5&&tw-avg>3)out.push(`You've TABbed ${tw.toFixed(1)} miles this week against an average of ${avg.toFixed(1)} miles over the last few weeks. That's a big jump: build by small steps.`)}
   return out;
 }
 function renderCheckin(){
@@ -410,10 +410,10 @@ function drillAnswer(i){if(!drill||drill.ans!=null)return;drill.ans=i;dscore.n++
 
 /* ---------- 7. kit and foot care ---------- */
 const KIT=[
- {id:"tab",title:"Tab day",items:["Pack weighed at this week's load (food and water on top)","Water: at least 2 litres, more in heat","Food and snacks for the time on your feet","Map and compass","Head torch and spare batteries","Waterproof jacket and trousers","Warm layer, hat and gloves","Spare socks","Blister kit and small first-aid kit","Phone charged, plus a power bank","Route and expected return time left with someone"]},
+ {id:"tab",title:"TAB day",items:["Pack weighed at this week's load (food and water on top)","Water: at least 2 litres, more in heat","Food and snacks for the time on your feet","Map and compass","Head torch and spare batteries","Waterproof jacket and trousers","Warm layer, hat and gloves","Spare socks","Blister kit and small first-aid kit","Phone charged, plus a power bank","Route and expected return time left with someone"]},
  {id:"hill",title:"Hill day extras",items:[...new Set(ROUTES.map(r=>r.map))].map(m=>`${m} if you're in its area`).concat(["Survival bag or group shelter","Whistle (six blasts is the distress signal)","Mountain forecast checked (MWIS or Met Office)","Dartmoor firing times checked, if you're on the north moor","GPX loaded on your watch or phone, as a backup to map and compass","Emergency plan: 999, ask for Police, then Mountain Rescue, and give your grid reference"])},
- {id:"feetbefore",title:"Feet: before",items:["Toenails trimmed straight across a day or two before, not on the morning","Boots broken in, laces checked","Socks you've tabbed in before, no new pairs on a long tab","Known hot spots taped","Feet clean and dry"]},
- {id:"feetafter",title:"Feet: during and after",items:["Stop and sort a hot spot the moment you feel it","Change into dry socks if your feet get soaked and you can","Wash, dry and air your feet after the tab","Check for blisters, redness and swelling","Cover blisters with a blister plaster and keep the roof on","Pain on the bone that gets worse with load: stop tabbing and get it checked"]},
+ {id:"feetbefore",title:"Feet: before",items:["Toenails trimmed straight across a day or two before, not on the morning","Boots broken in, laces checked","Socks you've TABbed in before, no new pairs on a long TAB","Known hot spots taped","Feet clean and dry"]},
+ {id:"feetafter",title:"Feet: during and after",items:["Stop and sort a hot spot the moment you feel it","Change into dry socks if your feet get soaked and you can","Wash, dry and air your feet after the TAB","Check for blisters, redness and swelling","Cover blisters with a blister plaster and keep the roof on","Pain on the bone that gets worse with load: stop TABbing and get it checked"]},
 ];
 const kitOpen=new Set(["tab"]);
 document.addEventListener("toggle",ev=>{const k=ev.target.dataset&&ev.target.dataset.kitl;if(k){if(ev.target.open)kitOpen.add(k);else kitOpen.delete(k)}if(ev.target.id==="wkTabs")wkTabsOpen=ev.target.open},true);
@@ -537,12 +537,12 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.
 function gpxFor(rec){
   const t0=rec.id-rec.ms,iso=s=>new Date(s*1000).toISOString();
   const pts=rec.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]?`<time>${iso(p[2])}</time>`:""}</trkpt>`).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bergen: TAB Prep" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(rec.label||"Tab")} ${rec.date}</name><time>${new Date(t0).toISOString()}</time></metadata><trk><name>${esc(rec.label||"Tab")}</name><type>hiking</type><trkseg>${pts}</trkseg></trk></gpx>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bergen: TAB Prep" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(capTab(rec.label)||"TAB")} ${rec.date}</name><time>${new Date(t0).toISOString()}</time></metadata><trk><name>${esc(capTab(rec.label)||"TAB")}</name><type>hiking</type><trkseg>${pts}</trkseg></trk></gpx>`;
 }
 function tracksList(){
   const h=store.get("tracks",[]);if(!h.length)return "";
-  return `<div class="card"><div class="ch"><h3>Saved tabs</h3><span class="muted" style="font-size:.85rem">Export to Strava</span></div>
-    ${h.map(x=>`<div class="trow"><span><b>${esc(x.date)}</b> · ${x.mi.toFixed(2)} mi · ${esc(x.time)}<br><small class="muted">${esc((x.label||"").split(" · ").slice(0,2).join(" · "))}${x.hr?`${x.label?" · ":""}${hrTxt(x.hr)}`:""}</small></span><button class="btn" data-gpx="${x.id}">GPX</button></div>`).join("")}
+  return `<div class="card"><div class="ch"><h3>Saved TABs</h3><span class="muted" style="font-size:.85rem">Export to Strava</span></div>
+    ${h.map(x=>`<div class="trow"><span><b>${esc(x.date)}</b> · ${x.mi.toFixed(2)} mi · ${esc(x.time)}<br><small class="muted">${esc(capTab(x.label).split(" · ").slice(0,2).join(" · "))}${x.hr?`${x.label?" · ":""}${hrTxt(x.hr)}`:""}</small></span><button class="btn" data-gpx="${x.id}">GPX</button></div>`).join("")}
     <p class="muted" style="font-size:.82rem">On iPhone, tap GPX, then Save to Files. In Strava on the web: <a href="https://www.strava.com/upload/select">strava.com/upload</a> → File, and choose it. Tracks are kept on this phone (last 15).</p>
     <p class="muted" id="gpxMsg" role="status" style="font-size:.85rem"></p></div>`;
 }
@@ -718,13 +718,13 @@ function renderLoad(){
   const flags=ws.filter(w=>w.jump>0.1);
   const nx=tabChoices().find(c=>c.t&&!(S.tablog[c.key]&&S.tablog[c.key].date));
   const base=last&&last.max>0?last.max:+store.get("startKg",0);
-  let nxt="";if(nx&&base>0){const j=(nx.t.kg-base)/base;nxt=`<div class="warn${j>0.1?"":" ok"}">Next plan tab: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on ${last&&last.max>0?`your heaviest recent carry (${fmtKg(last.max)} kg)`:`your starting load (${fmtKg(base)} kg)`}.${j>0.1?" That's more than a 10% jump. If you missed weeks, build up through the weights in between first.":""}</div>`}
+  let nxt="";if(nx&&base>0){const j=(nx.t.kg-base)/base;nxt=`<div class="warn${j>0.1?"":" ok"}">Next plan TAB: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on ${last&&last.max>0?`your heaviest recent carry (${fmtKg(last.max)} kg)`:`your starting load (${fmtKg(base)} kg)`}.${j>0.1?" That's more than a 10% jump. If you missed weeks, build up through the weights in between first.":""}</div>`}
   box.innerHTML=`<div class="card"><div class="ch"><h3>Load progression</h3><span class="muted mono">heaviest carry per week</span></div>
-    <p class="muted" style="font-size:.9rem">Bergen weight from your logged tabs. Raising the load more than about 10% in a week is a common route to stress fractures and back trouble, so the app flags it.</p>
+    <p class="muted" style="font-size:.9rem">Bergen weight from your logged TABs. Raising the load more than about 10% in a week is a common route to stress fractures and back trouble, so the app flags it.</p>
     ${nxt}
-    ${recent.length?`<div class="chart">${barChart(recent.map(w=>({lbl:fmtD(parseD(w.wk)),v:w.max})),"kg",v=>fmtKg(v))}</div>`:`<p class="muted">No loaded tabs logged yet. Track one, log one in the Plan, or add one below.</p>`}
-    ${flags.length?`<div class="warns">${flags.slice(-3).reverse().map(w=>`<div class="warn">Week of ${fmtD(parseD(w.wk))}: ${fmtKg(w.max)} kg, up ${Math.round(w.jump*100)}% on the week before${w.gap>1?` (after ${w.gap-1} week${w.gap>2?"s":""} with no loaded tabs)`:""}. Hold that weight for a week or two before adding more.</div>`).join("")}</div>`:""}
-    ${ws.length?`<details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Heaviest</th><th>Change</th><th>Tabs</th><th>Miles</th><th>kg-miles</th></tr></thead><tbody>${ws.slice().reverse().slice(0,16).map(w=>`<tr><td>${fmtD(parseD(w.wk))}</td><td class="num">${fmtKg(w.max)} kg</td><td class="num">${w.jump==null?"–":`${w.jump>0?"+":""}${Math.round(w.jump*100)}%${w.jump>0.1?` <span class="pill warn">jump</span>`:""}`}</td><td class="num">${w.n}</td><td class="num">${uD(w.mi)}</td><td class="num">${Math.round(uMi(w.kgmi))}</td></tr>`).join("")}</tbody></table></div></details>`:""}
+    ${recent.length?`<div class="chart">${barChart(recent.map(w=>({lbl:fmtD(parseD(w.wk)),v:w.max})),"kg",v=>fmtKg(v))}</div>`:`<p class="muted">No loaded TABs logged yet. Track one, log one in the Plan, or add one below.</p>`}
+    ${flags.length?`<div class="warns">${flags.slice(-3).reverse().map(w=>`<div class="warn">Week of ${fmtD(parseD(w.wk))}: ${fmtKg(w.max)} kg, up ${Math.round(w.jump*100)}% on the week before${w.gap>1?` (after ${w.gap-1} week${w.gap>2?"s":""} with no loaded TABs)`:""}. Hold that weight for a week or two before adding more.</div>`).join("")}</div>`:""}
+    ${ws.length?`<details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Heaviest</th><th>Change</th><th>TABs</th><th>Miles</th><th>kg-miles</th></tr></thead><tbody>${ws.slice().reverse().slice(0,16).map(w=>`<tr><td>${fmtD(parseD(w.wk))}</td><td class="num">${fmtKg(w.max)} kg</td><td class="num">${w.jump==null?"–":`${w.jump>0?"+":""}${Math.round(w.jump*100)}%${w.jump>0.1?` <span class="pill warn">jump</span>`:""}`}</td><td class="num">${w.n}</td><td class="num">${uD(w.mi)}</td><td class="num">${Math.round(uMi(w.kgmi))}</td></tr>`).join("")}</tbody></table></div></details>`:""}
     <details><summary class="sum">Add a carry you didn't track</summary>
       <div class="ci-grid"><div class="field"><label for="ldDate">Date</label><input type="date" id="ldDate" data-ldd="date" value="${esc(ldDraft.date)}"></div>
       <div class="field"><label for="ldKg">Bergen (kg)</label><input type="number" id="ldKg" data-ldd="kg" inputmode="decimal" step="0.5" min="1" max="80" value="${esc(ldDraft.kg)}"></div>
@@ -747,7 +747,7 @@ function renderFeet(){
   const C={};S.feet.forEach(e=>{const k=comboKey(e),c=C[k]=C[k]||{k,n:0,mi:0,bad:0,bl:0};c.n++;c.mi+=+e.mi||0;if(e.iss!=="none")c.bad++;if(e.iss==="blister")c.bl++});
   const combos=Object.values(C).sort((a,b)=>a.bad/a.n-b.bad/b.n||b.mi-a.mi),best=combos.find(c=>c.n>=2&&c.bad/c.n<0.34);
   const spots={};S.feet.forEach(e=>(e.spots||[]).forEach(s=>spots[s]=(spots[s]||0)+1));const top=Object.entries(spots).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  box.innerHTML=`<div class="card"><div class="ch"><h3>Log your feet</h3><span class="muted mono">after each tab</span></div>
+  box.innerHTML=`<div class="card"><div class="ch"><h3>Log your feet</h3><span class="muted mono">after each TAB</span></div>
     <div class="ci-grid"><div class="field"><label for="ftDate">Date</label><input type="date" id="ftDate" data-ftd="date" value="${esc(d.date)}"></div>
       <div class="field"><label for="ftMi">Miles</label><input type="number" id="ftMi" data-ftd="mi" data-u="mi" inputmode="decimal" step="0.1" value="${esc(uIn(d.mi))}"></div>
       <div class="field"><label for="ftKg">Bergen (kg)</label><input type="number" id="ftKg" data-ftd="kg" inputmode="decimal" step="0.5" value="${esc(d.kg)}"></div></div>
@@ -759,11 +759,11 @@ function renderFeet(){
     ${d.iss!=="none"?`<div class="field"><label>Where</label><div class="chips">${FSPOT.map(s=>`<button data-ftspot="${s}" aria-pressed="${d.spots.includes(s)}">${s}</button>`).join("")}</div></div>`:""}
     <div class="field"><label for="ftNotes">Notes</label><input type="text" id="ftNotes" data-ftd="notes" placeholder="Wet ground, laces loosened, new insoles…" value="${esc(d.notes)}"></div>
     <div class="ci-acts"><button class="btn solid" data-ftsave>Save</button></div>
-    ${d.iss==="pain"?`<div class="warn">Pain on the bone that gets worse when you carry weight can be a stress fracture. Don't load it: get it checked by a doctor or physio before your next tab. <a href="#rehab">Rehab</a> has a plan for heel, Achilles and ankle pain.</div>`:""}</div>
+    ${d.iss==="pain"?`<div class="warn">Pain on the bone that gets worse when you carry weight can be a stress fracture. Don't load it: get it checked by a doctor or physio before your next TAB. <a href="#rehab">Rehab</a> has a plan for heel, Achilles and ankle pain.</div>`:""}</div>
     ${combos.length?`<div class="card"><div class="ch"><h3>Boot and sock combinations</h3></div>
-      ${best?`<div class="warn ok">Best so far: <b>${esc(best.k)}</b>, ${best.n} tabs and ${best.mi.toFixed(1)} miles with ${best.bad?best.bad+" problem"+(best.bad>1?"s":""):"no problems"}.</div>`:""}
-      ${top.length?`<p class="muted" style="font-size:.9rem">Trouble spots: ${top.map(([s,n])=>`${esc(s)} (${n})`).join(", ")}. Tape these before long tabs.</p>`:""}
-      <div class="tbl"><table><thead><tr><th>Boots + socks</th><th>Tabs</th><th>Miles</th><th>Problems</th><th>Blisters</th></tr></thead><tbody>${combos.map(c=>`<tr><td>${esc(c.k)}</td><td class="num">${c.n}</td><td class="num">${uD(c.mi)}</td><td class="num">${c.bad}</td><td class="num">${c.bl}</td></tr>`).join("")}</tbody></table></div></div>`:""}
+      ${best?`<div class="warn ok">Best so far: <b>${esc(best.k)}</b>, ${best.n} TABs and ${best.mi.toFixed(1)} miles with ${best.bad?best.bad+" problem"+(best.bad>1?"s":""):"no problems"}.</div>`:""}
+      ${top.length?`<p class="muted" style="font-size:.9rem">Trouble spots: ${top.map(([s,n])=>`${esc(s)} (${n})`).join(", ")}. Tape these before long TABs.</p>`:""}
+      <div class="tbl"><table><thead><tr><th>Boots + socks</th><th>TABs</th><th>Miles</th><th>Problems</th><th>Blisters</th></tr></thead><tbody>${combos.map(c=>`<tr><td>${esc(c.k)}</td><td class="num">${c.n}</td><td class="num">${uD(c.mi)}</td><td class="num">${c.bad}</td><td class="num">${c.bl}</td></tr>`).join("")}</tbody></table></div></div>`:""}
     ${S.feet.length?`<div class="card"><div class="ch"><h3>History</h3><span class="muted mono">${S.feet.length} entries</span></div>
       ${S.feet.slice(0,30).map((e,i)=>`<div class="trow"><span><b>${fmtD(parseD(e.date))}</b>${+e.mi?` · ${esc(e.mi)} mi`:""}${+e.kg?` · ${esc(e.kg)} kg`:""} · ${esc((FISS.find(f=>f[0]===e.iss)||["",""])[1])}${e.spots&&e.spots.length?`: ${esc(e.spots.join(", "))}${e.side?` (${{L:"left",R:"right",B:"both"}[e.side]})`:""}`:""}<br><small class="muted" data-nounit>${esc(comboKey(e))}${e.prep?` · ${esc(e.prep)}`:""}${e.notes?` · ${esc(e.notes)}`:""}</small></span><button class="btn" data-ftdel="${i}" aria-label="Delete entry">Delete</button></div>`).join("")}
       <p class="muted" id="ftMsg" role="status" style="font-size:.85rem"></p></div>`:""}`;
@@ -821,7 +821,7 @@ function rdVerdict(r,base){
   if(base&&rhr){const d=rhr-base;if(d>=10)red.push(`Resting heart rate ${Math.round(d)} bpm above your usual ${Math.round(base)}.`);else if(d>=5)amb.push(`Resting heart rate ${Math.round(d)} bpm above your usual ${Math.round(base)}.`)}
   const v=red.length||amb.length>=3?"back":amb.length?"hold":"push";return {v,why:[...red,...amb]};
 }
-const RDV={push:["Push","Good to go: do today's session as planned."],hold:["Hold","Train, but hold: do the session at the planned load with nothing extra. Take tabs at the slow end of the pace and keep strength sets a rep or two short of failure."],back:["Back off","Back off today: swap it for rest, an easy 30–45 minute walk without weight, or mobility. If it was a key session, use the missed-session help on Today to move it."]};
+const RDV={push:["Push","Good to go: do today's session as planned."],hold:["Hold","Train, but hold: do the session at the planned load with nothing extra. Take TABs at the slow end of the pace and keep strength sets a rep or two short of failure."],back:["Back off","Back off today: swap it for rest, an easy 30–45 minute walk without weight, or mobility. If it was a key session, use the missed-session help on Today to move it."]};
 function todayTitles(){if(rhOn()){const r=rhToday();return {rest:false,txt:`Rehab: ${r.t}`,done:!!r.rest}}const t=today(),dp=dayPlanFor(t);if(!dp)return null;
   if(dp.kind!=="uksf")return {rest:!!dp.x.r,txt:dp.x.t,done:!!(S.daydone[isoLocal(t)]||(dp.kind==="cp"?S.cprep.done[dp.dk]:S.tier.done[dp.x.key||dp.x.dk]))};
   const loc=blockWeekOn(t);if(!loc)return null;const ph=BYID[loc.id],di=(t.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
@@ -879,7 +879,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 /* ---------- backup to a file ---------- */
 function backupData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("bhp:"))continue;const n=k.slice(4);if(n.startsWith("wx:")||n==="trk"||n==="nav"||n==="back"||n==="restEnd"||n==="notified"||n==="notifiedBk"||n==="bkSnooze")continue;try{data[n]=JSON.parse(localStorage.getItem(k))}catch(e){}}
   return {app:"bergen",v:1,saved:new Date().toISOString(),data}}
-function bkSummary(d){const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [[n(d.tablog)+n(d.freetabs),"tabs"],[n(d.log),"lifts"],[n(d.checkin),"check-ins"],[n(d.feet),"foot entries"],[n(d.ready),"morning checks"],[n(d.done),"sessions ticked"]].filter(x=>x[0]).map(x=>x.join(" ")).join(", ")||"no logged training"}
+function bkSummary(d){const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [[n(d.tablog)+n(d.freetabs),"TABs"],[n(d.log),"lifts"],[n(d.checkin),"check-ins"],[n(d.feet),"foot entries"],[n(d.ready),"morning checks"],[n(d.done),"sessions ticked"]].filter(x=>x[0]).map(x=>x.join(" ")).join(", ")||"no logged training"}
 function bkWhen(){const t=store.get("lastBackup",0);if(!t)return "Never backed up";const d=Math.floor((Date.now()-t)/864e5);return `Last backup ${d<1?"today":d===1?"yesterday":d+" days ago"}`}
 /* Reminder: a card on Today when there are new entries that aren't in a backup and the chosen time has passed. */
 const bkN=()=>{const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [S.tablog,S.freetabs,S.log,S.checkin,S.feet,S.ready,S.done,S.extra].reduce((a,x)=>a+n(x),0)+(S.tier?n(S.tier.done):0)+n(S.cprep.done)};
@@ -916,7 +916,7 @@ function previewBackup(txt){const m=$("#dataMsg"),p=$("#bkPreview");
     <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-bk="apply">Replace my data with this backup</button><button class="btn" data-bk="cancel">Cancel</button></div>`;
 }
 function applyBackup(){
-  if(!bkPending)return;if(trk){$("#dataMsg").textContent="Finish or discard the tab you're tracking first.";return}
+  if(!bkPending)return;if(trk){$("#dataMsg").textContent="Finish or discard the TAB you're tracking first.";return}
   const keep=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("bhp:")&&!k.startsWith("bhp:wx:")&&k!=="bhp:back")keep.push(k)}keep.forEach(k=>localStorage.removeItem(k));
   Object.entries(bkPending.data).forEach(([k,v])=>store.set(k,v));store.set("lastBackup",Date.now());location.hash="#settings";location.reload();
 }
@@ -984,15 +984,15 @@ function obOpen(){ob={step:0,goal:store.get("goal",""),exp:"0",bac:S.bac,sel:S.s
 const obDates=g=>g==="selection"?"uksf":PATHS[g]&&PATHS[g].cp?"course":"";
 function obClose(){$("#obOverlay").hidden=true;document.body.style.overflow="";store.set("onboarded",1);ob=null}
 function obFirstTab(){const p=plan(),first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];if(!first)return null;const ph=BYID[first[0]],tk=Object.keys(ph.tabs)[0];return {ph,start:first[1],t:ph.tabs[tk].weeks[0],title:ph.tabs[tk].title}}
-const GOALS=[["selection","UKSF Selection: BACs and the Hills","SAS, SBS and SRR selection: the 6-block plan built back from your dates"],["cambrian","Cambrian Patrol","Team patrol over about 48 hours"],["sta","STA Patrols Course","Long solo navigation with a heavy bergen"],["ranger","Ranger Qualification Course","Speed marches and 25 kg bergen marches"],["para","Parachute Regiment recruit course","Joining the Paras from civilian life"],["pcoy","All Arms Pre-Parachute Selection","P Company for serving soldiers of any cap badge"],["rm","Royal Marines Commando recruit training","Getting ready for Lympstone"],["aacc","All Arms Commando Course","The commando course for serving soldiers"],["general","Getting fit to tab","No course in mind yet"]];
-const EXP=[["0","New to tabbing, or I carry under 10 kg"],["1","I tab now and then with 10–20 kg"],["2","I can tab 8 miles with 20 kg in under 2 hours"],["3","I can tab 12 miles with 25 kg in under 3 hours"]];
+const GOALS=[["selection","UKSF Selection: BACs and the Hills","SAS, SBS and SRR selection: the 6-block plan built back from your dates"],["cambrian","Cambrian Patrol","Team patrol over about 48 hours"],["sta","STA Patrols Course","Long solo navigation with a heavy bergen"],["ranger","Ranger Qualification Course","Speed marches and 25 kg bergen marches"],["para","Parachute Regiment recruit course","Joining the Paras from civilian life"],["pcoy","All Arms Pre-Parachute Selection","P Company for serving soldiers of any cap badge"],["rm","Royal Marines Commando recruit training","Getting ready for Lympstone"],["aacc","All Arms Commando Course","The commando course for serving soldiers"],["general","Getting fit to TAB","No course in mind yet"]];
+const EXP=[["0","New to TABbing, or I carry under 10 kg"],["1","I TAB now and then with 10–20 kg"],["2","I can TAB 8 miles with 20 kg in under 2 hours"],["3","I can TAB 12 miles with 25 kg in under 3 hours"]];
 function obPlace(){const e=+ob.exp,g=ob.goal;let id=["foundation","intermediate","patrol","specialist"][e]||"foundation";const kg=+ob.kg;
   if(e>=1&&kg>0&&kg<10)id="foundation";if(id==="specialist")id=SPEC.has(g)?g:g==="selection"?"bac":"patrol";
   if(id==="patrol"&&g==="general")id="intermediate";if(id==="patrol"&&(g==="rm"||g==="para"))id=g;return id}
 function obRender(){
   const o=ob,path=o.step<2||obDates(o.goal)?[1,2,3]:[1,3],total=path.length,at=path.indexOf(o.step)+1,dots=o.only?"":`<div class="obdots" aria-hidden="true">${[0,...path,4].map(i=>`<i class="${i<=o.step?"on":""}"></i>`).join("")}</div>`,nav=next=>`<div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="next">${next}</button></div>`,err=o.msg?`<p class="warn" role="alert">${esc(o.msg)}</p>`:"";
   let body="";
-  if(o.step===0)body=`<div class="eyebrow">${o.only?"Before you train":"Welcome to Bergen"}</div><h2 id="obTitle">${o.only?"Health and safety":"From your first tab to selection"}</h2>${o.only?"<p>We've updated the health warning and terms. Please read them once.</p>":"<p>A day-by-day tabbing plan that follows the course you're training for.</p>"}
+  if(o.step===0)body=`<div class="eyebrow">${o.only?"Before you train":"Welcome to Bergen"}</div><h2 id="obTitle">${o.only?"Health and safety":"From your first TAB to selection"}</h2>${o.only?"<p>We've updated the health warning and terms. Please read them once.</p>":"<p>A day-by-day TABbing plan that follows the course you're training for.</p>"}
     <div class="obhealth"><b>Load carriage is hard on the body. See a doctor before you start if you:</b><ul>${HEALTH.map(x=>`<li>${x}</li>`).join("")}</ul><p><b>Stop and get help</b> if you get chest pain, feel faint or confused, are unusually breathless, or have pain that changes how you walk.</p></div>
     <p class="muted" style="font-size:.88rem">Bergen is general training guidance, not medical advice. It isn't affiliated with or endorsed by the Ministry of Defence.</p>
     <details><summary class="sum">Read the terms and privacy notice</summary><div class="legal obterms">${termsHTML()}${privacyHTML()}</div></details>
@@ -1011,11 +1011,11 @@ function obRender(){
     <div class="field"><label for="obKg">Bergen you can carry for an hour (kg)</label><input type="number" id="obKg" data-obf="kg" inputmode="decimal" min="0" max="60" step="0.5" value="${esc(o.kg)}" placeholder="0 if none"></div></div>
     <div class="field"><label for="obPace">Your pace with it on the flat (min/mile)</label><input type="text" id="obPace" data-obf="pace" data-u="pace" inputmode="decimal" value="${esc(uPaceIn(o.pace))}" placeholder="e.g. ${uPaceIn("15:00")} (optional)"></div>${nav("Next")}`;
   if(o.step===4){const tid=obPlace(),T=TIER[tid],f=(S.bac||S.sel)?obFirstTab():null,kg=+o.kg,pc=parsePace(o.pace);let adv="";
-    if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.1?` Its first tab is <b>${f.t.kg} kg</b>, more than 10% above what you carry now, so work up through the pathway first or start at about ${fmtKg(Math.round(kg*1.1*2)/2)} kg.`:!(kg>0)?` Its first tab is ${f.t.kg} kg: get there through the Foundation tier first.`:""}
+    if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.1?` Its first TAB is <b>${f.t.kg} kg</b>, more than 10% above what you carry now, so work up through the pathway first or start at about ${fmtKg(Math.round(kg*1.1*2)/2)} kg.`:!(kg>0)?` Its first TAB is ${f.t.kg} kg: get there through the Foundation tier first.`:""}
     body=`<div class="eyebrow">All set</div><h2 id="obTitle">Your starting point</h2>
       <div class="rung cur"><span class="rn">${rung(tid)+1}</span><span><b>${esc(T.name)}</b><small>${esc(T.sub)} · ${T.weeks} weeks, ending with a test: ${esc(T.test.title)}</small></span></div>
       <p>${esc(T.goal)}</p>
-      ${f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtD(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the tab recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
+      ${f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtD(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the TAB recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
       <p class="muted" style="font-size:.88rem">Open <b>Today</b> each day: it shows one clear next step. Your tiers are under Plan → Pathway.</p>
       <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="done">Start training</button></div>
       <button class="btn" data-ob="tour" style="justify-self:center">Start and show me around the app</button>`}
@@ -1060,7 +1060,7 @@ function nextAction(ph,wk,di,live){
     if(tab){const x=tabFor(ph,tab,wk-1);return {t:`Start ${ph.tabs[tab].title}`,s:`${x.kg} kg, ${x.mi==="max"?"max distance":x.mi+" miles"}, ${paceText(x)}`,href:"#track",attr:`data-trk="${ph.id}:${wk}:${tab}"`,ic:"i-track"}}
     const s=sessInfo(day[0][0],ph,wk-1);return {t:`Start ${s.title}${day[0].length>1?` ${day[1]==="or"?"or":"+"} ${sessInfo(day[0][1],ph,wk-1).title}`:""}`,s:s.sub,attr:`data-today="${day[0][0]}" data-ph="${ph.id}" data-wk="${wk}"`,ic:"i-plan"}}
   if(di>=5&&!S.checkin[isoLocal(monday(t))])return {t:"Do this week's check-in",s:"Two minutes on sleep, soreness, feet and bodyweight",href:"#progress",ic:"i-progress"};
-  if(S.done[dk]&&day[0].some(k=>k.startsWith("tab"))&&!S.feet.some(e=>e.date===td))return {t:"Log your feet",s:"Boots, socks and any hot spots from today's tab",href:"#feet",ic:"i-foot"};
+  if(S.done[dk]&&day[0].some(k=>k.startsWith("tab"))&&!S.feet.some(e=>e.date===td))return {t:"Log your feet",s:"Boots, socks and any hot spots from today's TAB",href:"#feet",ic:"i-foot"};
   const nd=addD(t,1),nl=blockWeekOn(nd);let nx="rest";if(nl){const p2=BYID[nl.id],d2=weekSched(p2,nl.week,S.opt)[(nd.getDay()+6)%7];nx=d2[0].map(k=>sessInfo(k,p2,nl.week-1).title).join(d2[1]==="or"?" or ":" + ")}
   return {t:rest?"Rest day: recover well":"Done for today. Good work.",s:`Tomorrow: ${nx}. Tap for recovery tips.`,href:"#recovery",ic:"i-recovery",calm:true};
 }
@@ -1133,20 +1133,20 @@ const SRC={
  fnR:["Forces News: Ranger selection, 2021","https://www.forcesnews.com/news/exclusive-ranger-regiment-selection-process-tackling-special-forces-roles"],
  sca:["The Tactical Athlete: SCA events","https://www.thetacticalathlete.co.uk/the-new-soldier-conditioning-assessment-for-the-british-army"]};
 const TIERS=[
- {id:"foundation",name:"Foundation",sub:"Start tabbing",weeks:6,
-  goal:"Walk with a light bergen, get your boots, feet and packing sorted, and build the habit of a tab every week.",
+ {id:"foundation",name:"Foundation",sub:"Start TABbing",weeks:6,
+  goal:"Walk with a light bergen, get your boots, feet and packing sorted, and build the habit of a TAB every week.",
   plan:[[[3,8,"17:00","Flat, steady"]],[[4,8,"16:30","Flat"]],[[4,10,"16:30","Include a hill"]],[[3,8,"16:30","Easy week"]],
    [[4,12,"15:30","Flat"]],[]],
-  skills:["Boots broken in, socks tested, feet taped where you rub (Tabbing tips, Foot log)","Bergen fitted and packed with the heavy kit close to your back","A steady walking pace without running","A tab every week, ending with the 4-mile test","The three Army entry tests at the infantry pass mark (see Army fitness scores below)"],
+  skills:["Boots broken in, socks tested, feet taped where you rub (TABbing tips, Foot log)","Bergen fitted and packed with the heavy kit close to your back","A steady walking pace without running","A TAB every week, ending with the 4-mile test","The three Army entry tests at the infantry pass mark (see Army fitness scores below)"],
   test:{mi:4,kg:12,min:60,title:"4 miles with 12 kg in under 1 hour",how:"Flat or rolling ground, walking pace only, water on top of the 12 kg.",basis:"Bergen's own entry standard: 15 minutes a mile with a light load, the pace you need before loads go up."}},
- {id:"intermediate",name:"Intermediate",sub:"Regular tabs, heavier loads",weeks:8,
-  goal:"Tab regularly against a set pace while the weight rises steadily from 12 to 20 kg, including hills.",
+ {id:"intermediate",name:"Intermediate",sub:"Regular TABs, heavier loads",weeks:8,
+  goal:"TAB regularly against a set pace while the weight rises steadily from 12 to 20 kg, including hills.",
   plan:[[[6,12,"16:00","Rolling"]],[[8,12,"16:30","Hills"]],[[8,14,"16:00","Rolling"]],[[4,12,"15:30","Easy week"]],
    [[8,16,"15:30","Flat"]],[[8,18,"16:00","Hills"]],[[6,20,"15:00","Flat"]],[]],
   skills:["Hold 15:00 min/mile with 20 kg","Shuffle short stretches on the flat to stay on pace","Admin at a halt in under 5 minutes: drink, eat, feet","Read the ground ahead and pace hills","The basic training march, then trained soldier strength and speed (see Army fitness scores below)"],
   test:{mi:8,kg:20,min:120,title:"8 miles with 20 kg in under 2 hours",how:"Mixed ground, as a steady group pace if you can. Weight excludes water.",basis:"Modelled on the Army's old Combat Fitness Test: 8 miles in 2 hours with 15–25 kg depending on role.",src:[["Forces News, 2019","https://www.forcesnews.com/services/army/all-you-need-know-about-british-armys-fitness-standards"]]}},
  {id:"patrol",name:"Patrol",sub:"Cambrian Patrol",weeks:10,
-  goal:"Longer tabs on the hill with navigation, back-to-back days and time in the dark, carrying a patrol load.",
+  goal:"Longer TABs on the hill with navigation, back-to-back days and time in the dark, carrying a patrol load.",
   plan:[[[8,20,"15:30","Rolling"]],[[10,20,"17:00","Hills, navigate it yourself"]],[[8,22,"17:00","Hills, Saturday"],[6,20,"17:00","Back-to-back, Sunday"]],[[8,18,"16:30","Easy week"]],
    [[12,22,"18:00","Hills and navigation, finish in the dark"]],[[10,24,"17:30","Hills, Saturday"],[8,22,"17:30","Back-to-back, Sunday"]],[[14,24,"18:00","Hills, start before dawn"]],[[8,20,"17:00","Easy week"]],
    [[12,25,"18:00","Hills, Saturday"],[8,25,"18:00","Back-to-back, Sunday"]],[]],
@@ -1168,16 +1168,16 @@ const TIERS=[
   test:{mi:13.7,kg:22,min:270,title:"22 km of hill navigation with 22 kg in about 4½ hours",how:"On your own, on open hill, visiting checkpoints you've planned on the map.",basis:"The Army doesn't publish STA patrols standards. The Patrols Course (18 weeks, any cap badge, run by 4/73 Special Observation Post Battery) starts with an endurance and navigation module. These figures come from one first-hand account of 2012–14 courses, so treat them as a guide, not the standard.",src:[["Army Jobs answer, 2020","https://ask.jobs.army.mod.uk/discussions/what-route-would-i-need-to-take-to-become-a-sta-patrols-special-observer"],["Boot Camp & Military Fitness Institute","https://bootcampmilitaryfitnessinstitute.com/elite-special-forces/uk-elite-special-forces/473-sphinx-special-observation-post-battery-royal-artillery/"]]}},
  {id:"para",name:"Specialist: Parachute Regiment recruit",sub:"Parachute Regiment recruit course",weeks:10,track:"specialist",
   goal:"Arrive at Catterick a strong runner who already moves well under the 35 lb (16 kg) P Company weight. The recruit course builds you up to the full distances.",
-  plan:[[[4,10,"13:30","Fast tab"]],[[6,10,"15:00","Long tab"]],[[4,12,"13:15","Fast tab"]],[[3,10,"14:00","Easy week"]],
-   [[6,12,"14:45","Long tab"]],[[5,14,"12:45","Fast tab"]],[[8,14,"14:30","Long tab, rolling ground"]],[[4,12,"13:30","Easy week"]],
+  plan:[[[4,10,"13:30","Fast TAB"]],[[6,10,"15:00","Long TAB"]],[[4,12,"13:15","Fast TAB"]],[[3,10,"14:00","Easy week"]],
+   [[6,12,"14:45","Long TAB"]],[[5,14,"12:45","Fast TAB"]],[[8,14,"14:30","Long TAB, rolling ground"]],[[4,12,"13:30","Easy week"]],
    [[6,16,"12:20","Rehearsal: aim for 75 minutes"]],[]],
   skills:["2 km run in 8:25 or less (the published entry standard; aim to be well inside it)","Mid-thigh pull 76 kg and medicine ball throw 3.1 m (published entry standards)","6 miles with 16 kg in under 75 minutes","Log and stretcher race strength: heavy carries at a jog","Comfortable at height, for the trainasium"],
   test:{mi:6,kg:16,min:75,title:"6 miles with 16 kg in under 75 minutes",how:"A 35 lb (16 kg) bergen plus water, on mixed ground.",basis:"Bergen's own test for the start of recruit training: the P Company bergen weight over a shorter distance and at a slower pace. You don't need the 10-miler on day one, because P Company comes late in the course.",src:[SRC.para,SRC.fnP]}},
  {id:"pcoy",name:"Specialist: All Arms P Company",sub:"All Arms Pre-Parachute Selection (AAPPS)",weeks:10,track:"specialist",
   goal:"A fast 10-miler with 35 lb, a 20-mile march, and the strength for the team log and stretcher races.",
-  plan:[[[8,14,"14:30","Long tab"]],[[6,14,"12:15","Fast tab"]],[[12,14,"14:00","Long tab"]],[[5,14,"12:30","Easy week"]],
-   [[6,16,"12:00","Fast tab"]],[[8,16,"11:30","Fast tab"],[12,16,"14:00","Long tab"]],[[10,16,"11:00","10-miler rehearsal: aim for 1:50"],[16,16,"13:45","Long tab, building to the 20-miler"]],[[6,14,"12:30","Easy week"]],
-   [[8,16,"10:45","Fast tab"],[20,16,"13:30","20-miler rehearsal: aim for 4:30"]],[]],
+  plan:[[[8,14,"14:30","Long TAB"]],[[6,14,"12:15","Fast TAB"]],[[12,14,"14:00","Long TAB"]],[[5,14,"12:30","Easy week"]],
+   [[6,16,"12:00","Fast TAB"]],[[8,16,"11:30","Fast TAB"],[12,16,"14:00","Long TAB"]],[[10,16,"11:00","10-miler rehearsal: aim for 1:50"],[16,16,"13:45","Long TAB, building to the 20-miler"]],[[6,14,"12:30","Easy week"]],
+   [[8,16,"10:45","Fast TAB"],[20,16,"13:30","20-miler rehearsal: aim for 4:30"]],[]],
   skills:["10 miles with a 35 lb (16 kg) bergen, water and a weapon in 1:50 (2:00 for Reserves)","20 miles with 16 kg in 4:30 (Regulars only)","2-miler with 16 kg, a weapon and helmet in 18 minutes (19 for Reserves)","Log race (1.9 miles, aim for under 20 minutes) and stretcher race (5 miles, aim for under 50 minutes) as a team","Steeplechase in 19 minutes (20 for Reserves), the trainasium at height, and 1 minute of milling"],
   test:{mi:10,kg:16,min:110,title:"10 miles with 16 kg in under 1 hour 50",how:"A 35 lb (16 kg) bergen plus water, on mixed ground. Carry something rifle-weight in your hands if you can.",basis:"The P Company 10-miler. The 1:50 time comes from a 2019 MOD answer and Forces News; the 35 lb load from Forces News. Reserves have 2 hours. The MOD doesn't publish the scoring or pass marks for the whole week.",src:[["MOD: P Company assessment, 2019","https://assets.publishing.service.gov.uk/media/5e5d161bd3bf7f06f2e9541c/Information_regarding_a_full_breakdown_of_the_assessment_criteria_and_pass_mark_for_the_Parachute_Regiment___2019_11940_05_02.pdf"],["Forces News, Sep 2026","https://www.forcesnews.com/news/ten-mile-march-seven-tests-and-fight-best-friend-what-it-took-pass-p-company"]]}},
  {id:"rm",name:"Specialist: Royal Marines",sub:"Royal Marines recruit training",weeks:10,track:"specialist",
@@ -1185,7 +1185,7 @@ const TIERS=[
   plan:[[[4,8,"13:00","Steady, webbing-weight load"]],[[6,8,"15:00","Rolling ground"]],[[4,9.6,"12:30","Fast"]],[[3,8,"13:00","Easy week"]],
    [[5,9.6,"12:15","Cross-country in boots, through mud where it's safe"]],[[8,9.6,"15:00","Hills"]],[[6,9.6,"12:15","Endurance rehearsal: 6 miles, aim for 73 minutes"]],[[4,8,"12:30","Easy week"]],
    [[10,9.6,"15:30","Long day on rough, Dartmoor-style ground"]],[]],
-  skills:["To pass the Candidate Preparation Course: at least 30 press-ups, 40 sit-ups and 4 pull-ups, with bleep test level 10.8 at the fitness assessment before it","In the two weeks after recruit orientation: bleep test (MSFT) level 11, 5 overhand pull-ups, 40 press-ups and 50 sit-ups","Run and tab in boots over rough, wet ground","Swim 150 m breaststroke without touching the sides, tread water for 2 minutes, and step off a 3 m platform"],
+  skills:["To pass the Candidate Preparation Course: at least 30 press-ups, 40 sit-ups and 4 pull-ups, with bleep test level 10.8 at the fitness assessment before it","In the two weeks after recruit orientation: bleep test (MSFT) level 11, 5 overhand pull-ups, 40 press-ups and 50 sit-ups","Run and TAB in boots over rough, wet ground","Swim 150 m breaststroke without touching the sides, tread water for 2 minutes, and step off a 3 m platform"],
   test:{mi:6,kg:9.6,min:73,title:"6 miles cross-country with 9.6 kg in under 73 minutes",how:"In boots and webbing, through mud where it's safe. Never go into deep or fast water, and never alone.",basis:"Bergen's own test, set at the distance, time and load of the endurance course, the first of the commando tests at the end of 32 weeks of recruit training. The fitness standards above are published for the first two weeks of training.",src:[SRC.rmTrain,SRC.rmPjft,SRC.rmCpc,["Royal Navy: AACC (test loads)",SRC.aacc[1]]]}},
  {id:"aacc",name:"Specialist: AACC",sub:"All Arms Commando Course",weeks:10,track:"specialist",
   goal:"Pass the PCPA to get on the course, then build speed marches at 10 minutes a mile and long days on rough ground for the commando tests.",
@@ -1221,7 +1221,7 @@ if(S.tier&&TIER[S.tier.id]&&S.tier.pv!==2){const T=TIER[S.tier.id],dn=S.tier.don
   S.tier.pv=2;save()}
 /* Optional second tab for one-tab weeks, from Intermediate up: half the week's main tab (3 to 5 miles) at three quarters of its weight.
    It isn't ticked and doesn't count towards the week. Never in easy weeks, test weeks, tapers or an eased week. */
-const optTab=(mi,kg)=>`Optional second tab instead: ${Math.min(5,Math.max(3,Math.round(mi)/2))} miles with ${Math.round(kg*0.75)} kg at a brisk walk. Skip it if anything hurts or you're still tired from your last tab.`;
+const optTab=(mi,kg)=>`Optional second TAB instead: ${Math.min(5,Math.max(3,Math.round(mi)/2))} miles with ${Math.round(kg*0.75)} kg at a brisk walk. Skip it if anything hurts or you're still tired from your last TAB.`;
 const tierKey=(w,i)=>`tier:${S.tier.id}:${w}:${i}`;
 function tierTabs(w){const T=TIER[S.tier.id],cur=w===tierWeek();return T.plan[w-1].map(([mi,kg,pace,what],i)=>{const t=cur?easeT({mi,kg,pace,what}):{mi,kg,pace,what};return {key:tierKey(w,i),t,label:`${T.name} wk ${w} · ${what} · ${t.kg} kg, ${t.mi} mi`}})}
 function tierTestChoice(){const T=TIER[S.tier.id],x=T.test;return {key:`tiertest:${T.id}`,label:`${T.name} test · ${x.title}`,t:{mi:x.mi,kg:x.kg,pace:mmss(x.min/x.mi*60)}}}
@@ -1239,7 +1239,7 @@ const PCOY_TESTS={n:"P Company Test Week",k:"official",note:"Times are for Regul
 const CDO_TESTS={n:"Commando tests",k:"official",note:"All with 9.6 kg (21 lb) of equipment and a weapon.",rows:[["Endurance course","6 miles in 73 minutes, then a shooting test"],["Tarzan assault course","13 minutes"],["9-mile speed march","90 minutes, as a formed body"],["30-miler","30 miles over Dartmoor in 8 hours, with safety stores as well"]]};
 /* A 0 in a plan's tab list means no tab that day. One tab a week is the norm; two only in the peak weeks (9, 10, 11, 13 and 14). */
 /* o: the week's one tab, [miles, kg], when a short optional second tab fits (not in easy weeks or the taper) */
-const cpOpt=(w,o)=>o&&!CP_EASY(w)&&w<15?optTab(o[0],o[1]):"One loaded tab this week is enough";
+const cpOpt=(w,o)=>o&&!CP_EASY(w)&&w<15?optTab(o[0],o[1]):"One loaded TAB this week is enough";
 const CP_NOFAST=(w,o)=>({d:"Wed",t:"Hill walk or easy bike",x:["45–60 min without the bergen",cpOpt(w,o)]});
 const CP_NOLONG=(w,o)=>{const q=w>=15||CP_EASY(w);return {d:"Sat",t:q?"Easy walk":"Hill walk or easy run",x:[q?"45 min, no load":"60–90 min without the bergen, on hills if you can",cpOpt(w,o)]}};
 const CPLAN={
@@ -1271,14 +1271,14 @@ const CPLAN={
   intro:"STA patrols are selected on the Surveillance and Reconnaissance Patrols Course (SRPC). In the Army Reserve it's run by the Honourable Artillery Company as a two-phase, arduous course open to all arms, with a pass rate of about 10%; passing gives the Special Observer qualification. Older published accounts of the HAC course list swimming tests, navigation tests, long marches over rough ground with heavy loads, a ten-day final exercise, and a Brecon Beacons march of about 45 km in 13 hours with a 25 kg (55 lb) bergen. The Regular course at 4/73 Battery has been described as 18 weeks, starting with endurance and navigation. Neither publishes current standards, so this plan builds long solo days on the hill, back-to-back days, swimming, and the patience for observation work, and peaks with a 32 km day.",
   src:[["HAC Regiment: SRPC","https://x.com/HACRegiment/status/1847604497452876138"],["Wikipedia: Honourable Artillery Company","https://en.wikipedia.org/wiki/Honourable_Artillery_Company"],["ARRSEpedia: HAC","https://www.arrse.co.uk/wiki/Honourable_Artillery_Company"],["Army Jobs answer, 2019–20","https://ask.jobs.army.mod.uk/discussions/is-there-any-other-information-on-gunner-sta-patrols-special-observer-that-would-help-me-prepare-thanks"],["Army Jobs: route to STA patrols","https://ask.jobs.army.mod.uk/discussions/what-route-would-i-need-to-take-to-become-a-sta-patrols-special-observer"]],
   blocks:[{n:"Base",w:[1,6],f:"Aerobic base, strength for load carriage, and confident map reading on easy hill days."},{n:"Specific",w:[7,12],f:"Long solo navigation days with a heavy bergen, back-to-back weekends, finishing in the dark, building to a 32 km day."},{n:"Peak and taper",w:[13,16],f:"A 22 km navigation test and a 10-mile best effort, then taper to arrive fresh for a long, arduous course."}],
-  run:["30 min easy + 6 × 20 s strides","5 × 3 min hard, 2 min easy","35 min steady","30 min easy","6 × 3 min hard","20 min tempo","8 × 60 s hill reps","30 min easy","10-mile best effort tab, about 20 kg","40 min steady","8 × 90 s hill reps","30 min easy","10-mile best effort tab, about 20 kg","5 × 3 min","20 min easy + strides","20 min easy"],
+  run:["30 min easy + 6 × 20 s strides","5 × 3 min hard, 2 min easy","35 min steady","30 min easy","6 × 3 min hard","20 min tempo","8 × 60 s hill reps","30 min easy","10-mile best effort TAB, about 20 kg","40 min steady","8 × 90 s hill reps","30 min easy","10-mile best effort TAB, about 20 kg","5 × 3 min","20 min easy + strides","20 min easy"],
   long:[[12,18],[14,18],[14,20],[12,18],[17,20],[20,20],[20,22],[14,20],[22,22],[28,22,"Start before dawn or finish in the dark"],[32,22,"Long-march rehearsal: steady all-day pace, finish in the dark"],[16,20],[22,22,"Test: 22 km of navigation with 22 kg in about 4½ hours"],[20,24],[14,20],[8,18]],
   b2b:{7:[12,22],10:[14,22],11:[14,22],14:[12,22]},
   obs:[20,20,30,20,30,40,45,30,60,60,75,45,90,60,45,30],
   week(w){const e=CP_EASY(w),L=this.long[w-1],bb=this.b2b[w],run=this.run[w-1],be=run.startsWith("10-mile");
    return [
     {d:"Mon",t:"Strength A",x:[`Back squat or trap bar deadlift: ${CP_STR(w)}`,`Pull-ups: ${CP_STR(w)}`,"Loaded step-ups 3 × 10 each leg, farmer carry 4 × 40 m","Calf raises 3 × 15, slow on the way down"]},
-    {d:"Tue",k:be?1:0,t:be?"Best-effort tab":"Run",x:[run,be?"Flat or rolling, on your own, as fast as you can hold. Note your time.":"Warm up and cool down for 10 min"]},
+    {d:"Tue",k:be?1:0,t:be?"Best-effort TAB":"Run",x:[run,be?"Flat or rolling, on your own, as fast as you can hold. Note your time.":"Warm up and cool down for 10 min"]},
     {d:"Wed",t:"Map and observation",x:[`Plan next weekend's route at home: grid references, bearings, legs, timings and escape routes`,`Observation drill: stay still and alert for ${this.obs[w-1]} min, logging everything you see (Mental skills)`,"Optional: 45 min easy run or bike",...(bb||be||e||w>=15?[]:[optTab(L[0]/1.609,L[1])])]},
     {d:"Thu",t:"Strength B",x:["Romanian deadlift 3 × 8, split squat 3 × 8 each leg","Bent-over row 3 × 8, push press 3 × 5","Core: side plank, leg raises and back extensions, 3 rounds","Foot and ankle work: single-leg balance 3 × 30 s each side"]},
     {d:"Fri",t:bb?"Rest":"Swim",r:bb?1:0,x:[bb?"Rest before a long weekend: pack, check kit, sort your feet":`Swim ${Math.min(40,20+w*2)} min continuous, any stroke, then 5 min treading water${w>=7?" in clothes if your pool allows":""}`]},
@@ -1291,7 +1291,7 @@ const CPLAN={
    {n:"To join",k:"official",note:"Then the Parachute Regiment Development Visit, which checks your fitness and qualities. The Army doesn't publish pass marks for the visit.",rows:[["2 km run","8 minutes 25 seconds"],["Mid-thigh pull","76 kg"],["Medicine ball throw","3.1 m"]]},
    {n:"Recruit training",k:"official",note:"13 weeks of basic training and initial infantry training, then 19 weeks of the PARA Combat Infantry Course. Recruits have usually sat Test Week around week 21 (Wikipedia; not an Army figure).",rows:[]},
    PCOY_TESTS],
-  blocks:[{n:"Base",w:[1,6],f:"Running and bodyweight strength first, with short, light tabs so your feet, shins and back get used to load."},{n:"Specific",w:[7,12],f:"Faster running, the 16 kg bergen over 5 and 6 miles, and heavy carries for the log and stretcher races."},{n:"Peak and taper",w:[13,16],f:"Test yourself over 6 miles with 16 kg in week 13 and 2 km in week 14, then ease off and start training fresh."}],
+  blocks:[{n:"Base",w:[1,6],f:"Running and bodyweight strength first, with short, light TABs so your feet, shins and back get used to load."},{n:"Specific",w:[7,12],f:"Faster running, the 16 kg bergen over 5 and 6 miles, and heavy carries for the log and stretcher races."},{n:"Peak and taper",w:[13,16],f:"Test yourself over 6 miles with 16 kg in week 13 and 2 km in week 14, then ease off and start training fresh."}],
   ints:["2 km time trial. Note your time: the entry standard is 8:25","6 × 400 m, 90 s rest","5 × 3 min hard, 2 min easy","30 min easy","6 × 600 m, 2 min rest","2 km time trial: aim for under 8:25","8 × 60 s hill reps","30 min easy","5 × 1 km, 2 min rest","2 km time trial: aim for under 8:00","8 × 90 s hill reps","30 min easy","6 × 400 m fast","2 km test: your best time","4 × 400 m, relaxed","4 × 100 m strides"],
   sm:[[3,10,"14:00"],[4,10,"14:00"],[4,12,"13:30"],[3,10,"14:00"],[5,12,"13:00"],[5,14,"13:00"],[6,14,"13:00"],[4,12,"13:30"],[5,16,"12:45"],[6,16,"12:45"],[6,16,"12:20","Rehearsal: aim for 75 minutes"],[4,12,"13:30"],[6,16,"12:15","Test: 6 miles with 16 kg in under 75 minutes"],[4,16,"12:00"],[4,12,"13:30"],[2,8,"14:00","Short and easy, early in the week"]],
   long:[4,5,5,4,6,6,7,5,7,8,8,5,6,7,5,3],
@@ -1300,7 +1300,7 @@ const CPLAN={
     {d:"Mon",t:"Strength A",x:[`Trap bar deadlift or back squat: ${CP_STR(w)}`,`Pull-ups: ${CP_STR(w)}`,"Push press 3 × 5, farmer carry 4 × 40 m","Core: side plank and leg raises, 3 rounds"]},
     {d:"Tue",k:1,t:"Run: speed",x:[this.ints[w-1],"10 min easy warm-up and cool-down"]},
     {d:"Wed",t:"Easy swim, bike or mobility",x:["30 min easy, off your feet, to let your shins and feet recover"]},
-    {d:"Thu",k:1,t:`Tab: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Boots you've broken in. Carry water on top of the weight."]},
+    {d:"Thu",k:1,t:`TAB: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Boots you've broken in. Carry water on top of the weight."]},
     {d:"Fri",t:e||t?"Recovery":"Bodyweight circuit and carries",x:e||t?["20–30 min easy walk, mobility, check your feet"]:[`Press-ups, sit-ups, burpees and split squats: ${w<7?3:4} rounds, 45 s on, 15 s off`,w<7?"Sandbag carry: 15–20 kg on one shoulder, 4 × 200 m, switch shoulders":w<11?"Log race practice: 25 kg sandbag on one shoulder, 4 × 400 m at a jog":"Stretcher race practice: carry 35 kg (sandbag or a partner) 6 × 200 m, jog between","Heights: climbing wall or high ropes once a fortnight, if you can"]},
     {d:"Sat",t:`Long run: ${this.long[w-1]} miles`,x:["Easy, conversational pace, off-road if you can"]},
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
@@ -1319,10 +1319,10 @@ const CPLAN={
    return [
     {d:"Mon",t:"Strength A",x:[`Trap bar deadlift or back squat: ${CP_STR(w)}`,`Pull-ups: ${CP_STR(w)}`,"Push press 3 × 5, farmer carry 4 × 40 m","Core: side plank and leg raises, 3 rounds"]},
     {d:"Tue",t:"Run",x:[this.ints[w-1],"10 min easy warm-up and cool-down"]},
-    sm?{d:"Wed",k:1,t:`Fast tab: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Shuffle the flats and downhills, walk hard up hills. Carry water on top of the weight."]}:CP_NOFAST(w,L),
+    sm?{d:"Wed",k:1,t:`Fast TAB: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Shuffle the flats and downhills, walk hard up hills. Carry water on top of the weight."]}:CP_NOFAST(w,L),
     {d:"Thu",t:"Strength B and carries",x:["Rear-foot-elevated split squat 3 × 8 each leg, Romanian deadlift 3 × 8","Bent-over row 3 × 8, loaded step-ups 3 × 10 each leg",w<5?"Sandbag carry: 20 kg on one shoulder, 4 × 200 m, switch shoulders":w<9?"Log race practice: 25–30 kg sandbag on one shoulder, 4 × 400 m at a jog":"Stretcher race practice: carry 35–40 kg (sandbag or a partner) 6 × 200 m, jog between","Heights: climbing wall or high ropes once a fortnight, if you can"]},
     {d:"Fri",t:e||w>=15?"Recovery":"Easy run",x:[e||w>=15?"20–30 min easy walk or swim, mobility, check your feet":"30–40 min easy, conversational pace"]},
-    L?{d:"Sat",k:1,t:`Long tab: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w,sm),
+    L?{d:"Sat",k:1,t:`Long TAB: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w,sm),
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
  rm:{name:"Royal Marines Commando recruit training",short:"RM recruit",pick:"Royal Marines recruit",
   intro:"Royal Marines recruits train for 32 weeks at Lympstone, starting with a two-week orientation phase and ending with the commando tests. The course builds the speed marches and load carries for you, so what matters on day one is running, press-ups, sit-ups, pull-ups and confidence in water. This plan peaks for the fitness standards you face at the start of training, and brings in boots and light webbing from week 5. Set the date to the day you start at Lympstone.",
@@ -1392,7 +1392,7 @@ function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
    <div class="card"><div class="ch"><h3>${esc(B.n)}: week ${w}${CP_EASY(w)?" (easy week)":""}</h3></div><p class="muted">${esc(B.f)}</p>
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:16},(_,i)=>`<button data-cpwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${days}</div>
-    <p class="muted" style="font-size:.82rem;margin-top:10px">Orange = key session, green = supporting session, as in the main plan. Swap days to fit your week, but keep a day between the two key sessions. Easy weeks are on purpose. Stop and get checked if anything hurts sharply. See <a href="#demos">Exercise demos</a> for the lifts and <a href="#tips">Tabbing tips</a> for loads and feet.</p></div>`}
+    <p class="muted" style="font-size:.82rem;margin-top:10px">Orange = key session, green = supporting session, as in the main plan. Swap days to fit your week, but keep a day between the two key sessions. Easy weeks are on purpose. Stop and get checked if anything hurts sharply. See <a href="#demos">Exercise demos</a> for the lifts and <a href="#tips">TABbing tips</a> for loads and feet.</p></div>`}
 document.addEventListener("click",ev=>{const t=ev.target;
   const c=t.closest("[data-cpc]");if(c){S.cprep.c=c.dataset.cpc;S.cprep.pinned=false;save();renderCprep();return}
   const rq=t.closest("[data-cprq]");if(rq){S.cprep.rq=rq.dataset.cprq;save();renderCprep();renderPathPlan();renderToday();return}
@@ -1403,24 +1403,24 @@ document.addEventListener("change",ev=>{const t=ev.target;
 
 function renderTiers(){
   const box=$("#tierBox");if(!box)return;renderCprep();
-  if(!S.tier){box.innerHTML=`<div class="card"><h3>Find your starting tier</h3><p>Pick the tier that matches what you can do now. Each one ends with a test tab; pass it to move up.</p>
+  if(!S.tier){box.innerHTML=`<div class="card"><h3>Find your starting tier</h3><p>Pick the tier that matches what you can do now. Each one ends with a test TAB; pass it to move up.</p>
     <div class="tierpick">${TIERS.map(T=>`<button class="btn" data-tierset="${T.id}"><b>${esc(T.name)}</b><small>${esc(T.sub)}</small></button>`).join("")}</div>
-    <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never tabbed or carry under 10 kg, and Intermediate if you already tab with 10–20 kg.</p></div>${standardsCard()}`;return}
+    <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never TABbed or carry under 10 kg, and Intermediate if you already TAB with 10–20 kg.</p></div>${standardsCard()}`;return}
   const T=TIER[S.tier.id],w=tierWeek(),r=S.tier.tests[T.id],nx=nextTierId(T.id);
   const weeks=T.plan.map((wk,wi)=>{const n=wi+1,last=n===T.weeks;
     return `<details class="tweek"${n===w?" open":""}><summary><b>Week ${n}</b>${n===w?` <span class="tag key">This week</span>`:""}<span class="muted">${[...wk.map(x=>`${x[0]} mi`),...(last?["test"]:[])].join(" · ")}</span></summary>
-      ${tierTabs(n).map(({key:k,t:{mi,kg,pace,what,eased}})=>{const d=S.tier.done[k];return `<div class="ttab"><label><input type="checkbox" data-tierdone="${k}" ${d?"checked":""}><span><b>${mi} miles · ${kg} kg · ${pace} min/mile${eased?" · eased":""}</b><small>${esc(what)}</small></span></label><a class="btn" href="#track" data-trk="${k}" aria-label="Record this tab">Record</a></div>`}).join("")}
+      ${tierTabs(n).map(({key:k,t:{mi,kg,pace,what,eased}})=>{const d=S.tier.done[k];return `<div class="ttab"><label><input type="checkbox" data-tierdone="${k}" ${d?"checked":""}><span><b>${mi} miles · ${kg} kg · ${pace} min/mile${eased?" · eased":""}</b><small>${esc(what)}</small></span></label><a class="btn" href="#track" data-trk="${k}" aria-label="Record this TAB">Record</a></div>`}).join("")}
       ${last?`<div class="ttab test"><span><b>Test: ${esc(T.test.title)}</b><small>${esc(T.test.how)}</small></span><a class="btn solid" href="#track" data-trk="tiertest:${T.id}">Record test</a></div>`:""}</details>`}).join("");
   const rx=tierRec||{mi:String(T.test.mi),kg:String(T.test.kg),time:"",date:isoLocal(today()),d2:false};tierRec=rx;
   box.innerHTML=`<div class="card tiernow"><div class="ch"><h3>${esc(T.name)}</h3><span class="muted mono">week ${w} of ${T.weeks}</span></div>
     <p>${esc(T.goal)}</p>
     <div class="bar" role="img" aria-label="Week ${w} of ${T.weeks}"><i style="width:${w/T.weeks*100}%"></i></div>
     <h4>By the end of this tier</h4><ul class="tlist">${T.skills.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
-    ${T.id==="foundation"?`<p class="muted" style="font-size:.9rem">New to this? Read <a href="#tips">Tabbing tips</a> before your first tab.</p>`:""}</div>
+    ${T.id==="foundation"?`<p class="muted" style="font-size:.9rem">New to this? Read <a href="#tips">TABbing tips</a> before your first TAB.</p>`:""}</div>
     ${tierMsg?`<div class="warn${tierMsg.startsWith("Passed")?" ok":""}">${esc(tierMsg)}</div>`:""}
     ${readyCard(T.id)}
     ${fitCard(T.id)}
-    <div class="card"><div class="ch"><h3>Tabs</h3><span class="muted" style="font-size:.85rem">Tick each one or record it with GPS</span></div>${weeks}
+    <div class="card"><div class="ch"><h3>TABs</h3><span class="muted" style="font-size:.85rem">Tick each one or record it with GPS</span></div>${weeks}
       <p class="muted" style="font-size:.82rem">Weights are the bergen without food and water. Paces are a guide: on steep or rough ground, effort matters more than the watch. Easy weeks are on purpose, so take them.</p></div>
     <div class="card testcard"><div class="ch"><h3>Tier test</h3>${r?`<span class="tag ${r.pass?"sup":"key"}">${r.pass?"Passed":"Not yet"}</span>`:""}</div>
       <p><b>${esc(T.test.title)}.</b> ${esc(T.test.how)}</p>
@@ -1449,15 +1449,15 @@ function tierLadder(){
 }
 function parseHM(x){x=String(x||"").trim();let m=/^(\d+):(\d{1,2})$/.exec(x);if(m)return +m[1]*60+ +m[2];m=/^(\d+(?:\.\d+)?)$/.exec(x);return m?+m[1]:null}
 function saveTierTest(){const T=TIER[S.tier.id],rx=tierRec,mins=parseHM(rx.time);if(!(mins>0)||!(+rx.mi>0)){tierMsg="Enter the miles and your time as h:mm.";renderTiers();return}
-  if(T.id==="patrol"&&!rx.d2){tierMsg="Day 1 saved. The Patrol test also needs the 8-mile tab the next morning: tick it when it's done, then save again.";S.tier.tests[T.id]={date:rx.date,mi:+rx.mi,kg:+rx.kg,min:mins,pass:false};save();renderTiers();return}
+  if(T.id==="patrol"&&!rx.d2){tierMsg="Day 1 saved. The Patrol test also needs the 8-mile TAB the next morning: tick it when it's done, then save again.";S.tier.tests[T.id]={date:rx.date,mi:+rx.mi,kg:+rx.kg,min:mins,pass:false};save();renderTiers();return}
   const pass=recordTest(T.id,+rx.mi,+rx.kg,mins,rx.date);tierMsg=pass?`Passed. ${nextTierId(T.id)?`${TIER[nextTierId(T.id)].name} is unlocked.`:"That's the top of the ladder: you're ready for the course."}`:`Not yet: the standard is ${T.test.title}. Repeat the last two weeks and try again.`;tierRec=null;renderTiers()}
 /* Today: the pathway tab when there's no Selection plan */
 function tierToday(){if(!S.tier)return null;const T=TIER[S.tier.id],w=tierWeek(),tabs=tierTabs(w),nx=tabs.find(x=>!S.tier.done[x.key]);
   if(nx)return {t:`${T.name} week ${w}: ${nx.t.mi} miles with ${nx.t.kg} kg`,s:`${nx.t.what}, ${nx.t.pace} min/mile`,href:"#track",attr:`data-trk="${nx.key}"`,ic:"i-track"};
   if(w===T.weeks&&!testPassed(T.id))return {t:`${T.name} test: ${T.test.title}`,s:T.test.how,href:"#track",attr:`data-trk="tiertest:${T.id}"`,ic:"i-track"};
-  return {t:`${T.name}: this week's tabs are done`,s:"Rest, stretch and look after your feet.",href:"#tiers",ic:"i-recovery",calm:true}}
+  return {t:`${T.name}: this week's TABs are done`,s:"Rest, stretch and look after your feet.",href:"#tiers",ic:"i-recovery",calm:true}}
 function tierWeekCard(){const T=TIER[S.tier.id],w=tierWeek(),tabs=tierTabs(w);
-  return `<details class="card kitlist" id="wkTabs"${wkTabsOpen?" open":""}><summary><h3>This week's tabs</h3><span class="muted">${tabs.length?`${tabs.filter(x=>S.tier.done[x.key]).length} of ${tabs.length} done`:"Test week"}</span></summary>
+  return `<details class="card kitlist" id="wkTabs"${wkTabsOpen?" open":""}><summary><h3>This week's TABs</h3><span class="muted">${tabs.length?`${tabs.filter(x=>S.tier.done[x.key]).length} of ${tabs.length} done`:"Test week"}</span></summary>
     ${tabs.map(x=>`<div class="ttab"><label><input type="checkbox" data-tierdone="${x.key}" ${S.tier.done[x.key]?"checked":""}><span><b>${x.t.mi} miles · ${x.t.kg} kg · ${x.t.pace} min/mile${x.t.eased?" · eased":""}</b><small>${esc(x.t.what)}</small></span></label><a class="btn" href="#track" data-trk="${x.key}">Record</a></div>`).join("")}
     ${w===T.weeks?`<div class="ttab test"><span><b>Test: ${esc(T.test.title)}</b><small>${esc(T.test.how)}</small></span><a class="btn solid" href="#track" data-trk="tiertest:${T.id}">Record test</a></div>`:""}</details>`}
 document.addEventListener("change",ev=>{if(ev.target.dataset.tierdone&&ev.target.closest("#v-today"))renderToday()});
@@ -1484,7 +1484,7 @@ const PATHS={
   aka:"Known as the AACC. You need the PCPA (Potential Commando Physical Assessment) and the swim test to start, then the same four commando tests as Royal Marines recruits, for the Green Beret."},
  cambrian:{name:"Exercise Cambrian Patrol",road:"The road to Cambrian Patrol",stages:["foundation","intermediate","patrol"],
   aka:"Known as Ex Cambrian Patrol, or just Cambrian: the Army's long-distance patrolling test over the Welsh hills, about 48 hours as a patrol of eight."},
- general:{name:"Getting fit to tab",road:"The road to tabbing fitness",stages:["foundation","intermediate","patrol"],
+ general:{name:"Getting fit to TAB",road:"The road to TABbing fitness",stages:["foundation","intermediate","patrol"],
   aka:"No course in mind yet. These tiers build the base every course needs; pick a course when you're ready and this plan follows it."}};
 const PATH_ORDER=["uksf","para","pcoy","rm","aacc","ranger","sta","cambrian","general"];
 const STAGE_NAME={foundation:"Foundation",intermediate:"Intermediate",patrol:"Patrol",ranger:"Ranger course prep",sta:"STA patrols prep",para:"Para recruit prep",pcoy:"All Arms P Company prep",rm:"RM recruit prep",aacc:"AACC prep",bac:"BACs",hills:"Hills"};
@@ -1502,10 +1502,10 @@ const P_STR={foundation:[["Goblet squat 3 × 10","Press-ups 3 × 10, band or inv
  patrol:[["Trap bar deadlift or back squat 4 × 5","Weighted pull-ups 4 × 5, push press 3 × 5","Loaded step-ups 3 × 10 each leg, farmer carry 4 × 40 m"],["Romanian deadlift 3 × 8, split squat 3 × 8 each leg","Bent-over row 3 × 8, press-ups 3 × max","Core and calves: side plank, back extensions, slow calf raises, 3 rounds"]]};
 function tierDays(id,w){const T=TIER[id],cur=S.tier&&S.tier.id===id,tabs=cur?tierTabs(w):T.plan[w-1].map(([mi,kg,pace,what],i)=>({key:null,t:{mi,kg,pace,what}})),
   easy=tabs.some(x=>/^Easy/.test(x.t.what)),last=w===T.weeks,str=P_STR[id]||P_STR.patrol,mins=x=>{const r=paceRange(x.t.pace);return r?` · about ${hm(x.t.mi*r[0])}`:""};
-  const tab=(d,x)=>({d,k:1,t:`Tab: ${x.t.mi} miles with ${x.t.kg} kg`,x:[`${x.t.what}${x.t.eased?" (eased)":""}`,`${x.t.pace} min/mile${mins(x)}. Weight excludes food and water.`],key:x.key});
+  const tab=(d,x)=>({d,k:1,t:`TAB: ${x.t.mi} miles with ${x.t.kg} kg`,x:[`${x.t.what}${x.t.eased?" (eased)":""}`,`${x.t.pace} min/mile${mins(x)}. Weight excludes food and water.`],key:x.key});
   /* one tab goes on Saturday; two go Tuesday and Saturday, or Saturday and Sunday for a back-to-back weekend */
   const b2b=tabs.length>1&&/Sunday/.test(tabs[1].t.what),fast=tabs.length>1&&!b2b?tabs[0]:null,sat=fast?tabs[1]:tabs[0],sun=b2b?tabs[1]:null;
-  const days=[{d:"Mon",t:"Strength A",x:easy?["Easy week: one set of each exercise below, at a weight that feels easy, then 15 minutes of mobility",...str[0].map(l=>l.replace(/\b\d+ × (\d+|max)/g,"1 × $1"))]:str[0]},fast?tab("Tue",fast):{d:"Tue",t:id==="foundation"?"Brisk walk":"Hill walk or easy run",x:[id==="foundation"?"30–45 min without the bergen":"40–60 min without the bergen, on hills if you can",id!=="foundation"&&!easy&&!last&&tabs.length===1&&!sat.t.eased?optTab(sat.t.mi,sat.t.kg):"One loaded tab this week is enough"]},
+  const days=[{d:"Mon",t:"Strength A",x:easy?["Easy week: one set of each exercise below, at a weight that feels easy, then 15 minutes of mobility",...str[0].map(l=>l.replace(/\b\d+ × (\d+|max)/g,"1 × $1"))]:str[0]},fast?tab("Tue",fast):{d:"Tue",t:id==="foundation"?"Brisk walk":"Hill walk or easy run",x:[id==="foundation"?"30–45 min without the bergen":"40–60 min without the bergen, on hills if you can",id!=="foundation"&&!easy&&!last&&tabs.length===1&&!sat.t.eased?optTab(sat.t.mi,sat.t.kg):"One loaded TAB this week is enough"]},
    {d:"Wed",t:id==="foundation"?"Easy walk or run":"Easy run",x:[id==="foundation"?"20–30 min, conversational pace":"30–40 min, conversational pace","Check your feet and boots afterwards"]},
    {d:"Thu",t:last||easy?"Mobility and core":"Strength B",x:last||easy?["20 min mobility, then leg raises, side plank and back extensions, 2 rounds"]:str[1]},
    {d:"Fri",r:1,t:"Rest",x:["Rest, sort your feet and pack for the weekend"]}];
@@ -1520,7 +1520,7 @@ function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cu
   return `<div class="card"><div class="ch"><h3>${esc(T.name)}: week ${w} of ${T.weeks}</h3>${cur?`<span class="tag key">Your tier</span>`:`<a class="btn" href="#tiers">Pathway</a>`}</div><p class="muted">${esc(T.goal)}</p>
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:T.weeks},(_,i)=>`<button data-pwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${rows}</div>
-    <p class="muted" style="font-size:.82rem;margin-top:10px">${cur?"Ticks here and on the Pathway screen are the same.":"This is a preview: you're not on this tier yet. Switch on the Pathway screen."} Orange = key session, green = supporting. Swap days to fit your week, but keep a day between tabs unless the plan says back-to-back. Pass the test at the end to move up.</p></div>`}
+    <p class="muted" style="font-size:.82rem;margin-top:10px">${cur?"Ticks here and on the Pathway screen are the same.":"This is a preview: you're not on this tier yet. Switch on the Pathway screen."} Orange = key session, green = supporting. Swap days to fit your week, but keep a day between TABs unless the plan says back-to-back. Pass the test at the end to move up.</p></div>`}
 function renderPathPlan(){const box=$("#pathPlan");if(!box)return;$("#planRehab").innerHTML=rhBanner(true);const pid=pathId(),P=PATHS[pid],st=P.stages,cur=S.tier&&S.tier.id;
   if(planSeen!==cur){planSeen=cur;planStage=null}
   if(!planStage||!st.includes(planStage)){planStage=st.includes(cur)?cur:pid==="uksf"?(BYID[S.phase]&&BYID[S.phase].group==="hills"?"hills":"bac"):st[st.length-1];planWk=null;
@@ -1531,7 +1531,7 @@ function renderPathPlan(){const box=$("#pathPlan");if(!box)return;$("#planRehab"
   const seg=id=>`<button class="cp-seg" data-pstage="${id}" aria-pressed="${id===planStage}">${id===cur?'<span class="pill now">You</span>':""}<span class="n">${esc(STAGE_NAME[id])}</span><span class="d">${id==="bac"?"16 weeks to BACs":id==="hills"?"24 weeks to the Hills":SPEC.has(id)&&P.cp?"16 weeks to the course":`${TIER[id].weeks} weeks`}</span></button>`;
   let body="";
   if(main)body=`<p class="muted" style="font-size:.9rem;margin:6px 0 0">Six 8-week blocks worked back from your BACs and Hills dates${S.bac||S.sel?"":" (add them in <a href=\"#settings\">Settings</a>)"}. Tap a block to open it.</p>`;
-  else if(SPEC.has(planStage)&&P.cp)body=cprepHTML(P.cp,false,"cpDatePl")+`<p class="muted" style="font-size:.85rem">The ${T.weeks}-week tier tabs and the ${esc(T.test.title.toLowerCase())} test are on the <a href="#tiers">Pathway</a> screen.</p>`;
+  else if(SPEC.has(planStage)&&P.cp)body=cprepHTML(P.cp,false,"cpDatePl")+`<p class="muted" style="font-size:.85rem">The ${T.weeks}-week tier TABs and the ${esc(T.test.title.toLowerCase())} test are on the <a href="#tiers">Pathway</a> screen.</p>`;
   else if(T)body=tierPlanHTML(planStage);
   box.innerHTML=`<p style="max-width:72ch;margin-top:4px">${esc(P.aka)}</p>
    <div class="field" style="max-width:320px"><label for="pathPick">Training for</label><select id="pathPick">${PATH_ORDER.map(k=>`<option value="${k}"${k===pid?" selected":""}>${esc(PATHS[k].name)}</option>`).join("")}</select></div>${equipSeg()}
@@ -1568,11 +1568,11 @@ function renderSim(){
   box.innerHTML=`<div class="card"><div class="simrow">
       <div class="field"><label for="simRoute">Route</label><select id="simRoute">${ROUTES.map(x=>`<option value="${x.id}"${x.id===r.id?" selected":""}>${esc(x.name)} (${esc(x.area)})</option>`).join("")}</select></div>
       <div class="field"><label for="simTarget">Target finish (h:mm)</label><input type="text" id="simTarget" inputmode="decimal" placeholder="${hmS(base)}" value="${esc(st.target)}"></div>
-      <div class="field"><label for="simTrack">Compare with</label><select id="simTrack"><option value="">Times I type in</option>${tracks.map(x=>`<option value="${x.id}"${String(x.id)===st.track?" selected":""}>Recorded tab ${esc(x.date)} · ${x.mi.toFixed(1)} mi</option>`).join("")}</select></div></div>
+      <div class="field"><label for="simTrack">Compare with</label><select id="simTrack"><option value="">Times I type in</option>${tracks.map(x=>`<option value="${x.id}"${String(x.id)===st.track?" selected":""}>Recorded TAB ${esc(x.date)} · ${x.mi.toFixed(1)} mi</option>`).join("")}</select></div></div>
     <p class="muted" style="font-size:.85rem">${r.path_km} km. Leave the target blank to use your pace of ${pace} min/mile plus 10 minutes per 100 m of climb (${hmS(base)}); a target time spreads the same way across the legs, so climbs get more time. Selection and course cut-offs aren't published, so set the time you're training for.</p></div>
     <div class="card sim"><div class="ch"><h3>Checkpoint targets</h3><span class="muted mono">finish ${hmS(tgt)}</span></div>
       <div class="tbl"><table><thead><tr><th>Checkpoint</th><th>Target</th><th>You</th><th>+/−</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${tr&&auto.filter((a,i)=>i>0&&a==null).length?`<p class="muted" style="font-size:.85rem">Your recorded tab didn't pass within 250 m of ${auto.filter((a,i)=>i>0&&a==null).length} checkpoint(s), so they're blank.</p>`:""}
+      ${tr&&auto.filter((a,i)=>i>0&&a==null).length?`<p class="muted" style="font-size:.85rem">Your recorded TAB didn't pass within 250 m of ${auto.filter((a,i)=>i>0&&a==null).length} checkpoint(s), so they're blank.</p>`:""}
       ${verdict}
       <div class="ci-acts"><a class="btn" href="#track">Record a rehearsal</a><a class="btn" href="#routes">Route details</a></div></div>`;
 }
@@ -1580,7 +1580,7 @@ function renderSim(){
 /* ---------- countdown and taper card on Today ---------- */
 function countdownHTML(){const p=plan(),t=today(),ev=[["Selection",p.selWeek],["BACs",p.bacWeek]].filter(x=>x[1]&&x[1]>t).sort((a,b)=>a[1]-b[1])[0];if(!ev)return "";
   const days=Math.ceil((ev[1]-t)/864e5);if(days>28)return "";const tap=S.taper!==false&&days<=14,start=addD(ev[1],-14);
-  return `<div class="card countdown"><b>${days}</b><span><b style="font-size:1.2rem;font-family:var(--f-display)">day${days===1?"":"s"} to ${ev[0]}</b><br><small class="muted">${S.taper===false?"Taper is off in settings.":tap?`Taper: week ${days>7?1:2} of 2. Shorter, lighter tabs at target pace; sleep, eat and look after your feet.`:`Your taper starts ${fmtD(start)}: two weeks of shorter, lighter tabs so you arrive fresh.`}</small></span></div>`}
+  return `<div class="card countdown"><b>${days}</b><span><b style="font-size:1.2rem;font-family:var(--f-display)">day${days===1?"":"s"} to ${ev[0]}</b><br><small class="muted">${S.taper===false?"Taper is off in settings.":tap?`Taper: week ${days>7?1:2} of 2. Shorter, lighter TABs at target pace; sleep, eat and look after your feet.`:`Your taper starts ${fmtD(start)}: two weeks of shorter, lighter TABs so you arrive fresh.`}</small></span></div>`}
 
 /* ---------- pace count ---------- */
 const PCOND=[["flat","Flat, no bergen"],["flatb","Flat, with bergen"],["up","Uphill, with bergen"],["down","Downhill, with bergen"],["night","At night, with bergen"]];
@@ -1614,8 +1614,8 @@ function sumData(off){const m=addD(monday(today()),-7*off),e=addD(m,6),k=isoLoca
   const d={m,e,k,loc,days:[],tabs:[],ready:[],feet:S.feet.filter(f=>inW(f.date)),ci:S.checkin[k]||null};
   if(loc){const ph=BYID[loc.id],sc=weekSched(ph,loc.week,S.opt);d.ph=ph;d.week=loc.week;d.tag=weekTag(ph,loc.week);
     d.days=sc.map((x,i)=>({day:DAYS[i],txt:x[0].map(q=>sessInfo(q,ph,loc.week-1).title).join(x[1]==="or"?" or ":" + "),rest:x[0].length===1&&x[0][0]==="rest",done:!!S.done[`${ph.id}:${loc.week}:${S.opt}:${i}`]}))}
-  Object.entries(S.tablog).forEach(([key,v])=>{if(inW(v.date)){const [ph,wk,tk]=key.split(":"),P=BYID[ph];d.tabs.push({date:v.date,what:P&&P.tabs[tk]?P.tabs[tk].title:"Tab",mi:+v.mi||0,kg:+v.kg||0,time:v.time||""})}});
-  S.freetabs.forEach(v=>{if(inW(v.date))d.tabs.push({date:v.date,what:"Other tab",mi:+v.mi||0,kg:+v.kg||0,time:v.time||""})});
+  Object.entries(S.tablog).forEach(([key,v])=>{if(inW(v.date)){const [ph,wk,tk]=key.split(":"),P=BYID[ph];d.tabs.push({date:v.date,what:P&&P.tabs[tk]?P.tabs[tk].title:"TAB",mi:+v.mi||0,kg:+v.kg||0,time:v.time||""})}});
+  S.freetabs.forEach(v=>{if(inW(v.date))d.tabs.push({date:v.date,what:"Other TAB",mi:+v.mi||0,kg:+v.kg||0,time:v.time||""})});
   d.tabs.sort((a,b)=>a.date<b.date?-1:1);Object.keys(S.ready).filter(inW).sort().forEach(x=>d.ready.push({date:x,...S.ready[x]}));
   const wm=weekMiles();d.miles=wm[k]||0;d.prevMiles=wm[isoLocal(addD(m,-7))]||0;const lw=loadWeeks().find(w=>w.wk===k);d.maxKg=lw?lw.max:0;d.jump=lw?lw.jump:null;return d}
 function paceOf(t){const mins=parseHM(t.time);return mins&&t.mi>0?mmss(mins/t.mi*60):""}
@@ -1624,7 +1624,7 @@ function sumHTML(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(
   return `<div class="sumdoc"><div><div class="eyebrow">Bergen weekly summary</div><h3>Week of ${fmtD(d.m)} to ${fmtD(d.e)}</h3>${d.ph?`<p>${esc(d.ph.name)}, week ${d.week} of 8${d.tag?` (${d.tag.toLowerCase()} week)`:""}</p>`:""}</div>
     <div class="stat"><div><b>${d.ph?`${done}/${planned.length}`:"–"}</b><span>Training days done</span></div><div><b>${uD(d.miles)}</b><span>Loaded miles (last week ${uD(d.prevMiles)})</span></div><div><b>${d.maxKg?fmtKg(d.maxKg)+" kg":"–"}</b><span>Heaviest carry${d.jump!=null?` (${d.jump>0?"+":""}${Math.round(d.jump*100)}%)`:""}</span></div></div>
     ${d.days.length?`<h4>Sessions</h4><table><tbody>${d.days.map(x=>`<tr><td>${x.day}</td><td>${esc(x.txt)}</td><td>${x.rest?"Rest":x.done?"Done":"Not done"}</td></tr>`).join("")}</tbody></table>`:""}
-    <h4>Tabs</h4>${d.tabs.length?`<table><thead><tr><th>Date</th><th>Tab</th><th>Miles</th><th>kg</th><th>Time</th><th>Pace</th></tr></thead><tbody>${d.tabs.map(t=>`<tr><td>${fmtD(parseD(t.date))}</td><td>${esc(t.what)}</td><td>${uD(t.mi)}</td><td>${t.kg||"–"}</td><td>${esc(t.time||"–")}</td><td>${uPaceIn(paceOf(t))||"–"}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No tabs logged.</p>`}
+    <h4>TABs</h4>${d.tabs.length?`<table><thead><tr><th>Date</th><th>TAB</th><th>Miles</th><th>kg</th><th>Time</th><th>Pace</th></tr></thead><tbody>${d.tabs.map(t=>`<tr><td>${fmtD(parseD(t.date))}</td><td>${esc(t.what)}</td><td>${uD(t.mi)}</td><td>${t.kg||"–"}</td><td>${esc(t.time||"–")}</td><td>${uPaceIn(paceOf(t))||"–"}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No TABs logged.</p>`}
     <h4>Recovery</h4><ul>${ci?`<li>Check-in: ${ci.bw?`${esc(ci.bw)} kg, `:""}${ci.sleep?`${esc(ci.sleep)} h sleep, `:""}soreness ${esc(ci.sore||"–")}/5, energy ${esc(ci.energy||"–")}/5, feet: ${esc((FEET.find(f=>f[0]===ci.feet)||["",""])[1]||"–")}${ci.notes?`. Notes: ${esc(ci.notes)}`:""}</li>`:"<li>No weekly check-in.</li>"}
       <li>Morning checks: ${rd.length?`${rd.length} done (push ${v.push}, hold ${v.hold}, back off ${v.back})${rh.length?`, resting heart rate ${Math.min(...rh)}–${Math.max(...rh)} bpm`:""}`:"none"}.</li>
       <li>Feet: ${d.feet.length?d.feet.map(f=>`${fmtD(parseD(f.date))} ${(FISS.find(x=>x[0]===f.iss)||["",""])[1].toLowerCase()}${f.spots&&f.spots.length?` (${f.spots.join(", ").toLowerCase()})`:""}`).join("; "):"nothing logged"}.</li></ul>
@@ -1634,7 +1634,7 @@ function sumText(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(
   if(d.ph)L.push(`${d.ph.name}, week ${d.week} of 8${d.tag?` (${d.tag.toLowerCase()} week)`:""}. Training days done: ${done}/${planned.length}.`);
   L.push(`Loaded ${uName()}: ${uD(d.miles)} (last week ${uD(d.prevMiles)}). Heaviest carry: ${d.maxKg?fmtKg(d.maxKg)+" kg":"none"}.`);
   if(d.days.length){L.push("","Sessions:");d.days.forEach(x=>L.push(`- ${x.day}: ${x.txt}: ${x.rest?"rest":x.done?"done":"not done"}`))}
-  L.push("","Tabs:");if(d.tabs.length)d.tabs.forEach(t=>L.push(`- ${fmtD(parseD(t.date))}: ${t.what}, ${t.mi.toFixed(1)} mi${t.kg?`, ${t.kg} kg`:""}${t.time?`, ${t.time}`:""}${paceOf(t)?` (${paceOf(t)} min/mile)`:""}`));else L.push("- none logged");
+  L.push("","TABs:");if(d.tabs.length)d.tabs.forEach(t=>L.push(`- ${fmtD(parseD(t.date))}: ${t.what}, ${t.mi.toFixed(1)} mi${t.kg?`, ${t.kg} kg`:""}${t.time?`, ${t.time}`:""}${paceOf(t)?` (${paceOf(t)} min/mile)`:""}`));else L.push("- none logged");
   const ci=d.ci;L.push("","Recovery:",ci?`- Check-in: ${ci.bw?ci.bw+" kg, ":""}${ci.sleep?ci.sleep+" h sleep, ":""}soreness ${ci.sore||"-"}/5, energy ${ci.energy||"-"}/5${ci.notes?`, notes: ${ci.notes}`:""}`:"- No weekly check-in");
   L.push(`- Morning checks: ${d.ready.length}`);if(d.feet.length)L.push(`- Feet: ${d.feet.map(f=>`${fmtD(parseD(f.date))} ${(FISS.find(x=>x[0]===f.iss)||["",""])[1].toLowerCase()}`).join("; ")}`);
   if(sumWk===0){const w=checkinWarnings();if(w.length){L.push("","Flags:");w.forEach(x=>L.push("- "+x))}}return uText(L.join("\n"))}
@@ -1675,14 +1675,14 @@ function stripRoutes(){const h=store.get("tracks",[]);store.set("tracks",h.map(r
   if(trk){trk.pts=[];store.set("trk",trk)}store.set("sosLast",null)}
 let privArmed={};
 function privAct(a,b){const m=$("#privMsg");
-  if(Date.now()-(privArmed[a]||0)>5000){privArmed={[a]:Date.now()};m.textContent=a==="wipe"?"This deletes every log, tab, setting and GPS route on this phone, and can't be undone. Save a backup first if you might want it. Tap Wipe again to confirm.":"This removes the route shape from every saved tab and your last SOS fix. Times and distances stay. Tap Delete again to confirm.";return}
+  if(Date.now()-(privArmed[a]||0)>5000){privArmed={[a]:Date.now()};m.textContent=a==="wipe"?"This deletes every log, TAB, setting and GPS route on this phone, and can't be undone. Save a backup first if you might want it. Tap Wipe again to confirm.":"This removes the route shape from every saved TAB and your last SOS fix. Times and distances stay. Tap Delete again to confirm.";return}
   privArmed={};
   if(a==="routes"){stripRoutes();m.textContent="GPS routes deleted.";return}
   if(a==="wipe"){try{watchGPS(false)}catch(e){}
     Object.keys(localStorage).filter(k=>k.startsWith("bhp:")).forEach(k=>localStorage.removeItem(k));try{sessionStorage.clear()}catch(e){}
     location.hash="";location.reload()}}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-priv]");if(b)privAct(b.dataset.priv,b)});
-document.addEventListener("change",ev=>{if(ev.target.id==="gpsLog"){S.gpslog=ev.target.value==="1";save();$("#privMsg").textContent=S.gpslog?"Tab routes will be saved.":"New tabs will save time and distance only. Use Delete saved GPS routes to clear old ones."}});
+document.addEventListener("change",ev=>{if(ev.target.id==="gpsLog"){S.gpslog=ev.target.value==="1";save();$("#privMsg").textContent=S.gpslog?"TAB routes will be saved.":"New TABs will save time and distance only. Use Delete saved GPS routes to clear old ones."}});
 
 /* ================= round 7: readiness score, easing back in after a break, injury watch, standards list ================= */
 S.ease=store.get("ease",null);KEYS.push("ease");
@@ -1722,14 +1722,14 @@ function readiness(id){
   E.forEach(e=>{const p=predictTest(x,e);if(p!=null&&(best==null||p<best)){best=p;bestE=e}});
   const lin=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
   const pace=best==null?0:1-lin(best/x.min,0.92,1.2);
-  if(best==null)fix.push(`Record a timed tab of at least ${r05(x.mi*0.4)} miles with ${r05(x.kg*0.6)} kg or more, so Bergen can estimate your test time.`);
-  else if(best>x.min*0.97)fix.push(`Your best recent tab points to about ${hmS(best)} for the test against ${hmS(x.min)}. Push the pace on your next flat tab.`);
+  if(best==null)fix.push(`Record a timed TAB of at least ${r05(x.mi*0.4)} miles with ${r05(x.kg*0.6)} kg or more, so Bergen can estimate your test time.`);
+  else if(best>x.min*0.97)fix.push(`Your best recent TAB points to about ${hmS(best)} for the test against ${hmS(x.min)}. Push the pace on your next flat TAB.`);
   const heavy=E.filter(e=>e.kg>=x.kg*0.8),longest=heavy.reduce((a,e)=>Math.max(a,e.mi),0),dist=Math.min(1,longest/(x.mi*0.9));
-  if(dist<0.95)fix.push(longest?`Your longest tab with ${r05(x.kg*0.8)} kg or more is ${longest.toFixed(1)} miles. Build towards ${r05(x.mi*0.9)} miles before the test.`:`You haven't logged a tab with ${r05(x.kg*0.8)} kg or more in the last 8 weeks.`);
+  if(dist<0.95)fix.push(longest?`Your longest TAB with ${r05(x.kg*0.8)} kg or more is ${longest.toFixed(1)} miles. Build towards ${r05(x.mi*0.9)} miles before the test.`:`You haven't logged a TAB with ${r05(x.kg*0.8)} kg or more in the last 8 weeks.`);
   const heaviest=E.filter(e=>e.mi>=x.mi*0.4).reduce((a,e)=>Math.max(a,e.kg),0),load=Math.min(1,heaviest/x.kg);
-  if(load<1)fix.push(heaviest?`Heaviest carry over ${r05(x.mi*0.4)} miles: ${fmtKg(heaviest)} kg. Work up to ${x.kg} kg by no more than about 10% a week.`:`Carry the test weight, ${x.kg} kg, on a longer tab before you test.`);
+  if(load<1)fix.push(heaviest?`Heaviest carry over ${r05(x.mi*0.4)} miles: ${fmtKg(heaviest)} kg. Work up to ${x.kg} kg by no more than about 10% a week.`:`Carry the test weight, ${x.kg} kg, on a longer TAB before you test.`);
   let wks=0;for(let n=1;n<=4;n++){const a=isoLocal(addD(monday(today()),-7*n)),b=isoLocal(addD(monday(today()),-7*(n-1)));if(E.filter(e=>e.kg>0&&e.date>=a&&e.date<b).length>=1)wks++}
-  const cons=wks/4;if(cons<1)fix.push(`You logged a loaded tab in ${wks} of the last 4 weeks. Aim for one every week. Consistency matters more than any single big day.`);
+  const cons=wks/4;if(cons<1)fix.push(`You logged a loaded TAB in ${wks} of the last 4 weeks. Aim for one every week. Consistency matters more than any single big day.`);
   const recentFeet=S.feet.filter(f=>daysAgo(f.date)<=14),pain=recentFeet.some(f=>f.iss==="pain"),blis=recentFeet.some(f=>f.iss==="blister");
   const health=pain?0.4:blis?0.8:1;if(pain)fix.push("You logged foot pain in the last two weeks. Get it checked before you test.");
   const parts=[["Pace",pace,40],["Distance",dist,20],["Load",load,15],["Consistency",cons,15],["Feet",health,10]];
@@ -1741,15 +1741,15 @@ function readyCard(id,mini){
   const r=readiness(id);if(!r)return "";const x=r.T.test,[lbl]=RDY[r.verdict],C=2*Math.PI*30,f=r.score/100;
   if(r.passed)return mini?"":`<div class="card ready-score" id="readyScore"><div class="ch"><h3>Readiness: ${esc(r.T.name)}</h3><span class="tag sup">Passed</span></div><p>You passed the test on ${fmtD(parseD(r.passed.date))}: ${r.passed.mi} miles with ${r.passed.kg} kg in ${hmS(r.passed.min)}.</p></div>`;
   const ring=`<svg class="rs-ring" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--rs-${r.verdict})" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 36 36)"/><text x="36" y="42" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">${r.score}</text></svg>`;
-  const est=r.best!=null?`Estimated test time: <b>${hmS(r.best)}</b> against ${hmS(x.min)}, from your ${r.bestE.mi.toFixed(1)}-mile tab with ${fmtKg(r.bestE.kg)} kg on ${fmtD(parseD(r.bestE.date))}.`:"No timed tab close enough to the test yet to estimate a time.";
-  if(r.empty)return mini?`<a class="card ready-score mini" href="#track"><span><small>Readiness for ${esc(r.T.name)}</small><b>Record a tab to get your score</b><em>Bergen scores how ready you are for the test from your last 8 weeks of tabs.</em></span></a>`
-    :`<div class="card ready-score" id="readyScore"><div class="ch"><h3>Readiness: ${esc(r.T.name)} test</h3></div><p>No tabs logged in the last 8 weeks. Record or log a few and Bergen will score how ready you are for the test, estimate your time and say what to work on.</p></div>`;
+  const est=r.best!=null?`Estimated test time: <b>${hmS(r.best)}</b> against ${hmS(x.min)}, from your ${r.bestE.mi.toFixed(1)}-mile TAB with ${fmtKg(r.bestE.kg)} kg on ${fmtD(parseD(r.bestE.date))}.`:"No timed TAB close enough to the test yet to estimate a time.";
+  if(r.empty)return mini?`<a class="card ready-score mini" href="#track"><span><small>Readiness for ${esc(r.T.name)}</small><b>Record a TAB to get your score</b><em>Bergen scores how ready you are for the test from your last 8 weeks of TABs.</em></span></a>`
+    :`<div class="card ready-score" id="readyScore"><div class="ch"><h3>Readiness: ${esc(r.T.name)} test</h3></div><p>No TABs logged in the last 8 weeks. Record or log a few and Bergen will score how ready you are for the test, estimate your time and say what to work on.</p></div>`;
   if(mini)return `<a class="card ready-score mini rs-${r.verdict}" href="#tiers" data-rsgo>${ring}<span><small>Readiness for ${esc(r.T.name)}</small><b>${lbl}: ${r.score} out of 100</b><em>${r.fix.length?esc(r.fix[0]):"Keep the routine going and arrive fresh."}</em></span></a>`;
   return `<div class="card ready-score rs-${r.verdict}" id="readyScore"><div class="ch"><h3>Readiness: ${esc(r.T.name)} test</h3><span class="tag ${r.verdict==="ready"?"sup":"key"}">${lbl}</span></div>
     <div class="rs-top">${ring}<p>${est}</p></div>
     <div class="rs-parts">${r.parts.map(([n,v,w])=>`<div><span>${n}</span><i><b style="width:${Math.round(v*100)}%"></b></i><small>${Math.round(v*w)} of ${w}</small></div>`).join("")}</div>
     ${r.fix.length?`<h4>What to work on</h4><ul class="tlist">${r.fix.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:`<p>Everything is on track. Taper into the test and arrive fresh.</p>`}
-    <p class="muted" style="font-size:.82rem">Worked out from the last 8 weeks of logged tabs. It's an estimate to guide your training, not a promise: the test itself is the only real answer. 80 or more means you should pass on a good day.</p></div>`;
+    <p class="muted" style="font-size:.82rem">Worked out from the last 8 weeks of logged TABs. It's an estimate to guide your training, not a promise: the test itself is the only real answer. 80 or more means you should pass on a good day.</p></div>`;
 }
 
 /* ---------- easing back in after a break ---------- */
@@ -1768,14 +1768,14 @@ function breakInfo(){
 }
 function easeHTML(){
   if(rhOn())return "";
-  if(easeOn())return `<div class="card ease"><div class="ch"><h3>Easing back in this week</h3><span class="tag key">${Math.round(easeNow()[0]*100)}% distance</span></div><p>This week's tabs are cut to about ${Math.round(easeNow()[0]*100)}% of the distance at ${Math.round(easeNow()[1]*100)}% of the weight. ${S.ease.steps?rhEaseTxt():"Next week the plan goes back to normal."} If anything hurts when you carry weight, stop and get it checked.</p><button class="btn" data-ease="off">Back to the full plan now</button></div>`;
+  if(easeOn())return `<div class="card ease"><div class="ch"><h3>Easing back in this week</h3><span class="tag key">${Math.round(easeNow()[0]*100)}% distance</span></div><p>This week's TABs are cut to about ${Math.round(easeNow()[0]*100)}% of the distance at ${Math.round(easeNow()[1]*100)}% of the weight. ${S.ease.steps?rhEaseTxt():"Next week the plan goes back to normal."} If anything hurts when you carry weight, stop and get it checked.</p><button class="btn" data-ease="off">Back to the full plan now</button></div>`;
   if(S.ease&&S.ease.dis===wkNow())return "";const b=breakInfo();if(!b)return "";
   const wks=b.gap!=null?Math.floor(b.gap/7):0,w=b.onTier?tierWeek():0,back=b.onTier?Math.max(1,Math.min(w-1,wks||1)):0;
-  const head=b.long?(b.gap!=null?`No training logged for ${b.gap} days`:"No training logged yet"):"Last week's tabs aren't ticked off";
+  const head=b.long?(b.gap!=null?`No training logged for ${b.gap} days`:"No training logged yet"):"Last week's TABs aren't ticked off";
   return `<div class="card ease"><div class="ch"><h3>${head}</h3></div>
     <p>Time off happens: illness, work, a niggle. Going straight back to the full load is how most injuries start, so let the plan adjust.</p>
     <div class="acts">${b.long?`<button class="btn solid" data-ease="on">Ease back in this week</button>`:""}${b.onTier&&w>1?`<button class="btn${b.long?"":" solid"}" data-ease="back:${back}">Repeat ${back>1?`the last ${back} weeks`:"last week"}</button>`:""}<button class="btn" data-ease="dis">I'm fine, carry on</button></div>
-    <p class="muted" style="font-size:.85rem">${b.onTier?"Repeating moves your pathway back so you pick up where you left off. ":""}${b.long?"Easing back cuts this week's tabs to about 70% of the distance at 85% of the weight. ":""}${!b.onTier?"Your course date doesn't move, so the plan can't add weeks. If you've lost more than three weeks, talk to your PTI about whether the date is still realistic.":""}</p></div>`;
+    <p class="muted" style="font-size:.85rem">${b.onTier?"Repeating moves your pathway back so you pick up where you left off. ":""}${b.long?"Easing back cuts this week's TABs to about 70% of the distance at 85% of the weight. ":""}${!b.onTier?"Your course date doesn't move, so the plan can't add weeks. If you've lost more than three weeks, talk to your PTI about whether the date is still realistic.":""}</p></div>`;
 }
 function easeAction(v){const wk=wkNow();
   if(v==="on")S.ease={wk,on:true};if(v==="off")S.ease={wk,on:false,dis:wk};if(v==="dis")S.ease={wk,on:false,dis:wk};
@@ -1786,7 +1786,7 @@ function easeAction(v){const wk=wkNow();
 function injuryFlags(){
   const out=[],td=isoLocal(today()),E=efforts(),km=(a,b)=>E.filter(e=>e.date>a&&e.date<=b).reduce((s,e)=>s+e.kg*e.mi,0);
   const acute=km(isoLocal(addD(today(),-7)),td),chronic=km(isoLocal(addD(today(),-35)),isoLocal(addD(today(),-7)))/4;
-  if(chronic>0&&acute>chronic*1.5&&acute-chronic>40)out.push(`Your load this week (${Math.round(acute)} kg-miles) is ${Math.round((acute/chronic-1)*100)}% above your average for the 4 weeks before. Sudden jumps like this are when stress fractures start: keep the next tab short and light.`);
+  if(chronic>0&&acute>chronic*1.5&&acute-chronic>40)out.push(`Your load this week (${Math.round(acute)} kg-miles) is ${Math.round((acute/chronic-1)*100)}% above your average for the 4 weeks before. Sudden jumps like this are when stress fractures start: keep the next TAB short and light.`);
   const F=S.feet.filter(f=>daysAgo(f.date)<=28&&f.iss&&f.iss!=="none"),cnt={};
   F.forEach(f=>(f.spots&&f.spots.length?f.spots:["your feet"]).forEach(s=>{const k=`${f.side?f.side.toLowerCase()+" ":""}${s.toLowerCase()}`;cnt[k]=(cnt[k]||0)+1}));
   Object.entries(cnt).filter(([,n])=>n>=3).slice(0,2).forEach(([k,n])=>out.push(`Problems on the ${k} logged ${n} times in 4 weeks. Something is rubbing every time: change socks or lacing, tape it before you start, or have your boots checked.`));
@@ -1794,7 +1794,7 @@ function injuryFlags(){
   return out;
 }
 function injuryHTML(){const f=injuryFlags();if(!f.length)return "";
-  return `<div class="card injury"><div class="ch"><h3>Injury watch</h3><span class="tag key">${f.length} flag${f.length>1?"s":""}</span></div><ul class="tlist">${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted" style="font-size:.82rem">From your logged tabs and the <a href="#feet">Foot log</a>. A guide, not a diagnosis. See <a href="#recovery">Injuries</a> for what to do, or <a href="#rehab">start rehab</a> if something hurts.</p></div>`}
+  return `<div class="card injury"><div class="ch"><h3>Injury watch</h3><span class="tag key">${f.length} flag${f.length>1?"s":""}</span></div><ul class="tlist">${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted" style="font-size:.82rem">From your logged TABs and the <a href="#feet">Foot log</a>. A guide, not a diagnosis. See <a href="#recovery">Injuries</a> for what to do, or <a href="#rehab">start rehab</a> if something hurts.</p></div>`}
 
 /* ---------- standards and where they come from ---------- */
 const STD_CHECKED="December 2026";
@@ -1849,7 +1849,7 @@ function parseGPX(txt){
 }
 function gpxImportHTML(){
   const g=gpxImp,ch=tabChoices();
-  return `<div class="card" id="gpxImport"><div class="ch"><h3>Import a tab from your watch</h3></div>
+  return `<div class="card" id="gpxImport"><div class="ch"><h3>Import a TAB from your watch</h3></div>
     <p class="muted" style="font-size:.9rem">Recorded it on a Garmin, Strava, Apple Watch or another app? Export it as a GPX file and import it here. Bergen reads the distance, time, climb and heart rate, and logs it against your plan.</p>
     <label class="btn" for="gpxFile" tabindex="0" style="justify-self:start">Choose a GPX file</label><input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
     ${g&&g.mi!=null?`<div class="stat" style="margin-top:10px"><div><b>${g.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${g.mins?hmS(g.mins):"–"}</b><span>Time</span></div><div><b>${g.asc} m</b><span>Ascent</span></div>${g.hr?`<div><b>${g.hr.avg} bpm</b><span>Average pulse</span></div><div><b>${g.hr.max} bpm</b><span>Highest pulse</span></div>`:""}</div>
@@ -1858,19 +1858,19 @@ function gpxImportHTML(){
       <div class="field"><label for="giKg">Bergen (kg)</label><input type="number" id="giKg" data-gi="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(g.kg)}"></div>
       <div class="field"><label for="giTime">Time (h:mm)</label><input type="text" id="giTime" data-gi="time" inputmode="decimal" value="${esc(g.time)}"></div></div>
       <div class="field"><label for="giPick">Log it as</label><select id="giPick" data-gi="pick">${ch.map(c=>`<option value="${esc(c.key)}"${c.key===g.pick?" selected":""}>${esc(c.label)}</option>`).join("")}</select></div>
-      <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-gisave>Save this tab</button><button class="btn" data-gicancel>Cancel</button></div>`:""}
+      <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-gisave>Save this TAB</button><button class="btn" data-gicancel>Cancel</button></div>`:""}
     <p class="muted" id="giMsg" role="status" style="font-size:.85rem">${g&&g.msg?esc(g.msg):""}</p>
     <details><summary class="sum">How to export a GPX file</summary><ul class="tlist" style="font-size:.88rem"><li>Garmin Connect: open the activity, the gear (or ⋯) menu, Export to GPX.</li><li>Strava on the web: open the activity, ⋯, Export GPX.</li><li>Apple Watch workouts: use an app such as HealthFit or RunGap to export GPX to Files.</li></ul></details></div>`;
 }
 function gpxSave(){
   const g=gpxImp,mins=parseHM(g.time),kg=+g.kg||0,m=$("#giMsg");if(!(mins>0)){m.textContent="Enter the time as h:mm.";return}
-  const mi=g.mi,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`,ch=tabChoices().find(c=>c.key===g.pick)||{key:"",label:"Free tab"};let saved;
+  const mi=g.mi,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`,ch=tabChoices().find(c=>c.key===g.pick)||{key:"",label:"Free TAB"};let saved;
   if(ch.key.startsWith("tiertest:")&&S.tier){const id=ch.key.split(":")[1];S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});const pass=id===S.tier.id&&id!=="patrol"?recordTest(id,mi,kg,mins,g.date):false;saved=pass?"Imported. Test passed.":`Imported. ${id==="patrol"?"Enter the second day on the Pathway screen.":"Not a pass yet: the standard is "+TIER[id].test.title+"."}`}
   else if(ch.key.startsWith("tier")){S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});if(S.tier)S.tier.done[ch.key]=g.date;saved="Imported and ticked off on your Pathway."}
   else if(ch.key){const old=S.tablog[ch.key]||{};S.tablog[ch.key]={...old,mi:mi.toFixed(2),time,kg:kg?String(kg):old.kg||"",asc:g.asc,date:g.date};saved="Imported to your plan log."}
-  else{S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});saved="Imported as a free tab."}
+  else{S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});saved="Imported as a free TAB."}
   S.freetabs=S.freetabs.slice(0,80);if(kg)store.set("lastKg",String(kg));
-  const rec={id:Date.now(),date:g.date,label:ch.label||g.name||"Imported tab",mi,time,ms:mins*60000,pts:S.gpslog===false?[]:g.pts,saved,kg,asc:g.asc,splits:[],...(g.hr?{hr:g.hr}:{})};
+  const rec={id:Date.now(),date:g.date,label:ch.label||g.name||"Imported TAB",mi,time,ms:mins*60000,pts:S.gpslog===false?[]:g.pts,saved,kg,asc:g.asc,splits:[],...(g.hr?{hr:g.hr}:{})};
   const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();gpxImp={msg:saved};renderTrack();if(ch.key)deCheck(ch.key);
 }
 document.addEventListener("change",ev=>{const t=ev.target;
@@ -1970,16 +1970,16 @@ function renderSquad(){const box=$("#squadBox");if(!box)return;const me=myCard()
     <div class="card"><div class="ch"><h3>Your week</h3><span class="muted mono">from ${fmtD(monday(today()))}</span></div>
       <div class="field"><label for="sqName">Your name, as your squad will see it</label><input type="text" id="sqName" maxlength="30" autocomplete="nickname" placeholder="First name or nickname" value="${esc(store.get("sqName",""))}"></div>
       ${cardHTML(me,true)}
-      <p class="muted" style="font-size:.82rem">A link holds only the numbers above and your name. Send a new one after each tab so it stays current.</p></div>
+      <p class="muted" style="font-size:.82rem">A link holds only the numbers above and your name. Send a new one after each TAB so it stays current.</p></div>
     ${sqPeopleHTML()}
     <div class="card"><div class="ch"><h3>Weekly challenge</h3><span class="muted mono">resets Monday</span></div>
       <div class="seg" role="group" aria-label="Challenge measure">${SQM.map(([k,l])=>`<button data-sqm="${k}" aria-pressed="${k===M[0]}">${l}</button>`).join("")}</div>
       ${rows.length>1?`<ol class="sqboard">${rows.map((r,i)=>`<li class="${r.you?"you":""}"><span class="rk">${i+1}</span><span class="nm">${esc(r.n)}${r.you?" (you)":""}</span><b>${M[2](r[M[0]])}</b></li>`).join("")}</ol>`
         :`<p class="muted">No one's in this week's challenge yet. Send your link to a mate and ask them to send theirs back. Their card shows up here when you open it.</p>`}
       ${stale.length?`<p class="muted" style="font-size:.85rem">Waiting for this week's card from ${stale.map(c=>esc(c.n)).join(", ")}.</p>`:""}
-      <p class="muted" style="font-size:.82rem">kg-miles is weight carried times distance, so a heavier, shorter tab can beat a light long one. Don't chase the board in a deload week: the plan comes first.</p></div>
+      <p class="muted" style="font-size:.82rem">kg-miles is weight carried times distance, so a heavier, shorter TAB can beat a light long one. Don't chase the board in a deload week: the plan comes first.</p></div>
     ${Object.keys(mates).length?`<div class="card"><div class="ch"><h3>Your squad</h3></div>${Object.entries(mates).map(([id,c])=>`<details class="sqmate"><summary class="sum">${esc(c.n)} <small class="muted">· ${c.sent?fmtD(parseD(c.sent)):""}</small></summary>${cardHTML(c,false)}<button class="btn" data-sqdel="${esc(id)}" style="justify-self:start">Remove ${esc(c.n)}</button></details>`).join("")}</div>`:""}
-    <div class="card"><div class="ch"><h3>For a coach or PTI</h3></div><p class="muted" style="font-size:.9rem">For the full picture, with every session, tab, morning check and foot problem, send the one-page weekly summary instead. You can share it, copy it or print it to PDF. The summary isn't locked: anyone it's passed on to can read it.</p>
+    <div class="card"><div class="ch"><h3>For a coach or PTI</h3></div><p class="muted" style="font-size:.9rem">For the full picture, with every session, TAB, morning check and foot problem, send the one-page weekly summary instead. You can share it, copy it or print it to PDF. The summary isn't locked: anyone it's passed on to can read it.</p>
       <button class="btn" data-sumopen style="justify-self:start">Open the weekly summary</button></div>`;sqPrep()}
 function sqOpenLink(){const h=location.hash,k=/^#lock=([0-9A-Z]{8})\.([\w-]{60,})$/.exec(h);
   if(k){sqIn=null;sqMsg="";sqLock={id:k[1],data:k[2]};history.replaceState(null,"","#squad");show();const c=store.get("sqKeys",{})[k[1]];if(c)sqTry(c,true);return true}
@@ -2045,14 +2045,14 @@ const EQSW=[
 function eqText(s){if(S.equip==="gym"||!s)return s;const col=S.equip==="min"?1:2;let o=String(s);
   EQSW.forEach(r=>{const rep=r[col];if(rep)o=o.replace(r[0],(m,off)=>{const first=/(^|[.:(]\s*)$/.test(o.slice(0,off).trimEnd()+(off?" ":""))||!o.slice(0,off).trim();return first?rep:rep[0].toLowerCase()+rep.slice(1)})});return o}
 function equipSeg(){return `<div class="ctl eqctl"><span>Equipment</span><div class="seg" role="group" aria-label="Equipment">${EQ.map(([k,l,s])=>`<button data-equip="${k}" aria-pressed="${S.equip===k}">${l}<span class="s">${s}</span></button>`).join("")}</div>
-  ${S.equip!=="gym"?`<p class="muted" style="font-size:.85rem;margin:6px 0 0">Gym lifts are swapped for ${S.equip==="min"?"dumbbell, kettlebell and pull-up bar":"bodyweight and loaded-bergen"} versions. Keep the sets and reps. When every set feels easy, ${S.equip==="min"?"go heavier, or slow the lowering to 3–4 seconds":"add weight to the bergen, or slow the lowering to 3–4 seconds"}. The tabs don't change.</p>`:""}</div>`}
+  ${S.equip!=="gym"?`<p class="muted" style="font-size:.85rem;margin:6px 0 0">Gym lifts are swapped for ${S.equip==="min"?"dumbbell, kettlebell and pull-up bar":"bodyweight and loaded-bergen"} versions. Keep the sets and reps. When every set feels easy, ${S.equip==="min"?"go heavier, or slow the lowering to 3–4 seconds":"add weight to the bergen, or slow the lowering to 3–4 seconds"}. The TABs don't change.</p>`:""}</div>`}
 function eqLoadNote(){return S.equip==="min"?"The heaviest weight you can lift for every rep with 1–2 left in the tank":"Bodyweight or the bergen: add weight or slow the lowering when it gets easy"}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-equip]");if(!b)return;S.equip=b.dataset.equip;save();renderAll();renderPathPlan();if(typeof renderCprep==="function")renderCprep();renderTodayDay()});
 
 /* ================= Today: any date's plan, plus extra activity ================= */
 S.extra=store.get("extra",[]);KEYS.push("extra");
 let dayOff=0,xaDraft=null;
-const XA=[["run","Run"],["tab","Tab or ruck"],["walk","Walk or hike"],["gym","Gym or circuit"],["swim","Swim"],["bike","Bike"],["sport","Sport"],["mobility","Mobility or yoga"],["other","Other"]];
+const XA=[["run","Run"],["tab","TAB or ruck"],["walk","Walk or hike"],["gym","Gym or circuit"],["swim","Swim"],["bike","Bike"],["sport","Sport"],["mobility","Mobility or yoga"],["other","Other"]];
 function dayPlanFor(d){const di=(d.getDay()+6)%7,pid=pathId(),P=PATHS[pid];
   if(pid==="uksf"&&(S.bac||S.sel)){const loc=blockWeekOn(d);if(loc){const ph=BYID[loc.id];return {kind:"uksf",title:`${ph.name}, week ${loc.week}`,ph,wk:loc.week,day:weekSched(ph,loc.week,S.opt)[di],dk:`${ph.id}:${loc.week}:${S.opt}:${di}`}}}
   const sd=parseD(S.cprep.date),c=P&&P.cp;
@@ -2100,7 +2100,7 @@ function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(t
       <div class="field" style="grid-column:1/-1"><label for="xaNote">Note (optional)</label><input type="text" id="xaNote" data-xa="note" maxlength="120" value="${esc(xaDraft.note)}"></div></div>
       <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-xaadd>Save for ${isToday?"today":fmtD(d)}</button></div>
       <p class="muted" id="xaMsg" role="status" style="font-size:.85rem"></p>
-      <p class="muted" style="font-size:.8rem">A tab or walk with a bergen weight and miles also counts towards your loaded miles and load warnings.</p></details>`}</div>`;renderDayEnd()}
+      <p class="muted" style="font-size:.8rem">A TAB or walk with a bergen weight and miles also counts towards your loaded miles and load warnings.</p></details>`}</div>`;renderDayEnd()}
 document.addEventListener("click",ev=>{const t=ev.target;
   const o=t.closest("[data-dayoff]");if(o){const v=+o.dataset.dayoff;dayOff=v===0?0:Math.max(-60,Math.min(60,dayOff+v));renderTodayDay();return}
   if(t.closest("[data-xaadd]")){const x=xaDraft,m=$("#xaMsg"),min=Math.round(+x.min||0),mi=+x.mi||0,kg=+x.kg||0;
@@ -2127,26 +2127,26 @@ const TOUR=[
   {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of ten areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
   {v:"routecard",s:"#rcTop",t:"Route card",c:"Tap your checkpoints on the map and Bergen fills in the legs, bearings, climb and timings. Print it, or follow it with GPS.",w:"Routes → Route card"},
   {v:"back",s:"#backBox .card",t:"Expected back",c:"Going alone? Send a friend your route, kit and return time from your own phone, then tell them when you're down.",w:"Routes → Expected back"},
-  {v:"tiers",q:1,s:"#tierBox",t:"Tabbing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, Parachute Regiment, All Arms P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
-  {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of tabs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
+  {v:"tiers",q:1,s:"#tierBox",t:"TABbing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, Parachute Regiment, All Arms P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
+  {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of TABs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
   {v:"tiers",s:"#fitCard",alt:"#tierBox",t:"Army fitness scores",c:"In Foundation and Intermediate, enter your run, throw, lift and job-task results. Three steps on each test build to the Army's pass mark, or to a trained soldier's average where there isn't one.",w:"Plan → Pathway"},
   {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"Plan → Pathway"},
-  {v:"track",s:"#gpxImport",t:"Import from your watch",c:"Recorded a tab on a Garmin, Strava or Apple Watch? Import the GPX file and Bergen logs it against your plan.",w:"More → Tab recorder"},
+  {v:"track",s:"#gpxImport",t:"Import from your watch",c:"Recorded a TAB on a Garmin, Strava or Apple Watch? Import the GPX file and Bergen logs it against your plan.",w:"More → TAB recorder"},
   {v:"tiers",s:"#cprepBox",t:"Course prep plans",c:"A 16-week plan for each course, counted back from your start date, with every test listed stage by stage.",w:"Plan → Pathway"},
-  {v:"track",q:1,s:"#trackBox",t:"Tab recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons; spoken updates read your splits out. Choose a route to follow and it shows the next checkpoint and warns you if you drift off.",w:"More → Tab recorder"},
+  {v:"track",q:1,s:"#trackBox",t:"TAB recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons; spoken updates read your splits out. Choose a route to follow and it shows the next checkpoint and warns you if you drift off.",w:"More → TAB recorder"},
   {v:"sim",s:"#simBox",t:"Test-day simulator",c:"Checkpoint target times for a test route, set against your own recorded splits.",w:"Plan → Test day"},
   {v:"ready",q:1,s:"#readyBox",t:"Morning check",c:"Thirty seconds on sleep, resting heart rate and soreness tells you to push, hold or back off today.",w:"More → Body & recovery"},
   {v:"drills",s:"#drillBox",t:"Navigation drills",c:"Practise grid references and bearings, and calibrate your pace count.",w:"More → Navigation & mindset"},
   {v:"quiz",s:"#quizBox",t:"Map reading quiz",c:"Ten quick questions on grid references, contours and bearings. Your scores show which skills are weak, and you can practise just those.",w:"More → Navigation & mindset → Map quiz"},
   {v:"mind",s:"#breathBox",t:"Mental skills",c:"A guided box-breathing timer, plus visualisation and self-talk for the hard moments.",w:"More → Navigation & mindset"},
-  {v:"podcasts",s:"#podList>*",t:"Podcasts",c:"Long interviews for long tabs. They play through Spotify.",w:"More → Podcasts & history"},
-  {v:"progress",s:"#v-progress .vhead",t:"Progress",c:"Weekly check-in, training load, lift and tab charts, and a weekly summary to share.",w:"More → Progress"},
+  {v:"podcasts",s:"#podList>*",t:"Podcasts",c:"Long interviews for long TABs. They play through Spotify.",w:"More → Podcasts & history"},
+  {v:"progress",s:"#v-progress .vhead",t:"Progress",c:"Weekly check-in, training load, lift and TAB charts, and a weekly summary to share.",w:"More → Progress"},
   {v:"kit",s:"#fuelBox",t:"Kit, food and water",c:"Plan food and water for a route, including refill points and hot days, then work through the kit checklists.",w:"More → Kit, food & water"},
-  {v:"guide",s:"#refgrid",t:"Guide",c:"Every session and every phase explained, plus your fitness screen results.",w:"More → Tabbing guide"},
+  {v:"guide",s:"#refgrid",t:"Guide",c:"Every session and every phase explained, plus your fitness screen results.",w:"More → TABbing guide"},
   {v:"recovery",s:"#v-recovery .vhead",t:"Recovery and injuries",c:"How to avoid the common training injuries, and what to do if one starts.",w:"More → Body & recovery"},
   {v:"rehab",s:"#rehabBox .card",t:"Rehab",c:"Hurt? Pick the injury, answer a safety check, and follow four stages from settling it to carrying your bergen again. Your plan waits.",w:"More → Body & recovery"},
   {v:"feet",s:"#feetBox",t:"Foot log",c:"Log hot spots and blisters against your boots, socks and prep, so you learn what works for your feet.",w:"More → Body & recovery"},
-  {v:"tips",s:"#v-tips .vhead",t:"Tabbing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start tabbing.",w:"More → Tabbing guide"},
+  {v:"tips",s:"#v-tips .vhead",t:"TABbing tips",c:"For beginners: fitting and packing PLCE and Virtus bergens, and how to start TABbing.",w:"More → TABbing guide"},
   {v:"heritage",s:"#v-heritage .vhead",t:"Heritage",c:"The story of UK Special Forces from 1941 to today, in photos, with lessons to take into training.",w:"More → Podcasts & history"},
   {v:"women",s:"#v-women .vhead",t:"Training for women",c:"Load, stride, pelvic floor, periods and kit fit: what the research says and what to do about it.",w:"More → Body & recovery"},
   {v:"squad",s:"#squadBox",t:"Coach & buddies",c:"Choose who can open your week. Each person gets a locked link and their own code. Take your mates on in a weekly challenge.",w:"More → Progress → Coach & buddies"},
@@ -2217,7 +2217,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-unit]");if(b)setUnit(b.dataset.unit)});
 const LEGAL_DATE="23 December 2026";
 function healthHTML(){return `<h4>See a doctor before you start if you:</h4><ul>${HEALTH.map(x=>`<li>${x}</li>`).join("")}</ul>
-  <h4>While you train</h4><ul><li>Stop and call 999 for chest pain, collapse, confusion, or signs of heat illness or hypothermia. The <a href="#sos">Emergency screen</a> works with no signal.</li><li>Stop and get checked for pain on a bone, pain that changes how you walk, or numb hands or arms under the bergen.</li><li>Weights are guides. Start with what you can carry well, and don't add weight and distance in the same week.</li><li>Drink to thirst, eat on long tabs, and train with someone or leave your route and return time with someone.</li></ul>
+  <h4>While you train</h4><ul><li>Stop and call 999 for chest pain, collapse, confusion, or signs of heat illness or hypothermia. The <a href="#sos">Emergency screen</a> works with no signal.</li><li>Stop and get checked for pain on a bone, pain that changes how you walk, or numb hands or arms under the bergen.</li><li>Weights are guides. Start with what you can carry well, and don't add weight and distance in the same week.</li><li>Drink to thirst, eat on long TABs, and train with someone or leave your route and return time with someone.</li></ul>
   <p>Bergen is written for adults. If you're under 18, use it only with the agreement of a parent or guardian and the staff who train you, and use lighter loads than shown.</p>`}
 function termsHTML(){return `<h4>What Bergen is</h4><p>Bergen gives general information about training for loaded marches and military courses. It isn't medical advice, personal coaching or an official course document. It isn't affiliated with or endorsed by the Ministry of Defence, the British Army, the Royal Navy or UK Special Forces.</p>
   <h4>Your part</h4><ul><li>Decide whether you're fit to train each day, and stop when something is wrong.</li><li>Follow your joining instructions, your unit and your PTI where they differ from Bergen.</li><li>On the hill, carry the paper map and a compass and know how to use them. Bergen's maps, routes, GPS, weather and timings can be wrong or out of date, so don't rely on them for your safety.</li><li>Keep your own backups. We can't recover your data, because we never have it.</li></ul>
@@ -2233,7 +2233,7 @@ function privacyHTML(){return `<h4>Your data stays on your phone</h4><p>Bergen h
   <li><b>Links.</b> Other websites you open from Bergen have their own policies.</li>
   <li><b>What you choose to send.</b> Backups, weekly summaries, coach links, "expected back" messages and your grid reference go only where you send them. The names, phone number and car details you type for an "expected back" message stay on your phone, and in your backups. A coach link opens only with the code you give that person, and stops opening in Bergen after 14 days. A weekly summary or an unencrypted backup can be read by anyone who gets it.</li>
   <li><b>Feedback.</b> If you email us, we get your email address and what you wrote, and use them only to reply and fix things. GitHub posts are public.</li></ul>
-  <h4>Location</h4><p>GPS is used only while you record a tab, take a pace count, show yourself on the map or ask for your grid reference. You can stop saving routes, delete them, or wipe everything in <a href="#settings">Settings</a>.</p>
+  <h4>Location</h4><p>GPS is used only while you record a TAB, take a pace count, show yourself on the map or ask for your grid reference. You can stop saving routes, delete them, or wipe everything in <a href="#settings">Settings</a>.</p>
   <h4>Your rights</h4><p>You can ask to see or delete any feedback you've sent us by emailing <a href="mailto:${FEEDBACK_EMAIL}">${FEEDBACK_EMAIL}</a>. If you're unhappy with how we handle it, you can complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.</p>`}
 function renderLegal(){const box=$("#legalBox");if(!box||box.dataset.done)return;box.dataset.done=1;
   const c=(id,h,b)=>`<div class="card legal" id="${id}"><div class="ch"><h3>${h}</h3></div>${b}</div>`;

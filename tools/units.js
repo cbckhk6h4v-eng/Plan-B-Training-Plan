@@ -16,6 +16,9 @@ const uMin=x=>{const m=/^\s*(\d{1,2})(?:[:.](\d{1,2}))?\s*$/.exec(x==null?"":x);
 const uPaceIn=p=>{const v=uMin(p);return isKm()&&v!=null?uClock(v/M2K):p},uPaceOut=p=>{const v=uMin(p);return isKm()&&v!=null?uClock(v*M2K):p};
 const uVal=t=>t.dataset.u==="mi"?uOut(t.value):t.dataset.u==="pace"?uPaceOut(t.value):t.value;
 
+/* TAB is short for Tactical Advance to Battle, so it is always written in capitals. Logs saved before Dec 2026 have "Tab" in their labels; this fixes them on screen without touching the saved data. */
+const capTab=s=>String(s??"").replace(/\btab(?=(?:s|bing|bed)?\b)/gi,"TAB");
+
 /* "8 miles" and "12.8 km" are the same published march, so 8 miles is shown as 12.8, not 12.9. Whole numbers stay tidy; recorded distances (two decimals) stay exact. */
 function uConv(txt,toKm){const n=+String(txt).replace(/,/g,""),dp=(/\.(\d+)/.exec(txt)||["",""])[1].length,v=toKm?(n===8&&dp<2?12.8:n*M2K):n/M2K;
   if(dp>=2)return v.toFixed(2);if(!dp&&v>=30)return Math.round(v).toLocaleString("en-GB");
@@ -23,7 +26,7 @@ function uConv(txt,toKm){const n=+String(txt).replace(/,/g,""),dp=(/\.(\d+)/.exe
 const U_N="(\\d[\\d,]*(?:\\.\\d+)?)",U_P="(\\d{1,2}(?::\\d\\d|\\.\\d+)?)",uRe=(s,f="g")=>new RegExp(s,f);
 const uPc=(p,toKm)=>{const [m,s]=p.split(":"),v=s==null?+p:+m+s/60;return uClock(toKm?v/M2K:v*M2K)};
 const uIsReps=(s,i)=>/×\s*$/.test(s.slice(0,i)); /* "5 × 1 km" is a track session, and stays metric */
-const U_NOUN="(?= (?:(?:hill|pace|assurance|entry|bergen|loaded) )?(?:march|navigation|rehearsal|day|test|tab|walk|run|best effort)\\b)";
+const U_NOUN="(?= (?:(?:hill|pace|assurance|entry|bergen|loaded) )?(?:march|navigation|rehearsal|day|test|tab|TAB|walk|run|best effort)\\b)";
 const UKM=[
  [uRe(`${U_N} (?:mi|miles?) \\((?:about )?${U_N} km\\)`),(m,a,b)=>`${b} km`],
  [uRe(`${U_N} km \\((?:about )?${U_N} (?:mi|miles?)\\)`),(m,a)=>`${a} km`],

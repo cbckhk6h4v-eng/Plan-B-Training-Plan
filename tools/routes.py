@@ -70,7 +70,7 @@ R=[
  {"id":"princetown","area":"Dartmoor","name":"Princetown tors","map":"OS Explorer OL28","type":"Circuit",
   "pts":["Princetown car park","North Hessary Tor","Great Mis Tor","Cox Tor","Princetown car park"],
   "path_km":16,"path_note":"About 15–17 km depending on the line you take back.",
-  "notes":"A shorter western Dartmoor loop with good tracks out of Princetown, past the North Hessary mast, then open moor to Great Mis Tor and Cox Tor. Good for a midweek loaded tab. Great Mis Tor is on the edge of the Merrivale firing range."},
+  "notes":"A shorter western Dartmoor loop with good tracks out of Princetown, past the North Hessary mast, then open moor to Great Mis Tor and Cox Tor. Good for a midweek loaded TAB. Great Mis Tor is on the edge of the Merrivale firing range."},
  {"id":"fairfield","area":"Lake District","name":"Fairfield Horseshoe","map":"OS Explorer OL7","type":"Circuit",
   "pts":["Ambleside (Rydal Road)","Nab Scar","Heron Pike","Great Rigg","Fairfield","Hart Crag","Dove Crag","High Pike","Low Pike","Ambleside (Rydal Road)"],
   "path_km":17,"path_note":"About 16.5–17 km with roughly 1,050 m of ascent.",
