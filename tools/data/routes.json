@@ -1677,7 +1677,7 @@
   ],
   "path_km": 35,
   "path_note": "About 33–36 km with roughly 3,000 m of ascent.",
-  "notes": "Follows the Mourne Wall over the main peaks of the Mournes. It's a classic hard one-day challenge: steep climbs one after another, with the wall as a handrail in mist. Grid references use the Irish Grid, as on OSNI maps, so set your GPS or app to the Irish Grid. There's no offline map for this area: carry the OSNI map.",
+  "notes": "Follows the Mourne Wall over the main peaks of the Mournes. It's a classic hard one-day challenge: steep climbs one after another, with the wall as a handrail in mist. Grid references use the Irish Grid, as on OSNI maps, so set your GPS or app to the Irish Grid. The offline map is on the Irish Grid too; carry the OSNI map as well.",
   "legs": [
    {
     "from": "Carrick Little car park",
@@ -1819,7 +1819,8 @@
     "N": 327750,
     "grid": "ie"
    }
-  ]
+  ],
+  "mapid": "mourne"
  },
  {
   "id": "butser",

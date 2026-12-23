@@ -7,9 +7,13 @@ AREAS={"brecon":("Brecon Beacons",295500,307500,214500,223500),
        "eryri":("Eryri (Snowdonia)",258000,273000,350500,366500),
        "peak":("Dark Peak",402500,417000,382500,398500),
        "cairngorm":("Cairngorms",289500,304500,795500,809500),
-       "dales":("Yorkshire Dales",371000,386500,470500,484500)}
-T=Transformer.from_crs(27700,4326,always_xy=True)
+       "dales":("Yorkshire Dales",371000,386500,470500,484500),
+       "mourne":("Mourne Mountains",326000,339000,318500,331500)}
+# Areas not on the British National Grid: EPSG code of their grid (29903 = Irish Grid, as on OSNI maps)
+GRID={"mourne":29903}
+def epsg(a): return GRID.get(a,27700)
 def ll(a):
+    T=Transformer.from_crs(epsg(a),4326,always_xy=True)
     _,x0,x1,y0,y1=AREAS[a];xs=[];ys=[]
     for x in (x0,x1):
         for y in (y0,y1):

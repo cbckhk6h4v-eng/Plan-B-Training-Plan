@@ -1,10 +1,10 @@
-"""Render an offline topographic map for one area on the British National Grid.
+"""Render an offline topographic map for one area on the British National Grid (or the Irish Grid for areas in areas.GRID).
 Data: Overture Maps (OpenStreetMap-derived, ODbL) + Mapzen/AWS Terrain Tiles (elevation).
 Usage: python3 render_map.py AREA RES_M OUT.png [labels_scale]
 """
 import sys, math, numpy as np, pyarrow.parquet as pq, shapely, warnings
 sys.path.insert(0, '/home/user/scripts')
-from areas import AREAS
+from areas import AREAS, epsg
 from pyproj import Transformer
 from scipy.ndimage import map_coordinates, gaussian_filter
 import matplotlib
@@ -21,8 +21,8 @@ LS = 1.0
 OV = RES >= 10   # overview render: fewer contours and labels
 W = "/home/user/work/"
 _, X0, X1, Y0, Y1 = AREAS[area]
-TO = Transformer.from_crs(4326, 27700, always_xy=True)
-FROM = Transformer.from_crs(27700, 4326, always_xy=True)
+TO = Transformer.from_crs(4326, epsg(area), always_xy=True)
+FROM = Transformer.from_crs(epsg(area), 4326, always_xy=True)
 PX_W, PX_H = int((X1 - X0) / RES), int((Y1 - Y0) / RES)
 DPI = 100
 PT = 72 / DPI   # 1 px in points
@@ -93,7 +93,7 @@ px = ((np.array(lon) + 180) / 360 * 2 ** Z - tx0) * 256
 r = np.radians(np.array(lat))
 py = ((1 - np.log(np.tan(r) + 1 / np.cos(r)) / math.pi) / 2 * 2 ** Z - ty0) * 256
 H = map_coordinates(M, [py - 0.5, px - 0.5], order=3, mode="nearest").reshape(EE.shape)
-H = gaussian_filter(H, 2.0)
+H = gaussian_filter(np.maximum(H, 0), 2.0)  # sea and DEM voids read below 0
 # hillshade (sun from NW)
 gy, gx = np.gradient(H, STEP)
 slope = np.arctan(np.hypot(gx, gy) * 1.4); aspect = np.arctan2(-gx, gy)

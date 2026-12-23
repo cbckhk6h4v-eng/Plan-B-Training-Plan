@@ -11,3 +11,7 @@ These made the tiles in `maps/` and the tracks in `tools/data/tracks.json`. They
 ## Routes added in December 2026 (`routes2/`)
 
 `routes2/pts.py` holds each checkpoint's grid reference (British National Grid, or Irish Grid for the Mournes), and `routes2/routes_new.py` holds the routes. `check.py` compares each summit with Terrain Tiles heights. `gen.py` downloads the Overture path network around each route, adds the routes to `tools/data/routes.json`, and writes path-following tracks to `tracks.json`. Routes with `"mapid": None` have no offline map. Routes with `"grid": "ie"` store E/N and their track on the Irish Grid (EPSG:29903).
+
+## Irish Grid areas
+
+An area listed in `GRID` in `areas.py` (only `mourne`, EPSG:29903) is downloaded, rendered and tiled on the Irish Grid, and `tile.py` marks it `"grid": "ie"` in `maps.json`. The app then gives Irish grid references for taps and your location on that map, and draws imported GPX files and recorded tabs with their Irish Grid points. `render_map.py` treats heights below 0 as sea level, since the Mournes map reaches the coast.
