@@ -57,6 +57,24 @@
 .drill svg{width:100%;max-width:360px;height:auto;justify-self:center;background:#f6f3e8;border-radius:12px;border:1px solid var(--line)}
 .drill svg text{font-family:var(--f-mono);font-size:9px;fill:#5a685f}
 .score{display:flex;gap:16px;font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.drill svg text.ql,.qz svg text.ql{font-size:13px;font-weight:700;fill:#18241e;stroke:#f6f3e8;stroke-width:3px;paint-order:stroke}
+/* ---------- map reading quiz ---------- */
+.qz svg text.qh{font-size:9.5px;font-weight:600;fill:#7a4722;stroke:#f6f3e8;stroke-width:4px;paint-order:stroke;text-anchor:middle}
+.qz .opts button{color:var(--ink)}
+.qz .opts button.right,.qz .opts button.wrong{color:#fff}
+.qz .opts.pics button{padding:6px;display:grid;gap:2px;justify-items:center;font-size:.85rem}
+.qz .opts.pics svg{max-width:none;border-radius:8px}
+.qztop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qzbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.qzrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;font-size:.95rem}
+.qzrow .bar{grid-column:1/-1;width:100%}
+.qzrow.weak .bar i{background:var(--key)}
+.qzrow.weak b{color:var(--key-ink)}
+.qzrow b{font-weight:600}
+.qzmiss{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:4px}
+/* Dark ground and red lines, so a bright map does not spoil night vision */
+:root[data-theme="night"] .drill svg{filter:invert(1) grayscale(1) brightness(.75) sepia(1) hue-rotate(-50deg) saturate(5)}
+[data-qznext],[data-dnext]{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* ---------- kit ---------- */
 .kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:14px}
 .kit label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;font-size:.95rem}
@@ -132,6 +150,11 @@ main a.ebnote{color:var(--ink);text-decoration:none;gap:2px;padding:14px 16px;bo
   <div class="filters" id="drillAreas"></div>
   <div class="card drill" id="drillBox"></div>
   <div id="paceCal" style="margin-top:16px"></div>
+</section>
+
+<section class="view wrap" data-nounit id="v-quiz" aria-label="Map reading quiz" hidden>
+  <div class="vhead"><h2>Map reading quiz</h2><p>Ten short questions on grid references, contours and bearings. It works with no signal, and your scores show which skills to work on.</p></div>
+  <div id="quizBox" style="display:grid;gap:14px;margin-top:14px"></div>
 </section>
 
 <section class="view wrap" id="v-kit" aria-label="Kit and foot care" hidden>
