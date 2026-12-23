@@ -47,6 +47,14 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
   await p.goto(base+"download.html",{waitUntil:"load"});
   await p.evaluate(()=>document.querySelector("#look").scrollIntoView());await p.waitForTimeout(300);
   if(missing.length)errs.push("Missing files on the download page: "+missing.join(", "));
+  // Ticking every exercise in a strength session marks the day done, and unticking one clears it.
+  const tc=await b.newContext({...devices["iPhone 13"],serviceWorkers:"block"}),tp=await tc.newPage();tp.on("pageerror",e=>errs.push(`strength ticks: ${e.message}`));
+  await tp.clock.setFixedTime(new Date("2026-12-21T10:00:00"));
+  await tp.addInitScript(()=>{localStorage.setItem("bhp:goal",'"general"');localStorage.setItem("bhp:tier",JSON.stringify({id:"foundation",start:"2026-12-21",done:{},tests:{},spec:"ranger",unlocked:0,pv:2}))});
+  await tp.goto(base+"index.html#today",{waitUntil:"load"});
+  const ticks=await tp.evaluate(()=>{const q=s=>[...document.querySelectorAll("#todayDay "+s)],day=()=>q("[data-tierdone]").map(e=>e.checked).join();
+    const n=q("[data-extick]").length;for(let i=0;i<n;i++)q("[data-extick]")[i].click();const all=day();if(n)q("[data-extick]")[0].click();return {n,all,after:day()}});
+  if(ticks.n<5||ticks.all!=="true"||ticks.after!=="false")errs.push("Strength ticks don't match the day's done tick: "+JSON.stringify(ticks));
   await b.close();srv.close();
   if(errs.length){console.error("\n"+errs.join("\n"));process.exit(1)}
   console.log(`\nAll ${views.length} screens opened with no script errors.`)
