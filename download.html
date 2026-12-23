@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yoVCx/1NHMR+Hhndfd7qan9/hGwfmbhmYuqN9U0V0IA=' 'sha256-tNPVFUGyQ/IxcLv08kpKOl7Qu4d4DTjJWlrgQyDNQrY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yoVCx/1NHMR+Hhndfd7qan9/hGwfmbhmYuqN9U0V0IA=' 'sha256-I1nmbZtNcRP4AyDjGUjeiTWADdXWCmLYlHX936ei/z8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Get Bergen: TAB Prep</title>
@@ -99,7 +99,7 @@ kbd{font:inherit;font-weight:700}
       <li><img src="img/shots/progress.webp" width="585" height="1266" loading="lazy" alt="The Progress screen in Bergen"><b>Progress</b><span>See your load build safely.</span></li>
     </ul>
     <ul class="pts" style="margin-top:12px">
-      <li><strong>For your course:</strong> UKSF Selection, P Company, commando, Ranger, STA patrols, Cambrian Patrol, or just getting fit to TAB.</li>
+      <li><strong>For your course:</strong> UKSF Selection, P Company, All Arms Commando Course, Ranger Qualification Course, STA patrols, Cambrian Patrol, or just getting fit to TAB.</li>
       <li><strong>For your kit:</strong> every plan works with a full gym, minimal kit or only a bergen.</li>
       <li><strong>On the hill:</strong> a GPS TAB recorder with spoken splits, and your grid reference in an emergency.</li>
     </ul>
@@ -180,7 +180,7 @@ function pick(id){tabs.forEach(t=>{const on=t.id===id;t.setAttribute("aria-selec
 tabs.forEach((t,i)=>{t.onclick=()=>pick(t.id);t.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){const n=tabs[(i+d+tabs.length)%tabs.length];pick(n.id);n.focus()}}});
 pick(isIOS?"t-ios":isAnd?"t-and":"t-pc");
 // Share and copy.
-const shareData={title:"Bergen: TAB Prep",text:"Free TAB'ing planner for selection courses: UKSF, P Company, commando, Ranger and more. Works offline, no app store needed.",url:URL_};
+const shareData={title:"Bergen: TAB Prep",text:"Free TAB'ing planner for selection courses: UKSF, P Company, All Arms Commando Course, Ranger Qualification Course and more. Works offline, no app store needed.",url:URL_};
 if(navigator.share){$("#share").hidden=false;$("#share").onclick=()=>navigator.share(shareData).catch(()=>{})}
 $("#copy").onclick=async()=>{const s=$("#copy span");try{await navigator.clipboard.writeText(URL_);s.textContent="Link copied"}catch(e){prompt("Copy this link",URL_);return}setTimeout(()=>s.textContent="Copy link",2000)};
 // Android and desktop Chrome/Edge: offer a one-tap install button.

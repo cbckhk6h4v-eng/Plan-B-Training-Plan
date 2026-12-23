@@ -1906,7 +1906,7 @@ KIT.push(
  {id:"oncourse",title:"Course: daily admin",items:["Feet first: wash, dry, check and treat every night","Kit for tomorrow packed and checked before you sleep","Eat every meal you're given, and snack on the move","Drink to thirst, more in heat; watch your urine colour","Dry wet kit where you can; keep one set of dry kit sealed","Sleep whenever you can, even 20 minutes","Report injuries early: hiding one usually ends a course later"]});
 const EXPECT=[
  ["P Company","Eight events in Test Week: the 10-miler, trainasium, log race, steeplechase, 2-miler, 20-miler, stretcher race and milling. The 10-miler carries a 35 lb bergen plus water and a weapon."],
- ["Commando course (AACC)","13 weeks after a 4-week preparation course. Entry needs the PCPA, a swim test and in-date fitness tests. The four commando tests come at the end: endurance course, Tarzan assault course, 9-mile speed march and the 30-miler on Dartmoor."],
+ ["All Arms Commando Course (AACC)","13 weeks after a 4-week preparation course. Entry needs the PCPA, a swim test and in-date fitness tests. The four commando tests come at the end: endurance course, Tarzan assault course, 9-mile speed march and the 30-miler on Dartmoor."],
  ["Ranger Qualification Course","Day one starts with the 15 km march with 25 kg in under 2:15. Failing it means a return to unit."],
  ["UKSF Briefing Course","Six days, starting with the entry tests: the 12.8 km march with 15 kg in under 2 hours, a swim test and navigation theory."],
  ["UKSF Selection: Hills","Solo loaded navigation in the Brecon Beacons for about four weeks: the Fan Dance at the end of week one, ending with the Long Drag."],
