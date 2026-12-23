@@ -1,10 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfdeea"/><stop offset=".62" stop-color="#eef4f8"/><stop offset=".62" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe6ee"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9fd0"/><stop offset="1" stop-color="#d9ebf5"/></linearGradient>
     <clipPath id="pack"><rect x="146" y="150" width="220" height="270" rx="48"/></clipPath>
+    <clipPath id="ridge"><path d="M-10 214 L22 168 Q28 159 40 158 L166 150 Q180 149 187 160 L206 188 Q258 262 340 292 Q430 308 522 280 V522 H-10Z"/></clipPath>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <path d="M0 317 Q256 300 512 317" stroke="#1b3550" stroke-width="10" fill="none" opacity=".35"/>
+  <!-- sky and broken cloud -->
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <path d="M-10 -10 H522 V58 Q480 92 436 66 Q396 104 340 72 Q290 100 246 70 Q196 112 140 78 Q90 116 44 84 Q14 104 -10 88Z" fill="#a9b9c6"/>
+  <path d="M-10 -10 H522 V26 Q470 58 420 34 Q370 62 310 36 Q250 64 190 38 Q120 72 60 42 Q20 60 -10 48Z" fill="#8fa2b2"/>
+  <path d="M388 226 Q384 196 414 194 Q420 160 456 166 Q476 142 504 156 L522 160 V226Z" fill="#fff"/>
+  <path d="M206 142 Q206 122 228 124 Q240 104 262 114 Q284 108 288 126 Q306 128 304 142Z" fill="#fff" opacity=".85"/>
+  <!-- far hills -->
+  <path d="M150 238 Q250 214 340 232 Q430 212 522 230 V330 H150Z" fill="#8fb0bd"/>
+  <path d="M170 262 Q300 240 400 258 Q470 250 522 262 V330 H170Z" fill="#b3ae7c"/>
+  <!-- flat-topped ridge, after Pen y Fan -->
+  <g clip-path="url(#ridge)">
+    <rect y="140" width="512" height="372" fill="#6f8a45"/>
+    <path d="M160 146 H190 L206 188 Q258 262 340 292 L300 420 H70 Q140 290 138 146Z" fill="#4a6238"/>
+    <path d="M164 180 Q196 238 250 276 M154 216 Q180 268 226 304" stroke="#34482b" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M330 318 Q420 326 522 300 V350 Q430 372 340 350Z" fill="#a3b356"/>
+  </g>
+  <path d="M-10 214 L22 168 Q28 159 40 158 L166 150 Q180 149 187 160 L206 188 Q258 262 340 292 Q430 308 522 280" fill="none" stroke="#1d2a35" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M92 160 Q90 200 66 226 Q48 252 46 304" fill="none" stroke="#d8c48e" stroke-width="7" stroke-linecap="round"/>
+  <!-- lake -->
+  <ellipse cx="462" cy="366" rx="36" ry="13" fill="#2f6f97" stroke="#1d2a35" stroke-width="6"/>
+  <path d="M446 363 h20" stroke="#a8d6ec" stroke-width="5" stroke-linecap="round"/>
+  <!-- near slope -->
+  <path d="M-10 296 Q90 330 190 392 Q340 432 522 440 V522 H-10Z" fill="#8fbf4d" stroke="#1d2a35" stroke-width="8"/>
+  <path d="M-10 372 Q130 420 260 470 Q400 494 522 492 V522 H-10Z" fill="#76a63f"/>
+  <path d="M46 372 q-2 -14 -10 -20 M54 372 v-26 M62 372 q2 -14 10 -20 M104 462 q-2 -14 -10 -20 M112 462 v-26 M120 462 q2 -14 10 -20" fill="none" stroke="#4d7530" stroke-width="6" stroke-linecap="round"/>
+  <!-- bergen -->
+  <ellipse cx="293" cy="448" rx="118" ry="15" fill="#3f6128" opacity=".7"/>
+  <g transform="translate(98 130) scale(.76)">
+    <path d="M226 92 q30 -40 60 0 Q376 96 380 196 L366 230 H392 Q416 230 416 254 V356 Q416 380 392 380 H366 Q362 420 318 420 H194 Q150 420 146 380 H120 Q96 380 96 356 V254 Q96 230 120 230 H146 L132 196 Q136 96 226 92Z" fill="none" stroke="#fff" stroke-width="30" stroke-linejoin="round"/>
   <g stroke="#1d2a35" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
     <!-- side pouches -->
     <rect x="96" y="230" width="66" height="150" rx="24" fill="#5c6140"/>
@@ -32,4 +60,5 @@
   <path d="M176 150 q36 -34 96 -30" stroke="#ffc37a" stroke-width="12" fill="none" stroke-linecap="round"/>
   <!-- snow on lid -->
   <path d="M190 112 q20 -10 40 -6 q10 6 -6 10 q-20 4 -34 -4Z" fill="#fff" opacity=".9"/>
+  </g>
 </svg>
