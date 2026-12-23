@@ -667,6 +667,10 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .cp-day b{display:block}
 .cp-day .dn{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .cp-day ul{margin:4px 0 0;padding-left:18px;font-size:.92rem;display:grid;gap:2px}
+.cp-day .exlist{list-style:none;padding:0;gap:0}
+.exlist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px;align-items:center;min-height:44px;border-top:1px solid var(--line)}
+.exlist li:first-child{border-top:0}
+.exlist .extick{margin:0 0 0 -11px}
 .cp-weeks{display:flex;flex-wrap:wrap;gap:4px}
 .cp-weeks button{min-width:40px;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;font-family:var(--f-mono)}
 .cp-weeks button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
