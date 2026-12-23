@@ -25,6 +25,15 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
       if(e.lastElementChild.getBoundingClientRect().right>e.getBoundingClientRect().right+2)bad.push(name)}return bad},v);
     if(stuck.length)errs.push(`#${v}: options hidden with no working arrow in ${stuck.join(", ")}`);
     if(!shown)errs.push(`#${v}: the screen didn't show any content`);console.log(`${shown?"ok  ":"FAIL"} #${v}`)}
+  // Finishing today brings up the Day complete screen, a tap skips its scene, and Done closes it. Checked on a pathway rest day (Friday).
+  const c2=await b.newContext({...devices["iPhone 13"],serviceWorkers:"block"}),q=await c2.newPage();q.on("pageerror",e=>errs.push(`Day complete: ${e.message}`));
+  await q.clock.install({time:new Date("2027-01-08T18:00")});
+  await q.addInitScript(()=>Object.entries({agreed:{v:99},onboarded:1,goal:"general",tier:{id:"foundation",start:"2027-01-04",done:{},tests:{},spec:"ranger",unlocked:0,pv:2}}).forEach(([k,v])=>localStorage.setItem("bhp:"+k,JSON.stringify(v))));
+  await q.goto(base+"index.html");await q.clock.runFor(600);
+  const de=()=>q.evaluate(()=>{const o=document.querySelector("#deOverlay"),r=o&&o.getBoundingClientRect();return !o||o.hidden?"closed":r.width<innerWidth?"wrong size":o.classList.contains("de-play")?"playing":"still"}),want=async(s,what)=>{const g=await de();if(g!==s)errs.push(`Day complete: ${what}, but it was ${g}`)};
+  await q.click('[data-deend="r"]');await q.clock.runFor(50);await want("playing","the scene should play when the rest day is finished");
+  await q.mouse.click(200,200);await want("still","a tap should skip the scene and leave the screen open");
+  await q.click("[data-declose]");await want("closed","Done should close it");await c2.close();
   // With kilometres chosen, no miles should be left except event names and the unit choices themselves.
   await p.evaluate(()=>localStorage.setItem("bhp:units",'"km"'));await p.reload();
   for(const v of views){await p.goto(base+"index.html#"+v);await p.waitForTimeout(80);
