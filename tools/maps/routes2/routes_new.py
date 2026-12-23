@@ -18,7 +18,7 @@ R=[
  {"id":"elan-reservoirs","area":"Elan Valley","mapid":"elan","name":"Elan reservoirs","map":"OS Explorer 200","type":"Out and back",
   "pts":["Elan Valley visitor centre","Pen y Garreg dam","Craig Goch dam","Pen y Garreg dam","Elan Valley visitor centre"],
   "path_km":14,"path_note":"About 13–15 km on the Elan Valley Trail and the reservoir road.",
-  "notes":"A steady loaded tab on a firm, gently climbing trail past three dams. It's good for holding a set pace with heavy weight, and easy to cut short. The open hills either side are the same empty, featureless ground as the Hills phase."},
+  "notes":"A steady loaded TAB on a firm, gently climbing trail past three dams. It's good for holding a set pace with heavy weight, and easy to cut short. The open hills either side are the same empty, featureless ground as the Hills phase."},
  {"id":"gorllwyn","area":"Elan Valley","mapid":"elan","name":"Gorllwyn bog trot","map":"OS Explorer 200","type":"Out and back","straight":True,
   "pts":["Elan Valley visitor centre","Gorllwyn","Elan Valley visitor centre"],
   "path_km":13,"path_note":"About 12–14 km. Mostly pathless tussock and bog.",
@@ -42,5 +42,5 @@ R=[
  {"id":"ridgeway","area":"The Ridgeway","mapid":None,"name":"Ridgeway: Overton Hill to Barbury Castle","map":"OS Explorer 157","type":"Out and back",
   "pts":["Overton Hill (Ridgeway start)","Hackpen Hill","Barbury Castle","Hackpen Hill","Overton Hill (Ridgeway start)"],
   "path_km":20,"path_note":"About 19–21 km on a wide chalk byway.",
-  "notes":"The western end of England's oldest road: a broad, firm track along open downs. It's ideal for fast loaded tabs and speed marches close to Tidworth, Bulford and Swindon. There's little shelter in wind or sun. There's no offline map for this area, but the route is waymarked."},
+  "notes":"The western end of England's oldest road: a broad, firm track along open downs. It's ideal for fast loaded TABs and speed marches close to Tidworth, Bulford and Swindon. There's little shelter in wind or sun. There's no offline map for this area, but the route is waymarked."},
 ]

@@ -1,21 +1,21 @@
 # Bergen: TAB Prep
 
-An offline-first training app for loaded marching (tabbing), from your first tab to selection courses. You install it on your phone from the web, and once it's loaded it works without signal. There's no account: everything you log stays on your phone.
+An offline-first training app for loaded marching (TABbing, from Tactical Advance to Battle), from your first TAB to selection courses. You install it on your phone from the web, and once it's loaded it works without signal. There's no account: everything you log stays on your phone.
 
 ## What's in it
 
-- **Pathway:** five tiers from Foundation to course level, each ending in a test tab. Tier 4 covers the Ranger, STA, Parachute Regiment recruit, All Arms P Company, Royal Marines recruit and All Arms Commando courses; Tier 5 is UKSF Selection (BACs, then the Hills).
+- **Pathway:** five tiers from Foundation to course level, each ending in a test TAB. Tier 4 covers the Ranger, STA, Parachute Regiment recruit, All Arms P Company, Royal Marines recruit and All Arms Commando courses; Tier 5 is UKSF Selection (BACs, then the Hills).
 - **Army fitness scores:** in Foundation and Intermediate, three-step scores for the Role Fitness Test and Soldier Conditioning Review tests, with the published pass mark or its source on each one.
 - **Plans:** day-by-day plans for each tier, 16-week course prep plans, and for UKSF Selection six 8-week blocks dated back from your BACs and Selection dates, with working weights from your 5-rep maxes. Each plan works with a full gym, minimal kit (dumbbells or a kettlebell, a pull-up bar, a band) or just a bergen. Every exercise in a strength session has a tickbox, and ticking the last one marks the day done.
-- **Today:** that day's sessions, with arrows to step to any other day in the plan, and a log for extra activity (runs, swims, gym, extra tabs).
+- **Today:** that day's sessions, with arrows to step to any other day in the plan, and a log for extra activity (runs, swims, gym, extra TABs).
 - **Day complete:** a short screen when you finish today's plan, with the day's numbers, how far you are towards test day and what's next. Rest days, days you back off and rehab days earn it too.
-- **Tab recorder:** GPS distance, pace against target and cut-off, ascent and mile splits, with spoken updates every mile, half mile or kilometre, warnings when you drop behind target, glove mode, and GPX import and export.
+- **TAB recorder:** GPS distance, pace against target and cut-off, ascent and mile splits, with spoken updates every mile, half mile or kilometre, warnings when you drop behind target, glove mode, and GPX import and export.
 - **Routes and maps:** 18 checkpoint routes in the Brecon Beacons, Black Mountain, Dartmoor, the Lake District, Eryri, the Dark Peak, the Elan Valley, the Yorkshire Dales, the Mournes (Irish Grid), the South Downs and the Ridgeway, with grid references, bearings, path-following tracks and GPX files. Offline contour maps of ten areas on the 1 km grid (National Grid, or the Irish Grid for the Mournes).
 - **Miles or kilometres:** one setting changes every distance and pace in the app.
 - **Exercise demos:** videos and photo clips with coaching steps for every lift, plus stretches, mobility and foam rolling.
 - **Look after yourself:** morning readiness check, load and injury warnings, foot log, recovery and injury guidance, training guidance for women, heat and cold first aid, and an emergency screen with your grid reference.
 - **Rehab:** a four-stage return from seven common training injuries, with a safety check first, pain limits, a walk-to-jog build and graded steps back under the bergen. A torn ACL gets recovery advice to use alongside a clinician's plan. Stress fractures and hip pain are sent to a clinician instead. The plan is on hold until you finish.
-- **Learn:** tabbing and packing tips, navigation drills, a map reading quiz (grid references, contours and bearings) that shows your weak spots, mental skills, course admin lists and the history of UK Special Forces in photos.
+- **Learn:** TABbing and packing tips, navigation drills, a map reading quiz (grid references, contours and bearings) that shows your weak spots, mental skills, course admin lists and the history of UK Special Forces in photos.
 - **Coach & buddies:** choose who can open your week. Each person gets a locked link and their own code, and links stop opening after 14 days (nothing goes through a server), and compare in a weekly challenge. A fuller one-page weekly summary can be shared or printed.
 - **Settings:** dates, colours, text size, calendar reminders, privacy, and backup with a regular reminder (the log is only on the phone).
 - **Health, terms and privacy:** a health warning and terms everyone accepts once, and a plain-English privacy notice.
@@ -28,6 +28,8 @@ Turn on **GitHub Pages** (Settings → Pages → Deploy from a branch → `main`
 To run it on your computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 
 New to the app? Tap **?** at the top for a guided tour of every screen. The short tour shows the main screens and can go on to every other one. It's also in Settings and at `index.html#tour`.
+
+In anything users read, write TAB, TABs and TABbing in capitals; screen tabs such as "the Plan tab" stay lower case.
 
 Related screens share a row of tabs at the top (`HUBS` in `tools/index.src.html`). A new screen needs an entry in `VIEWS`, a hub or a More item, a banner in `BG`, and a tour step.
 

@@ -38,8 +38,8 @@ function deBest(all,ds,plan){
   if(e.min>0&&like.length&&like.every(x=>pace(e)<pace(x)))return `Your fastest yet over this distance with ${fmtKg(e.kg)} kg`;
   /* going well over the plan's weight or distance, or a jump that sets off the injury watch, isn't something to cheer */
   if(injuryFlags().length||plan&&(e.kg>plan.kg*1.1||typeof plan.mi==="number"&&e.mi>plan.mi*1.2))return "";
-  if(e.mi>Math.max(...old.map(x=>x.mi))+.05)return "Your longest tab yet";
-  if(e.kg>Math.max(...old.map(x=>x.kg)))return "Your heaviest tab yet";return ""}
+  if(e.mi>Math.max(...old.map(x=>x.mi))+.05)return "Your longest TAB yet";
+  if(e.kg>Math.max(...old.map(x=>x.kg)))return "Your heaviest TAB yet";return ""}
 /* a lift logged today that beats every earlier set of the same exercise */
 function deLift(ds){const mv=k=>{const [ph,,sk,i]=k.split(":"),s=BYID[ph]&&BYID[ph][sk];return s&&s.ex&&s.ex[+i]||null},same=(a,b)=>a&&b&&JSON.stringify(a.demo||a.name)===JSON.stringify(b.demo||b.name);
   const L=Object.entries(S.log).filter(([,v])=>v&&+v.kg>0),was=L.filter(([,v])=>v.date<ds);let best=null;
@@ -51,7 +51,7 @@ function deNumbers(d){
   const n1=mi=>uD(mi).replace(/\.0$/,""),out={stats:[],tab:now.some(e=>e.kg>0)||trained&&!!plan,note:"",best:""};
   if(now.length){const mi=now.reduce((a,e)=>a+e.mi,0),kg=Math.max(...now.map(e=>e.kg)),min=now.every(e=>e.min>0)?now.reduce((a,e)=>a+e.min,0):0;
     out.stats=[[n1(mi),uName()],kg>0&&[fmtKg(kg),"kg"],min>0&&[hmS(min),"time"]].filter(Boolean)}
-  else if(trained&&plan&&typeof plan.mi==="number"){out.stats=[[n1(plan.mi),uName()],[fmtKg(plan.kg),"kg"]];out.note="These are the plan's numbers. Log your tab and your own will show here."}
+  else if(trained&&plan&&typeof plan.mi==="number"){out.stats=[[n1(plan.mi),uName()],[fmtKg(plan.kg),"kg"]];out.note="These are the plan's numbers. Log your TAB and your own will show here."}
   else if(trained&&xs.length){const min=xs.reduce((a,x)=>a+(+x.min||0),0),mi=xs.reduce((a,x)=>a+(+x.mi||0),0);out.stats=[mi>0&&[n1(mi),uName()],min>0&&[String(min),"minutes"]].filter(Boolean)}
   const test=d.key&&d.key.startsWith("tiertest:")&&S.tier.tests[d.key.split(":")[1]];
   if(trained)out.best=test&&test.pass?"Test passed":deBest(all,d.ds,plan)||deLift(d.ds);
@@ -59,7 +59,7 @@ function deNumbers(d){
 
 /* ---------- how far up the hill ---------- */
 function deRoad(d){const t=d.t,n=x=>Math.round(x/864e5);let from,to,what;
-  if(d.rehab){const s=Math.min(4,S.rehab.stage+1);return {f:s/5,txt:`Rehab stage ${s} of 4`,top:"Back to tabbing"}}
+  if(d.rehab){const s=Math.min(4,S.rehab.stage+1);return {f:s/5,txt:`Rehab stage ${s} of 4`,top:"Back to TABbing"}}
   if(d.dp.kind==="uksf"){const p=plan();if(p.bacWeek&&t<p.bacWeek){from=p.bgpp;to=p.bacWeek;what="BACs"}else if(p.selWeek){from=p.maintWeeks>0?p.maint:p.hgpp;to=p.selWeek;what="the Hills"}else return null}
   else if(d.dp.kind==="cp"){to=parseD(S.cprep.date);from=monday(new Date(to.getTime()-16*6048e5));what="your course"}
   else{const T=TIER[S.tier.id];from=parseD(S.tier.start);to=addD(from,T.weeks*7-2);what="your test"}
@@ -80,7 +80,7 @@ function deNext(d,tab){const x=addD(d.t,1),dp=d.rehab?null:dayPlanFor(x),p=plan(
   if(d.rehab)line="Bergen will have your next step ready tomorrow.";
   else if(dp)line=deRest(dp)?"Tomorrow is a rest day.":`Tomorrow: ${eqText(deTitle(dp))}.`;
   else if([p.bacWeek,p.selWeek].some(q=>q&&isoLocal(q)===isoLocal(x)))line="Tomorrow it starts for real. Good luck.";
-  const soon=dp&&!deRest(dp)&&(dp.kind==="uksf"?dp.day[0].some(k=>k.startsWith("tab")):/^(Tab|Test)\b/.test(dp.x.t));
+  const soon=dp&&!deRest(dp)&&(dp.kind==="uksf"?dp.day[0].some(k=>k.startsWith("tab")):/^(TAB|Test)\b/.test(dp.x.t));
   let care;
   if(d.rehab)care=["Keep to the plan's limits, even if it feels good tonight.","Open rehab",'href="#rehab"'];
   else if(hurt)care=[`You said you ${rd.pain==="y"?"had pain that changes how you move":"felt ill"} this morning. If that's still true tomorrow, rest.`,"Injury advice",'href="#recovery"'];
