@@ -236,7 +236,8 @@ function trkAction(a){
   if(a==="resume"&&trk){trk.running=true;trk.runStart=Date.now();trk.last=null;store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
   if(a==="discard"&&trk){if(!confirmDiscard())return renderTrack();nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false)}
   if(a!=="start")$("#trackBox").classList.remove("glove");
-  if(a==="finish"&&trk){
+  let fin=null;
+  if(a==="finish"&&trk){fin=trk.key;
     if(trk.dist<80){if(!confirmDiscard("Under 0.05 miles recorded, so there's nothing to save. Tap Finish again to close it without saving."))return renderTrack();nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);trkMsg="";return renderTrack()}
     const ms=trkElapsed(),mi=trk.dist/M_PER_MI,mins=ms/60000,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`;let saved;
     if(trk.key&&trk.key.startsWith("tier")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);
@@ -250,7 +251,7 @@ function trkAction(a){
     const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],splitsK:trk.splitsK||[],cut:trk.cut,nav:nvRec()};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
     nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
   }
-  renderTrack();
+  renderTrack();if(fin)deCheck(fin);
 }
 let discardArmed=0;
 function confirmDiscard(m){if(Date.now()-discardArmed<4000){discardArmed=0;trkMsg="";return true}discardArmed=Date.now();trkMsg=m||"Tap Discard again to delete this tab.";return false}
@@ -822,9 +823,9 @@ function rdVerdict(r,base){
 }
 const RDV={push:["Push","Good to go: do today's session as planned."],hold:["Hold","Train, but hold: do the session at the planned load with nothing extra. Take tabs at the slow end of the pace and keep strength sets a rep or two short of failure."],back:["Back off","Back off today: swap it for rest, an easy 30–45 minute walk without weight, or mobility. If it was a key session, use the missed-session help on Today to move it."]};
 function todayTitles(){if(rhOn()){const r=rhToday();return {rest:false,txt:`Rehab: ${r.t}`,done:!!r.rest}}const t=today(),dp=dayPlanFor(t);if(!dp)return null;
-  if(dp.kind!=="uksf")return {rest:!!dp.x.r,txt:dp.x.t,done:!!(dp.kind==="cp"?S.cprep.done[dp.dk]:S.tier.done[dp.x.key||dp.x.dk])};
+  if(dp.kind!=="uksf")return {rest:!!dp.x.r,txt:dp.x.t,done:!!(S.daydone[isoLocal(t)]||(dp.kind==="cp"?S.cprep.done[dp.dk]:S.tier.done[dp.x.key||dp.x.dk]))};
   const loc=blockWeekOn(t);if(!loc)return null;const ph=BYID[loc.id],di=(t.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
-  return {rest:day[0].length===1&&day[0][0]==="rest",txt:day[0].map(k=>sessInfo(k,ph,loc.week-1).title).join(day[1]==="or"?" or ":" + "),done:!!S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`]}}
+  return {rest:day[0].length===1&&day[0][0]==="rest",txt:day[0].map(k=>sessInfo(k,ph,loc.week-1).title).join(day[1]==="or"?" or ":" + "),done:!!(S.daydone[isoLocal(t)]||S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`])}}
 function renderReady(){
   const box=$("#readyBox");if(!box)return;const td=isoLocal(today()),saved=S.ready[td],base=rdBase();
   rdDraft=rdDraft&&rdDraft.date===td?rdDraft:Object.assign({date:td,sleep:"",qual:"",sore:"",mood:"",rhr:"",ill:"n",pain:"n"},saved||{});
@@ -1045,7 +1046,7 @@ setTimeout(obGate,400);window.addEventListener("hashchange",()=>setTimeout(obGat
 /* ---------- Today: weekly ring, streak and one next action ---------- */
 function weekRing(ph,wk){const sc=weekSched(ph,wk,S.opt),pl=sc.map((d,i)=>i).filter(i=>!(sc[i][0].length===1&&sc[i][0][0]==="rest"));return {done:pl.filter(i=>S.done[`${ph.id}:${wk}:${S.opt}:${i}`]).length,n:pl.length}}
 function streakDays(){let n=0;const t=today();for(let k=0;k<200;k++){const d=addD(t,-k),loc=blockWeekOn(d);if(!loc)break;const ph=BYID[loc.id],di=(d.getDay()+6)%7,day=weekSched(ph,loc.week,S.opt)[di];
-  if(day[0].length===1&&day[0][0]==="rest")continue;if(S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`])n++;else if(k===0)continue;else break}return n}
+  if(day[0].length===1&&day[0][0]==="rest")continue;if(S.done[`${ph.id}:${loc.week}:${S.opt}:${di}`])n++;else if(/[bh]/.test(S.daydone[isoLocal(d)]||""))continue;else if(k===0)continue;else break}return n}
 function heroStats(ph,wk){const r=weekRing(ph,wk),st=streakDays(),C=2*Math.PI*24,f=r.n?r.done/r.n:0;
   return `<div class="hstats"><div class="hring"><svg viewBox="0 0 60 60" role="img" aria-label="${r.done} of ${r.n} training days done this week"><circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle cx="30" cy="30" r="24" fill="none" stroke="var(--ring)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 30 30)"/></svg><span><b>${r.done}/${r.n}</b><small>this week</small></span></div>
     <div class="hstreak"><b>${st}</b><small>${st===1?"session":"sessions"} in a row</small></div></div>`}
@@ -1870,7 +1871,7 @@ function gpxSave(){
   else{S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});saved="Imported as a free tab."}
   S.freetabs=S.freetabs.slice(0,80);if(kg)store.set("lastKg",String(kg));
   const rec={id:Date.now(),date:g.date,label:ch.label||g.name||"Imported tab",mi,time,ms:mins*60000,pts:S.gpslog===false?[]:g.pts,saved,kg,asc:g.asc,splits:[],...(g.hr?{hr:g.hr}:{})};
-  const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();gpxImp={msg:saved};renderTrack();
+  const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();gpxImp={msg:saved};renderTrack();if(ch.key)deCheck(ch.key);
 }
 document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="gpxFile"&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const g=parseGPX(txt),ch=tabChoices();const pk=ch.find(c=>c.t&&Math.abs((+c.t.mi||0)-g.mi)<1.5)||ch[ch.length-1];gpxImp={...g,kg:pk.t?String(pk.t.kg):store.get("lastKg",""),time:g.mins?hmS(g.mins):"",pick:pk.key}}
@@ -2099,7 +2100,7 @@ function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(t
       <div class="field" style="grid-column:1/-1"><label for="xaNote">Note (optional)</label><input type="text" id="xaNote" data-xa="note" maxlength="120" value="${esc(xaDraft.note)}"></div></div>
       <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-xaadd>Save for ${isToday?"today":fmtD(d)}</button></div>
       <p class="muted" id="xaMsg" role="status" style="font-size:.85rem"></p>
-      <p class="muted" style="font-size:.8rem">A tab or walk with a bergen weight and miles also counts towards your loaded miles and load warnings.</p></details>`}</div>`}
+      <p class="muted" style="font-size:.8rem">A tab or walk with a bergen weight and miles also counts towards your loaded miles and load warnings.</p></details>`}</div>`;renderDayEnd()}
 document.addEventListener("click",ev=>{const t=ev.target;
   const o=t.closest("[data-dayoff]");if(o){const v=+o.dataset.dayoff;dayOff=v===0?0:Math.max(-60,Math.min(60,dayOff+v));renderTodayDay();return}
   if(t.closest("[data-xaadd]")){const x=xaDraft,m=$("#xaMsg"),min=Math.round(+x.min||0),mi=+x.mi||0,kg=+x.kg||0;

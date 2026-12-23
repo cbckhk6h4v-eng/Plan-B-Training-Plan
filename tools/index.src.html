@@ -397,7 +397,7 @@ td .focus{display:block;font-size:.75rem;color:var(--muted)}
   <div id="todayNext"></div>
   <div id="todayCount" style="margin-top:14px"></div>
   <div class="today-grid">
-    <div style="display:grid;gap:16px;align-content:start"><div id="todayDay"></div><div class="sess" id="todaySess"></div></div>
+    <div style="display:grid;gap:16px;align-content:start"><div id="todayDay"></div><div class="sess" id="todaySess"></div><div id="todayEnd" hidden></div></div>
     <div style="display:grid;gap:16px">
       <div id="todayReady"></div>
       <div class="card" id="todayWeek"></div>
@@ -1392,6 +1392,7 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{
 /*__MAPVIEW_JS__*/
 /*__HILL_JS__*/
 /*__QUIZ_JS__*/
+/*__DAYEND_JS__*/
 
 /* ---------- views ---------- */
 const VIEWS=["today","plan","demos","routes","maps","podcasts","progress","guide","track","drills","quiz","kit","sos","mind","tips","ready","feet","recovery","rehab","heritage","tiers","sim","women","squad","feedback","settings","legal","routecard","back"];
