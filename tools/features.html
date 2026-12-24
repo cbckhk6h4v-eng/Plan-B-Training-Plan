@@ -99,7 +99,7 @@ html.touring .moremenu{display:none}
 </style>
 
 <section class="view wrap" id="v-track" aria-label="TAB recorder" hidden>
-  <div class="vhead"><h2>TAB recorder</h2><p>Start it when you step off. Your phone's GPS measures distance, time and pace against this week's target, with no signal needed. Keep the app open with the screen on: iPhone stops GPS for web apps when the screen locks.</p></div>
+  <div class="vhead"><h2>TAB recorder</h2><p>Start it when you step off. Your phone's GPS measures distance, time and pace against this week's target, with no signal needed. Don't lock the phone: that stops GPS for web apps. Leave Bergen open and its battery screen goes nearly black to save power.</p></div>
   <div id="trackBox" style="display:grid;gap:14px;margin-top:12px"></div>
 </section>
 
@@ -532,6 +532,15 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .glove .trk-acts{display:grid;grid-template-columns:1fr;gap:12px}
 .glove .trk-acts .btn{min-height:88px;font-size:1.6rem;font-family:var(--f-display);letter-spacing:.03em}
 .glove .trk-mini .btn,.glove [data-trkact=discard]{min-height:56px;font-size:1.05rem}
+/* ---------- battery screen: black, so an OLED phone lights almost nothing ---------- */
+#sv{display:none}.sv-on #sv{display:flex;flex-direction:column;position:fixed;inset:0;z-index:90;background:#000;color:#cfd6d2;text-align:center;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+.sv-on body{background:#000}.sv-on body>*:not(#sv):not(#toast){visibility:hidden}
+#sv [hidden]{display:none}#sv b{font-family:var(--f-display);font-weight:600;font-size:clamp(2.6rem,13vw,3.8rem);line-height:1;font-variant-numeric:tabular-nums}#sv .sv-time{font-size:clamp(4.6rem,25vw,7.5rem)}
+#sv small{font-size:.9rem;color:#8f9993}#sv p{margin:0}.sv-in{display:grid;gap:10px;margin:auto 0}.sv-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sv-row>div{display:grid;gap:2px}.sv-nav{display:grid;gap:8px;margin-top:14px}
+#sv .sv-warn{color:#ff9a5c;font-size:1.25rem;font-weight:600;line-height:1.3}.sv-gps{font-size:.85rem;color:#8f9993;padding-bottom:12px}
+.sv-btn{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;color:#8f9993;font:inherit;font-size:.95rem;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}.sv-btn:focus-visible{outline:1px solid #8f9993;outline-offset:-8px}
+:root[data-theme="night"] #sv,:root[data-theme="night"] #sv small,:root[data-theme="night"] .sv-gps,:root[data-theme="night"] .sv-btn{color:#e04f43}:root[data-theme="night"] #sv .sv-warn{color:#ff8a7e}
+@media (orientation:landscape) and (max-height:500px){#sv .sv-time{font-size:4rem}#sv b{font-size:2.2rem}.sv-in{gap:4px}.sv-nav{margin-top:4px}#sv .sv-warn{font-size:1rem}}
 /* ---------- red night mode: keeps night vision and stays dim ---------- */
 :root[data-theme="night"]{
   --paper:#000; --surface:#0d0101; --ink:#ff5b4d; --muted:#e04f43; --on-key:#1a0402; --on-sup:#1a0402; --line:#3a0c08; --grid:#1a0402;
