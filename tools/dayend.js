@@ -61,7 +61,7 @@ function deNumbers(d){
 function deRoad(d){const t=d.t,n=x=>Math.round(x/864e5);let from,to,what;
   if(d.rehab){const s=Math.min(4,S.rehab.stage+1);return {f:s/5,txt:`Rehab stage ${s} of 4`,top:"Back to TAB'ing"}}
   if(d.dp.kind==="uksf"){const p=plan();if(p.bacWeek&&t<p.bacWeek){from=p.bgpp;to=p.bacWeek;what="BACs"}else if(p.selWeek){from=p.maintWeeks>0?p.maint:p.hgpp;to=p.selWeek;what="the Hills"}else return null}
-  else if(d.dp.kind==="cp"){to=parseD(S.cprep.date);from=monday(new Date(to.getTime()-16*6048e5));what="your course"}
+  else if(d.dp.kind==="cp"){to=parseD(S.cprep.date);from=cpStart();what="your course"}
   else{const T=TIER[S.tier.id];from=parseD(S.tier.start);to=addD(from,T.weeks*7-2);what="your test"}
   const left=n(to-t),wks=d.dp.kind==="cp"?16:Math.ceil((n(to-from)+1)/7-.2),w=Math.min(wks,Math.floor(n(t-from)/7)+1);
   return {from,f:Math.max(.03,Math.min(1,(n(t-from)+1)/(n(to-from)||1))),txt:`Week ${w} of ${wks}`+(left>0?`, ${left} day${left===1?"":"s"} to ${what}`:""),top:d.dp.kind==="tier"?"Test day":d.dp.kind==="cp"?"Course":what[0].toUpperCase()+what.slice(1)}}
