@@ -849,6 +849,8 @@ const fmtD=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
 const fmtDY=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
 const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
 const isoLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+/* whole weeks from a start day to d, counted in days so that a clock change can't put a Monday in the week before */
+const wkIdx=(d,start)=>Math.floor(Math.round((d-start)/864e5)/7);
 const weeksBetween=(a,b)=>Math.round((b-a)/(7*864e5));
 const oneRM=(w,r)=>w*r*0.025+w;
 const hm=m=>{const h=Math.floor(m/60),mm=Math.round(m%60);return `${h}h ${String(mm).padStart(2,"0")}`};
@@ -861,7 +863,8 @@ const S={bac:store.get("bac",""),sel:store.get("sel",""),bw:store.get("bw",""),
   log:store.get("log",{}),tablog:store.get("tablog",{}),area:store.get("area","All"),dcat:store.get("dcat","All"),pace:store.get("pace","15"),marea:store.get("marea","brecon"),mroute:store.get("mroute","")};
 if(!S.screen){S.screen={dates:["","",""],vals:[[],[],[]]}}
 const KEYS=["bac","sel","bw","phase","week","opt","rm","done","screen","log","tablog","area","dcat","pace","marea","mroute"];
-function save(){KEYS.forEach(k=>store.set(k,S[k]))}
+let adMemo=null; /* tools/adapt.js: this week's adjustment, worked out once per redraw */
+function save(){adMemo=null;KEYS.forEach(k=>store.set(k,S[k]))}
 
 /* ---------- dates ---------- */
 function plan(){
@@ -873,8 +876,8 @@ function plan(){
 }
 function locateToday(){
   const p=plan(),t=today();
-  for(const id of ["bgpp","bspp","hgpp","spp1","spp2"]){if(p[id]){const w=Math.floor((t-p[id])/(7*864e5));if(w>=0&&w<8)return {id,week:w+1}}}
-  if(p.maint&&p.maintWeeks>0){const w=Math.floor((t-p.maint)/(7*864e5));if(w>=0&&w<p.maintWeeks){const left=p.maintWeeks-w;return {id:"maint",week:8-((left-1)%8)}}}
+  for(const id of ["bgpp","bspp","hgpp","spp1","spp2"]){if(p[id]){const w=wkIdx(t,p[id]);if(w>=0&&w<8)return {id,week:w+1}}}
+  if(p.maint&&p.maintWeeks>0){const w=wkIdx(t,p.maint);if(w>=0&&w<p.maintWeeks){const left=p.maintWeeks-w;return {id:"maint",week:8-((left-1)%8)}}}
   if(p.bacWeek&&t>=p.bacWeek&&t<addD(p.bacWeek,7))return {event:"BACs"};
   if(p.selWeek&&t>=p.selWeek)return {event:"Selection"};
   return null;
@@ -987,9 +990,9 @@ function prevWeek8(ph){ /* week-8 "max" logs from the phase before, mapped to li
     if(v&&+v.kg>0&&+v.reps>0){let l=ex.load.lift;if(!ph.table.includes(l)){if(l==="row"&&ph.table.includes("rowpull"))l="rowpull";else if(l==="rowpull"&&ph.table.includes("row"))l="row";else return}out[l]={w:String(v.kg),r:String(v.reps)}}})});
   return Object.keys(out).length?{prev,out}:null}
 function renderPhase(){
-  const ph=BYID[S.phase],w=S.week-1,start=phaseStart(ph.id),sched=weekSched(ph,S.week,S.opt);
+  const ph=BYID[S.phase],w=S.week-1,loc=locateToday(),start=phaseStart(ph.id),sched=weekSched(ph,S.week,S.opt);
   let weekBtns="";for(let i=1;i<=8;i++){const t=weekTag(ph,i);weekBtns+=`<button data-week="${i}" aria-pressed="${S.week===i}">${i}<span class="s">${t||"&nbsp;"}</span></button>`}
-  const wkStart=start?addD(monday(start),w*7):null,note=weekNote(ph,S.week);
+  const wkStart=start?addD(monday(start),w*7):null,note=[loc&&loc.id===ph.id&&loc.week===S.week&&planOn(today())?.kind==="uksf"?adNote():"",weekNote(ph,S.week)].filter(Boolean).join(" ");
   const board=sched.map((day,di)=>{const [items,join]=day,dk=`${ph.id}:${S.week}:${S.opt}:${di}`,done=!!S.done[dk];
     const slots=items.map((k,i)=>(i>0?`<div class="joiner">${join}</div>`:"")+chip(k,ph,w)).join("");
     return `<div class="day${done?" done":""}"><div class="dh"><span class="dn">${DAYS[di]}</span><span class="dd">${wkStart?fmtD(addD(wkStart,di)):""}</span></div><div class="slots">${slots}</div><label class="tick"><input type="checkbox" data-done="${dk}" ${done?"checked":""}> Done</label></div>`}).join("");
@@ -1349,11 +1352,14 @@ function renderToday(){
   const left=d=>d?Math.ceil((d-t)/864e5):null;
   const cd=[["BACs",p.bacWeek],["Hills",p.selWeek]].map(([n,d])=>{const x=left(d);
     return `<div><b>${x==null?"–":x<=0?"✓":x}</b><span>${x==null?`Add your ${n} date`:x<=0?`${n} has started`:`day${x===1?"":"s"} to ${n}`}</span></div>`}).join("");
+  /* on a course prep plan, unless UKSF dates are set as well */
+  const pn=planOn(t),cpw=pn&&pn.kind==="cp"&&!S.bac&&!S.sel?pn:null;
   let head,ph=null,wk=1,live=false;
   if(loc&&loc.id){ph=BYID[loc.id];wk=loc.week;live=true;const tg=weekTag(ph,wk);
     head=`<div class="ph"><div><div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(ph.name)} · week ${wk}</h2></div>${tg?`<span class="pill warn">${tg} week</span>`:""}</div>
       ${heroStats(ph,wk)}`}
   else if(loc&&loc.event)head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${loc.event} week</h2><p>This is what the training was for. Rest well, eat well, and good luck.</p>`;
+  else if(cpw){const P=CPLAN[cpw.id];head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(P.short)} prep · week ${cpw.w} of 16</h2><p>${esc(P.blocks.find(b=>cpw.w<=b.w[1]).f)}</p><div class="bar" role="img" aria-label="Week ${cpw.w} of 16"><i style="width:${cpw.w/16*100}%"></i></div>`}
   else if(!S.bac&&!S.sel&&S.tier&&TIER[S.tier.id]){const T=TIER[S.tier.id],tw=tierWeek();head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(T.name)} · week ${tw} of ${T.weeks}</h2><p>${esc(T.goal)}</p><div class="bar" role="img" aria-label="Week ${tw} of ${T.weeks}"><i style="width:${tw/T.weeks*100}%"></i></div>`}
   else if(!S.bac&&!S.sel){ph=BYID.bgpp;head=`<div class="eyebrow">Welcome</div><h2>Set up your plan</h2><p class="muted">Tell Bergen what you're training for and it lays out every day. Below is a sample week from the UKSF Selection plan.</p>`}
   else{const first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
@@ -1361,8 +1367,8 @@ function renderToday(){
   renderTodayReady();renderTodayDay();
   $("#todayHero").innerHTML=`<div class="hero photo">${head}${S.bac||S.sel?`<div class="count">${cd}</div>`:""}</div>`;
   $("#todayNext").innerHTML=nextActionHTML(ph,wk,di,!!(loc&&loc.id));
-  $("#todayCount").innerHTML=ebBanner()+rhBanner()+backupNudgeHTML()+countdownHTML()+easeHTML()+injuryHTML()+(readyTarget()&&!rhOn()?readyCard(readyTarget(),true):"");
-  if(!ph){$("#todaySess").innerHTML=S.tier&&TIER[S.tier.id]&&!(loc&&loc.event)?(rhOn()?"":tierWeekCard()):"";$("#todayWeek").innerHTML="";$("#todayWeek").style.display="none";return}
+  $("#todayCount").innerHTML=ebBanner()+rhBanner()+backupNudgeHTML()+countdownHTML()+adMissHTML()+adaptHTML()+easeHTML()+injuryHTML()+(readyTarget()&&!rhOn()?readyCard(readyTarget(),true):"");
+  if(!ph){$("#todaySess").innerHTML=!cpw&&S.tier&&TIER[S.tier.id]&&!(loc&&loc.event)?(rhOn()?"":tierWeekCard()):"";$("#todayWeek").innerHTML="";$("#todayWeek").style.display="none";return}
   $("#todayWeek").style.display="";
   const w=wk-1,sched=weekSched(ph,wk,S.opt),note=weekNote(ph,wk),tabsToday=(sched[live?di:0][0]).filter(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[w]);
   const line=(k)=>{const s=sessInfo(k,ph,w);return `<button class="sbig ${s.key?"key":"sup"}" data-today="${k}" data-ph="${ph.id}" data-wk="${wk}"><span class="dot" aria-hidden="true"></span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}${live?exProg(ph,wk,k):""}</small></span><span class="go" aria-hidden="true">›</span></button>`};
