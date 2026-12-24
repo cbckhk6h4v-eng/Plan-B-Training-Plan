@@ -55,6 +55,20 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
   const ticks=await tp.evaluate(()=>{const q=s=>[...document.querySelectorAll("#todayDay "+s)],day=()=>q("[data-tierdone]").map(e=>e.checked).join();
     const n=q("[data-extick]").length;for(let i=0;i<n;i++)q("[data-extick]")[i].click();const all=day();if(n)q("[data-extick]")[0].click();return {n,all,after:day()}});
   if(ticks.n<5||ticks.all!=="true"||ticks.after!=="false")errs.push("Strength ticks don't match the day's done tick: "+JSON.stringify(ticks));
+  // The TAB recorder counts every GPS fix, goes to the battery screen when left alone, needs two taps to come back, and saves the full distance.
+  const rc=await b.newContext({...devices["iPhone 13"],serviceWorkers:"block"}),rp=await rc.newPage();rp.on("pageerror",e=>errs.push(`TAB recorder: ${e.message}`));
+  await rp.clock.install({time:new Date("2027-01-09T08:00:00Z")});
+  await rp.addInitScript(()=>{Object.entries({agreed:{v:99},onboarded:1,goal:"general"}).forEach(([k,v])=>localStorage.setItem("bhp:"+k,JSON.stringify(v)));
+    Object.defineProperty(navigator,"geolocation",{value:{watchPosition(f){window.gps=f;return 1},clearWatch(){window.gps=null},getCurrentPosition(){}}})});
+  await rp.goto(base+"index.html#track");await rp.selectOption("#trkSel","");await rp.click('[data-trkact="start"]');
+  const dark=()=>rp.evaluate(()=>document.documentElement.classList.contains("sv-on")),step=async(a,z)=>{for(let i=a;i<z;i++){await rp.clock.runFor(1000);await rp.evaluate(i=>gps({coords:{latitude:51.88+i*2e-5,longitude:-3.44,accuracy:8,altitude:null},timestamp:Date.now()}),i)}};
+  await step(0,20);if(await dark())errs.push("TAB recorder: the battery screen came on too early");
+  await step(20,121);if(!await dark())errs.push("TAB recorder: the battery screen didn't come on");
+  await rp.click(".sv-btn");if(!await dark())errs.push("TAB recorder: one tap closed the battery screen");
+  await rp.click(".sv-btn");if(await dark())errs.push("TAB recorder: two taps didn't close the battery screen");
+  await rp.click('[data-trkact="finish"]');
+  const got=await rp.evaluate(()=>{const r=JSON.parse(localStorage.getItem("bhp:lasttrk"));return r&&{m:r.mi*1609.344,off:gps===null}});
+  if(!got||Math.abs(got.m-266.9)>6||!got.off)errs.push("TAB recorder: 267 m walked wasn't saved properly, or GPS was left on: "+JSON.stringify(got));
   await b.close();srv.close();
   if(errs.length){console.error("\n"+errs.join("\n"));process.exit(1)}
   console.log(`\nAll ${views.length} screens opened with no script errors.`)

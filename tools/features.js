@@ -112,7 +112,8 @@ function setDone(j){
 }
 let restEnd=store.get("restEnd",0),restLbl=store.get("restLbl","Rest"),restTick=null,actx=null;
 function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}
-function beep(){try{if(!actx)return;[0,0.35,0.7].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.25);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+/* The sound stays ready for a whole TAB: iPhones don't always let a stopped one restart, and the off-route warning needs it. */
+function beep(){try{if(actx&&actx.state!=="running")actx.resume().catch(()=>{});if(!actx)return;[0,0.35,0.7].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.25);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 function startRest(secs,lbl){unlockAudio();restEnd=Date.now()+secs*1000;restLbl=lbl||"Rest";store.set("restEnd",restEnd);store.set("restLbl",restLbl);runRest()}
 function runRest(){
   const bar=$("#restBar");clearInterval(restTick);
@@ -126,6 +127,8 @@ function runRest(){
 
 /* ---------- 1. tab tracker ---------- */
 let trk=store.get("trk",null),watchId=null,wakeLock=null,trkTick=null,trkMsg="";
+let trkPaint=0,trkSeen="",trkDirty=false,trkSaved=0,trkSavedKey="",trkUnsaved=false,trkFixAt=0,trkWatchAt=0,wakeWant=false,wakeBusy=false,wakeTried=0,wakeFail=false;
+const WAKE_MSG="Your phone may lock itself, which stops GPS. Set it to stay on: on iPhone, Settings → Display & Brightness → Auto-Lock → Never. Change it back afterwards.";
 const M_PER_MI=1609.344;
 function hav(a,b){const R=6371000,r=Math.PI/180,dla=(b[0]-a[0])*r,dlo=(b[1]-a[1])*r;const x=Math.sin(dla/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 const trkElapsed=()=>trk?trk.elapsed+(trk.running?Date.now()-trk.runStart:0):0;
@@ -147,7 +150,7 @@ function splitsHTML(x){const [sp,u]=splitSet(x),cut=x.cut?(u==="km"?x.cut/M2K:x.
   return `<div class="tbl" data-nounit><table><thead><tr><th>${u==="km"?"Km":"Mile"}</th><th>Split</th><th>Total</th></tr></thead><tbody>${sp.map((t,i)=>{const d=(t-(i?sp[i-1]:0))/60000;return `<tr><td class="num">${i+1}</td><td class="num">${mmss(d*60)}${cut&&d>cut?` <span class="pill warn">slow</span>`:""}</td><td class="num">${hms(t)}</td></tr>`}).join("")}</tbody></table></div>`}
 function trkTarget(t){if(!t)return null;const r=paceRange(t.pace);return {kg:t.kg,mi:typeof t.mi==="number"?t.mi:null,pace:r&&!t.rehab?r[1]:null,paceTxt:paceText(t),test:typeof t.pace==="object"?t.pace.test:null}}
 function renderTrack(){
-  const box=$("#trackBox");if(!box)return;
+  const box=$("#trackBox");if(!box)return;trkPaint=Date.now();trkSeen=trkKey();trkDirty=false;
   if(!trk){
     const ch=tabChoices();if(trkPick===null||!ch.some(c=>c.key===trkPick))trkPick=ch[0].key;
     const last=store.get("lasttrk",null),cc=ch.find(x=>x.key===trkPick);if(!trkDraft||trkDraft.pick!==trkPick)trkDraft=trkDefaults(cc);
@@ -158,10 +161,11 @@ function renderTrack(){
       ${nvPickHTML()}
       <label class="tog"><input type="checkbox" id="trkGlove" ${store.get("glove",true)?"checked":""}><span><b>Glove mode</b>: big numbers and big buttons for cold hands and a phone in a chest pouch</span></label>
       <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target, read out through your headphones so the phone can stay in a pocket</span></label>
+      <label class="tog"><input type="checkbox" id="trkSaver" ${svAuto?"checked":""}><span><b>Battery screen</b>: goes nearly black after 30 seconds without a touch, and keeps recording. Two taps bring everything back</span></label>
       <div class="field" style="margin-top:6px"><label for="trkVoiceEvery">Read out</label><select id="trkVoiceEvery" data-nounit>${[["mi","Every mile"],["half","Every half mile"],["km","Every kilometre"]].map(([v,l])=>`<option value="${v}"${store.get("voiceEvery",UNIT)===v?" selected":""}>${l}</option>`).join("")}</select></div>
       <p class="muted" style="font-size:.82rem">With a target pace it also warns you each time you drop another minute behind, says when you're back on target, and calls halfway and the last mile.</p><button class="btn" data-trkact="voicetest" type="button" style="justify-self:start">Hear a sample</button>
       <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan TAB it starts at the slow end of the target; set it to your course's standard for a test march.</p>
-      <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p></div>
+      <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p>${SV_TIPS}</div>
       <div class="trk-acts"><button class="btn go" data-trkact="start">Start TAB</button></div>
       ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
       ${last?`<div class="card"><div class="ch"><h3>Last TAB</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${uClock(uPace(last.ms/60000/last.mi))}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${(splitSet(last)[0]||[]).length?`<details><summary class="sum" data-nounit>${splitSet(last)[1]==="km"?"Km":"Mile"} splits</summary>${splitsHTML(last)}</details>`:""}${nvSaved(last)}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
@@ -185,44 +189,65 @@ function renderTrack(){
       ${ahead||`<div data-nounit><b>${(isKm()?mi:trk.dist/1000).toFixed(2)}</b><span>${isKm()?"Miles":"Kilometres"}</span></div>`}<div><b>${Math.round(trk.asc||0)} m</b><span>Ascent</span></div>${proj}</div>
     ${cutH}
     <div class="trk-acts">${trk.running?`<button class="btn" data-trkact="pause">Pause</button>`:`<button class="btn go" data-trkact="resume">Resume</button>`}<button class="btn stop" data-trkact="finish">Finish &amp; save</button></div>
-    <div class="trk-mini"><button class="btn" data-trkact="voice" aria-pressed="${!!trk.voice}">${trk.voice?"Voice on":"Voice off"}</button><button class="btn" data-trkact="glove" aria-pressed="${!!trk.glove}">${trk.glove?"Glove mode on":"Glove mode off"}</button></div>
+    <div class="trk-mini"><button class="btn" data-trkact="voice" aria-pressed="${!!trk.voice}">${trk.voice?"Voice on":"Voice off"}</button><button class="btn" data-trkact="glove" aria-pressed="${!!trk.glove}">${trk.glove?"Glove mode on":"Glove mode off"}</button>${trk.running?`<button class="btn" data-trkact="dark">Battery screen now</button>`:""}<button class="btn" data-trkact="autodark" aria-pressed="${svAuto}">${svAuto?"Auto battery screen on":"Auto battery screen off"}</button></div>
+    ${trk.running&&wakeFail?`<p class="warn">${esc(WAKE_MSG)}</p>`:""}
+    ${trk.gap?`<p class="warn">${trkGapTxt(trk.gap)}</p>`:""}
     ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
-    ${trk.pts.length>1?trackSVG(trk.pts):""}
+    ${trk.pts.length>1?trackSVG(trk.pts,400):""}
     ${(splitSet(trk)[0]||[]).length?`<h3 style="font-size:1.1rem" data-nounit>${splitSet(trk)[1]==="km"?"Km":"Mile"} splits</h3>${splitsHTML(trk)}`:""}
     ${trk.nav?"":nvPickHTML(true)}${ebBanner()}
     <button class="btn" data-trkact="discard" style="justify-self:start">Discard this TAB</button>`;
 }
-function trackSVG(pts){
+/* max thins a long line while recording, when it is redrawn every few seconds */
+function trackSVG(pts,max){
   if(!pts||pts.length<2)return "";const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),c=Math.cos(la[0]*Math.PI/180);
   const x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la),w=Math.max((x1-x0)*c,1e-5),h=Math.max(y1-y0,1e-5),s=280/Math.max(w,h);
-  const P=pts.map(p=>`${(10+(p[1]-x0)*c*s).toFixed(1)},${(10+(y1-p[0])*s).toFixed(1)}`).join(" ");
+  const st=max?Math.ceil(pts.length/max):1,D=st>1?pts.filter((p,i)=>i%st===0||i===pts.length-1):pts;
+  const P=D.map(p=>`${(10+(p[1]-x0)*c*s).toFixed(1)},${(10+(y1-p[0])*s).toFixed(1)}`).join(" ");
   return `<svg class="trk-svg" viewBox="0 0 ${Math.ceil(w*s+20)} ${Math.ceil(h*s+20)}" role="img" aria-label="Shape of your route"><polyline points="${P}" fill="none" stroke="var(--key)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P.split(" ")[0].split(",")[0]}" cy="${P.split(" ")[0].split(",")[1]}" r="5" fill="var(--sup)"/></svg>`;
 }
-async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null})}if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&trk&&trk.running)keepAwake(true)});
+async function keepAwake(on){wakeWant=on;
+  if(!on){const l=wakeLock;wakeLock=null;wakeFail=false;if(l)try{await l.release()}catch(e){}return}
+  if(wakeLock||wakeBusy||document.hidden)return;wakeTried=Date.now();if(!("wakeLock" in navigator)){wakeFail=true;return}
+  wakeBusy=true;try{const l=await navigator.wakeLock.request("screen");wakeFail=false;if(wakeWant){wakeLock=l;l.addEventListener("release",()=>{if(wakeLock===l)wakeLock=null})}else await l.release()}catch(e){wakeFail=wakeWant&&!document.hidden}wakeBusy=false}
+/* What has to show and be saved at once: checkpoints, going off route, splits, cut-off and GPS messages. Everything else can wait a few seconds. */
+const trkKey=()=>trk?[trk.nav?[trk.nav.k,trk.nav.on,trk.nav.off]:0,!!trk.cutWarn,trk.acc==null,trkMsg,(trk.splits||[]).length,(trk.splitsK||[]).length,trk.gap||0,wakeFail].join("|"):"";
+/* Every GPS fix is counted, but the screen is redrawn at most every 3 seconds, and the recording is written to storage every 15. Both are heavy work on a long TAB. */
+function trkShow(){if(svOn()){svPaint();return}if(document.hidden||$("#v-track").hidden){trkDirty=true;return}
+  if(trkKey()===trkSeen&&Date.now()-trkPaint<3000){trkDirty=true;return}renderTrack()}
+function trkKeep(force){if(!trk||!trkUnsaved)return;const k=trkKey();if(!force&&k===trkSavedKey&&Date.now()-trkSaved<15000)return;trkSaved=Date.now();trkSavedKey=k;trkUnsaved=false;store.set("trk",trk)}
+const trkGapTxt=ms=>`GPS stopped for ${Math.round(ms/60000)} min in total, from a locked screen or no view of the sky. Your time is right, but that stretch is measured in a straight line, so the distance may be short.`;
+window.addEventListener("pagehide",()=>trkKeep(true));
+document.addEventListener("visibilitychange",()=>{if(document.hidden){trkKeep(true);return}if(!trk||!trk.running)return;
+  keepAwake(true);if(actx&&actx.state!=="running")actx.resume().catch(()=>{});svTouch=Date.now();trkPaint=0;trkShow();
+  /* GPS doesn't always come back by itself after the phone has been locked, so ask for it again */
+  const t=Date.now();setTimeout(()=>{if(trk&&trk.running&&!document.hidden&&trkFixAt<t){watchGPS(false);watchGPS(true)}},8000)});
 function watchGPS(on){
-  if(on&&watchId==null&&navigator.geolocation){watchId=navigator.geolocation.watchPosition(onPos,err=>{trkMsg=err.code===1?"Location is blocked. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.":"GPS can't get a fix yet. Move into the open and wait a moment.";renderTrack()},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
+  if(on&&watchId==null&&navigator.geolocation){trkFixAt=0;trkWatchAt=Date.now();watchId=navigator.geolocation.watchPosition(onPos,err=>{trkMsg=err.code===1?"Location is blocked. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.":"GPS can't get a fix yet. Move into the open and wait a moment.";trkShow()},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
   if(!on&&watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
 }
 function onPos(p){
-  if(!trk)return;const c=p.coords;trk.acc=c.accuracy;trkMsg="";
+  if(!trk)return;const c=p.coords;trk.acc=c.accuracy;trkMsg="";trkFixAt=Date.now();
   if(trk.running&&c.altitude!=null&&!(c.altitudeAccuracy>25)){const a=c.altitude;if(trk.eref==null)trk.eref=a;else if(a-trk.eref>=4){trk.asc=(trk.asc||0)+a-trk.eref;trk.eref=a}else if(trk.eref-a>=4)trk.eref=a}
   nvFix(c,p.timestamp||Date.now());
   if(trk.running&&c.accuracy<=35){
     const pt=[c.latitude,c.longitude,p.timestamp||Date.now()];
     if(trk.last){const d=hav(trk.last,pt),dt=(pt[2]-trk.last[2])/1000;
+      if(trk.fixT&&pt[2]-trk.fixT>60000&&d>=50)trk.gap=(trk.gap||0)+pt[2]-trk.fixT;
       if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];const ns=trk.splits.length;while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());trk.splitsK=trk.splitsK||[];while(trk.dist>=(trk.splitsK.length+1)*1000)trk.splitsK.push(trkElapsed());const vq=[];if(trk.splits.length>ns){const m=splitMsg();if(m)vq.push(m)}
         if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}vq.push(`Warning. Average ${spk(uPace(avg))} a ${uOne()}, slower than the cut-off of ${spk(uPace(trk.cut))}.`)}trk.cutWarn=slow}
         voiceCues(vq);trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
         const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
     else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
-    if(S.gpslog===false)trk.pts.length=0;
-    store.set("trk",trk);
+    trk.fixT=pt[2];if(S.gpslog===false)trk.pts.length=0;
+    trkUnsaved=true;
   }
-  nvFlush();
-  if(!$("#v-track").hidden)renderTrack();
+  nvFlush();trkKeep();trkShow();
 }
 function trkAction(a){
+  if(trk)unlockAudio(); /* after a reload the warning sound needs a tap before it can play */
+  if(a==="dark"){svOpen();return}
+  if(a==="autodark"){svAuto=!svAuto;store.set("saver",svAuto)}
   if(a==="start"){if(!navigator.geolocation){trkMsg="This browser can't use GPS.";renderTrack();return}
     const c=tabChoices().find(x=>x.key===trkPick)||{key:"",label:"Free TAB",t:null};
     const dr=trkDraft||trkDefaults(c);store.set("lastKg",dr.kg);if(!(c&&c.t&&c.t.rehab))store.set("lastCut",dr.cut);
@@ -232,7 +257,7 @@ function trkAction(a){
   if(a==="voicetest"){unlockAudio();say(voiceSample());return}
   if(a==="voice"&&trk){trk.voice=!trk.voice;store.set("voice",trk.voice);store.set("trk",trk);if(trk.voice)say("Voice on")}
   if(a==="glove"&&trk){trk.glove=!trk.glove;store.set("glove",trk.glove);store.set("trk",trk)}
-  if(a==="pause"&&trk){trk.elapsed=trkElapsed();trk.running=false;trk.last=null;store.set("trk",trk);watchGPS(false);keepAwake(false)}
+  if(a==="pause"&&trk){trk.elapsed=trkElapsed();trk.running=false;trk.last=null;trk.fixT=null;store.set("trk",trk);watchGPS(false);keepAwake(false)}
   if(a==="resume"&&trk){trk.running=true;trk.runStart=Date.now();trk.last=null;store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
   if(a==="discard"&&trk){if(!confirmDiscard())return renderTrack();nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false)}
   if(a!=="start")$("#trackBox").classList.remove("glove");
@@ -248,14 +273,16 @@ function trkAction(a){
     else if(trk.key&&trk.key.startsWith("rehab")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);saved="Saved. Now log your worst pain on the Rehab screen, so Bergen can set your next step."}
     else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${capTab(trk.label).split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
     else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free TAB."}
-    const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],splitsK:trk.splitsK||[],cut:trk.cut,nav:nvRec()};store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
+    const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],splitsK:trk.splitsK||[],cut:trk.cut,nav:nvRec()};if(trk.gap){saved+=" "+trkGapTxt(trk.gap);rec.saved=saved}store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
     nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
   }
   renderTrack();if(fin)deCheck(fin);
 }
 let discardArmed=0;
 function confirmDiscard(m){if(Date.now()-discardArmed<4000){discardArmed=0;trkMsg="";return true}discardArmed=Date.now();trkMsg=m||"Tap Discard again to delete this TAB.";return false}
-function startTrkTick(){clearInterval(trkTick);trkTick=setInterval(()=>{if(!trk||!trk.running){clearInterval(trkTick);return}const e=$("#trkTime");if(e&&!$("#v-track").hidden)e.textContent=hms(trkElapsed())},1000)}
+function startTrkTick(){clearInterval(trkTick);trkTick=setInterval(()=>{if(!trk||!trk.running){clearInterval(trkTick);svClose();return}if(document.hidden)return;
+  if(!wakeLock&&Date.now()-wakeTried>30000)keepAwake(true); /* some phones drop it when the battery runs low */
+  if(svOn()){svPaint();return}const e=$("#trkTime");if(e&&!$("#v-track").hidden){if(trkDirty)trkShow();else e.textContent=hms(trkElapsed())}svIdle()},1000)}
 if(trk&&trk.running){watchGPS(true);keepAwake(true);startTrkTick()}
 
 /* ---------- 3. calendar file ---------- */
@@ -952,6 +979,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="notifOn"){notifToggle(t.checked);return}
   if(t.dataset.tierdone&&S.tier){if(t.checked)S.tier.done[t.dataset.tierdone]=isoLocal(today());else delete S.tier.done[t.dataset.tierdone];save();return}
   if(t.dataset.trf&&tierRec){tierRec[t.dataset.trf]=t.type==="checkbox"?t.checked:uVal(t);return}
+  if(t.id==="trkSaver"){svAuto=t.checked;store.set("saver",svAuto);return}
   if(t.id==="trkGlove"){store.set("glove",t.checked);return}
   if(t.id==="trkVoiceEvery"){store.set("voiceEvery",t.value);return}
   if(t.id==="trkVoice"){store.set("voice",t.checked);if(t.checked)say("Spoken updates on");return}
@@ -1680,7 +1708,7 @@ function privAct(a,b){const m=$("#privMsg");
   if(Date.now()-(privArmed[a]||0)>5000){privArmed={[a]:Date.now()};m.textContent=a==="wipe"?"This deletes every log, TAB, setting and GPS route on this phone, and can't be undone. Save a backup first if you might want it. Tap Wipe again to confirm.":"This removes the route shape from every saved TAB and your last SOS fix. Times and distances stay. Tap Delete again to confirm.";return}
   privArmed={};
   if(a==="routes"){stripRoutes();m.textContent="GPS routes deleted.";return}
-  if(a==="wipe"){try{watchGPS(false)}catch(e){}
+  if(a==="wipe"){try{watchGPS(false)}catch(e){}trk=null;trkUnsaved=false;
     Object.keys(localStorage).filter(k=>k.startsWith("bhp:")).forEach(k=>localStorage.removeItem(k));try{sessionStorage.clear()}catch(e){}
     location.hash="";location.reload()}}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-priv]");if(b)privAct(b.dataset.priv,b)});
@@ -2135,7 +2163,7 @@ const TOUR=[
   {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"Plan → Pathway"},
   {v:"track",s:"#gpxImport",t:"Import from your watch",c:"Recorded a TAB on a Garmin, Strava or Apple Watch? Import the GPX file and Bergen logs it against your plan.",w:"More → TAB recorder"},
   {v:"tiers",s:"#cprepBox",t:"Course prep plans",c:"A 16-week plan for each course, counted back from your start date, with every test listed stage by stage.",w:"Plan → Pathway"},
-  {v:"track",q:1,s:"#trackBox",t:"TAB recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons; spoken updates read your splits out. Choose a route to follow and it shows the next checkpoint and warns you if you drift off.",w:"More → TAB recorder"},
+  {v:"track",q:1,s:"#trackBox",t:"TAB recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons, and the battery screen goes nearly black while you move. Spoken updates read your splits out. Choose a route to follow and it shows the next checkpoint and warns you if you drift off.",w:"More → TAB recorder"},
   {v:"sim",s:"#simBox",t:"Test-day simulator",c:"Checkpoint target times for a test route, set against your own recorded splits.",w:"Plan → Test day"},
   {v:"ready",q:1,s:"#readyBox",t:"Morning check",c:"Thirty seconds on sleep, resting heart rate and soreness tells you to push, hold or back off today.",w:"More → Body & recovery"},
   {v:"drills",s:"#drillBox",t:"Navigation drills",c:"Practise grid references and bearings, and calibrate your pace count.",w:"More → Navigation & mindset"},
