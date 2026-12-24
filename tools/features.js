@@ -986,7 +986,7 @@ function obOpen(){ob={step:0,goal:store.get("goal",""),exp:"0",bac:S.bac,sel:S.s
 const obDates=g=>g==="selection"?"uksf":PATHS[g]&&PATHS[g].cp?"course":"";
 function obClose(){$("#obOverlay").hidden=true;document.body.style.overflow="";store.set("onboarded",1);ob=null}
 function obFirstTab(){const p=plan(),first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];if(!first)return null;const ph=BYID[first[0]],tk=Object.keys(ph.tabs)[0];return {ph,start:first[1],t:ph.tabs[tk].weeks[0],title:ph.tabs[tk].title}}
-const GOALS=[["selection","UKSF Selection: BACs and the Hills","SAS, SBS and SRR selection: the 6-block plan built back from your dates"],["cambrian","Cambrian Patrol","Team patrol over about 48 hours"],["sta","STA Patrols Course","Long solo navigation with a heavy bergen"],["ranger","Ranger Qualification Course","Speed marches and 25 kg bergen marches"],["para","Parachute Regiment recruit course","Joining the Paras from civilian life"],["pcoy","All Arms Pre-Parachute Selection","P Company for serving soldiers of any cap badge"],["rm","Royal Marines Commando recruit training","Getting ready for Lympstone"],["aacc","All Arms Commando Course","The commando course for serving soldiers"],["general","Getting fit to TAB","No course in mind yet"]];
+const GOALS=[["selection","UKSF Selection: BACs and the Hills","SAS, SBS and SRR selection: the 6-block plan built back from your dates"],["cambrian","Cambrian Patrol","Team patrol over about 48 hours"],["sta","STA Patrols Course","Long solo navigation with a heavy bergen"],["ranger","Ranger Qualification Course","Speed marches and 25 kg bergen marches"],["para","Parachute Regiment recruit course","Joining the Paras from civilian life"],["pcoy","All Arms Pre-Parachute Selection","P Company for serving soldiers of any cap badge"],["pf","Pathfinder Selection Cadre","Speed marches, then long hill days, for serving soldiers"],["rm","Royal Marines Commando recruit training","Getting ready for Lympstone"],["aacc","All Arms Commando Course","The commando course for serving soldiers"],["general","Getting fit to TAB","No course in mind yet"]];
 const EXP=[["0","New to TAB'ing, or I carry under 10 kg"],["1","I TAB now and then with 10–20 kg"],["2","I can TAB 8 miles with 20 kg in under 2 hours"],["3","I can TAB 12 miles with 25 kg in under 3 hours"]];
 function obPlace(){const e=+ob.exp,g=ob.goal;let id=["foundation","intermediate","patrol","specialist"][e]||"foundation";const kg=+ob.kg;
   if(e>=1&&kg>0&&kg<10)id="foundation";if(id==="specialist")id=SPEC.has(g)?g:g==="selection"?"bac":"patrol";
@@ -1131,6 +1131,11 @@ const SRC={
  bcRm:["Boot Camp & Military Fitness Institute: RM training","https://bootcampmilitaryfitnessinstitute.com/military-training/armed-forces-of-the-united-kingdom/royal-marines-initial-training/"],
  aacc:["Royal Navy: All Arms Commando Course","https://www.royalnavy.mod.uk/international-defence-training/onsite-courses/royal-marines/all-arms-commando"],
  bcAacc:["Boot Camp & Military Fitness Institute: AACC","https://bootcampmilitaryfitnessinstitute.com/elite-special-forces/uk-elite-special-forces/aacc-all-arms-commando-course-overview/"],
+ pfData:["ParaData (Airborne Assault Museum): Pathfinder Platoon","https://paradata.org.uk/content/4634768-pathfinder-platoon"],
+ pfBc:["Boot Camp & Military Fitness Institute: The Pathfinder Platoon, 2016","https://bootcampmilitaryfitnessinstitute.com/elite-special-forces/uk-elite-special-forces/the-pathfinder-platoon/"],
+ pfElite:["Elite UK Forces: Pathfinder Platoon","https://www.eliteukforces.info/parachute-regiment/pathfinder-platoon/"],
+ pfJobs24:["Army Jobs answer, 2024","https://ask.jobs.army.mod.uk/discussions/is-it-realistic-to-aspire-to-join-the-pathfinders-if-i-m-not-a-paratrooper"],
+ pfJobs22:["Army Jobs answer, 2022","https://ask.jobs.army.mod.uk/discussions/is-it-possible-to-join-the-pathfinders-right-after-passing-out"],
  ranger:["British Army: The Ranger Regiment",ARMY_RANGER],
  fnR:["Forces News: Ranger selection, 2021","https://www.forcesnews.com/news/exclusive-ranger-regiment-selection-process-tackling-special-forces-roles"],
  sca:["The Tactical Athlete: SCA events","https://www.thetacticalathlete.co.uk/the-new-soldier-conditioning-assessment-for-the-british-army"]};
@@ -1182,6 +1187,13 @@ const TIERS=[
    [[8,16,"10:45","Fast TAB"],[20,16,"13:30","20-miler rehearsal: aim for 4:30"]],[]],
   skills:["10 miles with a 35 lb (16 kg) bergen, water and a weapon in 1:50 (2:00 for Reserves)","20 miles with 16 kg in 4:30 (Regulars only)","2-miler with 16 kg, a weapon and helmet in 18 minutes (19 for Reserves)","Log race (1.9 miles, aim for under 20 minutes) and stretcher race (5 miles, aim for under 50 minutes) as a team","Steeplechase in 19 minutes (20 for Reserves), the trainasium at height, and 1 minute of milling"],
   test:{mi:10,kg:16,min:110,title:"10 miles with 16 kg in under 1 hour 50",how:"A 35 lb (16 kg) bergen plus water, on mixed ground. Carry something rifle-weight in your hands if you can.",basis:"The P Company 10-miler. The 1:50 time comes from a 2019 MOD answer and Forces News; the 35 lb load from Forces News. Reserves have 2 hours. The MOD doesn't publish the scoring or pass marks for the whole week.",src:[["MOD: P Company assessment, 2019","https://assets.publishing.service.gov.uk/media/5e5d161bd3bf7f06f2e9541c/Information_regarding_a_full_breakdown_of_the_assessment_criteria_and_pass_mark_for_the_Parachute_Regiment___2019_11940_05_02.pdf"],["Forces News, Sep 2026","https://www.forcesnews.com/news/ten-mile-march-seven-tests-and-fight-best-friend-what-it-took-pass-p-company"]]}},
+ {id:"pf",name:"Specialist: Pathfinders",sub:"Pathfinder Selection Cadre",weeks:10,track:"specialist",
+  goal:"Fast speed marches with a P Company bergen, then long navigation days on the hill that you can repeat the next morning.",
+  plan:[[[10,18,"17:30","Hill navigation"]],[[8,16,"12:30","Speed march"]],[[12,18,"18:00","Hill navigation"]],[[6,16,"13:00","Easy week, speed march"]],
+   [[12,20,"18:00","Hill navigation, on your own"]],[[10,16,"11:00","10-mile speed march: aim for 1:50"],[12,20,"18:00","Hill navigation"]],[[14,20,"18:00","Hills, Saturday"],[8,20,"17:00","Back-to-back, Sunday"]],[[8,18,"17:00","Easy week"]],
+   [[8,16,"11:30","Speed march"],[14,22,"18:30","Hill navigation, on your own"]],[]],
+  skills:["10 miles with a 35 lb (16 kg) bergen in 1:50, the P Company standard","2 miles with 16 kg in 18 minutes, the P Company 2-miler","Navigate 26 km (16 miles) of open hill with accurate timings","Go again the next morning on sore feet and little sleep","Patrol skills: observation, concealment, radio procedure and quick, clear orders"],
+  test:{mi:16,kg:22,min:300,title:"16 miles (26 km) of hill with 22 kg in under 5 hours",how:"Navigate it yourself on open hill, visiting checkpoints you've planned on the map. Weight excludes water. Don't do it in hot weather: read Heat illness under SOS first.",basis:"Bergen's own standard. The Army doesn't publish a pass standard for the Pathfinder Selection Cadre. The distance is the first test march of the hills week in an unofficial 2016 account; that account gives no weight or time, so the 22 kg and 5 hours are Bergen's and passing this doesn't mean you'd pass the cadre.",src:[SRC.pfBc,SRC.pfData]}},
  {id:"rm",name:"Specialist: Royal Marines",sub:"Royal Marines recruit training",weeks:10,track:"specialist",
   goal:"Arrive at Lympstone able to hit the week-2 fitness standards and move fast in boots over rough, wet ground with a light load.",
   plan:[[[4,8,"13:00","Steady, webbing-weight load"]],[[6,8,"15:00","Rolling ground"]],[[4,9.6,"12:30","Fast"]],[[3,8,"13:00","Easy week"]],
@@ -1326,6 +1338,32 @@ const CPLAN={
     {d:"Fri",t:e||w>=15?"Recovery":"Easy run",x:[e||w>=15?"20–30 min easy walk or swim, mobility, check your feet":"30–40 min easy, conversational pace"]},
     L?{d:"Sat",k:1,t:`Long TAB: ${L[0]} miles, ${L[1]} kg`,x:[L[3]||`About ${L[2]} min/mile on mixed ground`,"Weight excludes water. Practise eating and drinking on the move."]}:CP_NOLONG(w,sm),
     {d:"Sun",r:1,t:"Rest",x:["Rest, stretch, sort your feet and kit for next week"]}]}},
+ pf:{name:"Pathfinder Selection Cadre",short:"Pathfinder Cadre",pick:"Pathfinder Cadre",
+  intro:"The Pathfinder Platoon is the advance and reconnaissance force of 16 Air Assault Brigade. You get in by passing the Pathfinder Selection Cadre, about six weeks long and open to serving soldiers of all cap badges. The Army doesn't publish the cadre's weights, times or pass mark, and no official training programme is public. What open sources do agree on is the shape: a first week of speed marches, a hills week that ends with a 40-mile march, then patrol skills, live firing and a final exercise. This plan is Bergen's own, built around that shape: P Company speed first, then long hill days back to back. It peaks at 32 km, because the 40-miler is one to do on the cadre, not in training.",
+  src:[SRC.pfData,SRC.pfBc,SRC.pfElite,SRC.pfJobs24,SRC.pfJobs22,SRC.mod19],
+  stages:[
+   {n:"Who can apply",note:"The Army Jobs answers are replies to questions, not policy. Your unit or the platoon can give you the current rules and the instruction that announces each cadre.",rows:[["Serving soldiers only","Any cap badge. You can't join from civilian life"],["Time served","At least 4 years, according to a 2022 Army Jobs answer"],["P Company","Sources disagree. A 2016 account says you must pass it first. A 2024 Army Jobs answer says you can do your parachute training after the cadre if you haven't passed it. Being fit enough for it is the safe aim"]]},
+   {n:"Week 1: aptitude",k:"older",note:"Carried with a bergen and a weapon. No weights or times are published. P Company's 35 lb (16 kg) and 1:50 for 10 miles is the closest published guide, and it's what this plan uses.",rows:[["Speed marches","Two of 8 miles and one of 10 miles"],["2-miler","One, against the clock"],["Between the marches","Navigation and radio lessons"]]},
+   {n:"Week 2: hills",k:"older",note:"Together with week 1, about 245 km in all by one estimate. Weights and time limits aren't published.",rows:[["Led marches","Four across country with the staff"],["Test marches","Four, including 26 km (16 miles) over the Brecon Beacons and 24 km (15 miles) in the Black Mountains"],["Endurance","The last test march: 64 km (40 miles)"]]},
+   {n:"Weeks 3 to 6",k:"older",note:"One account puts the whole cadre at five weeks; ParaData and the 2016 account say six.",rows:[["Patrol skills","Patrol drills, contact drills and hidden observation posts"],["Live firing","Sennybridge: contact and casualty drills, and basic demolitions"],["Final exercise","Reconnaissance tasks in teams of four to six, ending with capture and questioning"]]},
+   {n:"If you pass",note:"Then more weapons and radio training, military freefall parachuting, and survival and resistance training. The 2016 account describes the first year as probationary.",rows:[]},
+   {n:"Not published",note:"Bergen found no official source for the pass mark, pass rate, bergen weights, march times or a training programme. If you have the current joining instructions, follow those.",rows:[]}],
+  blocks:[{n:"Base",w:[1,6],f:"Strength, running, and one loaded TAB a week: a hill day one week, a speed march the next."},{n:"Specific",w:[7,12],f:"Longer hill days with 20 kg, 16 kg speed marches near P Company pace, one back-to-back weekend and a 32 km day."},{n:"Peak and taper",w:[13,16],f:"The 10-mile speed march in week 13 and the 26 km hill test in week 14, then ease off so you start week 1 fresh."}],
+  ints:["6 × 400 m, 90 s rest","5 × 3 min hard, 2 min easy","8 × 60 s hill reps","30 min easy","6 × 600 m, 2 min rest","2-mile best effort. Note your time","8 × 90 s hill reps","30 min easy","5 × 1 km, 2 min rest","40 min steady","2-mile best effort: beat week 6","30 min easy","5 × 3 min hard, 2 min easy","30 min easy + 6 × 20 s strides","4 × 400 m, relaxed","4 × 100 m strides"],
+  sm:[0,[6,14,"13:00"],0,[5,14,"13:00"],0,[8,14,"12:30"],0,[6,14,"12:45"],[8,16,"11:45","8 miles, close to 10-miler pace: aim for under 1:35"],0,[8,16,"11:15","8 miles: aim for 1:30"],0,[10,16,"11:00","Test: 10 miles with 16 kg in 1:50 or less"],0,0,0],
+  long:[[14,16],0,[16,16],0,[16,18],0,[20,18],0,[20,20],[26,20,"The first test march distance: steady pace, accurate timings"],[32,20,"Longest day: start before dawn or finish in the dark"],[16,18],[20,22],[26,22,"Test: 26 km of hill navigation with 22 kg in under 5 hours"],[14,18],[8,16]],
+  b2b:{10:[12,20]},
+  obs:[20,20,30,20,30,40,45,30,60,60,75,45,60,60,45,30],
+  week(w){const e=CP_EASY(w),t=w>=15,sm=this.sm[w-1],L=this.long[w-1],bb=this.b2b[w];
+   return [
+    {d:"Mon",t:"Strength A",x:[`Trap bar deadlift or back squat: ${CP_STR(w)}`,`Pull-ups: ${CP_STR(w)}`,"Loaded step-ups 3 × 10 each leg, farmer carry 4 × 40 m","Calf raises 3 × 15, slow on the way down"]},
+    {d:"Tue",t:"Run",x:[this.ints[w-1],"10 min easy warm-up and cool-down"]},
+    sm?{d:"Wed",k:1,t:`Speed march: ${sm[0]} miles, ${sm[1]} kg`,x:[sm[3]||`Target ${sm[2]} min/mile`,"Shuffle the flats and downhills, walk hard up hills. Carry water on top of the weight."]}:
+     bb?{d:"Wed",t:"Easy run or bike",x:["45 min without the bergen","Two TABs this weekend, so no load today"]}:CP_NOFAST(w,w<14&&L&&[L[0]/1.609,L[1]]),
+    {d:"Thu",t:"Strength B",x:["Romanian deadlift 3 × 8, split squat 3 × 8 each leg","Bent-over row 3 × 8, push press 3 × 5","Core: side plank, leg raises and back extensions, 3 rounds","Foot and ankle work: single-leg balance 3 × 30 s each side"]},
+    {d:"Fri",t:"Patrol skills",x:["Plan a hill route at home: grid references, bearings, legs, timings and escape routes",`Observation drill: stay still and alert for ${this.obs[w-1]} min, logging everything you see (Mental skills)`,t||e||bb?"Check your feet, pack your kit and get to bed early":"Optional: 20–30 min easy swim"]},
+    L?{d:"Sat",k:1,t:`Hill navigation: ${L[0]} km, ${L[1]} kg`,x:[L[2]||(e||t?"Steady, no time pressure":"On open hill, visiting the checkpoints you planned"),"Log your timing at each checkpoint against the plan. Weight excludes water."]}:CP_NOLONG(w,sm),
+    {d:"Sun",k:bb?1:0,r:bb?0:1,t:bb?`Back-to-back: ${bb[0]} km, ${bb[1]} kg`:"Rest",x:[bb?"The morning after the long day, on tired legs. Navigate it yourself.":"Rest, stretch and dry your kit"]}]}},
  rm:{name:"Royal Marines Commando recruit training",short:"RM recruit",pick:"Royal Marines recruit",
   intro:"Royal Marines recruits train for 32 weeks at Lympstone, starting with a two-week orientation phase and ending with the commando tests. The course builds the speed marches and load carries for you, so what matters on day one is running, press-ups, sit-ups, pull-ups and confidence in water. This plan peaks for the fitness standards you face at the start of training, and brings in boots and light webbing from week 5. Set the date to the day you start at Lympstone.",
   src:[SRC.rmTrain,SRC.rmCpc,SRC.rmPjft,SRC.aacc,SRC.rm30,SRC.bcRm],
@@ -1468,7 +1506,7 @@ document.addEventListener("change",ev=>{if(ev.target.dataset.tierdone&&ev.target
 /* The Plan tab follows the course you're training for. "BACs and the Hills" is the everyday name for UKSF Selection only,
    so the BACs/Hills 6-block plan shows only on that pathway; every other course gets its own name and its own plan.
    Names come from open sources: Soldier magazine and Wikipedia (UKSF), army.mod.uk (Ranger, Cambrian), Wikipedia (P Company),
-   royalnavy.mod.uk (Royal Marines, AACC), HAC and Army Jobs (STA). */
+   royalnavy.mod.uk (Royal Marines, AACC), HAC and Army Jobs (STA), ParaData and Army Jobs (Pathfinders). */
 const PATHS={
  uksf:{name:"UKSF Selection",road:"The road to Selection: BACs and the Hills",stages:["foundation","intermediate","patrol","bac","hills"],
   aka:"Known as BACs and the Hills. BACs is the UKSF Briefing Course, the six-day entry course. The Hills is the aptitude phase in the Brecon Beacons, with the Fan Dance at the end of week one and the Long Drag at the end."},
@@ -1480,6 +1518,8 @@ const PATHS={
   aka:"For civilians joining the Parachute Regiment at Catterick: basic training, then the PARA Combat Infantry Course, with P Company on the way to the maroon beret and your wings. Already serving in another cap badge? Choose All Arms Pre-Parachute Selection."},
  pcoy:{name:"All Arms Pre-Parachute Selection",road:"The road to All Arms P Company",stages:["foundation","intermediate","patrol","pcoy"],cp:"pcoy",
   aka:"Known as AAPPS or All Arms P Company, run by Pegasus Company (P Coy) for serving soldiers and officers of any cap badge. It ends in Test Week: the 10-miler, the trainasium, the log race, the steeplechase, the 2-miler, the 20-miler, the stretcher race and milling. Joining the Parachute Regiment as a recruit? Choose the recruit course."},
+ pf:{name:"Pathfinder Selection Cadre",road:"The road to the Pathfinder Platoon",stages:["foundation","intermediate","patrol","pf"],cp:"pf",
+  aka:"Known as the Cadre, or PF Cadre: selection for the Pathfinder Platoon of 16 Air Assault Brigade. It's for serving soldiers of any cap badge, lasts about six weeks, and its hills week ends with a 40-mile march. The Army doesn't publish the pass standard."},
  rm:{name:"Royal Marines Commando recruit training",road:"The road to the Green Beret",stages:["foundation","intermediate","rm"],cp:"rm",
   aka:"32 weeks at Lympstone (CTCRM), after a fitness assessment and the five-day Candidate Preparation Course. It ends with the four commando tests: the endurance course, the Tarzan assault course, the 9-mile speed march and the 30-miler on Dartmoor."},
  aacc:{name:"All Arms Commando Course",road:"The road to the All Arms Commando Course",stages:["foundation","intermediate","patrol","aacc"],cp:"aacc",
@@ -1488,8 +1528,8 @@ const PATHS={
   aka:"Known as Ex Cambrian Patrol, or just Cambrian: the Army's long-distance patrolling test over the Welsh hills, about 48 hours as a patrol of eight."},
  general:{name:"Getting fit to TAB",road:"The road to TAB'ing fitness",stages:["foundation","intermediate","patrol"],
   aka:"No course in mind yet. These tiers build the base every course needs; pick a course when you're ready and this plan follows it."}};
-const PATH_ORDER=["uksf","para","pcoy","rm","aacc","ranger","sta","cambrian","general"];
-const STAGE_NAME={foundation:"Foundation",intermediate:"Intermediate",patrol:"Patrol",ranger:"Ranger course prep",sta:"STA patrols prep",para:"Para recruit prep",pcoy:"All Arms P Company prep",rm:"RM recruit prep",aacc:"AACC prep",bac:"BACs",hills:"Hills"};
+const PATH_ORDER=["uksf","para","pcoy","pf","rm","aacc","ranger","sta","cambrian","general"];
+const STAGE_NAME={foundation:"Foundation",intermediate:"Intermediate",patrol:"Patrol",ranger:"Ranger course prep",sta:"STA patrols prep",para:"Para recruit prep",pcoy:"All Arms P Company prep",pf:"Pathfinder Cadre prep",rm:"RM recruit prep",aacc:"AACC prep",bac:"BACs",hills:"Hills"};
 function pathId(){const t=S.tier&&S.tier.id,g=store.get("goal","");
   if(t==="bac"||t==="hills")return "uksf";if(t&&SPEC.has(t))return t;
   if(g==="selection")return "uksf";if(PATHS[g])return g;
@@ -1800,7 +1840,7 @@ function injuryHTML(){const f=injuryFlags();if(!f.length)return "";
 
 /* ---------- standards and where they come from ---------- */
 const STD_CHECKED="December 2026";
-const STD_KIND={para:["own","Bergen's own"],pcoy:["official","Published standard"],rm:["based","Based on the endurance course"],aacc:["official","Published standard"],foundation:["own","Bergen's own"],intermediate:["based","Based on an old Army test"],patrol:["own","Bergen's own"],ranger:["official","Published standard"],sta:["unofficial","Unofficial"],bac:["official","Published standard"],hills:["unofficial","Unofficial, from open sources"]};
+const STD_KIND={pf:["own","Bergen's own"],para:["own","Bergen's own"],pcoy:["official","Published standard"],rm:["based","Based on the endurance course"],aacc:["official","Published standard"],foundation:["own","Bergen's own"],intermediate:["based","Based on an old Army test"],patrol:["own","Bergen's own"],ranger:["official","Published standard"],sta:["unofficial","Unofficial"],bac:["official","Published standard"],hills:["unofficial","Unofficial, from open sources"]};
 function standardsCard(){
   return `<details class="card kitlist" id="standards"><summary><h3>Every test and where it comes from</h3></summary>
     <p class="muted" style="font-size:.9rem">Published standards come from the Army's own pages or Soldier magazine. Where the Army doesn't publish one, Bergen says so. Sources last checked ${STD_CHECKED}: standards change, so confirm yours with your unit or joining instructions.</p>
@@ -1908,6 +1948,7 @@ const EXPECT=[
  ["P Company","Eight events in Test Week: the 10-miler, trainasium, log race, steeplechase, 2-miler, 20-miler, stretcher race and milling. The 10-miler carries a 35 lb bergen plus water and a weapon."],
  ["All Arms Commando Course (AACC)","13 weeks after a 4-week preparation course. Entry needs the PCPA, a swim test and in-date fitness tests. The four commando tests come at the end: endurance course, Tarzan assault course, 9-mile speed march and the 30-miler on Dartmoor."],
  ["Ranger Qualification Course","Day one starts with the 15 km march with 25 kg in under 2:15. Failing it means a return to unit."],
+ ["Pathfinder Selection Cadre","About six weeks. Unofficial accounts describe two 8-mile speed marches, a 10-miler and a 2-miler in week one, then a week in the hills ending with a 40-mile march, then patrol skills, live firing and a final exercise. Weights, times and the pass mark aren't published."],
  ["UKSF Briefing Course","Six days, starting with the entry tests: the 12.8 km march with 15 kg in under 2 hours, a swim test and navigation theory."],
  ["UKSF Selection: Hills","Solo loaded navigation in the Brecon Beacons for about four weeks: the Fan Dance at the end of week one, ending with the Long Drag."],
  ["Cambrian Patrol","A patrol exercise of about 48 hours, covering up to about 40 miles with about 25 kg of kit."]];
@@ -2129,7 +2170,7 @@ const TOUR=[
   {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of ten areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
   {v:"routecard",s:"#rcTop",t:"Route card",c:"Tap your checkpoints on the map and Bergen fills in the legs, bearings, climb and timings. Print it, or follow it with GPS.",w:"Routes → Route card"},
   {v:"back",s:"#backBox .card",t:"Expected back",c:"Going alone? Send a friend your route, kit and return time from your own phone, then tell them when you're down.",w:"Routes → Expected back"},
-  {v:"tiers",q:1,s:"#tierBox",t:"TAB'ing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, Parachute Regiment, All Arms P Company, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
+  {v:"tiers",q:1,s:"#tierBox",t:"TAB'ing pathway",c:"Tiers from Foundation through Cambrian Patrol to a specialist course (Ranger, STA, Parachute Regiment, All Arms P Company, Pathfinders, Royal Marines or AACC) and UKSF Selection. Each ends in a test, and passing it opens the next tier.",w:"Plan → Pathway"},
   {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of TABs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
   {v:"tiers",s:"#fitCard",alt:"#tierBox",t:"Army fitness scores",c:"In Foundation and Intermediate, enter your run, throw, lift and job-task results. Three steps on each test build to the Army's pass mark, or to a trained soldier's average where there isn't one.",w:"Plan → Pathway"},
   {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"Plan → Pathway"},
