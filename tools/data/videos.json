@@ -7,7 +7,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/548426",
-  "note": "Shown with an empty bar."
+  "note": "Shown with an empty bar.",
+  "sq": 1
  },
  "bench": {
   "src": "video/bench.mp4",
@@ -73,7 +74,8 @@
   "author": "Army Combat Fitness Test",
   "license": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Strength_Training_Circuit-_Overhead_Push_Press.webm",
-  "note": "Shown with kettlebells. With a barbell the movement is the same: a short dip at the knees, then drive the weight overhead with your legs."
+  "note": "Shown with kettlebells. With a barbell the movement is the same: a short dip at the knees, then drive the weight overhead with your legs.",
+  "sq": 1
  },
  "weighted_pullup": {
   "src": "video/weighted_pullup.mp4",
@@ -92,7 +94,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/639891",
-  "note": "Shown with a resistance band, sitting on the floor. The movement is the same on a cable machine: chest up, pull your elbows down."
+  "note": "Shown with a resistance band, sitting on the floor. The movement is the same on a cable machine: chest up, pull your elbows down.",
+  "sq": 1
  },
  "leg_raise": {
   "src": "video/leg_raise.mp4",
@@ -120,7 +123,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/548744",
-  "note": "Drive the bell up with your hips, not your arms. Chest height is high enough."
+  "note": "Drive the bell up with your hips, not your arms. Chest height is high enough.",
+  "sq": 1
  },
  "split_squat": {
   "src": "video/split_squat.mp4",
@@ -130,7 +134,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/517497",
-  "note": "Shown with a barbell. Keep both feet planted and move straight up and down. Dumbbells or bodyweight work the same way."
+  "note": "Shown with a barbell. Keep both feet planted and move straight up and down. Dumbbells or bodyweight work the same way.",
+  "sq": 1
  },
  "box_jump": {
   "src": "video/box_jump.mp4",
@@ -140,7 +145,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/550429",
-  "note": ""
+  "note": "",
+  "sq": 1
  },
  "front_squat": {
   "src": "video/front_squat.mp4",
@@ -150,17 +156,18 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/548433",
-  "note": "Shown with an empty bar."
+  "note": "Shown with an empty bar.",
+  "sq": 1
  },
  "seated_row": {
   "src": "video/seated_row.mp4",
   "poster": "video/seated_row.jpg",
-  "kind": "photos",
-  "title": "Seated Cable Rows",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Seated Band Row",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/640249",
+  "note": "Shown with a resistance band, sitting on the floor. The pull is the same on a cable machine: tap Show photos to see the machine."
  },
  "sl_rdl": {
   "src": "video/sl_rdl.mp4",
@@ -170,7 +177,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/548720",
-  "note": "Shown with two dumbbells. One dumbbell or a kettlebell works the same way."
+  "note": "Shown with two dumbbells. One dumbbell or a kettlebell works the same way.",
+  "sq": 1
  },
  "nordic": {
   "src": "video/nordic.mp4",
@@ -200,7 +208,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/679650",
-  "note": ""
+  "note": "",
+  "sq": 1
  },
  "sled_push": {
   "src": "video/sled_push.mp4",
@@ -215,22 +224,24 @@
  "rfess": {
   "src": "video/rfess.mp4",
   "poster": "video/rfess.jpg",
-  "kind": "photos",
-  "title": "Split Squat with Dumbbells",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "Barbell Bulgarian Split Squat",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/548428",
+  "note": "Shown with a barbell. Dumbbells held at your sides work the same way and are easier to balance.",
+  "sq": 1
  },
  "face_pull": {
   "src": "video/face_pull.mp4",
   "poster": "video/face_pull.jpg",
-  "kind": "photos",
-  "title": "Face Pull",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "title": "TRX High Row",
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/640267",
+  "note": "Shown leaning back on suspension straps. The pull is the same with a rope on a cable, or with a band: elbows high, hands to the face. Tap Show photos to see the cable version.",
+  "sq": 1
  },
  "calf": {
   "src": "video/calf.mp4",
@@ -255,12 +266,12 @@
  "db_bench": {
   "src": "video/db_bench.mp4",
   "poster": "video/db_bench.jpg",
-  "kind": "photos",
   "title": "Dumbbell Bench Press",
-  "author": "Free Exercise DB",
-  "license": "public domain (Unlicense)",
-  "page": "https://github.com/yuhonas/free-exercise-db",
-  "note": "A short clip made from the start and finish photos. No openly licensed film of this exercise was found yet."
+  "author": "U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/636920",
+  "note": ""
  },
  "db_incline": {
   "src": "video/db_incline.mp4",
@@ -300,7 +311,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/551038",
-  "note": "Filmed as a step-down: one foot stays on the box while the other touches the floor. Push up through the foot on the box in the same way. For the full step-up, start with both feet on the floor."
+  "note": "Filmed as a step-down: one foot stays on the box while the other touches the floor. Push up through the foot on the box in the same way. For the full step-up, start with both feet on the floor.",
+  "sq": 1
  },
  "renegade": {
   "src": "video/renegade.mp4",
@@ -320,7 +332,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/548437",
-  "note": "Shown with an empty bar."
+  "note": "Shown with an empty bar.",
+  "sq": 1
  },
  "reverse_fly": {
   "src": "video/reverse_fly.mp4",
@@ -360,7 +373,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/699175",
-  "note": "The person nearest the camera shows it most clearly."
+  "note": "The person nearest the camera shows it most clearly.",
+  "sq": 1
  },
  "hip_flexor": {
   "src": "video/hip_flexor.mp4",
@@ -430,7 +444,8 @@
   "license": "public domain",
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/699176",
-  "note": "Shows one arm, then the other. The person nearest the camera shows it most clearly."
+  "note": "Shows one arm, then the other. The person nearest the camera shows it most clearly.",
+  "sq": 1
  },
  "ankle_mob": {
   "src": "video/ankle_mob.mp4",
@@ -531,5 +546,55 @@
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/638190",
   "note": ""
+ },
+ "bergen_on": {
+  "src": "video/bergen_on.mp4",
+  "poster": "video/bergen_on.jpg",
+  "title": "How to use the USMC Pack System",
+  "author": "Marine Corps Systems Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/919847",
+  "note": "The film shows a US Marine Corps pack. The method is the same for a PLCE or Virtus bergen."
+ },
+ "bergen_fit": {
+  "src": "video/bergen_fit.mp4",
+  "poster": "video/bergen_fit.jpg",
+  "title": "How to use the USMC Pack System",
+  "author": "Marine Corps Systems Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/919847",
+  "note": "The film shows the hip belt, then the shoulder straps, then the top straps on a US Marine Corps pack. A Virtus bergen has the same straps."
+ },
+ "tab_flat": {
+  "src": "video/tab_flat.mp4",
+  "poster": "video/tab_flat.jpg",
+  "title": "B-Roll 15-mile ruck march - 2025 National Best Warrior",
+  "author": "1st Sgt. Thaddeus Harrington, 29th Mobile Public Affairs Detachment",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/970554",
+  "note": "Filmed on a 15-mile march in the United States, and slowed down so you can see the stride."
+ },
+ "tab_up": {
+  "src": "video/tab_up.mp4",
+  "poster": "video/tab_up.jpg",
+  "title": "Virginia Military Institute at Exercise Cambrian Patrol",
+  "author": "U.S. Army Cadet Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/940033",
+  "note": "Filmed in Wales on Exercise Cambrian Patrol, with a visiting US team."
+ },
+ "tab_down": {
+  "src": "video/tab_down.mp4",
+  "poster": "video/tab_down.jpg",
+  "title": "Virginia Military Institute at Exercise Cambrian Patrol",
+  "author": "U.S. Army Cadet Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/940033",
+  "note": "Filmed in Wales on Exercise Cambrian Patrol."
  }
 }
