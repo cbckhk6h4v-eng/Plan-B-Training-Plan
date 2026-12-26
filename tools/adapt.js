@@ -7,8 +7,9 @@
    The rule matches tools/loadcheck.js: at most 40% above the heaviest of the last four weeks (rises of 30 kg-miles or less don't matter).
    Time off counts against older weeks, because fitness fades and feet soften. The size of that cut is Bergen's own figure.
    S.adapt: seen = the day Bergen first saw each plan (weeks before it aren't counted as missed), did = weeks the user says they trained but
-   didn't tick, full = weeks they chose the full plan, ok = weeks whose note was closed. All but seen are keyed by the week's Monday. */
-S.adapt=store.get("adapt",{});if(!S.adapt||typeof S.adapt!=="object"||Array.isArray(S.adapt))S.adapt={};["seen","did","full","ok"].forEach(k=>{S.adapt[k]=S.adapt[k]||{}});KEYS.push("adapt");
+   didn't tick, full = weeks they chose the full plan, ok = weeks whose note was closed. Those three are keyed by the week's Monday.
+   join = the course date a plan was started for, or "" while it's held back (see adHold). */
+S.adapt=store.get("adapt",{});if(!S.adapt||typeof S.adapt!=="object"||Array.isArray(S.adapt))S.adapt={};["seen","did","full","ok","join"].forEach(k=>{S.adapt[k]=S.adapt[k]||{}});KEYS.push("adapt");
 const AD_OFF=[1,.75,.55,.4]; /* what an earlier week still counts for after 0, 1, 2 or 3 and more missed weeks in a row */
 const AD_RE=/([\d.]+) (miles|km), ([\d.]+) kg/;
 /* the TAB in a course plan day, read from its title like tools/loadcheck.js does */
@@ -38,7 +39,7 @@ function adScale(t,f){const kf=Math.max(.75,Math.pow(f,.31)),mf=f/kf,o={...t,kg:
 /* the TABs of one plan week as written, each with done (ticked or logged) and, on the UKSF plan, the load that was logged */
 function adTabs(p){
   if(p.kind==="uksf")return Object.keys(p.ph.tabs).map(k=>{const t=taperTab(p.ph,k,p.w-1);if(!t)return null;const v=S.tablog[`${p.ph.id}:${p.w}:${k}`],log=v&&+v.mi>0?+v.mi*(+v.kg||t.kg):0;
-    return {t,name:p.ph.tabs[k].title,log,done:!!log||["A","B"].some(o=>{const i=weekSched(p.ph,p.w,o).findIndex(d=>d[0].includes(k));return i>=0&&!!S.done[`${p.ph.id}:${p.w}:${o}:${i}`]})}}).filter(Boolean);
+    return {t,name:p.ph.tabs[k].title,log,done:!!log&&!v.short||["A","B"].some(o=>{const i=weekSched(p.ph,p.w,o).findIndex(d=>d[0].includes(k));return i>=0&&!!S.done[`${p.ph.id}:${p.w}:${o}:${i}`]})}}).filter(Boolean);
   if(p.kind==="cp")return adMoved(`cp:${p.id}:${p.w}`,CPLAN[p.id].week(p.w)).map((x,i)=>{const t=adCpTab(x);return t&&{t:{...t,pace:""},name:x.t.split(/:| \(/)[0],done:!!S.cprep.done[`${p.id}:${p.w}:${i}`]}}).filter(Boolean);
   return TIER[p.id].plan[p.w-1].map(([mi,kg,pace,what],i)=>({t:{mi,kg,pace,what},name:"TAB",done:!!S.tier.done[`tier:${p.id}:${p.w}:${i}`]}))}
 /* null when no plan week is running. cur is this week; the rows run from the plan's first week */
@@ -60,6 +61,43 @@ function adEaseAt(k){if(!S.ease||!S.ease.on)return 0;const c=(S.ease.steps||EASE
 const adF=kind=>{if(rhOn()||easeOn())return 1;const a=adNow();return a&&a.now.kind===kind?a.cur.f:1};
 /* this week's TAB, cut if it needs to be. Easing back in after a break or rehab comes first */
 function adT(t,kind){if(!t)return t;if(easeOn())return easeT(t);const f=adF(kind);return f<1?adScale(t,f):t}
+
+/* ---------- is the dated plan too much to start on? ----------
+   Course plans and the UKSF blocks count back from a date, so someone with a near date would land on their hardest weeks. The first time a plan
+   would start, its next four weeks are checked against what the person can carry: from set-up, and from the TABs of the last six weeks. If any is too
+   big a step, the pathway tier runs instead, and it's checked again each Monday. Once a plan has started it's never held back: missed TABs only cut it.
+   A step is too big if the week is more than 40% up (double in a plan's first week, which is where the plan means people to start) or the
+   weight is more than a quarter up. Like the figures above, these are Bergen's own. */
+const AD_CAN=[[8,24],[15,80],[20,160],[25,300]]; /* kg, and kg-miles a week, for each answer in EXP */
+function adCan(){const e=store.get("exp",null),ask=+store.get("startKg",0);let n=e!=null?+e:S.tier&&TIER[S.tier.id]?Math.max(0,Math.min(3,rung(S.tier.id))):0;if(ask>0&&ask<10)n=0;
+  let [k,l]=AD_CAN[n]||AD_CAN[0];if(ask>0)k=n===0?Math.min(10,ask):n===1?Math.min(20,ask):Math.max(k,ask);if(n===1)l=Math.max(l,5*k);
+  const m0=monday(today()),E=efforts().filter(x=>x.kg>0),take=L=>{const s=L.reduce((a,x)=>a+x.mi*x.kg,0),h=Math.max(0,...L.filter(x=>x.mi>=2).map(x=>x.kg));l=Math.max(l,s);k=Math.max(k,h)};
+  for(let i=1;i<=6;i++){const m=addD(m0,-7*i),a=isoLocal(m),z=isoLocal(addD(m,6));take(E.filter(x=>x.date>=a&&x.date<=z));
+    [planRaw(m),planRaw(m,true)].forEach(p=>{if(p)take(adTabs(p).filter(x=>x.done).map(x=>({mi:adLoad(x.t)/x.t.kg,kg:x.t.kg})))})}
+  return {k,l}}
+let adHMemo;
+function adHold(){if(!S.adapt||!S.adapt.join)return null;if(adHMemo)return adHMemo.v;const v=adHoldWork();adHMemo={v};Promise.resolve().then(()=>{adHMemo=null});return v}
+function adHoldWork(){const t=today(),p=planRaw(t);if(!p||p.kind==="tier")return null;
+  const pid=p.kind==="uksf"?"uksf":`cp:${p.id}`,when=p.kind==="uksf"?`${S.bac}/${S.sel}`:S.cprep.date,J=S.adapt.join;if(J[pid]===when)return null;
+  const go=()=>{J[pid]=when;store.set("adapt",S.adapt);return null};
+  /* already following this plan before Bergen started checking */
+  if(J[pid]===undefined&&(S.adapt.seen[pid]&&daysAgo(S.adapt.seen[pid])>=14||Object.keys(p.kind==="uksf"?{...S.done,...S.tablog}:S.cprep.done).some(k=>p.kind==="uksf"?BYID[k.split(":")[0]]:k.startsWith(p.id+":"))))return go();
+  let {k,l}=adCan(),big=null;const first=p.kind==="uksf"?p.w===1&&/gpp$/.test(p.ph.id):p.w===1;
+  for(let i=0;i<4;i++){const q=planRaw(addD(t,7*i));if(!q||q.kind!==p.kind)break;const T=adTabs(q).map(x=>x.t);if(!T.length)continue;
+    const L=T.reduce((a,x)=>a+adLoad(x),0),K=Math.max(...T.map(x=>x.kg)),g=first&&!i?2:1.4;
+    if(L>Math.max(l*g,l+30)||K>Math.max(k*1.25,k+3)){big={t:T.reduce((a,b)=>adLoad(b)>adLoad(a)?b:a),i};break}l=Math.max(l,L);k=Math.max(k,K)}
+  if(!big)return go();
+  if(J[pid]!==""||S.adapt.seen[pid]){J[pid]="";delete S.adapt.seen[pid];store.set("adapt",S.adapt)}
+  return {pid,when,p,...big}}
+/* why the plan is held back, for Today and the end of set-up. "" when it isn't */
+function adHoldTxt(tier){const h=adHold();if(!h)return "";const uk=h.p.kind==="uksf",name=uk?h.p.ph.name:`${CPLAN[h.p.id].short} plan`,d=uk?(p=>[p.bacWeek,p.selWeek].filter(x=>x&&x>today()).sort((a,b)=>a-b)[0])(plan()):parseD(S.cprep.date),n=d?Math.round((d-today())/DAY/7):0;
+  return `${n>0?`Your date is ${n} week${n===1?"":"s"} away, and the`:"The"} ${esc(name)} ${h.i?`reaches ${esc(adSay(h.t))} in ${h.i} week${h.i===1?"":"s"}`:`has you on ${esc(adSay(h.t))} this week`}. That's too big a jump from what you carry now, so ${tier?`Bergen starts you on <b>${esc(tier)}</b> instead`:"Bergen is holding it back"}. It checks again every Monday and moves you onto the course plan when it's a safe step.`}
+function adHoldHTML(){if(rhOn())return "";const T=S.tier&&TIER[S.tier.id],s=adHoldTxt(T&&T.name);if(!s)return "";
+  return `<div class="card ease" id="adHold"><div class="ch"><h3>Your course plan is too heavy for now</h3></div><p>${s}</p>
+    <p>Be honest with yourself about the date. If you can, talk to your PTI, recruiter or course staff about a later one. Rushing the weight is how people get hurt.</p>
+    <div class="acts"><button class="btn" data-onboard>Change my answers</button><button class="btn" data-adjoin>I already train at this level</button></div></div>`}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-adjoin]"),h=b&&adHold();if(!h)return;if(!armed("adjoin")){b.textContent="Tap again to use the course plan";return}
+  S.adapt.join[h.pid]=h.when;adHMemo=adMemo=null;adRefresh();renderStatus();renderTimeline();toast("You're on the course plan")});
 
 /* ---------- changes inside a week ---------- */
 /* S.moves[key] for course plans ("cp:ranger:5") and tiers ("tier:patrol:3"): {from,to} moves a missed day, {from,to,swap} swaps two days, {from,off} drops one */
@@ -115,7 +153,8 @@ function adNoStrength(r){if(!r||r.pre||r.did)return false;const {p}=r;
   if(p.kind==="uksf")return !["A","B"].some(o=>weekSched(p.ph,p.w,o).some((d,i)=>d[0].some(k=>k.startsWith("str"))&&S.done[`${p.ph.id}:${p.w}:${o}:${i}`]));
   const ks=(p.kind==="cp"?adMoved(`cp:${p.id}:${p.w}`,CPLAN[p.id].week(p.w)):tierDays(p.id,p.w).days).map((x,i)=>/^Strength/.test(x.t)?p.kind==="cp"?`${p.id}:${p.w}:${i}`:x.dk:null).filter(Boolean),dn=p.kind==="cp"?S.cprep.done:S.tier.done;
   return ks.length>0&&!ks.some(k=>dn[k])}
-function adaptHTML(){if(rhOn()||easeOn())return "";const a=adNow();if(!a)return "";const {now,rows,cur}=a,last=rows[rows.length-2],tier=now.kind==="tier",T=tier&&TIER[now.id];
+function adaptHTML(){return adHoldHTML()+adCutHTML()}
+function adCutHTML(){if(rhOn()||easeOn())return "";const a=adNow();if(!a)return "";const {now,rows,cur}=a,last=rows[rows.length-2],tier=now.kind==="tier",T=tier&&TIER[now.id];
   const win=rows.slice(-5,-1),miss=win.reduce((n,r)=>n+r.miss,0),of=win.reduce((n,r)=>n+(r.pre?0:r.n),0),back=Math.min(cur.run,now.w-1);
   const rep=tier&&back>0?`<button class="btn" data-ease="back:${back}">Repeat ${back>1?`the last ${back} weeks`:"last week"}</button>`:"",did=`<button class="btn" data-ad="did">I did ${miss>1?"those TABs":"that TAB"}</button>`;
   const str=adNoStrength(last)?" No strength sessions were ticked last week either, so start with the weights you last lifted.":"";

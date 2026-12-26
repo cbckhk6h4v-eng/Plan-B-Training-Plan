@@ -5,7 +5,7 @@ from pyproj import Transformer
 
 D = "tools/data/"
 load = lambda f: json.load(open(D + f, encoding="utf-8"))
-EX, CAT, R, TR, MAPS = load("exercises.json"), load("categories.json"), load("routes.json"), load("tracks.json"), load("maps.json")
+EX, CAT, R, TR, MAPS, UP = load("exercises.json"), load("categories.json"), load("routes.json"), load("tracks.json"), load("maps.json"), load("climb.json")
 PODS = load("podcasts.json") if os.path.exists(D + "podcasts.json") else []
 VID = load("videos.json") if os.path.exists(D + "videos.json") else {}
 AREA = {"Brecon Beacons": "brecon", "Dartmoor": "dartmoor", "Lake District": "lakes"}
@@ -36,6 +36,8 @@ for r in R:
     r.pop("gpx", None)
     t = TR[r["id"]]
     r["track"], r["track_km"], r["leg_kinds"] = t["track"], t["track_km"], t["legs"]
+    r["climb"] = UP[r["id"]]  # metres up on each leg, from tools/maps/climb.py
+    assert len(r["climb"]) == len(r["legs"]), r["id"] + ": run tools/maps/climb.py"
     r["mapid"] = r.get("mapid") or AREA.get(r["area"])  # None: no offline map for this route
     g = gpx(r)
     open(f"routes/{r['id']}.gpx", "w", encoding="utf-8").write(g)

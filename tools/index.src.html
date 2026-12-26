@@ -697,8 +697,16 @@ textarea{min-height:110px;font-size:13px}
 /* On one bar of signal a request can hang for minutes with no error. Give up after a while so the screen says so and the app stays usable. */
 function fetchT(u,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))}
 /* ---------- storage (this device only) ---------- */
-const store={get(k,d){try{const v=localStorage.getItem("bhp:"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
-             set(k,v){try{localStorage.setItem("bhp:"+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){if(k in store.mem)return JSON.parse(JSON.stringify(store.mem[k]));try{const v=localStorage.getItem("bhp:"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  /* Storage can be full. Then the entry is held in store.mem, which lasts until Bergen is closed, and a warning stays up until it's written. */
+  mem:{},put(k,v){localStorage.setItem("bhp:"+k,JSON.stringify(v))},
+  set(k,v){let ok=false;try{store.put(k,v);ok=true}catch(e){
+      try{Object.keys(localStorage).filter(x=>x.startsWith("bhp:wx:")).forEach(x=>localStorage.removeItem(x));store.put(k,v);ok=true}catch(e2){}}
+    if(!ok){if(!k.startsWith("wx:"))store.mem[k]=v;storeWarn();return false}
+    delete store.mem[k];const held=Object.keys(store.mem);if(held.length){held.forEach(x=>{try{store.put(x,store.mem[x]);delete store.mem[x]}catch(e){}});storeWarn()}return true}};
+function storeWarn(){const n=Object.keys(store.mem).length;let el=document.getElementById("storeWarn");if(!n){if(el)el.remove();return}if(el)return;
+  el=document.createElement("div");el.id="storeWarn";el.setAttribute("role","alert");
+  el.innerHTML=`<b>Not saved: Bergen's storage is full.</b><span>What you've just logged will be lost when Bergen closes. Back up now, then delete your saved GPS routes in Settings to make room.</span><div class="acts"><button class="btn" data-storebk>Back up now</button><a class="btn" href="#settings">Open Settings</a></div>`;document.body.append(el)}
 
 /*__UNITS_JS__*/
 
@@ -899,7 +907,7 @@ function plan(){
   return r;
 }
 function locateToday(){
-  const p=plan(),t=today();
+  if(adHold())return null;const p=plan(),t=today();
   for(const id of ["bgpp","bspp","hgpp","spp1","spp2"]){if(p[id]){const w=wkIdx(t,p[id]);if(w>=0&&w<8)return {id,week:w+1}}}
   if(p.maint&&p.maintWeeks>0){const w=wkIdx(t,p.maint);if(w>=0&&w<p.maintWeeks){const left=p.maintWeeks-w;return {id:"maint",week:8-((left-1)%8)}}}
   if(p.bacWeek&&t>=p.bacWeek&&t<addD(p.bacWeek,7))return {event:"BACs"};
@@ -1384,15 +1392,15 @@ function renderToday(){
   const cd=[["BACs",p.bacWeek],["Hills",p.selWeek]].map(([n,d])=>{const x=left(d);
     return `<div><b>${x==null?"–":x<=0?"✓":x}</b><span>${x==null?`Add your ${n} date`:x<=0?`${n} has started`:`day${x===1?"":"s"} to ${n}`}</span></div>`}).join("");
   /* on a course prep plan, unless UKSF dates are set as well */
-  const pn=planOn(t),cpw=pn&&pn.kind==="cp"&&!S.bac&&!S.sel?pn:null;
+  const pn=planOn(t),held=!!adHold(),cpw=pn&&pn.kind==="cp"&&!S.bac&&!S.sel?pn:null;
   let head,ph=null,wk=1,live=false;
   if(loc&&loc.id){ph=BYID[loc.id];wk=loc.week;live=true;const tg=weekTag(ph,wk);
     head=`<div class="ph"><div><div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(ph.name)} · week ${wk}</h2></div>${tg?`<span class="pill warn">${tg} week</span>`:""}</div>
       ${heroStats(ph,wk)}`}
   else if(loc&&loc.event)head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${loc.event} week</h2><p>This is what the training was for. Rest well, eat well, and good luck.</p>`;
   else if(cpw){const P=CPLAN[cpw.id];head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(P.short)} prep · week ${cpw.w} of 16</h2><p>${esc(P.blocks.find(b=>cpw.w<=b.w[1]).f)}</p><div class="bar" role="img" aria-label="Week ${cpw.w} of 16"><i style="width:${cpw.w/16*100}%"></i></div>`}
-  else if(!S.bac&&!S.sel&&S.tier&&TIER[S.tier.id]){const T=TIER[S.tier.id],tw=tierWeek();head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(T.name)} · week ${tw} of ${T.weeks}</h2><p>${esc(T.goal)}</p><div class="bar" role="img" aria-label="Week ${tw} of ${T.weeks}"><i style="width:${tw/T.weeks*100}%"></i></div>`}
-  else if(!S.bac&&!S.sel){ph=BYID.bgpp;head=`<div class="eyebrow">Welcome</div><h2>Set up your plan</h2><p class="muted">Tell Bergen what you're training for and it lays out every day. Below is a sample week from the UKSF Selection plan.</p>`}
+  else if((held||!S.bac&&!S.sel)&&S.tier&&TIER[S.tier.id]){const T=TIER[S.tier.id],tw=tierWeek();head=`<div class="eyebrow">${DAYSL[di]} ${fmtD(t)}</div><h2>${esc(T.name)} · week ${tw} of ${T.weeks}</h2><p>${esc(T.goal)}</p><div class="bar" role="img" aria-label="Week ${tw} of ${T.weeks}"><i style="width:${tw/T.weeks*100}%"></i></div>`}
+  else if(held||!S.bac&&!S.sel){ph=BYID.bgpp;head=`<div class="eyebrow">Welcome</div><h2>Set up your plan</h2><p class="muted">Tell Bergen what you're training for and it lays out every day. Below is a sample week from the UKSF Selection plan.</p>`}
   else{const first=[["bgpp",p.bgpp],["hgpp",p.hgpp]].filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
     ph=first?BYID[first[0]]:BYID.bgpp;head=`<div class="eyebrow">Not started yet</div><h2>${first&&t<first[1]?`${esc(ph.name)} starts ${fmtD(first[1])}`:"Between blocks"}</h2><p class="muted">Here's what week 1 looks like.</p>`}
   renderTodayReady();renderTodayDay();
@@ -1511,7 +1519,7 @@ document.addEventListener("change",ev=>{
   if(t.dataset.done){if(t.checked)S.done[t.dataset.done]=1;else delete S.done[t.dataset.done];save();t.closest(".day")?.classList.toggle("done",t.checked);renderToday();return}
   if(t.dataset.rm){const ph=S.phase,l=t.dataset.rm;S.rm[ph]=S.rm[ph]||{};S.rm[ph][l]=S.rm[ph][l]||{};S.rm[ph][l][t.dataset.f]=t.value;save();rerenderPhaseKeep(t.id);return}
   if(t.dataset.log){const k=t.dataset.log;S.log[k]=Object.assign(S.log[k]||{},{[t.dataset.f]:t.value,date:S.log[k]?.date||isoLocal(today())});if(!S.log[k].kg&&!S.log[k].reps)delete S.log[k];save();return}
-  if(t.dataset.tab){const k=t.dataset.tab;S.tablog[k]=Object.assign(S.tablog[k]||{},{[t.dataset.f]:uVal(t),date:S.tablog[k]?.date||isoLocal(today())});if(!S.tablog[k].mi&&!S.tablog[k].time&&!S.tablog[k].kg)delete S.tablog[k];save();rerenderPhaseKeep(t.id);return}
+  if(t.dataset.tab){const k=t.dataset.tab;S.tablog[k]=Object.assign(S.tablog[k]||{},{[t.dataset.f]:uVal(t),date:S.tablog[k]?.date||isoLocal(today())});delete S.tablog[k].short;if(!S.tablog[k].mi&&!S.tablog[k].time&&!S.tablog[k].kg)delete S.tablog[k];save();rerenderPhaseKeep(t.id);return}
   if(t.dataset.sd){S.screen.dates[+t.dataset.sd]=t.value;save();return}
   if(t.dataset.sv){const [c,r]=t.dataset.sv.split("-").map(Number);S.screen.vals[c]=S.screen.vals[c]||[];S.screen.vals[c][r]=t.value;save();renderRef();return}
   if(t.id==="routePace"){S.pace=t.value;save();renderRoutes();return}

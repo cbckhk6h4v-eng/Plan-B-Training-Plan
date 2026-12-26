@@ -69,6 +69,36 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
   await rp.click('[data-trkact="finish"]');
   const got=await rp.evaluate(()=>{const r=JSON.parse(localStorage.getItem("bhp:lasttrk"));return r&&{m:r.mi*1609.344,off:gps===null}});
   if(!got||Math.abs(got.m-266.9)>6||!got.off)errs.push("TAB recorder: 267 m walked wasn't saved properly, or GPS was left on: "+JSON.stringify(got));
+  // Safety and data faults that must not come back. Each one opens the app with its own saved data and clock.
+  const app=async(name,data,hash,fn,init)=>{const c=await b.newContext({...devices["iPhone 13"],serviceWorkers:"block"}),p=await c.newPage();p.on("pageerror",e=>errs.push(`${name}: ${e.message}`));p.setDefaultTimeout(8000);
+    await p.clock.install({time:new Date("2027-01-11T09:00:00Z")});if(init)await p.addInitScript(init);
+    await p.addInitScript(s=>{if(sessionStorage.x)return;sessionStorage.x=1;Object.entries(s).forEach(([k,v])=>localStorage.setItem("bhp:"+k,JSON.stringify(v)))},{agreed:{v:99},onboarded:1,toured:1,saver:false,...data});
+    await p.goto(base+"index.html"+hash);await p.clock.runFor(700);const text=s=>p.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.innerText).join(" ").replace(/\s+/g," "),s),get=k=>p.evaluate(k=>JSON.parse(localStorage.getItem("bhp:"+k)),k);
+    try{await fn(p,text,get,(ok,what)=>{if(!ok)errs.push(`${name}: ${what}`)})}catch(e){errs.push(`${name}: ${e.message.split("\n")[0]}`)}await c.close()};
+  const tier=(id,start,x={})=>({id,start,done:{},tests:{},spec:"ranger",unlocked:0,pv:3,...x});
+  // A beginner with a near date starts on Foundation, on every course with a date, and someone ready for it gets the course plan.
+  for(const [goal,d] of [["ranger","2027-02-08"],["sta","2027-02-08"],["pcoy","2027-02-08"],["pf","2027-02-08"],["aacc","2027-02-08"],["para","2027-02-22"],["selection","2027-02-15"]]){const date=goal==="selection"?{bac:d}:{cprep:{c:goal,date:d,done:{},wk:1}};
+    await app(`near date, ${goal}`,{goal,exp:0,...date,tier:tier("foundation","2027-01-11")},"#today",async(p,text,get,ok)=>{ok(/Foundation/.test(await text("#todayHero h2")),"a beginner wasn't kept on Foundation");ok(await text("#adHold"),"nothing says why the plan is held back");
+      await p.click("[data-adjoin]");await p.click("[data-adjoin]");ok(!/Foundation/.test(await text("#todayHero h2")),"choosing the course plan didn't work")})}
+  await app("ready for the course",{goal:"ranger",exp:3,cprep:{c:"ranger",date:"2027-02-08",done:{},wk:1},tier:tier("ranger","2027-01-11")},"#today",async(p,text,get,ok)=>ok(/week 13 of 16/.test(await text("#todayHero h2")),"someone ready for the plan was held back"));
+  // The Emergency screen uses the Irish Grid in the Mournes and never passes off an old position as a new one.
+  const fix=(lat,lon,min)=>({sosLast:{E:0,N:0,lat,lon,acc:8,t:Date.parse("2027-01-11T09:00:00Z")-min*6e4}});
+  await app("Emergency, Mournes",fix(54.18,-5.92,2),"#sos",async(p,text,get,ok)=>{const s=await text("#sosOut");ok(/J 358 276/.test(s)&&/Slieve Donard/.test(s)&&/Text it/.test(s),"wrong Irish position: "+s)});
+  await app("Emergency, Brecon",fix(51.884,-3.437,90),"#sos",async(p,text,get,ok)=>{const s=await text("#sosOut");ok(/SO 011 215/.test(s)&&/2 hours ago/.test(s)&&/last known/.test(s),"an old position isn't marked: "+s)});
+  await app("Emergency, days old",fix(51.884,-3.437,7200),"#sos",async(p,text,get,ok)=>{const s=await text("#sosOut");ok(/5 days ago/.test(s)&&!/Text/.test(s),"a position from days ago can still be sent: "+s)});
+  // Full storage gives a warning, and the entry is written once there's room.
+  await app("full storage",{goal:"general",tier:tier("foundation","2027-01-11")},"#today",async(p,text,get,ok)=>{
+    await p.evaluate(()=>{let s="x".repeat(1e6),n=0;while(s){try{localStorage.setItem("fill"+n++,s)}catch(e){s=s.slice(0,s.length>>1)}}});const tick=()=>p.evaluate(()=>document.querySelector('#wkTabs [data-tierdone]').click());
+    await tick();ok(await text("#storeWarn"),"no warning when an entry can't be saved");await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("fill")).forEach(k=>localStorage.removeItem(k)));
+    await tick();await tick();ok(!await text("#storeWarn")&&Object.keys((await get("tier")).done).length===1,"the entry wasn't saved once there was room")});
+  // Running set-up again keeps your place unless you choose to start over.
+  await app("set-up again",{goal:"general",exp:1,tier:tier("intermediate","2026-12-14",{done:{"tier:intermediate:1:0":"2026-12-19"}})},"#settings",async(p,text,get,ok)=>{await p.click("#v-settings [data-onboard]");for(let i=0;i<3;i++)await p.click('#obSheet .obnav [data-ob="next"]');
+    await p.click('[data-ob="keep"]');const t=await get("tier");ok(t.id==="intermediate"&&t.start==="2026-12-14"&&Object.keys(t.done).length===1,"the tier was reset")});
+  // A TAB is ticked off from 80% of the plan, not for a few steps.
+  for(const [steps,want] of [[6,0],[50,1]])await app(`recording ${want?"most":"a little"} of a TAB`,{goal:"general",tier:tier("foundation","2027-01-11")},"#track",async(p,text,get,ok)=>{await p.click('[data-trkact="start"]');
+    for(let i=0;i<=steps;i++){await p.clock.fastForward(60000);await p.evaluate(i=>gps({coords:{latitude:51.88+i*8e-4,longitude:-3.44,accuracy:8,altitude:null},timestamp:Date.now()}),i)}
+    await p.click('[data-trkact="finish"]');ok(Object.keys((await get("tier")).done).length===want,want?"it wasn't ticked off":"it was ticked off")},
+    ()=>Object.defineProperty(navigator,"geolocation",{value:{watchPosition(f){window.gps=f;return 1},clearWatch(){},getCurrentPosition(){}}}));
   // Every course adapts to missed TABs, and any week can be changed.
   errs.push(...await adapt.screens(b,devices["iPhone 13"],base));
   await b.close();srv.close();

@@ -3,7 +3,9 @@
 S.darea=store.get("darea","All");S.calTime=store.get("calTime","06:30");KEYS.push("darea","calTime");
 
 /* ---------- shared helpers ---------- */
-function blockWeekOn(d){ /* which phase/week a date falls in, like locateToday() */
+/* which phase/week a date falls in, like locateToday(). Nothing while the plan is held back (adHold in tools/adapt.js) */
+function blockWeekOn(d){return adHold()?null:blockWeekRaw(d)}
+function blockWeekRaw(d){
   const p=plan();
   for(const id of ["bgpp","bspp","hgpp","spp1","spp2"]){if(p[id]){const w=wkIdx(d,p[id]);if(w>=0&&w<8)return {id,week:w+1}}}
   if(p.maint&&p.maintWeeks>0){const w=wkIdx(d,p.maint);if(w>=0&&w<p.maintWeeks){const left=p.maintWeeks-w;return {id:"maint",week:8-((left-1)%8)}}}
@@ -271,9 +273,11 @@ function trkAction(a){
       if(trk.key.startsWith("tiertest:")&&S.tier){const id=trk.key.split(":")[1],pass=id===S.tier.id&&id!=="patrol"?recordTest(id,mi,trk.kg||0,mins,trk.date):false;
         saved=id==="patrol"?"Saved. Enter the result on the Pathway screen once you've done the second day.":pass?`Test passed. ${nextTierId(id)?TIER[nextTierId(id)].name+" is unlocked on the Pathway screen.":"You're at the top of the ladder."}`:`Saved. That wasn't a pass yet: the standard is ${TIER[id].test.title}.`;
         if(id==="patrol"){tierRec={mi:mi.toFixed(1),kg:String(trk.kg||""),time:`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`,date:trk.date,d2:false}}}
+      else if(tabShort(mi,trk.kg,trk.target))saved=tabShortTxt("Saved",mi,trk.kg,trk.target);
       else{if(S.tier)S.tier.done[trk.key]=trk.date||isoLocal(today());saved="Saved and ticked off on your Pathway."}}
     else if(trk.key&&trk.key.startsWith("rehab")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);saved="Saved. Now log your worst pain on the Rehab screen, so Bergen can set your next step."}
-    else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};saved=`Saved to your log for ${capTab(trk.label).split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`}
+    else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};delete S.tablog[trk.key].short;saved=`Saved to your log for ${capTab(trk.label).split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`;
+      if(tabShort(mi,trk.kg,trk.target)){S.tablog[trk.key].short=1;saved+=" It was well under the plan, so next week's load won't count it as done."}}
     else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free TAB."}
     const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],splitsK:trk.splitsK||[],cut:trk.cut,nav:nvRec()};if(trk.gap){saved+=" "+trkGapTxt(trk.gap);rec.saved=saved}store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
     nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
@@ -286,6 +290,10 @@ function startTrkTick(){clearInterval(trkTick);trkTick=setInterval(()=>{if(!trk|
   if(!wakeLock&&Date.now()-wakeTried>30000)keepAwake(true); /* some phones drop it when the battery runs low */
   if(svOn()){svPaint();return}const e=$("#trkTime");if(e&&!$("#v-track").hidden){if(trkDirty)trkShow();else e.textContent=hms(trkElapsed())}svIdle()},1000)}
 if(trk&&trk.running){watchGPS(true);keepAwake(true);startTrkTick()}
+
+/* A recording counts as the planned TAB from 80% of its distance and weight. t is a trkTarget(); tests for distance have no miles to compare. */
+const tabShort=(mi,kg,t)=>!!t&&t.mi>0&&(mi<t.mi*.8||+kg>0&&t.kg>0&&+kg<t.kg*.8);
+const tabShortTxt=(w,mi,kg,t)=>`${w}, but not ticked off: the plan was ${t.mi} miles with ${fmtKg(t.kg)} kg, and this was ${mi<9.95?mi.toFixed(1):Math.round(mi)} miles${+kg>0?` with ${fmtKg(+kg)} kg`:""}. If that's all you're doing for it, tick it off yourself.`;
 
 /* ---------- 3. calendar file ---------- */
 function icsText(){
@@ -520,11 +528,11 @@ function tabExtras(t){
     ${h?`<details><summary class="sum">Food &amp; water for about ${h<1?Math.round(h*60)+" min":h.toFixed(1)+" h"}</summary>${fuelHTML(h,"cool")}</details>`:""}`;
 }
 function routeSplits(r,pace){
-  const H=Object.fromEntries(r.cps.map(c=>[c.name,c.h])),idx=Object.fromEntries(r.cps.map((c,i)=>[c.name,i])),straight=r.legs.reduce((a,l)=>a+l.km,0)||1,f=r.path_km/straight;
-  let tot=0,tkm=0,up=0;const rows=r.legs.map(l=>{const km=l.km*f,climb=H[l.from]!=null&&H[l.to]!=null?Math.max(0,H[l.to]-H[l.from]):0,min=km/1.609*pace+climb/100*10;tot+=min;tkm+=km;up+=climb;
+  const idx=Object.fromEntries(r.cps.map((c,i)=>[c.name,i])),straight=r.legs.reduce((a,l)=>a+l.km,0)||1,f=r.path_km/straight;
+  let tot=0,tkm=0,up=0;const rows=r.legs.map((l,i)=>{const km=l.km*f,climb=r.climb[i],min=km/1.609*pace+climb/100*10;tot+=min;tkm+=km;up+=climb;
     return `<tr><td>${idx[l.to]===0?"S":idx[l.to]} ${esc(l.to)}</td><td class="num">${km.toFixed(1)} km</td><td class="num">${climb?"+"+climb+" m":""}</td><td class="num">${hm(min)}</td><td class="num"><b>${hm(tot)}</b></td></tr>`}).join("");
   return {html:`<div class="tbl"><table><thead><tr><th>To checkpoint</th><th>Leg</th><th>Climb</th><th>Leg time</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="muted" style="font-size:.82rem">At ${pace} min/mile on the flat plus 10 minutes per 100 m of climb (Naismith). Leg distances are scaled up from straight lines to the ${r.path_km} km on the ground. Climb only counts between checkpoints with a known height, so treat totals as a floor.</p>`,mins:tot};
+    <p class="muted" style="font-size:.82rem">At ${pace} min/mile on the flat plus 10 minutes per 100 m of climb (Naismith). Leg distances are scaled up from straight lines to the ${r.path_km} km on the ground. This route has about ${Math.round(up/10)*10} m of climb, from height data, which misses small ups and downs. Rough ground, bad weather, a heavy load and stops all add time.</p>`,mins:tot};
 }
 
 /* ---------- 2. daylight (offline) and weather (needs signal) ---------- */
@@ -584,23 +592,31 @@ async function exportGPX(id){
 /* ---------- 3. emergency ---------- */
 function renderSOS(){
   const last=store.get("sosLast",null);
-  $("#sosOut").innerHTML=last?sosResult(last):`<p class="muted">Tap the button to read your position from GPS. It works with no phone signal.</p>`;
+  sosShown=last?sosAge(last):-1;$("#sosOut").innerHTML=last?sosResult(last):`<p class="muted">Tap the button to read your position from GPS. It works with no phone signal.</p>`;
 }
+/* Ireland uses its own grid. The box leaves out Kintyre and Islay to the north-east, and the islands off Pembrokeshire. */
+const inIreland=(la,lo)=>la>51.2&&la<55.45&&lo>-10.8&&lo<(la<52.5||la>55.05?-5.9:-5.35);
+/* 0: fresh. 1: over 10 minutes old, so you may have moved. 2: over 12 hours old, so it's no use to a rescuer */
+const sosAge=x=>{const m=(Date.now()-x.t)/6e4;return m<=10?0:m<=720?1:2};
+function sosAgo(x){const m=Math.max(1,Math.round((Date.now()-x.t)/6e4)),h=Math.round(m/60),d=Math.round(m/1440),s=(n,w)=>`${n} ${w}${n===1?"":"s"} ago`;return m<90?s(m,"minute"):h<36?s(h,"hour"):s(d,"day")}
+/* a position left on the screen gets old too */
+let sosShown=-1;setInterval(()=>{const x=!document.hidden&&!$("#v-sos").hidden&&sosShown>=0&&store.get("sosLast",null);if(x&&sosAge(x)!==sosShown)renderSOS()},30000);
 function sosResult(x){
-  const g6=OSGB.ref(x.E,x.N,6),g10=OSGB.ref(x.E,x.N,10);let near=null;
-  ROUTES.forEach(r=>r.cps.forEach(c=>{if(c.grid==="ie")return;const d=Math.hypot(c.E-x.E,c.N-x.N);if(!near||d<near.d)near={c,d}}));
-  const b=near?Math.round((Math.atan2(near.c.E-x.E,near.c.N-x.N)*180/Math.PI+360)%360):0;
-  const msg=`EMERGENCY. My grid reference is ${g6} (${x.lat.toFixed(5)}, ${x.lon.toFixed(5)}).`;
-  return `${g6?`<div class="grbig mono">${g6}</div><p class="mono muted">${g10} · ±${Math.round(x.acc)} m · ${new Date(x.t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</p>`:`<p>You're outside the OS National Grid.</p>`}
+  const ie=inIreland(x.lat,x.lon),[E,N]=(ie?OSGB.fromWGSie:OSGB.fromWGS)(x.lat,x.lon),R=ie?OSGB.refIE:OSGB.ref,g6=R(E,N,6),g10=R(E,N,10);let near=null;
+  ROUTES.forEach(r=>r.cps.forEach(c=>{if((r.grid==="ie")!==ie)return;const d=Math.hypot(c.E-E,c.N-N);if(!near||d<near.d)near={c,d}}));
+  const b=near?Math.round((Math.atan2(near.c.E-E,near.c.N-N)*180/Math.PI+360)%360):0;
+  const old=sosAge(x),ago=sosAgo(x),when=new Date(x.t).toLocaleString("en-GB",{...(old?{weekday:"short",day:"numeric",month:"short"}:{}),hour:"2-digit",minute:"2-digit"}),gr=g6?`${ie?"Irish grid":"grid"} reference ${g6} `:"",ll=`${x.lat.toFixed(5)}, ${x.lon.toFixed(5)}`;
+  const msg=old?`EMERGENCY. My last known position, from ${when} (${ago}), was ${gr}(${ll}). I may have moved since.`:`EMERGENCY. I'm at ${gr}(${ll}).`;
+  return `${old?`<p class="warn" role="alert"><b>This position is ${old===2?"out of date":"old"}: ${ago}.</b> ${old===2?"Don't send it. Get a new one with the button above.":"You may have moved since. Try for a new one first."}</p>`:""}${g6?`<div class="grbig mono${old?" old":""}">${g6}</div><p class="mono muted">${ie?"Irish Grid · ":""}${g10} · ±${Math.round(x.acc)} m · ${when}</p>`:`<p>You're outside the British and Irish grids. Use the latitude and longitude below.</p>`}
     <p class="mono">${x.lat.toFixed(5)}, ${x.lon.toFixed(5)}</p>
     ${near&&near.d<15000?`<p class="muted">${(near.d/1000).toFixed(1)} km from ${esc(near.c.name)} (grid bearing ${String(b).padStart(3,"0")}° to it).</p>`:""}
-    <div class="acts"><a class="btn" href="sms:?&body=${encodeURIComponent(msg)}">Text it</a><button class="btn" data-sos="copy" data-msg="${esc(msg)}">Copy</button></div>`;
+    ${old===2?"":`<div class="acts"><a class="btn" href="sms:?&body=${encodeURIComponent(msg)}">${old?"Text last known position":"Text it"}</a><button class="btn" data-sos="copy" data-msg="${esc(msg)}">Copy</button></div>`}`;
 }
 function sosLocate(){
   const out=$("#sosOut");if(!navigator.geolocation){out.innerHTML="<p>This phone can't read GPS here.</p>";return}
-  const last=store.get("sosLast",null),prev=last?`<p class="muted" style="margin-top:8px">Your last fix, from ${new Date(last.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}:</p>${sosResult(last)}`:"";
+  const last=store.get("sosLast",null),prev=last?`<p class="muted" style="margin-top:8px">Your last fix, ${sosAgo(last)}:</p>${sosResult(last)}`:"";sosShown=-1;
   out.innerHTML=`<p class="muted" role="status">Getting a GPS fix… stay still in the open, with a view of the sky. With no phone signal the first fix can take a minute or two.</p>${prev}`;
-  navigator.geolocation.getCurrentPosition(p=>{const [E,N]=OSGB.fromWGS(p.coords.latitude,p.coords.longitude);const x={E,N,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};if(S.gpslog!==false)store.set("sosLast",x);out.innerHTML=sosResult(x)},
+  navigator.geolocation.getCurrentPosition(p=>{const [E,N]=OSGB.fromWGS(p.coords.latitude,p.coords.longitude);const x={E,N,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};if(S.gpslog!==false){store.set("sosLast",x);sosShown=0}out.innerHTML=sosResult(x)},
     e=>{out.innerHTML=`<p>${e.code===1?"Location is blocked. On iPhone: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using the App.":"No GPS fix yet. Move into the open, away from crags and steep valley sides, and try again."}</p>${prev}`},{enableHighAccuracy:true,timeout:120000,maximumAge:10000});
 }
 
@@ -907,6 +923,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 
 /* ---------- backup to a file ---------- */
 function backupData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("bhp:"))continue;const n=k.slice(4);if(n.startsWith("wx:")||n==="trk"||n==="nav"||n==="back"||n==="restEnd"||n==="notified"||n==="notifiedBk"||n==="bkSnooze")continue;try{data[n]=JSON.parse(localStorage.getItem(k))}catch(e){}}
+  Object.keys(store.mem).forEach(n=>{if(!["trk","nav","back"].includes(n))data[n]=store.mem[n]});
   return {app:"bergen",v:1,saved:new Date().toISOString(),data}}
 function bkSummary(d){const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [[n(d.tablog)+n(d.freetabs),"TABs"],[n(d.log),"lifts"],[n(d.checkin),"check-ins"],[n(d.feet),"foot entries"],[n(d.ready),"morning checks"],[n(d.done),"sessions ticked"]].filter(x=>x[0]).map(x=>x.join(" ")).join(", ")||"no logged training"}
 function bkWhen(){const t=store.get("lastBackup",0);if(!t)return "Never backed up";const d=Math.floor((Date.now()-t)/864e5);return `Last backup ${d<1?"today":d===1?"yesterday":d+" days ago"}`}
@@ -947,7 +964,8 @@ function previewBackup(txt){const m=$("#dataMsg"),p=$("#bkPreview");
 function applyBackup(){
   if(!bkPending)return;if(trk){$("#dataMsg").textContent="Finish or discard the TAB you're tracking first.";return}
   const keep=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("bhp:")&&!k.startsWith("bhp:wx:")&&k!=="bhp:back")keep.push(k)}keep.forEach(k=>localStorage.removeItem(k));
-  Object.entries(bkPending.data).forEach(([k,v])=>store.set(k,v));store.set("lastBackup",Date.now());location.hash="#settings";location.reload();
+  store.mem={};Object.entries(bkPending.data).forEach(([k,v])=>store.set(k,v));store.set("lastBackup",Date.now());
+  if(Object.keys(store.mem).length){$("#dataMsg").textContent="There wasn't room to restore everything. Keep your backup file, free some space on this phone, then restore it again.";return}location.hash="#settings";location.reload();
 }
 
 /* ---------- events (round 3) ---------- */
@@ -1009,7 +1027,7 @@ function filterMore(q){q=searchKey(q.trim());let any=false;const items=[...docum
 
 /* ---------- first-time setup ---------- */
 let ob=null;
-function obOpen(){ob={step:0,goal:store.get("goal",""),exp:"0",bac:S.bac,sel:S.sel,bw:S.bw,kg:String(store.get("startKg","")),pace:String(store.get("startPace","")),cpd:S.cprep.date||"",msg:""};let o=$("#obOverlay");
+function obOpen(){ob={step:0,goal:store.get("goal",""),exp:String(store.get("exp",S.tier?Math.max(0,Math.min(3,rung(S.tier.id))):0)),bac:S.bac,sel:S.sel,bw:S.bw,kg:String(store.get("startKg","")),pace:String(store.get("startPace","")),cpd:S.cprep.date||"",msg:""};let o=$("#obOverlay");
   if(!o){o=document.createElement("div");o.id="obOverlay";o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","obTitle");o.innerHTML=`<div class="sheet ob" id="obSheet"></div>`;document.body.append(o)}
   o.hidden=false;document.body.style.overflow="hidden";obRender()}
 /* Which dates to ask for: BACs and Hills for UKSF Selection, a course date where there's a prep plan, otherwise none. */
@@ -1021,6 +1039,8 @@ const EXP=[["0","New to TAB'ing, or I carry under 10 kg"],["1","I TAB now and th
 function obPlace(){const e=+ob.exp,g=ob.goal;let id=["foundation","intermediate","patrol","specialist"][e]||"foundation";const kg=+ob.kg;
   if(e>=1&&kg>0&&kg<10)id="foundation";if(id==="specialist")id=SPEC.has(g)?g:g==="selection"?"bac":"patrol";
   if(id==="patrol"&&g==="general")id="intermediate";if(id==="patrol"&&(g==="rm"||g==="para"))id=g;return id}
+/* Someone already on a tier that belongs to this course can keep their place when they run set-up again */
+const obKeep=()=>!!(S.tier&&TIER[S.tier.id]&&PATHS[ob.goal==="selection"?"uksf":ob.goal].stages.includes(S.tier.id));
 function obRender(){
   const o=ob,path=o.step<2||obDates(o.goal)?[1,2,3]:[1,3],total=path.length,at=path.indexOf(o.step)+1,dots=o.only?"":`<div class="obdots" aria-hidden="true">${[0,...path,4].map(i=>`<i class="${i<=o.step?"on":""}"></i>`).join("")}</div>`,nav=next=>`<div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="next">${next}</button></div>`,err=o.msg?`<p class="warn" role="alert">${esc(o.msg)}</p>`:"";
   let body="";
@@ -1042,20 +1062,21 @@ function obRender(){
     <div class="ci-grid"><div class="field"><label for="obBw">Bodyweight (kg)</label><input type="number" id="obBw" data-obf="bw" inputmode="decimal" min="40" max="160" step="0.5" value="${esc(o.bw)}" placeholder="e.g. 80"></div>
     <div class="field"><label for="obKg">Bergen you can carry for an hour (kg)</label><input type="number" id="obKg" data-obf="kg" inputmode="decimal" min="0" max="60" step="0.5" value="${esc(o.kg)}" placeholder="0 if none"></div></div>
     <div class="field"><label for="obPace">Your pace with it on the flat (min/mile)</label><input type="text" id="obPace" data-obf="pace" data-u="pace" inputmode="decimal" value="${esc(uPaceIn(o.pace))}" placeholder="e.g. ${uPaceIn("15:00")} (optional)"></div>${nav("Next")}`;
-  if(o.step===4){const tid=obPlace(),T=TIER[tid],f=(S.bac||S.sel)?obFirstTab():null,kg=+o.kg,pc=parsePace(o.pace);let adv="";
+  if(o.step===4){const tid=obPlace(),T=TIER[tid],f=(S.bac||S.sel)?obFirstTab():null,kg=+o.kg,pc=parsePace(o.pace),hold=adHoldTxt(T.name),was=S.tier&&TIER[S.tier.id],keep=obKeep();let adv="";
     if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.1?` Its first TAB is <b>${f.t.kg} kg</b>, more than 10% above what you carry now, so work up through the pathway first or start at about ${fmtKg(Math.round(kg*1.1*2)/2)} kg.`:!(kg>0)?` Its first TAB is ${f.t.kg} kg: get there through the Foundation tier first.`:""}
     body=`<div class="eyebrow">All set</div><h2 id="obTitle">Your starting point</h2>
       <div class="rung cur"><span class="rn">${rung(tid)+1}</span><span><b>${esc(T.name)}</b><small>${esc(T.sub)} · ${T.weeks} weeks, ending with a test: ${esc(T.test.title)}</small></span></div>
       <p>${esc(T.goal)}</p>
-      ${f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtD(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the TAB recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
+      ${hold?`<p class="warn">${hold}</p>`:f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtD(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the TAB recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
       <p class="muted" style="font-size:.88rem">Open <b>Today</b> each day: it shows one clear next step. Your tiers are under Plan → Pathway.</p>
-      <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="done">Start training</button></div>
-      <button class="btn" data-ob="tour" style="justify-self:center">Start and show me around the app</button>`}
+      ${was?`<p class="warn">You're in <b>${esc(was.name)}, week ${tierWeek()} of ${was.weeks}</b>. ${keep?"Keep your place, or start":"This course doesn't use that tier, so you'd start"} ${esc(T.name)} from week 1, which clears the ticks in your current tier. TABs you've logged and tests you've passed stay either way.</p>`:""}
+      <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="${keep?"keep":"done"}">${keep?"Keep my place":was?`Start ${esc(T.name)}`:"Start training"}</button></div>
+      ${keep?`<button class="btn" data-ob="done" style="justify-self:center">Start ${esc(T.name)} from week 1</button>`:`<button class="btn" data-ob="tour" style="justify-self:center">Start and show me around the app</button>`}`}
   $("#obSheet").innerHTML=dots+body;$("#obSheet").scrollTop=0;const h=$("#obTitle");h.tabIndex=-1;h.focus({preventScroll:true})
 }
 function obApply(){S.bac=ob.bac||"";S.sel=ob.sel||"";if(+ob.bw>0)S.bw=ob.bw;if(ob.kg!==""){store.set("startKg",+ob.kg||0);if(+ob.kg>0&&!store.get("lastKg",""))store.set("lastKg",String(ob.kg))}
   const pc=parsePace(ob.pace);if(pc){store.set("startPace",ob.pace);S.pace=String(Math.round(pc));store.set("lastCut",store.get("lastCut","")||mmss(pc*60))}
-  store.set("goal",ob.goal);if(obDates(ob.goal)==="course"){S.cprep.c=PATHS[ob.goal].cp;S.cprep.date=ob.cpd||"";S.cprep.pinned=false}save();$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll()}
+  store.set("goal",ob.goal);store.set("exp",+ob.exp);if(obDates(ob.goal)==="course"){S.cprep.c=PATHS[ob.goal].cp;S.cprep.date=ob.cpd||"";S.cprep.pinned=false}save();$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll()}
 function obAction(a){
   if(a==="skip"){obClose();return}
   if(a==="back"){ob.step=ob.step===3&&!obDates(ob.goal)?1:Math.max(1,ob.step-1);ob.msg="";obRender();return}
@@ -1063,8 +1084,9 @@ function obAction(a){
   if(a==="next"){if(ob.step===1&&!ob.goal){ob.msg="Pick one to continue.";obRender();return}
     if(ob.step===2&&ob.goal==="selection"&&!ob.bac&&!ob.sel){ob.msg="Add your BACs or Selection date to build the plan, or go back and pick another goal.";obRender();return}
     ob.msg="";ob.step+=ob.step===1&&!obDates(ob.goal)?2:1;if(ob.step===4)obApply();obRender();return}
-  if(a==="tour"){obAction("done");tourStart();return}
-  if(a==="done"){obApply();const tid=obPlace();setTier(tid,{unlocked:rung(tid),spec:SPEC.has(ob.goal)?ob.goal:"ranger"});obClose();location.hash="#today";show();renderToday()}
+  if(a==="tour"){obAction(obKeep()?"keep":"done");tourStart();return}
+  if(a==="keep"){obApply();if(SPEC.has(ob.goal))S.tier.spec=ob.goal;save();obClose();location.hash="#today";show();renderToday()}
+  if(a==="done"){obApply();const tid=obPlace();if(S.tier)S.tier.done={};setTier(tid,{unlocked:rung(tid),spec:SPEC.has(ob.goal)?ob.goal:"ranger"});obClose();location.hash="#today";show();renderToday()}
 }
 /* Everyone reads the health warning and terms once, before training. The Emergency and legal screens are never blocked by it, and it never covers a tab being recorded. */
 const TERMS_V=1,HEALTH=["have a heart, lung or blood pressure condition, or diabetes","get chest pain, dizziness or blackouts","have a back, joint or bone injury, or have had a stress fracture","are pregnant, or gave birth in the last 6 months","take medicine that affects your heart, balance or how you handle heat","haven't exercised regularly in the last 3 months"];
@@ -1087,7 +1109,7 @@ function nextAction(ph,wk,di,live){
   const pn=!live&&planOn(today());
   if(pn&&pn.kind==="cp"){const d=dayPlanFor(today()),x=d.x,dn=S.cprep.done[d.dk];return x.r||dn?{t:x.r?"Rest day: recover well":"Done for today. Good work.",s:x.x[0]&&x.r?x.x[0]:"Stretch, eat and get to bed early.",href:"#recovery",ic:"i-recovery",calm:true}:{t:x.t,s:x.x[0]||d.title,href:"#plan",attr:`data-plango="cp:${d.w}"`,ic:adCpTab(x)?"i-track":"i-plan"}}
   if(!live&&S.tier&&TIER[S.tier.id])return tierToday();
-  if(!live)return !S.bac&&!S.sel?{t:"Choose your course",s:"Your goal, dates and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:null;
+  if(!live)return !S.bac&&!S.sel||adHold()?{t:"Choose your course",s:"Your goal, dates and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:null;
   const t=today(),td=isoLocal(t),day=weekSched(ph,wk,S.opt)[di],rest=day[0].length===1&&day[0][0]==="rest",dk=`${ph.id}:${wk}:${S.opt}:${di}`;
   if(!S.ready[td]&&new Date().getHours()<12)return {t:"Do your morning check",s:"30 seconds: push, hold or back off today",href:"#ready",ic:"i-heart"};
   if(!rest&&!S.done[dk]){const tab=day[0].find(k=>k.startsWith("tab")&&ph.tabs[k]&&ph.tabs[k].weeks[wk-1]);
@@ -1762,7 +1784,7 @@ function privAct(a,b){const m=$("#privMsg");
   privArmed={};
   if(a==="routes"){stripRoutes();m.textContent="GPS routes deleted.";return}
   if(a==="wipe"){try{watchGPS(false)}catch(e){}trk=null;trkUnsaved=false;
-    Object.keys(localStorage).filter(k=>k.startsWith("bhp:")).forEach(k=>localStorage.removeItem(k));try{sessionStorage.clear()}catch(e){}
+    store.mem={};Object.keys(localStorage).filter(k=>k.startsWith("bhp:")).forEach(k=>localStorage.removeItem(k));try{sessionStorage.clear()}catch(e){}
     location.hash="";location.reload()}}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-priv]");if(b)privAct(b.dataset.priv,b)});
 document.addEventListener("change",ev=>{if(ev.target.id==="gpsLog"){S.gpslog=ev.target.value==="1";save();$("#privMsg").textContent=S.gpslog?"TAB routes will be saved.":"New TABs will save time and distance only. Use Delete saved GPS routes to clear old ones."}});
@@ -1952,8 +1974,8 @@ function gpxSave(){
   const g=gpxImp,mins=parseHM(g.time),kg=+g.kg||0,m=$("#giMsg");if(!(mins>0)){m.textContent="Enter the time as h:mm.";return}
   const mi=g.mi,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`,ch=tabChoices().find(c=>c.key===g.pick)||{key:"",label:"Free TAB"};let saved;
   if(ch.key.startsWith("tiertest:")&&S.tier){const id=ch.key.split(":")[1];S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});const pass=id===S.tier.id&&id!=="patrol"?recordTest(id,mi,kg,mins,g.date):false;saved=pass?"Imported. Test passed.":`Imported. ${id==="patrol"?"Enter the second day on the Pathway screen.":"Not a pass yet: the standard is "+TIER[id].test.title+"."}`}
-  else if(ch.key.startsWith("tier")){S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});if(S.tier)S.tier.done[ch.key]=g.date;saved="Imported and ticked off on your Pathway."}
-  else if(ch.key){const old=S.tablog[ch.key]||{};S.tablog[ch.key]={...old,mi:mi.toFixed(2),time,kg:kg?String(kg):old.kg||"",asc:g.asc,date:g.date};saved="Imported to your plan log."}
+  else if(ch.key.startsWith("tier")){S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});const tg=trkTarget(ch.t);if(tabShort(mi,kg,tg))saved=tabShortTxt("Imported",mi,kg,tg);else{if(S.tier)S.tier.done[ch.key]=g.date;saved="Imported and ticked off on your Pathway."}}
+  else if(ch.key){const old=S.tablog[ch.key]||{};S.tablog[ch.key]={...old,mi:mi.toFixed(2),time,kg:kg?String(kg):old.kg||"",asc:g.asc,date:g.date};delete S.tablog[ch.key].short;saved="Imported to your plan log.";if(tabShort(mi,kg,trkTarget(ch.t))){S.tablog[ch.key].short=1;saved+=" It was well under the plan, so next week's load won't count it as done."}}
   else{S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});saved="Imported as a free TAB."}
   S.freetabs=S.freetabs.slice(0,80);if(kg)store.set("lastKg",String(kg));
   const rec={id:Date.now(),date:g.date,label:ch.label||g.name||"Imported TAB",mi,time,ms:mins*60000,pts:S.gpslog===false?[]:g.pts,saved,kg,asc:g.asc,splits:[],...(g.hr?{hr:g.hr}:{})};
@@ -2141,8 +2163,10 @@ S.extra=store.get("extra",[]);KEYS.push("extra");
 let dayOff=0,xaDraft=null;
 const XA=[["run","Run"],["tab","TAB or ruck"],["walk","Walk or hike"],["gym","Gym or circuit"],["swim","Swim"],["bike","Bike"],["sport","Sport"],["mobility","Mobility or yoga"],["other","Other"]];
 /* which plan week a date falls in, without its sessions */
-function planOn(d){const pid=pathId(),c=PATHS[pid]&&PATHS[pid].cp;
-  if(pid==="uksf"&&(S.bac||S.sel)){const loc=blockWeekOn(d);if(loc)return {kind:"uksf",ph:BYID[loc.id],w:loc.week}}
+function planOn(d){return adHold()?planRaw(d,true):planRaw(d)}
+/* tierOnly leaves out the dated plan, which is what holding it back means */
+function planRaw(d,tierOnly){const pid=pathId(),c=!tierOnly&&PATHS[pid]&&PATHS[pid].cp;
+  if(!tierOnly&&pid==="uksf"&&(S.bac||S.sel)){const loc=blockWeekRaw(d);if(loc)return {kind:"uksf",ph:BYID[loc.id],w:loc.week}}
   const cs=cpStart();if(cs&&c&&CPLAN[c]){const w=wkIdx(d,cs)+1;if(w>=1&&w<=16)return {kind:"cp",id:c,w,start:cs}}
   if(S.tier&&TIER[S.tier.id]){const start=parseD(S.tier.start),w=wkIdx(d,start)+1;if(w>=1&&w<=TIER[S.tier.id].weeks)return {kind:"tier",id:S.tier.id,w,start}}
   return null}
@@ -2306,6 +2330,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="unitPick"){setUnit(t.value);toast(`Distances: ${isKm()?"kilometres":"miles"}`);return}
   if(t.id==="themePick"){store.set("theme",t.value);applyTheme(t.value);return}
   if(t.id==="setCp"){S.cprep.c=PATHS[pathId()].cp||S.cprep.c;save();renderToday()}});
+document.addEventListener("click",ev=>{if(ev.target.closest("[data-storebk]"))saveBackup()});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-unit]");if(b)setUnit(b.dataset.unit)});
 const LEGAL_DATE="23 December 2026";
 function healthHTML(){return `<h4>See a doctor before you start if you:</h4><ul>${HEALTH.map(x=>`<li>${x}</li>`).join("")}</ul>

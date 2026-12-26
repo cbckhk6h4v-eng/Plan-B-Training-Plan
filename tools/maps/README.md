@@ -19,3 +19,7 @@ An area listed in `GRID` in `areas.py` (only `mourne`, EPSG:29903) is downloaded
 ## Heights for the route card
 
 `python3 tools/maps/heights.py [AREA...]`, run from the repository root, writes `maps/<area>/heights.bin`: ground heights on a 50 m grid, which the route card uses to work out climb with no signal. It also updates each area's download size in `tools/data/maps.json`. Run it for any new area after its tiles are in `maps/`. The file format is described at the top of the script.
+
+## Climb for route times
+
+`python3 tools/maps/climb.py`, run from the repository root, writes `tools/data/climb.json`: the metres of climb on each leg of every route. The route times, "set off by" times and "expected back" times use it. Run it whenever a route or its track changes; the build stops if a route's legs don't match.
