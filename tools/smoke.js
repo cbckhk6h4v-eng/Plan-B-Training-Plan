@@ -69,6 +69,52 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
   await rp.click('[data-trkact="finish"]');
   const got=await rp.evaluate(()=>{const r=JSON.parse(localStorage.getItem("bhp:lasttrk"));return r&&{m:r.mi*1609.344,off:gps===null}});
   if(!got||Math.abs(got.m-266.9)>6||!got.off)errs.push("TAB recorder: 267 m walked wasn't saved properly, or GPS was left on: "+JSON.stringify(got));
+  // Safety and data faults that must not come back. Each one opens the app with its own saved data and clock.
+  const app=async(name,data,hash,fn,init)=>{const c=await b.newContext({...devices["iPhone 13"],serviceWorkers:"block"}),p=await c.newPage();p.on("pageerror",e=>errs.push(`${name}: ${e.message}`));p.setDefaultTimeout(8000);
+    await p.clock.install({time:new Date("2027-01-11T09:00:00Z")});if(init)await p.addInitScript(init);
+    await p.addInitScript(s=>{if(sessionStorage.x)return;sessionStorage.x=1;Object.entries(s).forEach(([k,v])=>localStorage.setItem("bhp:"+k,JSON.stringify(v)))},{agreed:{v:99},onboarded:1,toured:1,saver:false,...data});
+    await p.goto(base+"index.html"+hash);await p.clock.runFor(700);const text=s=>p.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.innerText).join(" ").replace(/\s+/g," "),s),get=k=>p.evaluate(k=>JSON.parse(localStorage.getItem("bhp:"+k)),k);
+    try{await fn(p,text,get,(ok,what)=>{if(!ok)errs.push(`${name}: ${what}`)})}catch(e){errs.push(`${name}: ${e.message.split("\n")[0]}`)}await c.close()};
+  const tier=(id,start,x={})=>({id,start,done:{},tests:{},spec:"ranger",unlocked:0,pv:3,...x});
+  // A beginner with a near date starts on Foundation, on every course with a date, and someone ready for it gets the course plan.
+  for(const [goal,d] of [["ranger","2027-02-08"],["sta","2027-02-08"],["pcoy","2027-02-08"],["pf","2027-02-08"],["aacc","2027-02-08"],["para","2027-02-22"],["selection","2027-02-15"]]){const date=goal==="selection"?{bac:d}:{cprep:{c:goal,date:d,done:{},wk:1}};
+    await app(`near date, ${goal}`,{goal,exp:0,...date,tier:tier("foundation","2027-01-11")},"#today",async(p,text,get,ok)=>{ok(/Foundation/.test(await text("#todayHero h2")),"a beginner wasn't kept on Foundation");ok(await text("#adHold"),"nothing says why the plan is held back");
+      await p.click("[data-adjoin]");await p.click("[data-adjoin]");ok(!/Foundation/.test(await text("#todayHero h2")),"choosing the course plan didn't work")})}
+  await app("ready for the course",{goal:"ranger",exp:3,cprep:{c:"ranger",date:"2027-02-08",done:{},wk:1},tier:tier("ranger","2027-01-11")},"#today",async(p,text,get,ok)=>ok(/week 13 of 16/.test(await text("#todayHero h2")),"someone ready for the plan was held back"));
+  // The Emergency screen uses the Irish Grid in the Mournes and never passes off an old position as a new one.
+  const fix=(lat,lon,min)=>({sosLast:{E:0,N:0,lat,lon,acc:8,t:Date.parse("2027-01-11T09:00:00Z")-min*6e4}});
+  await app("Emergency, Mournes",fix(54.18,-5.92,2),"#sos",async(p,text,get,ok)=>{const s=await text("#sosOut");ok(/J 358 276/.test(s)&&/Slieve Donard/.test(s)&&/Text it/.test(s),"wrong Irish position: "+s)});
+  await app("Emergency, Brecon",fix(51.884,-3.437,90),"#sos",async(p,text,get,ok)=>{const s=await text("#sosOut");ok(/SO 011 215/.test(s)&&/2 hours ago/.test(s)&&/last known/.test(s),"an old position isn't marked: "+s)});
+  await app("Emergency, days old",fix(51.884,-3.437,7200),"#sos",async(p,text,get,ok)=>{const s=await text("#sosOut");ok(/5 days ago/.test(s)&&!/Text/.test(s),"a position from days ago can still be sent: "+s)});
+  // Full storage gives a warning, and the entry is written once there's room.
+  await app("full storage",{goal:"general",tier:tier("foundation","2027-01-11")},"#today",async(p,text,get,ok)=>{
+    await p.evaluate(()=>{let s="x".repeat(1e6),n=0;while(s){try{localStorage.setItem("fill"+n++,s)}catch(e){s=s.slice(0,s.length>>1)}}});const tick=()=>p.evaluate(()=>document.querySelector('#wkTabs [data-tierdone]').click());
+    await tick();ok(await text("#storeWarn"),"no warning when an entry can't be saved");await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("fill")).forEach(k=>localStorage.removeItem(k)));
+    await tick();await tick();ok(!await text("#storeWarn")&&Object.keys((await get("tier")).done).length===1,"the entry wasn't saved once there was room")});
+  // Running set-up again keeps your place unless you choose to start over.
+  await app("set-up again",{goal:"general",exp:1,tier:tier("intermediate","2026-12-14",{done:{"tier:intermediate:1:0":"2026-12-19"}})},"#settings",async(p,text,get,ok)=>{await p.click("#v-settings [data-onboard]");for(let i=0;i<3;i++)await p.click('#obSheet .obnav [data-ob="next"]');
+    await p.click('[data-ob="keep"]');const t=await get("tier");ok(t.id==="intermediate"&&t.start==="2026-12-14"&&Object.keys(t.done).length===1,"the tier was reset")});
+  // A TAB is ticked off from 80% of the plan, not for a few steps.
+  for(const [steps,want] of [[6,0],[50,1]])await app(`recording ${want?"most":"a little"} of a TAB`,{goal:"general",tier:tier("foundation","2027-01-11")},"#track",async(p,text,get,ok)=>{await p.click('[data-trkact="start"]');
+    for(let i=0;i<=steps;i++){await p.clock.fastForward(60000);await p.evaluate(i=>gps({coords:{latitude:51.88+i*8e-4,longitude:-3.44,accuracy:8,altitude:null},timestamp:Date.now()}),i)}
+    await p.click('[data-trkact="finish"]');ok(Object.keys((await get("tier")).done).length===want,want?"it wasn't ticked off":"it was ticked off")},
+    ()=>Object.defineProperty(navigator,"geolocation",{value:{watchPosition(f){window.gps=f;return 1},clearWatch(){},getCurrentPosition(){}}}));
+  // Course plan TABs can be recorded, tick themselves off, and count on the Progress screen like any other plan's.
+  const geo=()=>Object.defineProperty(navigator,"geolocation",{value:{watchPosition(f){window.gps=f;return 1},clearWatch(){},getCurrentPosition(){}}}),walk=async(p,n)=>{for(let i=0;i<=n;i++){await p.clock.fastForward(60000);await p.evaluate(i=>gps({coords:{latitude:51.88+i*8e-4,longitude:-3.44,accuracy:8,altitude:300+i},timestamp:Date.now()}),i)}};
+  await app("recording a course TAB",{goal:"ranger",exp:3,startKg:25,cprep:{c:"ranger",date:"2027-02-08",done:{},wk:1},tier:tier("ranger","2026-11-02")},"#track",async(p,text,get,ok)=>{ok(/^cp:ranger:13:/.test(await p.inputValue("#trkSel")),"this week's course TAB isn't offered first");
+    await p.click('[data-trkact="start"]');await walk(p,250);await p.click('[data-trkact="finish"]');ok(Object.keys((await get("cprep")).done).length===1,"it wasn't ticked off");ok(((await get("tracks"))[0].pts[0]||[]).length===4,"height isn't kept for the GPX file");
+    await p.evaluate(()=>{location.hash="#progress"});await p.clock.runFor(300);ok(/1 Training days done/i.test(await text("#kpis"))&&/Ranger prep wk 13/.test(await text("#tabLog")),"it isn't on the Progress screen: "+await text("#kpis"))},geo);
+  // A tier test is timed with its stops.
+  await app("pausing a test",{goal:"general",tier:tier("foundation","2026-12-07")},"#track",async(p,text,get,ok)=>{await p.selectOption("#trkSel","tiertest:foundation");await p.click('[data-trkact="start"]');await walk(p,30);await p.click('[data-trkact="pause"]');await p.clock.fastForward(1800000);await p.click('[data-trkact="resume"]');await walk(p,5);await p.click('[data-trkact="finish"]');
+    const r=(await get("tier")).tests.foundation;ok(r&&r.min>=65,"the pause was left out of a test: "+(r&&r.min))},geo);
+  // Once the course date has passed, Bergen asks how it went, keeps the log and lets the same course be planned again.
+  await app("after the course",{goal:"selection",exp:3,sel:"2026-11-02",tier:tier("hills","2026-06-01"),done:{"spp2:1:A:1":1},tablog:{"spp2:1:tab1":{mi:"10",kg:"20",time:"2:30",date:"2026-09-08"}}},"#today",async(p,text,get,ok)=>{ok(/How did Selection go/.test(await text("#postCard")),"it doesn't ask how the course went");
+    await p.click('[data-post="fail"]');await p.click('[data-post="fail"]');const f=await get("freetabs"),x=await get("past");ok(!await get("sel")&&!Object.keys(await get("done")).length,"the old plan wasn't cleared");ok(f.length===1&&/Hills SPP 2/.test(f[0].what)&&x.days.includes("2026-09-08"),"the log was lost");ok(/next goal/i.test(await text("#postCard")),"nothing offers the next goal")});
+  await app("tier finished",{goal:"general",tier:tier("foundation","2026-11-02")},"#today",async(p,text,get,ok)=>{ok(/all weeks done/i.test(await text("#todayHero"))&&!/week 6 of 6/.test(await text("#todayHero")),"a finished tier still shows its last week");await p.click('[data-post="repeat"]');ok(/week 5 of 6/.test(await text("#todayHero")),"repeating the last weeks didn't work")});
+  // Nobody who skips set-up is handed the UKSF plan as if it were theirs.
+  await app("no set-up",{},"#today",async(p,text,get,ok)=>{ok(!/BACs|TAB 1/.test(await text("#v-today")),"Today shows a UKSF week");ok(/Choose your course/.test(await text("#todayNext")),"nothing leads to set-up");await p.evaluate(()=>{location.hash="#plan"});await p.clock.runFor(300);ok(await text("#planUnset"),"the Plan tab doesn't say it's an example")});
+  await app("past date in set-up",{goal:"ranger",cprep:{c:"ranger",date:"",done:{},wk:1}},"#settings",async(p,text,get,ok)=>{await p.click("#v-settings [data-onboard]");for(let i=0;i<2;i++)await p.click('#obSheet .obnav [data-ob="next"]');await p.fill("#obCp","2025-02-08");await p.click('#obSheet .obnav [data-ob="next"]');ok(/has passed/.test(await text("#obSheet")),"a date in the past was accepted")});
+  await app("route search",{goal:"general",tier:tier("foundation","2027-01-11")},"#routes",async(p,text,get,ok)=>{await p.fill("#routeQ","tryfan");ok(await p.evaluate(()=>document.querySelectorAll("#routeList .route").length)===1,"searching for a summit didn't find its route");await p.evaluate(()=>{location.hash="#route-fan-dance"});await p.clock.runFor(300);ok(await p.evaluate(()=>document.querySelector("#route-fan-dance .rbody").open),"a link to a route doesn't open it")});
   // Every course adapts to missed TABs, and any week can be changed.
   errs.push(...await adapt.screens(b,devices["iPhone 13"],base));
   await b.close();srv.close();
