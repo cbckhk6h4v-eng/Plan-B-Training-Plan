@@ -1,6 +1,6 @@
 """Build index.html, routes/*.gpx and sw.js from tools/index.src.html and tools/data/*.json.
 Run from the repository root:  python3 tools/build.py   (needs pyproj)"""
-import json, os, glob, html
+import json, os, glob, html, hashlib
 from pyproj import Transformer
 
 D = "tools/data/"
@@ -43,17 +43,24 @@ for r in R:
     open(f"routes/{r['id']}.gpx", "w", encoding="utf-8").write(g)
     r["gpx"] = g
 
+# A short hash of each map area's tiles and heights, so the app can tell when a map saved on a phone is out of date
+for a, m in MAPS.items():
+    h = hashlib.sha1()
+    for f in sorted(p for p in glob.glob(f"maps/{a}/**/*", recursive=True) if os.path.isfile(p)):
+        h.update(f.encode()); h.update(open(f, "rb").read())
+    m["v"] = h.hexdigest()[:8]
+
 data = ("const EX=" + json.dumps(EX, ensure_ascii=False) + ";\nconst EXCAT=" + json.dumps(CAT) + ";\nconst ROUTES="
         + json.dumps(R, ensure_ascii=False, separators=(",", ":")) + ";\nconst MAPS=" + json.dumps(MAPS, separators=(",", ":")) + ";\nconst PODS=" + json.dumps(PODS, ensure_ascii=False, separators=(",", ":")) + ";\n")
 src = open("tools/index.src.html", encoding="utf-8").read()
 src = src.replace("/*__UNITS_JS__*/", open("tools/units.js", encoding="utf-8").read())
-for mark, f in (("/*__POSES_JS__*/", "poses.js"), ("/*__FITNESS_JS__*/", "fitness.js"), ("/*__COACH_JS__*/", "coach.js"), ("/*__MAPVIEW_JS__*/", "mapview.js"), ("/*__HILL_JS__*/", "hill.js"), ("/*__SAVER_JS__*/", "saver.js"), ("/*__QUIZ_JS__*/", "quiz.js"), ("/*__DAYEND_JS__*/", "dayend.js")):
+for mark, f in (("/*__POSES_JS__*/", "poses.js"), ("/*__FITNESS_JS__*/", "fitness.js"), ("/*__COACH_JS__*/", "coach.js"), ("/*__MAPVIEW_JS__*/", "mapview.js"), ("/*__HILL_JS__*/", "hill.js"), ("/*__SAVER_JS__*/", "saver.js"), ("/*__QUIZ_JS__*/", "quiz.js"), ("/*__DAYEND_JS__*/", "dayend.js"), ("/*__LOG_JS__*/", "log.js")):
     src = src.replace(mark, open("tools/" + f, encoding="utf-8").read())
 src = src.replace("/*__FEATURES_JS__*/", open("tools/features.js", encoding="utf-8").read() + open("tools/rehab.js", encoding="utf-8").read() + open("tools/robust.js", encoding="utf-8").read() + open("tools/adapt.js", encoding="utf-8").read()).replace("<!--__FEATURES_HTML__-->", open("tools/features.html", encoding="utf-8").read())
 
 # Content Security Policy: only Bergen's own files and inline scripts whose exact text is hashed below can run,
 # and the only outside connections allowed are the MET Norway forecast and Spotify podcast embeds.
-import re, base64, hashlib
+import re, base64
 CSP_RE = re.compile(r'\n?<meta (http-equiv="Content-Security-Policy"|name="referrer")[^>]*>')
 def with_csp(page, connect="", frame="'none'"):
     page = CSP_RE.sub("", page)
@@ -71,7 +78,6 @@ core = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.pn
 shell = core + sorted(glob.glob("fonts/*.woff2")) + sorted(glob.glob("img/bg/*.jpg")) + sorted(glob.glob("routes/*.gpx"))
 media = sorted(glob.glob("img/*.jpg")) + sorted(glob.glob("img/heritage/*.jpg")) + sorted(glob.glob("video/*.mp4")) + sorted(glob.glob("video/*.jpg"))
 files = shell + media
-import hashlib
 def digest(fs):
     h = hashlib.sha1()
     for f in fs:
@@ -79,6 +85,6 @@ def digest(fs):
     return h.hexdigest()[:10]
 ver, mver = digest(shell[1:]), digest(media)
 sw = (open("tools/sw.src.js", encoding="utf-8").read().replace("/*__FILES__*/[]", json.dumps(shell))
-      .replace("/*__MEDIA__*/[]", json.dumps(media)).replace("__VER__", ver).replace("__MVER__", mver))
+      .replace("/*__MEDIA__*/{}", json.dumps({f: hashlib.sha1(open(f, "rb").read()).hexdigest() for f in media})).replace("__VER__", ver).replace("__MVER__", mver))
 open("sw.js", "w", encoding="utf-8").write(sw)
 print(f"version {ver}, index.html {os.path.getsize('index.html')//1024} KB, {len(R)} routes, {sum(1 for e in EX.values() if 'video' in e)} videos, sw caches {len(shell)} shell + {len(media)} media files ({sum(os.path.getsize(f) for f in files)//1024} KB), media {mver}")

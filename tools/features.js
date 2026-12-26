@@ -135,16 +135,23 @@ let trkPaint=0,trkSeen="",trkDirty=false,trkSaved=0,trkSavedKey="",trkUnsaved=fa
 const WAKE_MSG="Your phone may lock itself, which stops GPS. Set it to stay on: on iPhone, Settings → Display & Brightness → Auto-Lock → Never. Change it back afterwards.";
 const M_PER_MI=1609.344;
 function hav(a,b){const R=6371000,r=Math.PI/180,dla=(b[0]-a[0])*r,dlo=(b[1]-a[1])*r;const x=Math.sin(dla/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+/* h:mm. The minutes are rounded first, so 59.8 is 1:00 and not 0:60 */
+const hmS=m=>{if(m==null)return "–";m=Math.round(m);return `${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`};
 const trkElapsed=()=>trk?trk.elapsed+(trk.running?Date.now()-trk.runStart:0):0;
 function tabChoices(){
   const out=[],seen=new Set(),add=(id,wk)=>{const ph=BYID[id];if(!ph)return;Object.keys(ph.tabs).forEach(k=>{const t=tabFor(ph,k,wk-1),key=`${id}:${wk}:${k}`;if(!t||seen.has(key))return;seen.add(key);
     out.push({key,label:`${ph.name} wk ${wk} · ${ph.tabs[k].title} · ${t.kg} kg, ${t.mi==="max"?"max distance":t.mi+" mi"}`,t})})};
   /* in rehab the plan's tabs are on hold: only the rehab step or a free tab */
   if(rhOn()){if(S.rehab.stage===3&&rhToday().go){const x=rhLoadStep(S.rehab.step);out.push({key:`rehab:${S.rehab.step}`,label:`Rehab step ${S.rehab.step+1} · ${x.kg} kg, ${x.mi} mi`,t:x})}out.push({key:"",label:"Free TAB (not in the plan)",t:null});return out}
-  const loc=locateToday();if(loc&&loc.id)add(loc.id,loc.week);if(S.phase&&BYID[S.phase]&&(S.bac||S.sel||!S.tier))add(S.phase,S.week);
-  if(typeof S.tier!=="undefined"&&S.tier&&TIER[S.tier.id]){const w=tierWeek();tierTabs(w).forEach(x=>{if(!seen.has(x.key)){seen.add(x.key);out.push(x)}});if(w===TIER[S.tier.id].weeks){const tt=tierTestChoice();out.push(tt)}}
+  const loc=locateToday(),now=planOn(today());if(loc&&loc.id)add(loc.id,loc.week);if(S.phase&&BYID[S.phase]&&(S.bac||S.sel||!S.tier))add(S.phase,S.week);
+  /* this week's course TABs, today's or the next one still to do first */
+  if(now&&now.kind==="cp"){const di=(today().getDay()+6)%7,L=cpDays(now.id,now.w).map((x,i)=>({x,i,t:adCpTab(x),dk:`${now.id}:${now.w}:${i}`})).filter(o=>o.t);L.sort((a,b)=>!!S.cprep.done[a.dk]-!!S.cprep.done[b.dk]||(a.i<di)-(b.i<di)||a.i-b.i);
+    L.forEach(o=>out.push({key:"cp:"+o.dk,label:`${CPLAN[now.id].short} prep wk ${now.w} · ${DAYS[o.i]} ${o.x.t.replace(/[:,]? *[\d.]+ (miles|km), [\d.]+ kg/,"").trim()||"TAB"} · ${fmtKg(o.t.kg)} kg, ${+o.t.mi.toFixed(1)} mi`,t:cpTarget(o.x,o.t)}))}
+  if(typeof S.tier!=="undefined"&&S.tier&&TIER[S.tier.id]){const w=tierWeek();tierTabs(w).forEach(x=>{if(!seen.has(x.key)&&(!now||now.kind==="tier"||trkPick===x.key)){seen.add(x.key);out.push(x)}});if(w===TIER[S.tier.id].weeks){const tt=tierTestChoice();out.push(tt)}}
   out.push({key:"",label:"Free TAB (not in the plan)",t:null});return out;
 }
+/* a course plan TAB with the pace from its first line, if it gives one */
+function cpTarget(x,t){const m=/(\d{1,2}:\d\d(?:\s?[-–]\s?\d{1,2}:\d\d)?) ?min\/mile/.exec(x.x.join(" "));return {mi:+t.mi.toFixed(2),kg:t.kg,pace:m?m[1].replace(/\s?–\s?/,"-"):""}}
 let trkPick=null,trkDraft=null;
 const parsePace=x=>{x=String(x==null?"":x).trim();const m=/^(\d{1,2})(?:[:.](\d{1,2}))?$/.exec(x);if(!m)return null;const v=+m[1]+(+(m[2]||0))/60;return v>=5&&v<=40?v:null};
 function trkDefaults(c){const tg=trkTarget(c&&c.t);return {pick:c?c.key:"",kg:tg?String(tg.kg):String(store.get("lastKg","")),cut:c&&c.t&&c.t.rehab?"":tg&&tg.pace?mmss(tg.pace*60):store.get("lastCut","15:00")}}
@@ -162,15 +169,17 @@ function renderTrack(){
       ${(()=>{const c=ch.find(x=>x.key===trkPick),tg=trkTarget(c&&c.t);return tg?`<div class="trk-target"><span class="fact">${tg.kg} kg</span>${tg.mi?`<span class="fact">${tg.mi} miles</span>`:""}<span class="fact">${esc(tg.paceTxt)}</span></div>`:""})()}
       <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="trkKg">Bergen weight (kg)</label><input type="number" id="trkKg" data-trkd="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(trkDraft.kg)}"></div>
         <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" data-u="pace" inputmode="decimal" placeholder="${uPaceIn("15:00")}" value="${esc(uPaceIn(trkDraft.cut))}"></div></div>
+      <div class="trk-acts"><button class="btn go" data-trkact="start">Start TAB</button></div>
+      <p class="muted" style="font-size:.88rem"><b>Keep Bergen open and don't lock the phone:</b> recording stops while it's locked. The battery screen saves power instead. Your phone will ask to use your location: allow it. It stays on this phone.</p>
       ${nvPickHTML()}
+      <details class="trkopt"${store.get("trkopt",0)?" open":""}><summary class="sum">Recorder options</summary>
       <label class="tog"><input type="checkbox" id="trkGlove" ${store.get("glove",true)?"checked":""}><span><b>Glove mode</b>: big numbers and big buttons for cold hands and a phone in a chest pouch</span></label>
       <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target, read out through your headphones so the phone can stay in a pocket</span></label>
       <label class="tog"><input type="checkbox" id="trkSaver" ${svAuto?"checked":""}><span><b>Battery screen</b>: goes nearly black after 30 seconds without a touch, and keeps recording. Two taps bring everything back</span></label>
       <div class="field" style="margin-top:6px"><label for="trkVoiceEvery">Read out</label><select id="trkVoiceEvery" data-nounit>${[["mi","Every mile"],["half","Every half mile"],["km","Every kilometre"]].map(([v,l])=>`<option value="${v}"${store.get("voiceEvery",UNIT)===v?" selected":""}>${l}</option>`).join("")}</select></div>
       <p class="muted" style="font-size:.82rem">With a target pace it also warns you each time you drop another minute behind, says when you're back on target, and calls halfway and the last mile.</p><button class="btn" data-trkact="voicetest" type="button" style="justify-self:start">Hear a sample</button>
       <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan TAB it starts at the slow end of the target; set it to your course's standard for a test march.</p>
-      <p class="muted" style="font-size:.88rem">Your phone will ask to use your location: allow it. Location is only used on this phone and never sent anywhere.</p>${SV_TIPS}</div>
-      <div class="trk-acts"><button class="btn go" data-trkact="start">Start TAB</button></div>
+      ${SV_TIPS}</details></div>
       ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
       ${last?`<div class="card"><div class="ch"><h3>Last TAB</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${uClock(uPace(last.ms/60000/last.mi))}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${(splitSet(last)[0]||[]).length?`<details><summary class="sum" data-nounit>${splitSet(last)[1]==="km"?"Km":"Mile"} splits</summary>${splitsHTML(last)}</details>`:""}${nvSaved(last)}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
     return;
@@ -186,7 +195,7 @@ function renderTrack(){
   $("#trackBox").innerHTML=`<div class="eyebrow">${esc(capTab(trk.label))}${trk.kg?` · ${fmtKg(trk.kg)} kg`:""}${tg?` · target ${esc(tg.paceTxt)}`:""}</div>
     <div class="gps"><i class="${acc==null?"":acc<=20?"ok":"weak"}"></i>${acc==null?"Waiting for GPS…":`GPS ±${Math.round(acc)} m`}${trk.running?"":" · paused"}</div>
     ${nvHTML()}
-    <div class="trk-big"><div class="main"><b id="trkTime">${hms(el)}</b><span>Time</span></div>
+    <div class="trk-big"><div class="main"><b id="trkTime">${hms(el)}</b><span>${isTest(trk)?"Test time, stops included":"Time"}</span></div>
       <div><b>${uD(mi,2)}</b><span>Miles${tg&&tg.mi?` of ${uPlan(tg.mi)}`:""}</span></div>
       <div><b>${avg?uClock(uPace(avg)):"–"}</b><span>Average min/mile</span></div>
       <div><b>${cur?uClock(uPace(cur)):"–"}</b><span>Current min/mile</span></div>
@@ -230,6 +239,8 @@ function watchGPS(on){
   if(on&&watchId==null&&navigator.geolocation){trkFixAt=0;trkWatchAt=Date.now();watchId=navigator.geolocation.watchPosition(onPos,err=>{trkMsg=err.code===1?"Location is blocked. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.":"GPS can't get a fix yet. Move into the open and wait a moment.";trkShow()},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
   if(!on&&watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
 }
+/* a saved track point: latitude, longitude, seconds, and the height in metres when GPS gives a usable one */
+const trkPt=(pt,c)=>{const o=[+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)];if(c.altitude!=null&&!(c.altitudeAccuracy>25))o.push(Math.round(c.altitude));return o};
 function onPos(p){
   if(!trk)return;const c=p.coords;trk.acc=c.accuracy;trkMsg="";trkFixAt=Date.now();
   if(trk.running&&c.altitude!=null&&!(c.altitudeAccuracy>25)){const a=c.altitude;if(trk.eref==null)trk.eref=a;else if(a-trk.eref>=4){trk.asc=(trk.asc||0)+a-trk.eref;trk.eref=a}else if(trk.eref-a>=4)trk.eref=a}
@@ -241,13 +252,15 @@ function onPos(p){
       if(d>=5&&!(dt>0&&d/dt>7)){trk.dist+=d;trk.splits=trk.splits||[];const ns=trk.splits.length;while(trk.dist>=(trk.splits.length+1)*M_PER_MI)trk.splits.push(trkElapsed());trk.splitsK=trk.splitsK||[];while(trk.dist>=(trk.splitsK.length+1)*1000)trk.splitsK.push(trkElapsed());const vq=[];if(trk.splits.length>ns){const m=splitMsg();if(m)vq.push(m)}
         if(trk.cut&&trk.dist>400){const avg=trkElapsed()/60000/(trk.dist/M_PER_MI),slow=avg>trk.cut;if(slow&&!trk.cutWarn){try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}vq.push(`Warning. Average ${spk(uPace(avg))} a ${uOne()}, slower than the cut-off of ${spk(uPace(trk.cut))}.`)}trk.cutWarn=slow}
         voiceCues(vq);trk.last=pt;(trk.recent=trk.recent||[]).push([trkElapsed(),trk.dist]);while(trk.recent.length>2&&trk.recent[trk.recent.length-1][0]-trk.recent[0][0]>300000)trk.recent.shift();
-        const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}}
-    else{trk.last=pt;trk.pts.push([+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round(pt[2]/1000)])}
+        const lp=trk.pts[trk.pts.length-1];if(!lp||hav(lp,pt)>=15)trk.pts.push(trkPt(pt,c))}}
+    else{trk.last=pt;trk.pts.push(trkPt(pt,c))}
     trk.fixT=pt[2];if(S.gpslog===false)trk.pts.length=0;
     trkUnsaved=true;
   }
   nvFlush();trkKeep();trkShow();
 }
+/* tier tests are timed from start to finish like the real thing, stops included. Other TABs leave out the pauses */
+const isTest=x=>!!x&&String(x.key||"").startsWith("tiertest:");
 function trkAction(a){
   if(trk)unlockAudio(); /* after a reload the warning sound needs a tap before it can play */
   if(a==="dark"){svOpen();return}
@@ -261,28 +274,18 @@ function trkAction(a){
   if(a==="voicetest"){unlockAudio();say(voiceSample());return}
   if(a==="voice"&&trk){trk.voice=!trk.voice;store.set("voice",trk.voice);store.set("trk",trk);if(trk.voice)say("Voice on")}
   if(a==="glove"&&trk){trk.glove=!trk.glove;store.set("glove",trk.glove);store.set("trk",trk)}
-  if(a==="pause"&&trk){trk.elapsed=trkElapsed();trk.running=false;trk.last=null;trk.fixT=null;store.set("trk",trk);watchGPS(false);keepAwake(false)}
-  if(a==="resume"&&trk){trk.running=true;trk.runStart=Date.now();trk.last=null;store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
+  if(a==="pause"&&trk){trk.elapsed=trkElapsed();trk.running=false;trk.pauseAt=Date.now();if(isTest(trk))trkMsg="Test clock: stops count towards a test, so this pause goes on your time when you resume.";trk.last=null;trk.fixT=null;store.set("trk",trk);watchGPS(false);keepAwake(false)}
+  if(a==="resume"&&trk){if(isTest(trk)&&trk.pauseAt)trk.elapsed+=Date.now()-trk.pauseAt;trk.pauseAt=null;trkMsg="";trk.running=true;trk.runStart=Date.now();trk.last=null;store.set("trk",trk);watchGPS(true);keepAwake(true);startTrkTick()}
   if(a==="discard"&&trk){if(!confirmDiscard())return renderTrack();nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false)}
   if(a!=="start")$("#trackBox").classList.remove("glove");
   let fin=null;
   if(a==="finish"&&trk){fin=trk.key;
     if(trk.dist<80){if(!confirmDiscard("Under 0.05 miles recorded, so there's nothing to save. Tap Finish again to close it without saving."))return renderTrack();nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);trkMsg="";return renderTrack()}
-    const ms=trkElapsed(),mi=trk.dist/M_PER_MI,mins=ms/60000,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`;let saved;
-    if(trk.key&&trk.key.startsWith("tier")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);
-      if(trk.key.startsWith("tiertest:")&&S.tier){const id=trk.key.split(":")[1],pass=id===S.tier.id&&id!=="patrol"?recordTest(id,mi,trk.kg||0,mins,trk.date):false;
-        saved=id==="patrol"?"Saved. Enter the result on the Pathway screen once you've done the second day.":pass?`Test passed. ${nextTierId(id)?TIER[nextTierId(id)].name+" is unlocked on the Pathway screen.":"You're at the top of the ladder."}`:`Saved. That wasn't a pass yet: the standard is ${TIER[id].test.title}.`;
-        if(id==="patrol"){tierRec={mi:mi.toFixed(1),kg:String(trk.kg||""),time:`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`,date:trk.date,d2:false}}}
-      else if(tabShort(mi,trk.kg,trk.target))saved=tabShortTxt("Saved",mi,trk.kg,trk.target);
-      else{if(S.tier)S.tier.done[trk.key]=trk.date||isoLocal(today());saved="Saved and ticked off on your Pathway."}}
-    else if(trk.key&&trk.key.startsWith("rehab")){S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,80);saved="Saved. Now log your worst pain on the Rehab screen, so Bergen can set your next step."}
-    else if(trk.key){const old=S.tablog[trk.key]||{};S.tablog[trk.key]={...old,mi:mi.toFixed(2),time,kg:trk.kg?String(trk.kg):old.kg||(trk.target?String(trk.target.kg):""),asc:Math.round(trk.asc||0),date:trk.date};delete S.tablog[trk.key].short;saved=`Saved to your log for ${capTab(trk.label).split(" · ").slice(0,2).join(", ")}. Check the load in the Plan tab if you carried a different weight.`;
-      if(tabShort(mi,trk.kg,trk.target)){S.tablog[trk.key].short=1;saved+=" It was well under the plan, so next week's load won't count it as done."}}
-    else{S.freetabs.unshift({date:trk.date,mi:+mi.toFixed(2),time,kg:trk.kg||0,asc:Math.round(trk.asc||0)});S.freetabs=S.freetabs.slice(0,50);saved="Saved as a free TAB."}
+    const ms=trkElapsed(),mi=trk.dist/M_PER_MI,mins=ms/60000,time=hmS(mins);let saved=tabSave({v:"Saved",key:trk.key||"",label:trk.label,t:trk.target,date:trk.date||isoLocal(today()),mi,kg:trk.kg,mins,asc:Math.round(trk.asc||0)});
     const rec={id:Date.now(),date:trk.date,label:trk.label,mi,time,ms,pts:trk.pts,saved,kg:trk.kg,asc:Math.round(trk.asc||0),splits:trk.splits||[],splitsK:trk.splitsK||[],cut:trk.cut,nav:nvRec()};if(trk.gap){saved+=" "+trkGapTxt(trk.gap);rec.saved=saved}store.set("lasttrk",rec);const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();
     nvStop();trk=null;store.set("trk",null);watchGPS(false);keepAwake(false);if(S.phase)rerenderPhaseKeep();
   }
-  renderTrack();if(fin)deCheck(fin);
+  renderTrack();if(fin)deCheck(tabDoneKey(fin));
 }
 let discardArmed=0;
 function confirmDiscard(m){if(Date.now()-discardArmed<4000){discardArmed=0;trkMsg="";return true}discardArmed=Date.now();trkMsg=m||"Tap Discard again to delete this TAB.";return false}
@@ -330,8 +333,9 @@ async function doICS(mode){
 /* ---------- 6. missed-session help ---------- */
 function missedHTML(ph,wk,di){
   const mk=`${ph.id}:${wk}:${S.opt}`,mv=S.moves[mk]||[],sched=weekSched(ph,wk,S.opt),handled=new Set(mv.filter(m=>!m.swap&&!m.off).map(m=>m.from));
-  if(rhOn())return "";
-  const missed=[];for(let i=0;i<di;i++){if(S.done[`${mk}:${i}`]||handled.has(i))continue;const ks=sched[i][0].filter(isKey);if(ks.length)missed.push({i,ks,join:sched[i][1]})}
+  if(rhOn())return "";const m0=monday(today()),seen=S.adapt.seen.uksf||"";
+  /* days before the plan was first opened weren't missed */
+  const missed=[];for(let i=0;i<di;i++){if(isoLocal(addD(m0,i))<seen||S.done[`${mk}:${i}`]||handled.has(i))continue;const ks=sched[i][0].filter(isKey);if(ks.length)missed.push({i,ks,join:sched[i][1]})}
   if(!missed.length)return "";
   const m=missed[0],names=m.ks.map(k=>sessInfo(k,ph,wk-1).title).join(m.join==="or"?" or ":" and ");
   let to=null;for(const pass of [0,1])for(let j=di;j<7&&to==null;j++){if(pass===0&&j===6)continue;if(!sched[j][0].some(isKey)&&!S.done[`${mk}:${j}`])to=j}
@@ -366,7 +370,7 @@ function checkinWarnings(){
     if(prev&&+cur.bw>0&&+prev.bw>0&&(prev.bw-cur.bw)/prev.bw>0.02)out.push(`Bodyweight down ${fmtKg(prev.bw-cur.bw)} kg in a week: you're probably not eating enough for this much load carriage.`);
   }
   const wm=weekMiles(),tw=wm[wkKey]||0,past=[1,2,3].map(n=>wm[isoLocal(addD(monday(today()),-7*n))]||0).filter(x=>x>0);
-  if(past.length&&tw>0){const avg=past.reduce((a,b)=>a+b,0)/past.length;if(tw>avg*1.5&&tw-avg>3)out.push(`You've TAB'd ${tw.toFixed(1)} miles this week against an average of ${avg.toFixed(1)} miles over the last few weeks. That's a big jump: build by small steps.`)}
+  if(past.length&&tw>0){const avg=past.reduce((a,b)=>a+b,0)/past.length;if(tw>avg*1.5&&tw-avg>3&&tw>((planLoad(monday(today()))||{}).mi||0)*1.1)out.push(`You've TAB'd ${tw.toFixed(1)} miles this week against an average of ${avg.toFixed(1)} miles over the last few weeks. That's a big jump: build by small steps.`)}
   return out;
 }
 function renderCheckin(){
@@ -546,7 +550,7 @@ function sunTimes(d,lat,lon){
 const hhmm=d=>d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"});
 function daylightHTML(r,mins){
   const s=sunTimes(today(),r.cps[0].lat,r.cps[0].lon);if(!s)return "";const len=(s.set-s.rise)/60000,startBy=new Date(s.set-mins*60000-30*60000);
-  return `<p class="dl">☀ Today at the start: sunrise <b>${hhmm(s.rise)}</b>, sunset <b>${hhmm(s.set)}</b> (${hm(len)} of daylight). ${mins<len-30?`At this pace, set off by <b>${hhmm(startBy)}</b> to finish with half an hour of light to spare.`:"This route at this pace takes longer than the daylight: plan to start or finish in the dark, with a head torch and spare batteries."}</p>`;
+  return `<p class="dl">☀ Today at the start: sunrise <b>${hhmm(s.rise)}</b>, sunset <b>${hhmm(s.set)}</b> (${hm(len)} of daylight). ${mins<len-30&&startBy<new Date()?`It's <b>too late to start today</b> and finish in daylight: at this pace you needed to set off by <b>${hhmm(startBy)}</b>. Leave it for another day, or go with a head torch, spare batteries and someone who knows your route.`:mins<len-30?`At this pace, set off by <b>${hhmm(startBy)}</b> to finish with half an hour of light to spare.`:"This route at this pace takes longer than the daylight: plan to start or finish in the dark, with a head torch and spare batteries."}</p>`;
 }
 async function loadWx(id){
   const r=ROUTES.find(x=>x.id===id),box=$("#wx-"+id);if(!r||!box)return;const top=r.cps.reduce((a,c)=>(c.h||0)>(a.h||0)?c:a,r.cps[0]);
@@ -568,12 +572,12 @@ function routeExtras(r,pace){
     <details><summary class="sum">Pacing: checkpoint splits</summary>${sp.html}</details>
     <details data-wx="${r.id}"><summary class="sum">Weather on the tops (3 days)</summary><div id="wx-${r.id}"></div></details>`;
 }
-document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.wx&&d.open)loadWx(d.dataset.wx)},true);
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.wx&&d.open)loadWx(d.dataset.wx);if(d.classList&&d.classList.contains("trkopt"))store.set("trkopt",d.open?1:0)},true);
 
 /* ---------- 6. GPX export of tracked tabs ---------- */
 function gpxFor(rec){
   const t0=rec.id-rec.ms,iso=s=>new Date(s*1000).toISOString();
-  const pts=rec.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[2]?`<time>${iso(p[2])}</time>`:""}</trkpt>`).join("");
+  const pts=rec.pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[3]!=null?`<ele>${p[3]}</ele>`:""}${p[2]?`<time>${iso(p[2])}</time>`:""}</trkpt>`).join("");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Bergen: TAB Prep" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(capTab(rec.label)||"TAB")} ${rec.date}</name><time>${new Date(t0).toISOString()}</time></metadata><trk><name>${esc(capTab(rec.label)||"TAB")}</name><type>hiking</type><trkseg>${pts}</trkseg></trk></gpx>`;
 }
 function tracksList(){
@@ -622,24 +626,20 @@ function sosLocate(){
 
 /* ---------- 5. weekly summary ---------- */
 function dayDate(key){const [ph,wk,,di]=key.split(":"),s=phaseStart(ph);return s?addD(monday(s),(+wk-1)*7+(+di)):null}
-function barChart(data,unit,fmt){
+function barChart(data,unit,fmt){if(!data.some(d=>d.v>0))return "";
   const W=320,H=140,pl=8,pr=8,pt=18,pb=22,n=data.length,max=Math.max(1,...data.map(d=>d.v)),bw=(W-pl-pr)/n,Y=v=>pt+(H-pt-pb)*(1-v/max);
   const bars=data.map((d,i)=>{const x=pl+i*bw+1,w=bw-2,y=Y(d.v),h=H-pb-y;return `<g><title>${esc(d.lbl)}: ${fmt(d.v)} ${unit}</title>${d.v>0?`<path d="M${x},${H-pb}V${y+Math.min(4,h)}q0,-4 4,-4h${w-8}q4,0 4,4V${H-pb}z" fill="var(--accent)" opacity="${i===n-1?1:.55}"/>`:""}<rect x="${x}" y="${pt}" width="${w}" height="${H-pt-pb}" fill="transparent"/>${i===n-1||i===0?`<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${esc(d.lbl)}</text>`:""}${i===n-1&&d.v>0?`<text x="${x+w/2}" y="${y-5}" text-anchor="middle" style="fill:var(--ink)">${fmt(d.v)}</text>`:""}</g>`}).join("");
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(unit)} per week">${`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--line)"/>`}${bars}</svg>`;
 }
 function renderWeekly(){
   const box=$("#weekly");if(!box)return;const m0=monday(today()),weeks=[...Array(8)].map((_,i)=>addD(m0,-7*(7-i))),key=d=>isoLocal(d);
-  const days={},miles=weekMiles(),kgmi={};
-  Object.keys(S.done).forEach(k=>{const d=dayDate(k);if(d){const w=key(monday(d));days[w]=(days[w]||0)+1}});
-  Object.entries(S.tablog).forEach(([k,v])=>{if(!v.date||!(+v.mi>0))return;const [ph,wk,tk]=k.split(":"),P=BYID[ph],pl=P&&P.tabs[tk]?P.tabs[tk].weeks[wk-1]:null,w=key(monday(parseD(v.date)));kgmi[w]=(kgmi[w]||0)+(+v.mi)*(+v.kg||(pl?pl.kg:0))});
-  const cw=key(m0),pw=key(addD(m0,-7)),loc=locateToday();let planned=0;
-  if(loc&&loc.id){const ph=BYID[loc.id];planned=weekSched(ph,loc.week,S.opt).filter(d=>!(d[0].length===1&&d[0][0]==="rest")).length}
+  const days=trainedWeeks(),miles=weekMiles(),kgmi=Object.fromEntries(loadWeeks().map(w=>[w.wk,w.kgmi])),cw=key(m0),pw=key(addD(m0,-7)),planned=planWeek(m0).filter(d=>!d.rest).length;
   const lbl=d=>fmtD(d),delta=(a,b)=>b?` <small class="muted">${a>=b?"+":"−"}${Math.abs(a-b).toFixed(1)} vs last week</small>`:"";
   box.innerHTML=`<div class="card"><div class="ch"><h3>This week</h3><span class="muted mono">from ${fmtD(m0)}</span></div>
     <div class="stat"><div><b>${days[cw]||0}${planned?` / ${planned}`:""}</b><span>Training days done</span></div><div><b>${uD(miles[cw]||0)}</b><span>Loaded miles${delta(uMi(miles[cw]||0),uMi(miles[pw]||0))}</span></div><div><b>${Math.round(uMi(kgmi[cw]||0)).toLocaleString("en-GB")}</b><span>kg-miles carried</span></div><div><b>${S.checkin[cw]?"Done":"Not yet"}</b><span>Check-in</span></div></div>
-    <div class="charts" style="margin-top:6px"><div class="chart"><h4>Loaded miles per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:uMi(miles[key(d)]||0)})),uName(),v=>v.toFixed(1))}</div>
+    ${!weeks.some(d=>miles[key(d)]||days[key(d)])?`<p class="muted" style="font-size:.9rem">Your weekly charts start here once you've ticked off a day or logged a TAB.</p></div>`:`<div class="charts" style="margin-top:6px">${weeks.some(d=>miles[key(d)])?`<div class="chart"><h4>Loaded miles per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:uMi(miles[key(d)]||0)})),uName(),v=>v.toFixed(1))}</div>`:""}
     <div class="chart"><h4>Training days done per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:days[key(d)]||0})),"days",v=>String(v))}</div></div>
-    <details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Days done</th><th>Loaded miles</th><th>kg-miles</th></tr></thead><tbody>${weeks.slice().reverse().map(d=>`<tr><td>${fmtD(d)}</td><td class="num">${days[key(d)]||0}</td><td class="num">${uD(miles[key(d)]||0)}</td><td class="num">${Math.round(uMi(kgmi[key(d)]||0))}</td></tr>`).join("")}</tbody></table></div></details></div>`;
+    <details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Days done</th><th>Loaded miles</th><th>kg-miles</th></tr></thead><tbody>${weeks.slice().reverse().map(d=>`<tr><td>${fmtD(d)}</td><td class="num">${days[key(d)]||0}</td><td class="num">${uD(miles[key(d)]||0)}</td><td class="num">${Math.round(uMi(kgmi[key(d)]||0))}</td></tr>`).join("")}</tbody></table></div></details></div>`}`;
 }
 
 /* ---------- 7. mental skills ---------- */
@@ -721,14 +721,15 @@ const VETS=[
 let storyU=store.get("storyU","All");
 function renderStories(){const f=$("#storyFilters");if(!f)return;
   f.innerHTML=["All","SAS","SBS"].map(x=>`<button data-storyu="${x}" aria-pressed="${storyU===x}">${x==="All"?"All stories":x}</button>`).join("");
-  $("#storyList").innerHTML=STORIES.filter(s=>storyU==="All"||s.u===storyU).map(s=>`<article class="story ${s.u.toLowerCase()}"><span class="meta">${esc(s.u)} · ${esc(s.y)}</span><h3>${esc(s.t)}</h3><p>${esc(s.c)}</p><p class="lesson"><b>For your training:</b> ${esc(s.l)}</p></article>`).join("");
+  $("#storyList").innerHTML=STORIES.filter(s=>storyU==="All"||s.u===storyU).map(s=>`<details class="story ${s.u.toLowerCase()}"><summary><span><span class="meta">${esc(s.u)} · ${esc(s.y)}</span><h3>${esc(s.t)}</h3></span></summary><p>${esc(s.c)}</p><p class="lesson"><b>For your training:</b> ${esc(s.l)}</p></details>`).join("");
   const ini=n=>n.replace(/'[^']*'|VC|and .*/g,"").trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join("");
   $("#vetList").innerHTML=VETS.map(v=>`<article class="story vet ${v.u.startsWith("SBS")?"sbs":"sas"}"><div class="vrow">${v.img?`<img class="vpic" src="img/heritage/vet-${v.img}.jpg" alt="${esc(v.n)}" loading="lazy">`:`<span class="vpic vini" aria-hidden="true">${esc(ini(v.n))}</span>`}<div><span class="meta">${esc(v.u)}</span><h3>${esc(v.n)}</h3></div></div><p>${esc(v.c)}</p>${v.img?`<p class="credit">${esc(v.cr)} <a href="${esc(v.src)}">Source</a></p>`:""}</article>`).join("")+
    `<p class="credit" style="grid-column:1/-1">Summaries of public information. Book and TV titles are named for reference only; nothing is quoted from them. Photos appear only where one is free to use: public domain, or Creative Commons with the credit shown. Living veterans and others without a free photo show initials instead.</p>`}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-storyu]");if(b){storyU=b.dataset.storyu;store.set("storyU",storyU);renderStories()}});
 function renderHeritage(){const box=$("#histList");if(!box||box.dataset.done)return;box.dataset.done=1;renderStories();
-  box.innerHTML=HIST.map(h=>`<article class="era"><figure><img src="img/${h.img.startsWith("bg/")?h.img:"heritage/"+h.img}.jpg" alt="${esc(h.t)}, ${esc(h.y)}" loading="lazy"><span class="yr">${esc(h.y)}</span></figure>
-    <div class="txt"><h3>${esc(h.t)}</h3><p>${esc(h.c)}</p><p class="credit">${esc(h.cr)} ${esc(h.l)}. <a href="${esc(h.u)}">Source</a></p></div></article>`).join("")}
+  box.innerHTML=HIST.map((h,i)=>`<article class="era"${i>3?" hidden":""}><figure><img src="img/${h.img.startsWith("bg/")?h.img:"heritage/"+h.img}.jpg" alt="${esc(h.t)}, ${esc(h.y)}" loading="lazy"><span class="yr">${esc(h.y)}</span></figure>
+    <div class="txt"><h3>${esc(h.t)}</h3><p>${esc(h.c)}</p><p class="credit">${esc(h.cr)} ${esc(h.l)}. <a href="${esc(h.u)}">Source</a></p></div></article>`).join("")+`<button class="btn" data-eras>Show the other ${HIST.length-4}, up to today</button>`}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-eras]");if(!b)return;document.querySelectorAll("#histList .era[hidden]").forEach(e=>e.hidden=false);b.remove()});
 window.addEventListener("hashchange",()=>{if(location.hash==="#heritage")renderHeritage()});
 if(location.hash==="#heritage")renderHeritage();
 
@@ -749,27 +750,29 @@ const twoTap={};function armed(k){if(Date.now()-(twoTap[k]||0)<4000){delete twoT
 /* ---------- load progression ---------- */
 function carries(){
   const out=[];
-  Object.entries(S.tablog).forEach(([k,v])=>{if(!v.date)return;const [ph,wk,tk]=k.split(":"),P=BYID[ph],pl=P&&P.tabs[tk]?P.tabs[tk].weeks[wk-1]:null,kg=+v.kg||(pl?pl.kg:0);if(kg>0)out.push({date:v.date,kg,mi:+v.mi||0})});
-  S.freetabs.forEach(v=>{if(+v.kg>0)out.push({date:v.date,kg:+v.kg,mi:+v.mi||0})});return out;
+  Object.entries(S.tablog).forEach(([k,v])=>{if(!v.date)return;const [ph,wk,tk]=k.split(":"),P=BYID[ph],pl=P&&P.tabs[tk]?P.tabs[tk].weeks[wk-1]:null,kg=+v.kg||(pl?pl.kg:0);if(kg>0)out.push({date:v.date,kg,mi:+v.mi||0,pk:pl?pl.kg:0})});
+  S.freetabs.forEach(v=>{if(+v.kg>0)out.push({date:v.date,kg:+v.kg,mi:+v.mi||0,pk:+v.pk||0})});return out;
 }
 function loadWeeks(){
-  const W={};carries().forEach(c=>{const k=isoLocal(monday(parseD(c.date))),w=W[k]=W[k]||{wk:k,max:0,mi:0,kgmi:0,n:0};w.max=Math.max(w.max,c.kg);w.mi+=c.mi;w.kgmi+=c.kg*c.mi;w.n++});
-  const ks=Object.keys(W).sort();return ks.map((k,i)=>{const w=W[k],p=i?W[ks[i-1]]:null;w.jump=p&&p.max>0?(w.max-p.max)/p.max:null;w.gap=p?Math.round((parseD(k)-parseD(p.wk))/6048e5):0;return w});
+  const W={};carries().forEach(c=>{const k=isoLocal(monday(parseD(c.date))),w=W[k]=W[k]||{wk:k,max:0,mi:0,kgmi:0,n:0,pk:0};w.pk=Math.max(w.pk,c.pk);w.max=Math.max(w.max,c.kg);w.mi+=c.mi;w.kgmi+=c.kg*c.mi;w.n++});
+  const ks=Object.keys(W).sort();return ks.map((k,i)=>{const w=W[k],p=i?W[ks[i-1]]:null;w.jump=p&&p.max>0?(w.max-p.max)/p.max:null;w.gap=p?Math.round((parseD(k)-parseD(p.wk))/6048e5):0;
+    /* a rise the plan asked for is fine: the plan's own steps are checked in tools/loadcheck.js. Only weight above the plan's is flagged */
+    if(w.jump>.1){const L=planLoad(parseD(k)),pk=Math.max(w.pk,L?L.kg:0);w.over=w.max>pk*1.05+.5}return w});
 }
 let ldDraft=null;
 function renderLoad(){
   const box=$("#loadlog");if(!box)return;const ws=loadWeeks(),last=ws[ws.length-1],recent=ws.slice(-8);
   ldDraft=ldDraft||{date:isoLocal(today()),kg:store.get("lastKg",""),mi:""};
-  const flags=ws.filter(w=>w.jump>0.1);
+  const flags=ws.filter(w=>w.over);
   const nx=tabChoices().find(c=>c.t&&!(S.tablog[c.key]&&S.tablog[c.key].date));
   const base=last&&last.max>0?last.max:+store.get("startKg",0);
-  let nxt="";if(nx&&base>0){const j=(nx.t.kg-base)/base;nxt=`<div class="warn${j>0.1?"":" ok"}">Next plan TAB: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on ${last&&last.max>0?`your heaviest recent carry (${fmtKg(last.max)} kg)`:`your starting load (${fmtKg(base)} kg)`}.${j>0.1?" That's more than a 10% jump. If you missed weeks, build up through the weights in between first.":""}</div>`}
+  let nxt="";if(nx&&base>0){const j=(nx.t.kg-base)/base;nxt=`<div class="warn${j>.25?"":" ok"}">Next plan TAB: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on ${last&&last.max>0?`your heaviest recent carry (${fmtKg(last.max)} kg)`:`your starting load (${fmtKg(base)} kg)`}.${j>.25?" That's a big step from what you've logged. If you haven't been carrying close to it, use a weight in between first.":j>0?" The plan builds in steps like this.":""}</div>`}
   box.innerHTML=`<div class="card"><div class="ch"><h3>Load progression</h3><span class="muted mono">heaviest carry per week</span></div>
-    <p class="muted" style="font-size:.9rem">Bergen weight from your logged TABs. Raising the load more than about 10% in a week is a common route to stress fractures and back trouble, so the app flags it.</p>
+    <p class="muted" style="font-size:.9rem">Bergen weight from your logged TABs. Going up faster than your plan is a common route to stress fractures and back trouble, so Bergen flags any week more than 10% up that the plan didn't ask for.</p>
     ${nxt}
     ${recent.length?`<div class="chart">${barChart(recent.map(w=>({lbl:fmtD(parseD(w.wk)),v:w.max})),"kg",v=>fmtKg(v))}</div>`:`<p class="muted">No loaded TABs logged yet. Track one, log one in the Plan, or add one below.</p>`}
     ${flags.length?`<div class="warns">${flags.slice(-3).reverse().map(w=>`<div class="warn">Week of ${fmtD(parseD(w.wk))}: ${fmtKg(w.max)} kg, up ${Math.round(w.jump*100)}% on the week before${w.gap>1?` (after ${w.gap-1} week${w.gap>2?"s":""} with no loaded TABs)`:""}. Hold that weight for a week or two before adding more.</div>`).join("")}</div>`:""}
-    ${ws.length?`<details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Heaviest</th><th>Change</th><th>TABs</th><th>Miles</th><th>kg-miles</th></tr></thead><tbody>${ws.slice().reverse().slice(0,16).map(w=>`<tr><td>${fmtD(parseD(w.wk))}</td><td class="num">${fmtKg(w.max)} kg</td><td class="num">${w.jump==null?"–":`${w.jump>0?"+":""}${Math.round(w.jump*100)}%${w.jump>0.1?` <span class="pill warn">jump</span>`:""}`}</td><td class="num">${w.n}</td><td class="num">${uD(w.mi)}</td><td class="num">${Math.round(uMi(w.kgmi))}</td></tr>`).join("")}</tbody></table></div></details>`:""}
+    ${ws.length?`<details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Heaviest</th><th>Change</th><th>TABs</th><th>Miles</th><th>kg-miles</th></tr></thead><tbody>${ws.slice().reverse().slice(0,16).map(w=>`<tr><td>${fmtD(parseD(w.wk))}</td><td class="num">${fmtKg(w.max)} kg</td><td class="num">${w.jump==null?"–":`${w.jump>0?"+":""}${Math.round(w.jump*100)}%${w.over?` <span class="pill warn">jump</span>`:""}`}</td><td class="num">${w.n}</td><td class="num">${uD(w.mi)}</td><td class="num">${Math.round(uMi(w.kgmi))}</td></tr>`).join("")}</tbody></table></div></details>`:""}
     <details><summary class="sum">Add a carry you didn't track</summary>
       <div class="ci-grid"><div class="field"><label for="ldDate">Date</label><input type="date" id="ldDate" data-ldd="date" value="${esc(ldDraft.date)}"></div>
       <div class="field"><label for="ldKg">Bergen (kg)</label><input type="number" id="ldKg" data-ldd="kg" inputmode="decimal" step="0.5" min="1" max="80" value="${esc(ldDraft.kg)}"></div>
@@ -777,7 +780,7 @@ function renderLoad(){
       <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-ldadd>Add carry</button></div><p class="muted" id="ldMsg" role="status" style="font-size:.85rem"></p></details></div>`;
 }
 function addCarry(){const d=ldDraft,m=$("#ldMsg");if(!d.date||!(+d.kg>0)){m.textContent="Enter the date and the bergen weight.";return}
-  S.freetabs.unshift({date:d.date,mi:+(+d.mi||0).toFixed(4),time:"",kg:+d.kg});S.freetabs.sort((a,b)=>a.date<b.date?1:-1);S.freetabs=S.freetabs.slice(0,80);store.set("lastKg",d.kg);save();ldDraft=null;renderLoad();renderWeekly();$("#ldMsg").textContent="Added."}
+  S.freetabs.unshift({date:d.date,mi:+(+d.mi||0).toFixed(4),time:"",kg:+d.kg});S.freetabs.sort((a,b)=>a.date<b.date?1:-1);store.set("lastKg",d.kg);save();ldDraft=null;renderLoad();renderWeekly();$("#ldMsg").textContent="Added."}
 
 /* ---------- foot log ---------- */
 const FISS=[["none","No problems"],["hot","Hot spot"],["blister","Blister"],["pain","Pain or swelling"],["nail","Toenail"]];
@@ -785,7 +788,7 @@ const FSPOT=["Heel","Back of heel","Ball of foot","Big toe","Little toe","Toe ti
 let ftDraft=null;
 function ftNew(){const l=S.feet[0]||{},lt=store.get("lasttrk",null),td=isoLocal(today()),same=lt&&lt.date===td;
   return {date:td,mi:same?lt.mi.toFixed(1):"",kg:same&&lt.kg?String(lt.kg):"",boots:l.boots||"",socks:l.socks||"",prep:l.prep||"",iss:"none",spots:[],side:"",notes:""}}
-const comboKey=e=>`${(e.boots||"?").trim()} + ${(e.socks||"?").trim()}`;
+const comboKey=e=>{const b=(e.boots||"").trim(),k=(e.socks||"").trim();return b&&k?`${b} + ${k}`:b?`${b}, socks not noted`:k?`${k}, boots not noted`:"Boots and socks not noted"};
 function renderFeet(){
   const box=$("#feetBox");if(!box)return;ftDraft=ftDraft||ftNew();const d=ftDraft;
   const uniq=f=>[...new Set(S.feet.map(e=>(e[f]||"").trim()).filter(Boolean))];
@@ -809,7 +812,7 @@ function renderFeet(){
       ${best?`<div class="warn ok">Best so far: <b>${esc(best.k)}</b>, ${best.n} TABs and ${best.mi.toFixed(1)} miles with ${best.bad?best.bad+" problem"+(best.bad>1?"s":""):"no problems"}.</div>`:""}
       ${top.length?`<p class="muted" style="font-size:.9rem">Trouble spots: ${top.map(([s,n])=>`${esc(s)} (${n})`).join(", ")}. Tape these before long TABs.</p>`:""}
       <div class="tbl"><table><thead><tr><th>Boots + socks</th><th>TABs</th><th>Miles</th><th>Problems</th><th>Blisters</th></tr></thead><tbody>${combos.map(c=>`<tr><td>${esc(c.k)}</td><td class="num">${c.n}</td><td class="num">${uD(c.mi)}</td><td class="num">${c.bad}</td><td class="num">${c.bl}</td></tr>`).join("")}</tbody></table></div></div>`:""}
-    ${S.feet.length?`<div class="card"><div class="ch"><h3>History</h3><span class="muted mono">${S.feet.length} entries</span></div>
+    ${S.feet.length?`<div class="card"><div class="ch"><h3>History</h3><span class="muted mono">${S.feet.length} ${S.feet.length===1?"entry":"entries"}</span></div>
       ${S.feet.slice(0,30).map((e,i)=>`<div class="trow"><span><b>${fmtD(parseD(e.date))}</b>${+e.mi?` · ${esc(e.mi)} mi`:""}${+e.kg?` · ${esc(e.kg)} kg`:""} · ${esc((FISS.find(f=>f[0]===e.iss)||["",""])[1])}${e.spots&&e.spots.length?`: ${esc(e.spots.join(", "))}${e.side?` (${{L:"left",R:"right",B:"both"}[e.side]})`:""}`:""}<br><small class="muted" data-nounit>${esc(comboKey(e))}${e.prep?` · ${esc(e.prep)}`:""}${e.notes?` · ${esc(e.notes)}`:""}</small></span><button class="btn" data-ftdel="${i}" aria-label="Delete entry">Delete</button></div>`).join("")}
       <p class="muted" id="ftMsg" role="status" style="font-size:.85rem"></p></div>`:""}`;
 }
@@ -818,7 +821,7 @@ function ftSave(){const d=ftDraft;if(!d.date)return;if(d.iss==="none"){d.spots=[
 /* ---------- water and food from a route, the forecast and refill points ---------- */
 function legTimes(r,pace){
   const H=Object.fromEntries(r.cps.map(c=>[c.name,c.h])),straight=r.legs.reduce((a,l)=>a+l.km,0)||1,f=r.path_km/straight;
-  return r.legs.map(l=>{const km=l.km*f,climb=H[l.from]!=null&&H[l.to]!=null?Math.max(0,H[l.to]-H[l.from]):0;return {from:l.from,to:l.to,km,min:km/1.609*pace+climb/100*10}});
+  return r.legs.map((l,i)=>{const km=l.km*f,climb=r.climb?r.climb[i]:H[l.from]!=null&&H[l.to]!=null?Math.max(0,H[l.to]-H[l.from]):0;return {from:l.from,to:l.to,km,min:km/1.609*pace+climb/100*10}});
 }
 async function fetchWxRec(r){
   const top=r.cps.reduce((a,c)=>(c.h||0)>(a.h||0)?c:a,r.cps[0]),old=store.get("wx:"+r.id,null);if(old&&Date.now()-old.t<30*60000)return old;
@@ -846,7 +849,7 @@ function routeFuel(r){
 function fuelPlannerR(){
   const rid=store.get("fuelRoute",""),r=ROUTES.find(x=>x.id===rid);
   return `<div class="card"><div class="ch"><h3>Food &amp; water planner</h3></div>
-    <div class="field"><label for="fuelRoute">Plan for</label><select id="fuelRoute"><option value="">Hours I set myself</option>${ROUTES.map(x=>`<option value="${x.id}"${x.id===rid?" selected":""}>${esc(x.name)} (${esc(x.area)})</option>`).join("")}</select></div>
+    <div class="field"><label for="fuelRoute">Plan for</label><select id="fuelRoute"><option value="">Hours I set myself</option>${ROUTES.map(x=>`<option value="${x.id}"${x.id===rid?" selected":""}>${esc(x.name)}, ${esc(x.area)}</option>`).join("")}</select></div>
     <div id="fuelR">${r?routeFuel(r):fuelPlanner()}</div></div>`;
 }
 async function fuelWx(id){const r=ROUTES.find(x=>x.id===id),m=$("#fuelWxMsg");if(!r)return;if(!navigator.onLine){m.textContent="No signal. Try again when you're back online.";return}
@@ -925,7 +928,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function backupData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith("bhp:"))continue;const n=k.slice(4);if(n.startsWith("wx:")||n==="trk"||n==="nav"||n==="back"||n==="restEnd"||n==="notified"||n==="notifiedBk"||n==="bkSnooze")continue;try{data[n]=JSON.parse(localStorage.getItem(k))}catch(e){}}
   Object.keys(store.mem).forEach(n=>{if(!["trk","nav","back"].includes(n))data[n]=store.mem[n]});
   return {app:"bergen",v:1,saved:new Date().toISOString(),data}}
-function bkSummary(d){const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [[n(d.tablog)+n(d.freetabs),"TABs"],[n(d.log),"lifts"],[n(d.checkin),"check-ins"],[n(d.feet),"foot entries"],[n(d.ready),"morning checks"],[n(d.done),"sessions ticked"]].filter(x=>x[0]).map(x=>x.join(" ")).join(", ")||"no logged training"}
+function bkSummary(d){const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [[n(d.tablog)+n(d.freetabs),"TAB","TABs"],[n(d.log),"lift","lifts"],[n(d.checkin),"check-in","check-ins"],[n(d.feet),"foot entry","foot entries"],[n(d.ready),"morning check","morning checks"],[n(d.done)+n((d.cprep||{}).done)+n((d.tier||{}).done),"session ticked","sessions ticked"]].filter(x=>x[0]).map(x=>`${x[0]} ${x[0]===1?x[1]:x[2]}`).join(", ")||"no logged training"}
 function bkWhen(){const t=store.get("lastBackup",0);if(!t)return "Never backed up";const d=Math.floor((Date.now()-t)/864e5);return `Last backup ${d<1?"today":d===1?"yesterday":d+" days ago"}`}
 /* Reminder: a card on Today when there are new entries that aren't in a backup and the chosen time has passed. */
 const bkN=()=>{const n=x=>Array.isArray(x)?x.length:x&&typeof x==="object"?Object.keys(x).length:0;return [S.tablog,S.freetabs,S.log,S.checkin,S.feet,S.ready,S.done,S.extra].reduce((a,x)=>a+n(x),0)+(S.tier?n(S.tier.done):0)+n(S.cprep.done)};
@@ -936,7 +939,7 @@ function backupDue(){const every=+store.get("bkEvery",14),n=bkN(),last=store.get
   const fresh=last?n-store.get("bkCount",0):n,days=Math.floor((Date.now()-(last||first))/864e5);
   if(last?fresh>=1&&days>=every:n>=10||n>=3&&days>=Math.min(every,7))return {fresh,days,last};return null}
 function backupNudgeHTML(){const d=backupDue();if(!d)return "";
-  return `<div class="card bknudge" id="bkNudge"><div class="ch"><h3>Back up your training</h3></div><p>${d.last?`Your last backup was ${d.days} days ago, and you've logged more since.`:`You have ${d.fresh} entries logged and no backup.`} Your log is only on this phone, so a lost phone means lost progress.</p>
+  return `<div class="card bknudge" id="bkNudge"><div class="ch"><h3>Back up your training</h3></div><p>${d.last?`Your last backup was ${d.days} days ago, and you've logged more since.`:`You have ${d.fresh} ${d.fresh===1?"entry":"entries"} logged and no backup.`} Your log is only on this phone, so a lost phone means lost progress.</p>
     <div class="ci-acts"><button class="btn solid" data-bk="save">Back up now</button><button class="btn" data-bksnooze>Remind me in 3 days</button></div></div>`}
 document.addEventListener("click",ev=>{if(ev.target.closest("[data-bksnooze]")){store.set("bkSnooze",Date.now()+3*864e5);renderToday();toast("We'll remind you in 3 days")}});
 document.addEventListener("change",ev=>{if(ev.target.id==="bkEvery"){store.set("bkEvery",+ev.target.value);store.set("bkSnooze",0);renderToday()}});
@@ -1063,18 +1066,19 @@ function obRender(){
     <div class="field"><label for="obKg">Bergen you can carry for an hour (kg)</label><input type="number" id="obKg" data-obf="kg" inputmode="decimal" min="0" max="60" step="0.5" value="${esc(o.kg)}" placeholder="0 if none"></div></div>
     <div class="field"><label for="obPace">Your pace with it on the flat (min/mile)</label><input type="text" id="obPace" data-obf="pace" data-u="pace" inputmode="decimal" value="${esc(uPaceIn(o.pace))}" placeholder="e.g. ${uPaceIn("15:00")} (optional)"></div>${nav("Next")}`;
   if(o.step===4){const tid=obPlace(),T=TIER[tid],f=(S.bac||S.sel)?obFirstTab():null,kg=+o.kg,pc=parsePace(o.pace),hold=adHoldTxt(T.name),was=S.tier&&TIER[S.tier.id],keep=obKeep();let adv="";
-    if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.1?` Its first TAB is <b>${f.t.kg} kg</b>, more than 10% above what you carry now, so work up through the pathway first or start at about ${fmtKg(Math.round(kg*1.1*2)/2)} kg.`:!(kg>0)?` Its first TAB is ${f.t.kg} kg: get there through the Foundation tier first.`:""}
+    if(f){const jump=kg>0?(f.t.kg-kg)/kg:null;adv=kg>0&&jump>0.25?` Its first TAB is <b>${f.t.kg} kg</b>, a big step from what you carry now, so work up through the pathway first.`:!(kg>0)?` Its first TAB is ${f.t.kg} kg: get there through the Foundation tier first.`:""}
     body=`<div class="eyebrow">All set</div><h2 id="obTitle">Your starting point</h2>
       <div class="rung cur"><span class="rn">${rung(tid)+1}</span><span><b>${esc(T.name)}</b><small>${esc(T.sub)} · ${T.weeks} weeks, ending with a test: ${esc(T.test.title)}</small></span></div>
       <p>${esc(T.goal)}</p>
-      ${hold?`<p class="warn">${hold}</p>`:f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtD(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the TAB recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
+      ${hold?`<p class="warn">${hold}</p>`:f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtDY(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the TAB recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
       <p class="muted" style="font-size:.88rem">Open <b>Today</b> each day: it shows one clear next step. Your tiers are under Plan → Pathway.</p>
+      <div class="obhealth" id="obLimits"><b>Three things to know first</b><ul><li><b>Your log is only on this phone.</b> Save a backup now and then in Settings, or it's gone if you lose the phone.</li><li><b>The TAB recorder stops if the phone locks.</b> Leave Bergen open while you record. Its battery screen saves power.</li><li><b>Bergen can't send reminders while it's closed.</b> For daily alerts, add your plan to your calendar in Settings.</li></ul></div>
       ${was?`<p class="warn">You're in <b>${esc(was.name)}, week ${tierWeek()} of ${was.weeks}</b>. ${keep?"Keep your place, or start":"This course doesn't use that tier, so you'd start"} ${esc(T.name)} from week 1, which clears the ticks in your current tier. TABs you've logged and tests you've passed stay either way.</p>`:""}
       <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="${keep?"keep":"done"}">${keep?"Keep my place":was?`Start ${esc(T.name)}`:"Start training"}</button></div>
       ${keep?`<button class="btn" data-ob="done" style="justify-self:center">Start ${esc(T.name)} from week 1</button>`:`<button class="btn" data-ob="tour" style="justify-self:center">Start and show me around the app</button>`}`}
   $("#obSheet").innerHTML=dots+body;$("#obSheet").scrollTop=0;const h=$("#obTitle");h.tabIndex=-1;h.focus({preventScroll:true})
 }
-function obApply(){S.bac=ob.bac||"";S.sel=ob.sel||"";if(+ob.bw>0)S.bw=ob.bw;if(ob.kg!==""){store.set("startKg",+ob.kg||0);if(+ob.kg>0&&!store.get("lastKg",""))store.set("lastKg",String(ob.kg))}
+function obApply(){const was=obDates(ob.goal)==="uksf"?S.bac+S.sel!==(ob.bac||"")+(ob.sel||""):S.cprep.date!==(ob.cpd||"");if(was)planMoved();delete S.past.last;S.bac=ob.bac||"";S.sel=ob.sel||"";if(+ob.bw>0)S.bw=ob.bw;if(ob.kg!==""){store.set("startKg",+ob.kg||0);if(+ob.kg>0&&!store.get("lastKg",""))store.set("lastKg",String(ob.kg))}
   const pc=parsePace(ob.pace);if(pc){store.set("startPace",ob.pace);S.pace=String(Math.round(pc));store.set("lastCut",store.get("lastCut","")||mmss(pc*60))}
   store.set("goal",ob.goal);store.set("exp",+ob.exp);if(obDates(ob.goal)==="course"){S.cprep.c=PATHS[ob.goal].cp;S.cprep.date=ob.cpd||"";S.cprep.pinned=false}save();$("#bacDate").value=S.bac;$("#selDate").value=S.sel;$("#bw").value=S.bw;renderAll()}
 function obAction(a){
@@ -1082,11 +1086,13 @@ function obAction(a){
   if(a==="back"){ob.step=ob.step===3&&!obDates(ob.goal)?1:Math.max(1,ob.step-1);ob.msg="";obRender();return}
   if(a==="next"&&ob.step===0){store.set("agreed",{v:TERMS_V,d:isoLocal(today())});if(ob.only){obClose();return}}
   if(a==="next"){if(ob.step===1&&!ob.goal){ob.msg="Pick one to continue.";obRender();return}
+    const td=isoLocal(today()),old=ob.step===2&&(ob.goal==="selection"?[["BACs",ob.bac],["Selection",ob.sel]]:[["course",ob.cpd]]).filter(x=>x[1]&&x[1]<td);
+    if(old&&old.length&&!(old[0][0]==="BACs"&&ob.sel>=td)){ob.msg=`Your ${old[0][0]} date, ${fmtDY(parseD(old[0][1]))}, has passed. ${ob.goal==="selection"?"Change it, or clear it.":"Change it, or leave it blank until you have a new one."}`;obRender();return}
     if(ob.step===2&&ob.goal==="selection"&&!ob.bac&&!ob.sel){ob.msg="Add your BACs or Selection date to build the plan, or go back and pick another goal.";obRender();return}
     ob.msg="";ob.step+=ob.step===1&&!obDates(ob.goal)?2:1;if(ob.step===4)obApply();obRender();return}
   if(a==="tour"){obAction(obKeep()?"keep":"done");tourStart();return}
   if(a==="keep"){obApply();if(SPEC.has(ob.goal))S.tier.spec=ob.goal;save();obClose();location.hash="#today";show();renderToday()}
-  if(a==="done"){obApply();const tid=obPlace();if(S.tier)S.tier.done={};setTier(tid,{unlocked:rung(tid),spec:SPEC.has(ob.goal)?ob.goal:"ranger"});obClose();location.hash="#today";show();renderToday()}
+  if(a==="done"){obApply();const tid=obPlace();if(S.tier){S.past.days=[...trainedDays()];S.tier.done={}}setTier(tid,{unlocked:rung(tid),spec:SPEC.has(ob.goal)?ob.goal:"ranger"});obClose();location.hash="#today";show();renderToday()}
 }
 /* Everyone reads the health warning and terms once, before training. The Emergency and legal screens are never blocked by it, and it never covers a tab being recorded. */
 const TERMS_V=1,HEALTH=["have a heart, lung or blood pressure condition, or diabetes","get chest pain, dizziness or blackouts","have a back, joint or bone injury, or have had a stress fracture","are pregnant, or gave birth in the last 6 months","take medicine that affects your heart, balance or how you handle heat","haven't exercised regularly in the last 3 months"];
@@ -1107,7 +1113,7 @@ function heroStats(ph,wk){const r=weekRing(ph,wk),st=streakDays(),C=2*Math.PI*24
 function nextAction(ph,wk,di,live){
   if(rhOn()){const r=rhToday();return {t:r.ask||r.fin||r.base?r.t:`Rehab: ${r.t}`,s:r.s,href:"#rehab",ic:"i-recovery",calm:!!r.rest}}
   const pn=!live&&planOn(today());
-  if(pn&&pn.kind==="cp"){const d=dayPlanFor(today()),x=d.x,dn=S.cprep.done[d.dk];return x.r||dn?{t:x.r?"Rest day: recover well":"Done for today. Good work.",s:x.x[0]&&x.r?x.x[0]:"Stretch, eat and get to bed early.",href:"#recovery",ic:"i-recovery",calm:true}:{t:x.t,s:x.x[0]||d.title,href:"#plan",attr:`data-plango="cp:${d.w}"`,ic:adCpTab(x)?"i-track":"i-plan"}}
+  if(pn&&pn.kind==="cp"){const d=dayPlanFor(today()),x=d.x,dn=S.cprep.done[d.dk];return x.r||dn?{t:x.r?"Rest day: recover well":"Done for today. Good work.",s:x.x[0]&&x.r?x.x[0]:"Stretch, eat and get to bed early.",href:"#recovery",ic:"i-recovery",calm:true}:{t:x.t,s:x.x[0]||d.title,...(adCpTab(x)?{href:"#track",attr:`data-trk="cp:${d.dk}"`,ic:"i-track"}:{href:"#plan",attr:`data-plango="cp:${d.w}"`,ic:"i-plan"})}}
   if(!live&&S.tier&&TIER[S.tier.id])return tierToday();
   if(!live)return !S.bac&&!S.sel||adHold()?{t:"Choose your course",s:"Your goal, dates and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:null;
   const t=today(),td=isoLocal(t),day=weekSched(ph,wk,S.opt)[di],rest=day[0].length===1&&day[0][0]==="rest",dk=`${ph.id}:${wk}:${S.opt}:${di}`;
@@ -1120,7 +1126,8 @@ function nextAction(ph,wk,di,live){
   const nd=addD(t,1),nl=blockWeekOn(nd);let nx="rest";if(nl){const p2=BYID[nl.id],d2=weekSched(p2,nl.week,S.opt)[(nd.getDay()+6)%7];nx=d2[0].map(k=>sessInfo(k,p2,nl.week-1).title).join(d2[1]==="or"?" or ":" + ")}
   return {t:rest?"Rest day: recover well":"Done for today. Good work.",s:`Tomorrow: ${nx}. Tap for recovery tips.`,href:"#recovery",ic:"i-recovery",calm:true};
 }
-function nextActionHTML(ph,wk,di,live){const a=ph||(!live&&(S.tier||planOn(today())))||rhOn()?nextAction(ph,wk,di,live):null;if(!a)return "";const inner=`<svg aria-hidden="true"><use href="#${a.ic}"/></svg><span><small>${a.calm?"Today":"Next"}</small><b>${esc(a.t)}</b><em>${esc(a.s)}</em></span><span class="go" aria-hidden="true">›</span>`;
+function nextActionHTML(ph,wk,di,live){const pt=postState();if(!rhOn()&&!planOn(today())&&(S.past.last||pt&&pt.k!=="tier"))return "";
+  const a=!ph&&!S.tier&&!planOn(today())&&!rhOn()&&!live?{t:"Choose your course",s:"Your goal, dates and starting load. About a minute.",attr:"data-onboard",ic:"i-cog"}:ph||(!live&&(S.tier||planOn(today())))||rhOn()?nextAction(ph,wk,di,live):null;if(!a)return "";const inner=`<svg aria-hidden="true"><use href="#${a.ic}"/></svg><span><small>${a.calm?"Today":"Next"}</small><b>${esc(a.t)}</b><em>${esc(a.s)}</em></span><span class="go" aria-hidden="true">›</span>`;
   return a.href?`<a class="nextact${a.calm?" calm":""}" href="${a.href}" ${a.attr||""}>${inner}</a>`:`<button class="nextact${a.calm?" calm":""}" ${a.attr||""}>${inner}</button>`}
 
 /* ---------- tab recorder: glove mode and spoken updates ---------- */
@@ -1285,7 +1292,7 @@ const LADDER=["foundation","intermediate","patrol","specialist"];
 const SPEC=new Set(TIERS.filter(t=>t.track==="specialist").map(t=>t.id)),rung=id=>SPEC.has(id)?3:id==="bac"?4:id==="hills"?5:LADDER.indexOf(id);
 S.tier=store.get("tier",null);KEYS.push("tier");
 function tierWeek(){if(!S.tier)return 1;const T=TIER[S.tier.id],d=wkIdx(today(),parseD(S.tier.start))+1;return Math.max(1,Math.min(T.weeks,d))}
-function setTier(id,opts={}){const prev=S.tier||{};if(prev.id!==id)Object.keys(S.exdone).forEach(k=>{if(k.startsWith("day:"))delete S.exdone[k]});S.tier={id,start:isoLocal(monday(today())),done:prev.id===id?prev.done||{}:{},tests:prev.tests||{},spec:SPEC.has(id)?id:prev.spec||opts.spec||"ranger",unlocked:Math.max(prev.unlocked||0,rung(id),opts.unlocked||0),pv:3};
+function setTier(id,opts={}){const prev=S.tier||{};if(prev.id)S.past.days=[...trainedDays()];if(prev.id!==id)Object.keys(S.exdone).forEach(k=>{if(k.startsWith("day:"))delete S.exdone[k]});S.tier={id,start:isoLocal(monday(today())),done:prev.id===id?prev.done||{}:{},tests:prev.tests||{},spec:SPEC.has(id)?id:prev.spec||opts.spec||"ranger",unlocked:Math.max(prev.unlocked||0,rung(id),opts.unlocked||0),pv:3};
   Object.keys(S.moves).forEach(k=>{if(k.startsWith("tier:"))delete S.moves[k]});save()}
 /* Dec 2026: the tiers went from two or three tabs a week to about one (2), then lost some second tabs to smooth the load (3). Ticks and logged tabs are stored by position in the week,
    so close them up onto the tabs that are left: one done tab in the old week counts for one in the new week. */
@@ -1482,12 +1489,12 @@ function renderCprep(){const box=$("#cprepBox");if(box)box.innerHTML=cprepHTML(S
 function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   if(now&&now<=16&&!S.cprep.pinned)S.cprep.wk=now;const w=S.cprep.wk||1,B=P.blocks.find(b=>w>=b.w[0]&&w<=b.w[1]);
   const start=cpStart(),on=planOn(today()),mine=on&&on.kind==="cp"&&on.id===c&&on.w===w;
-  const days=cpDays(c,w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<label class="hit"><input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(start,(w-1)*7+i)):""}</span><b>${esc(x.t)}</b>${dayLines(x,"cp",k)}</div></div>`}).join("");
+  const days=cpDays(c,w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<label class="hit"><input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(start,(w-1)*7+i)):""}</span><b>${esc(x.t)}</b>${dayLines(x,"cp",k)}${mine&&!x.r&&adCpTab(x)?`<a class="btn" href="#track" data-trk="cp:${k}" style="justify-self:start;margin-top:6px" aria-label="Record ${esc(x.t)}">Record</a>`:""}</div></div>`}).join("");
   return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.pick||c.short)}</button>`).join("")}</div>`:""}
     <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
     <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
     ${P.aims?`<div class="ctl"><span>Your date is for</span><div class="seg" role="group" aria-label="Which course the date is for">${P.aims.map(([k,l,sm])=>`<button data-cprq="${k}" aria-pressed="${(S.cprep.rq||P.aims[0][0])===k}">${l}<span class="s">${sm}</span></button>`).join("")}</div></div>`:""}
-    <p class="muted" style="font-size:.88rem">${now===null?"Add your start date to put the weeks on a calendar.":now===0?`The plan starts on ${fmtD(start)}. Until then, keep working through your current tier.`:now>16?"Your course has started. Good luck.":`This is week ${now} of 16.`}</p></div>
+    <p class="muted" style="font-size:.88rem">${now===null?"Add your start date to put the weeks on a calendar.":now===0?`The plan starts on ${fmtD(start)}. Until then, keep working through your current tier.`:now>16?"Your start date has passed. When the course is over, tell Bergen how it went on <a href=\"#today\">Today</a>.":`This is week ${now} of 16.`}</p></div>
    ${stagesHTML(P)}
    <div class="tl-track">${P.blocks.map(b=>`<button class="cp-seg" data-cpwk="${b.w[0]}" aria-pressed="${b===B}"><span class="n">${esc(b.n)}</span><span class="d">Weeks ${b.w[0]}–${b.w[1]}</span></button>`).join("")}</div>
    <div class="card"><div class="ch"><h3>${esc(B.n)}: week ${w}${CP_EASY(w)?" (easy week)":""}</h3></div><p class="muted">${esc(B.f)}</p>${mine&&adNote()?`<div class="weeknote">${adNote()}</div>`:""}
@@ -1499,7 +1506,7 @@ document.addEventListener("click",ev=>{const t=ev.target;
   const rq=t.closest("[data-cprq]");if(rq){S.cprep.rq=rq.dataset.cprq;save();renderCprep();renderPathPlan();renderToday();return}
   const wk=t.closest("[data-cpwk]");if(wk){S.cprep.wk=+wk.dataset.cpwk;S.cprep.pinned=true;save();renderCprep();renderPathPlan();return}});
 document.addEventListener("change",ev=>{const t=ev.target;
-  if(t.dataset.cpdate!==undefined){S.cprep.date=t.value;S.cprep.pinned=false;save();renderCprep();renderPathPlan();return}
+  if(t.dataset.cpdate!==undefined){planMoved();S.cprep.date=t.value;S.cprep.pinned=false;save();renderCprep();renderPathPlan();return}
   if(t.dataset.cpdone){if(t.checked)S.cprep.done[t.dataset.cpdone]=1;else delete S.cprep.done[t.dataset.cpdone];save();t.closest(".cp-day").classList.toggle("done",t.checked)}});
 
 function renderTiers(){
@@ -1508,21 +1515,22 @@ function renderTiers(){
     <div class="tierpick">${TIERS.map(T=>`<button class="btn" data-tierset="${T.id}"><b>${esc(T.name)}</b><small>${esc(T.sub)}</small></button>`).join("")}</div>
     <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never TAB'd or carry under 10 kg, and Intermediate if you already TAB with 10–20 kg.</p></div>${standardsCard()}`;return}
   const T=TIER[S.tier.id],w=tierWeek(),r=S.tier.tests[T.id],nx=nextTierId(T.id);
-  const weeks=T.plan.map((wk,wi)=>{const n=wi+1,last=n===T.weeks;
-    return `<details class="tweek"${n===w?" open":""}><summary><b>Week ${n}</b>${n===w?` <span class="tag key">This week</span>`:""}<span class="muted">${[...wk.map(x=>`${x[0]} mi`),...(last?["test"]:[])].join(" · ")}</span></summary>
+  const live=(planOn(today())||{}).kind==="tier",weeks=T.plan.map((wk,wi)=>{const n=wi+1,last=n===T.weeks;
+    return `<details class="tweek"${n===w&&live?" open":""}><summary><b>Week ${n}</b>${n===w&&live?` <span class="tag key">This week</span>`:""}<span class="muted">${[...wk.map(x=>`${x[0]} mi`),...(last?["test"]:[])].join(" · ")}</span></summary>
       ${tierTabs(n).map(({key:k,t:{mi,kg,pace,what,eased}})=>{const d=S.tier.done[k];return `<div class="ttab"><label><input type="checkbox" data-tierdone="${k}" ${d?"checked":""}><span><b>${mi} miles · ${kg} kg · ${pace} min/mile${eased?" · eased":""}</b><small>${esc(what)}</small></span></label><a class="btn" href="#track" data-trk="${k}" aria-label="Record this TAB">Record</a></div>`}).join("")}
       ${last?`<div class="ttab test"><span><b>Test: ${esc(T.test.title)}</b><small>${esc(T.test.how)}</small></span><a class="btn solid" href="#track" data-trk="tiertest:${T.id}">Record test</a></div>`:""}</details>`}).join("");
   const rx=tierRec||{mi:String(T.test.mi),kg:String(T.test.kg),time:"",date:isoLocal(today()),d2:false};tierRec=rx;
-  box.innerHTML=`<div class="card tiernow"><div class="ch"><h3>${esc(T.name)}</h3><span class="muted mono">week ${w} of ${T.weeks}</span></div>
+  const run=planOn(today()),dated=run&&run.kind!=="tier"?run:null,over=!dated&&wkIdx(today(),parseD(S.tier.start))>=T.weeks;
+  box.innerHTML=`${dated?`<div class="card" id="tierDated"><div class="ch"><h3>You're on the ${esc(dated.kind==="uksf"?dated.ph.name:CPLAN[dated.id].short+" course")} plan</h3></div><p>Your training comes from that plan, on <a href="#today">Today</a> and <a href="#plan">Plan</a>. Don't add the TABs on this screen to it. Use this screen for the tier tests, your readiness score and the standards.</p></div>`:""}<div class="card tiernow"><div class="ch"><h3>${esc(T.name)}</h3><span class="muted mono">${dated?"your tier":over?`all ${T.weeks} weeks done`:`week ${w} of ${T.weeks}`}</span></div>
     <p>${esc(T.goal)}</p>
-    <div class="bar" role="img" aria-label="Week ${w} of ${T.weeks}"><i style="width:${w/T.weeks*100}%"></i></div>
+    ${dated?"":`<div class="bar" role="img" aria-label="Week ${w} of ${T.weeks}"><i style="width:${w/T.weeks*100}%"></i></div>`}
     <h4>By the end of this tier</h4><ul class="tlist">${T.skills.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
     ${T.id==="foundation"?`<p class="muted" style="font-size:.9rem">New to this? Read <a href="#tips">TAB'ing tips</a> before your first TAB.</p>`:""}</div>
     ${tierMsg?`<div class="warn${tierMsg.startsWith("Passed")?" ok":""}">${esc(tierMsg)}</div>`:""}
     ${readyCard(T.id)}
     ${fitCard(T.id)}
-    <div class="card"><div class="ch"><h3>TABs</h3><span class="muted" style="font-size:.85rem">Tick each one or record it with GPS</span></div>${weeks}
-      <p class="muted" style="font-size:.82rem">Weights are the bergen without food and water. Paces are a guide: on steep or rough ground, effort matters more than the watch. Easy weeks are on purpose, so take them.</p></div>
+    ${dated?`<details class="card kitlist"><summary><h3>This tier's TABs, for reference</h3></summary>`:`<div class="card"><div class="ch"><h3>TABs</h3><span class="muted" style="font-size:.85rem">Tick each one or record it with GPS</span></div>`}${weeks}
+      <p class="muted" style="font-size:.82rem">Weights are the bergen without food and water. Paces are a guide: on steep or rough ground, effort matters more than the watch. Easy weeks are on purpose, so take them.</p>${dated?"</details>":"</div>"}
     ${T.id==="patrol"?robPatrol():""}
     <div class="card testcard"><div class="ch"><h3>Tier test</h3>${r?`<span class="tag ${r.pass?"sup":"key"}">${r.pass?"Passed":"Not yet"}</span>`:""}</div>
       <p><b>${esc(T.test.title)}.</b> ${esc(T.test.how)}</p>
@@ -1543,16 +1551,16 @@ function tierLadder(){
   const row=(T)=>{const r=rung(T.id),open=r<=un||(T.id==="bac"&&un>=3),isCur=T.id===cur,p=testPassed(T.id);
     return `<div class="rung${isCur?" cur":""}${open?"":" locked"}"><span class="rn">${T.track==="uksf"?"5":r+1}</span><span><b>${esc(T.name)}</b><small>${esc(T.sub)} · ${T.weeks} weeks · test: ${esc(T.test.title)}</small></span>
       ${isCur?`<span class="tag key">Current</span>`:p?`<span class="tag sup">Passed</span>`:open?`<button class="btn" data-tierset="${T.id}">Switch</button>`:`<button class="btn" data-tierforce="${T.id}" title="Pass the tier below first, or start here if you're sure">Start anyway</button>`}</div>`};
-  return `<div class="card"><div class="ch"><h3>The ladder</h3></div>
+  return `<details class="card kitlist" id="ladder"${S.tier?"":" open"}><summary><h3>The ladder: every tier</h3></summary>
     ${TIERS.filter(t=>!t.track).map(row).join("")}<div class="rungsplit"><small class="muted">Tier 4 splits by course</small>${TIERS.filter(t=>t.track==="specialist").map(row).join("")}</div>
-    <div class="rungsplit"><small class="muted">Tier 5: UKSF Selection, BACs (the Briefing Course) then the Hills (the aptitude phase). Open once you've passed Patrol</small>${TIERS.filter(t=>t.track==="uksf").map(row).join("")}</div>
+    <div class="rungsplit"><small class="muted">Tier 5: UKSF Selection, BACs (the Briefing Course) then the Hills (the aptitude phase). Meant for after you've passed Patrol</small>${TIERS.filter(t=>t.track==="uksf").map(row).join("")}</div>
     <div class="rung"><span class="rn">★</span><span><b>Day by day on the Plan tab</b><small>The Plan tab follows your course: BACs and the Hills for UKSF Selection, or the prep plan for your own course</small></span><a class="btn" href="#plan">Plan</a></div>
-    ${tierMsg&&tierMsg.startsWith("Tap")?"":""}<p class="muted" style="font-size:.82rem">Pass each tier's test to unlock the next. You can start higher if you can already pass the test for the tier below: tap Start anyway twice.</p></div>`;
+    ${tierMsg&&tierMsg.startsWith("Tap")?"":""}<p class="muted" style="font-size:.82rem">Take the tiers in order: pass a tier's test, then move up. No tier is locked. If you can already pass the test for the tier below, tap Start anyway twice.</p></details>`;
 }
 function parseHM(x){x=String(x||"").trim();let m=/^(\d+):(\d{1,2})$/.exec(x);if(m)return +m[1]*60+ +m[2];m=/^(\d+(?:\.\d+)?)$/.exec(x);return m?+m[1]:null}
 function saveTierTest(){const T=TIER[S.tier.id],rx=tierRec,mins=parseHM(rx.time);if(!(mins>0)||!(+rx.mi>0)){tierMsg="Enter the miles and your time as h:mm.";renderTiers();return}
   if(T.id==="patrol"&&!rx.d2){tierMsg="Day 1 saved. The Patrol test also needs the 8-mile TAB the next morning: tick it when it's done, then save again.";S.tier.tests[T.id]={date:rx.date,mi:+rx.mi,kg:+rx.kg,min:mins,pass:false};save();renderTiers();return}
-  const pass=recordTest(T.id,+rx.mi,+rx.kg,mins,rx.date);tierMsg=pass?`Passed. ${nextTierId(T.id)?`${TIER[nextTierId(T.id)].name} is unlocked.`:"That's the top of the ladder: you're ready for the course."}`:`Not yet: the standard is ${T.test.title}. Repeat the last two weeks and try again.`;tierRec=null;renderTiers()}
+  const pass=recordTest(T.id,+rx.mi,+rx.kg,mins,rx.date);tierMsg=pass?`Passed. ${nextTierId(T.id)?`${TIER[nextTierId(T.id)].name} is next.`:"That's the top of the ladder: you're ready for the course."}`:`Not yet: the standard is ${T.test.title}. Repeat the last two weeks and try again.`;tierRec=null;renderTiers()}
 /* Today: the pathway tab when there's no Selection plan */
 function tierToday(){if(!S.tier)return null;const T=TIER[S.tier.id],w=tierWeek(),tabs=tierTabs(w),off=S.moves[`tier:${T.id}:${w}`],on=off&&new Set(tierDays(T.id,w).days.map(x=>x.key)),nx=tabs.find(x=>!S.tier.done[x.key]&&(!on||on.has(x.key)));
   if(nx)return {t:`${T.name} week ${w}: ${nx.t.mi} miles with ${nx.t.kg} kg`,s:`${nx.t.what}, ${nx.t.pace} min/mile`,href:"#track",attr:`data-trk="${nx.key}"`,ic:"i-track"};
@@ -1638,7 +1646,8 @@ function renderPathPlan(){const box=$("#pathPlan");if(!box)return;$("#planRehab"
   if(main)body=`<p class="muted" style="font-size:.9rem;margin:6px 0 0">Six 8-week blocks worked back from your BACs and Hills dates${S.bac||S.sel?"":" (add them in <a href=\"#settings\">Settings</a>)"}. Tap a block to open it.</p>`;
   else if(SPEC.has(planStage)&&P.cp)body=cprepHTML(P.cp,false,"cpDatePl")+`<p class="muted" style="font-size:.85rem">The ${T.weeks}-week tier TABs and the ${esc(T.test.title.toLowerCase())} test are on the <a href="#tiers">Pathway</a> screen.</p>`;
   else if(T)body=tierPlanHTML(planStage)+(planStage==="patrol"?robPatrol():"");
-  box.innerHTML=`<p style="max-width:72ch;margin-top:4px">${esc(P.aka)}</p>
+  const unset=!S.tier&&!S.bac&&!S.sel&&!store.get("goal","");
+  box.innerHTML=`${unset?`<div class="card" id="planUnset"><div class="ch"><h3>This is an example, not your plan</h3></div><p>You haven't chosen what you're training for, so this shows the UKSF Selection plan. It's far too hard to start on if you're new to TAB'ing.</p><button class="btn solid" data-onboard style="justify-self:start">Set up my plan</button></div>`:""}<p style="max-width:72ch;margin-top:4px">${esc(P.aka)}</p>
    <div class="field" style="max-width:320px"><label for="pathPick">Training for</label><select id="pathPick">${PATH_ORDER.map(k=>`<option value="${k}"${k===pid?" selected":""}>${esc(PATHS[k].name)}</option>`).join("")}</select></div>${equipSeg()}
    <div class="tl-track" role="group" aria-label="Stages" style="margin-top:12px">${st.map(seg).join("")}</div>${body}`;
 }
@@ -1654,7 +1663,6 @@ S.taper=store.get("taper",true);S.pacecal=store.get("pacecal",{});KEYS.push("tap
 
 /* ---------- test-day simulator ---------- */
 let simSt=null;
-const hmS=m=>m==null?"–":`${Math.floor(m/60)}:${String(Math.round(m%60)).padStart(2,"0")}`;
 function simMatch(r,tr){/* when a recorded track passed each checkpoint, in order (within 250 m) */
   const pts=tr.pts||[];if(pts.length<2)return [];const t0=pts[0][2],C=Object.fromEntries(r.cps.map(c=>[c.name,c])),names=[r.legs[0].from,...r.legs.map(l=>l.to)];let j=0;
   return names.map((n,i)=>{if(i===0)return 0;const c=C[n];if(!c)return null;let best=1e9,bj=-1;for(let k=j;k<pts.length;k++){const d=hav([c.lat,c.lon],pts[k]);if(d<best){best=d;bj=k}if(best<60&&d>best+400)break}
@@ -1671,7 +1679,7 @@ function renderSim(){
   if(last!=null){const d=tgt-last;verdict=`<div class="warn${d>=0?" ok":""}">${d>=0?`Inside your target by ${hmS(d)}.`:`Over your target by ${hmS(-d)}.`} ${(()=>{let worst=null;for(let i=1;i<names.length;i++){if(act[i]==null||act[i-1]==null)continue;const lost=(act[i]-act[i-1])-(cum[i]-cum[i-1]);if(!worst||lost>worst.lost)worst={i,lost}}return worst&&worst.lost>2?`You lost most time between ${esc(names[worst.i-1])} and ${esc(names[worst.i])} (${hmS(worst.lost)} over the target for that leg).`:""})()}</div>`}
   else if(done)verdict=`<p class="muted">${done} of ${names.length-1} checkpoints compared so far.</p>`;
   box.innerHTML=`<div class="card"><div class="simrow">
-      <div class="field"><label for="simRoute">Route</label><select id="simRoute">${ROUTES.map(x=>`<option value="${x.id}"${x.id===r.id?" selected":""}>${esc(x.name)} (${esc(x.area)})</option>`).join("")}</select></div>
+      <div class="field"><label for="simRoute">Route</label><select id="simRoute">${ROUTES.map(x=>`<option value="${x.id}"${x.id===r.id?" selected":""}>${esc(x.name)}, ${esc(x.area)}</option>`).join("")}</select></div>
       <div class="field"><label for="simTarget">Target finish (h:mm)</label><input type="text" id="simTarget" inputmode="decimal" placeholder="${hmS(base)}" value="${esc(st.target)}"></div>
       <div class="field"><label for="simTrack">Compare with</label><select id="simTrack"><option value="">Times I type in</option>${tracks.map(x=>`<option value="${x.id}"${String(x.id)===st.track?" selected":""}>Recorded TAB ${esc(x.date)} · ${x.mi.toFixed(1)} mi</option>`).join("")}</select></div></div>
     <p class="muted" style="font-size:.85rem">${r.path_km} km. Leave the target blank to use your pace of ${pace} min/mile plus 10 minutes per 100 m of climb (${hmS(base)}); a target time spreads the same way across the legs, so climbs get more time. Selection and course cut-offs aren't published, so set the time you're training for.</p></div>
@@ -1685,7 +1693,7 @@ function renderSim(){
 /* ---------- countdown and taper card on Today ---------- */
 function countdownHTML(){const p=plan(),t=today(),ev=[["Selection",p.selWeek],["BACs",p.bacWeek]].filter(x=>x[1]&&x[1]>t).sort((a,b)=>a[1]-b[1])[0];if(!ev)return "";
   const days=Math.ceil((ev[1]-t)/864e5);if(days>28)return "";const tap=S.taper!==false&&days<=14,start=addD(ev[1],-14);
-  return `<div class="card countdown"><b>${days}</b><span><b style="font-size:1.2rem;font-family:var(--f-display)">day${days===1?"":"s"} to ${ev[0]}</b><br><small class="muted">${S.taper===false?"Taper is off in settings.":tap?`Taper: week ${days>7?1:2} of 2. Shorter, lighter TABs at target pace; sleep, eat and look after your feet.`:`Your taper starts ${fmtD(start)}: two weeks of shorter, lighter TABs so you arrive fresh.`}</small></span></div>`}
+  return `<div class="card countdown"><b>${days}</b><span><b style="font-size:1.2rem;font-family:var(--f-display)">day${days===1?"":"s"} to ${ev[0]}</b><br><small class="muted">${S.taper===false?"Taper is off in settings.":tap?`Taper: week ${days>7?1:2} of 2. Shorter, lighter TABs at a steady 15 min/mile; sleep, eat and look after your feet.`:`Your taper starts ${fmtD(start)}: two weeks of shorter, lighter TABs so you arrive fresh.`}</small></span></div>`}
 
 /* ---------- pace count ---------- */
 const PCOND=[["flat","Flat, no bergen"],["flatb","Flat, with bergen"],["up","Uphill, with bergen"],["down","Downhill, with bergen"],["night","At night, with bergen"]];
@@ -1716,18 +1724,15 @@ function pcGPS(){if(pcm){navigator.geolocation.clearWatch(pcm.w);pcm=null;render
 /* ---------- one-page weekly summary ---------- */
 let sumWk=0;
 function sumData(off){const m=addD(monday(today()),-7*off),e=addD(m,6),k=isoLocal(m),inW=d=>d&&d>=k&&d<=isoLocal(e),loc=blockWeekOn(m);
-  const d={m,e,k,loc,days:[],tabs:[],ready:[],feet:S.feet.filter(f=>inW(f.date)),ci:S.checkin[k]||null};
-  if(loc){const ph=BYID[loc.id],sc=weekSched(ph,loc.week,S.opt);d.ph=ph;d.week=loc.week;d.tag=weekTag(ph,loc.week);
-    d.days=sc.map((x,i)=>({day:DAYS[i],txt:x[0].map(q=>sessInfo(q,ph,loc.week-1).title).join(x[1]==="or"?" or ":" + "),rest:x[0].length===1&&x[0][0]==="rest",done:!!S.done[`${ph.id}:${loc.week}:${S.opt}:${i}`]}))}
-  Object.entries(S.tablog).forEach(([key,v])=>{if(inW(v.date)){const [ph,wk,tk]=key.split(":"),P=BYID[ph];d.tabs.push({date:v.date,what:P&&P.tabs[tk]?P.tabs[tk].title:"TAB",mi:+v.mi||0,kg:+v.kg||0,time:v.time||""})}});
-  S.freetabs.forEach(v=>{if(inW(v.date))d.tabs.push({date:v.date,what:"Other TAB",mi:+v.mi||0,kg:+v.kg||0,time:v.time||""})});
-  d.tabs.sort((a,b)=>a.date<b.date?-1:1);Object.keys(S.ready).filter(inW).sort().forEach(x=>d.ready.push({date:x,...S.ready[x]}));
+  const W=planWeek(m),blk=loc&&W.length?BYID[loc.id]:null,tag=blk?weekTag(blk,loc.week):"";
+  const d={m,e,k,days:W,title:W.length?`${W[0].title}${blk?" of 8":""}${tag?` (${tag.toLowerCase()} week)`:""}`:"",tabs:tabLog().filter(x=>inW(x.date)),ready:[],feet:S.feet.filter(f=>inW(f.date)),ci:S.checkin[k]||null};
+  Object.keys(S.ready).filter(inW).sort().forEach(x=>d.ready.push({date:x,...S.ready[x]}));
   const wm=weekMiles();d.miles=wm[k]||0;d.prevMiles=wm[isoLocal(addD(m,-7))]||0;const lw=loadWeeks().find(w=>w.wk===k);d.maxKg=lw?lw.max:0;d.jump=lw?lw.jump:null;return d}
 function paceOf(t){const mins=parseHM(t.time);return mins&&t.mi>0?mmss(mins/t.mi*60):""}
 function sumHTML(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(x=>x.done).length,rd=d.ready,v={push:0,hold:0,back:0};rd.forEach(r=>{const x=r.v||rdVerdict(r,null).v;v[x]++});
   const rh=rd.map(r=>+r.rhr).filter(x=>x>25),ci=d.ci;
-  return `<div class="sumdoc"><div><div class="eyebrow">Bergen weekly summary</div><h3>Week of ${fmtD(d.m)} to ${fmtD(d.e)}</h3>${d.ph?`<p>${esc(d.ph.name)}, week ${d.week} of 8${d.tag?` (${d.tag.toLowerCase()} week)`:""}</p>`:""}</div>
-    <div class="stat"><div><b>${d.ph?`${done}/${planned.length}`:"–"}</b><span>Training days done</span></div><div><b>${uD(d.miles)}</b><span>Loaded miles (last week ${uD(d.prevMiles)})</span></div><div><b>${d.maxKg?fmtKg(d.maxKg)+" kg":"–"}</b><span>Heaviest carry${d.jump!=null?` (${d.jump>0?"+":""}${Math.round(d.jump*100)}%)`:""}</span></div></div>
+  return `<div class="sumdoc"><div><div class="eyebrow">Bergen weekly summary</div><h3>Week of ${fmtD(d.m)} to ${fmtD(d.e)}</h3>${d.title?`<p>${esc(d.title)}</p>`:""}</div>
+    <div class="stat"><div><b>${d.days.length?`${done}/${planned.length}`:"–"}</b><span>Training days done</span></div><div><b>${uD(d.miles)}</b><span>Loaded miles (last week ${uD(d.prevMiles)})</span></div><div><b>${d.maxKg?fmtKg(d.maxKg)+" kg":"–"}</b><span>Heaviest carry${d.jump!=null?` (${d.jump>0?"+":""}${Math.round(d.jump*100)}%)`:""}</span></div></div>
     ${d.days.length?`<h4>Sessions</h4><table><tbody>${d.days.map(x=>`<tr><td>${x.day}</td><td>${esc(x.txt)}</td><td>${x.rest?"Rest":x.done?"Done":"Not done"}</td></tr>`).join("")}</tbody></table>`:""}
     <h4>TABs</h4>${d.tabs.length?`<table><thead><tr><th>Date</th><th>TAB</th><th>Miles</th><th>kg</th><th>Time</th><th>Pace</th></tr></thead><tbody>${d.tabs.map(t=>`<tr><td>${fmtD(parseD(t.date))}</td><td>${esc(t.what)}</td><td>${uD(t.mi)}</td><td>${t.kg||"–"}</td><td>${esc(t.time||"–")}</td><td>${uPaceIn(paceOf(t))||"–"}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No TABs logged.</p>`}
     <h4>Recovery</h4><ul>${ci?`<li>Check-in: ${ci.bw?`${esc(ci.bw)} kg, `:""}${ci.sleep?`${esc(ci.sleep)} h sleep, `:""}soreness ${esc(ci.sore||"–")}/5, energy ${esc(ci.energy||"–")}/5, feet: ${esc((FEET.find(f=>f[0]===ci.feet)||["",""])[1]||"–")}${ci.notes?`. Notes: ${esc(ci.notes)}`:""}</li>`:"<li>No weekly check-in.</li>"}
@@ -1736,7 +1741,7 @@ function sumHTML(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(
     ${sumWk===0&&checkinWarnings().length?`<h4>Flags</h4><ul>${checkinWarnings().map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
     <p class="muted" style="font-size:.8rem">Made with Bergen on ${fmtD(today())}.</p></div>`}
 function sumText(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(x=>x.done).length,L=[`Bergen weekly summary: ${fmtD(d.m)} to ${fmtD(d.e)}`];
-  if(d.ph)L.push(`${d.ph.name}, week ${d.week} of 8${d.tag?` (${d.tag.toLowerCase()} week)`:""}. Training days done: ${done}/${planned.length}.`);
+  if(d.title)L.push(`${d.title}. Training days done: ${done}/${planned.length}.`);
   L.push(`Loaded ${uName()}: ${uD(d.miles)} (last week ${uD(d.prevMiles)}). Heaviest carry: ${d.maxKg?fmtKg(d.maxKg)+" kg":"none"}.`);
   if(d.days.length){L.push("","Sessions:");d.days.forEach(x=>L.push(`- ${x.day}: ${x.txt}: ${x.rest?"rest":x.done?"done":"not done"}`))}
   L.push("","TABs:");if(d.tabs.length)d.tabs.forEach(t=>L.push(`- ${fmtD(parseD(t.date))}: ${t.what}, ${t.mi.toFixed(1)} mi${t.kg?`, ${t.kg} kg`:""}${t.time?`, ${t.time}`:""}${paceOf(t)?` (${paceOf(t)} min/mile)`:""}`));else L.push("- none logged");
@@ -1943,6 +1948,11 @@ function hrStats(P){const h=P.filter(p=>p.hr>=30&&p.hr<=230);if(h.length<2)retur
   h.forEach((p,i)=>{const dt=i?(p.t-h[i-1].t)/1000:NaN,w=dt>0?Math.min(dt,30):isFinite(dt)||!i?0:1;sum+=p.hr*w;wt+=w});
   return {avg:Math.round(wt?sum/wt:h.reduce((a,p)=>a+p.hr,0)/h.length),max:Math.max(...h.map(p=>p.hr))}}
 const hrTxt=h=>h?`pulse ${h.avg} average, ${h.max} highest`:"";
+/* the time at each whole mile and km, in ms from the start, worked out between the points either side */
+function gpxSplits(P){const t0=P[0].t,out={splits:[],splitsK:[]};if(!P.every(p=>isFinite(p.t)))return out;let d=0;
+  for(let i=1;i<P.length;i++){const s=hav([P[i-1].lat,P[i-1].lon],[P[i].lat,P[i].lon]);
+    [["splits",M_PER_MI],["splitsK",1000]].forEach(([k,u])=>{while(s>0&&d+s>=(out[k].length+1)*u)out[k].push(Math.round(P[i-1].t-t0+(P[i].t-P[i-1].t)*((out[k].length+1)*u-d)/s))});d+=s}
+  return out}
 function parseGPX(txt){
   const doc=new DOMParser().parseFromString(txt,"application/xml");if(doc.querySelector("parsererror"))throw new Error("bad");
   const P=[...doc.getElementsByTagName("trkpt")];const pts=(P.length?P:[...doc.getElementsByTagName("rtept")]).map(p=>{const t=p.getElementsByTagName("time")[0],e=p.getElementsByTagName("ele")[0],h=p.getElementsByTagNameNS("*","hr")[0];
@@ -1953,7 +1963,7 @@ function parseGPX(txt){
   const T=pts.filter(p=>isFinite(p.t)),t0=T.length?T[0].t:NaN,t1=T.length?T[T.length-1].t:NaN,mins=isFinite(t0)&&t1>t0?(t1-t0)/60000:null;
   const nm=doc.getElementsByTagName("name")[0];
   return {mi:dist/M_PER_MI,mins,asc:Math.round(asc),hr:hrStats(pts),date:isFinite(t0)?isoLocal(new Date(t0)):isoLocal(today()),name:nm?nm.textContent.trim().slice(0,60):"",
-    pts:pts.filter((p,i)=>i%Math.max(1,Math.ceil(pts.length/1500))===0).map(p=>[+p.lat.toFixed(5),+p.lon.toFixed(5),isFinite(p.t)?Math.round(p.t/1000):0])};
+    pts:pts.filter((p,i)=>i%Math.max(1,Math.ceil(pts.length/1500))===0).map(p=>[+p.lat.toFixed(5),+p.lon.toFixed(5),isFinite(p.t)?Math.round(p.t/1000):0,...(isFinite(p.e)?[Math.round(p.e)]:[])]),...gpxSplits(pts)};
 }
 function gpxImportHTML(){
   const g=gpxImp,ch=tabChoices();
@@ -1972,14 +1982,10 @@ function gpxImportHTML(){
 }
 function gpxSave(){
   const g=gpxImp,mins=parseHM(g.time),kg=+g.kg||0,m=$("#giMsg");if(!(mins>0)){m.textContent="Enter the time as h:mm.";return}
-  const mi=g.mi,time=`${Math.floor(mins/60)}:${String(Math.round(mins%60)).padStart(2,"0")}`,ch=tabChoices().find(c=>c.key===g.pick)||{key:"",label:"Free TAB"};let saved;
-  if(ch.key.startsWith("tiertest:")&&S.tier){const id=ch.key.split(":")[1];S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});const pass=id===S.tier.id&&id!=="patrol"?recordTest(id,mi,kg,mins,g.date):false;saved=pass?"Imported. Test passed.":`Imported. ${id==="patrol"?"Enter the second day on the Pathway screen.":"Not a pass yet: the standard is "+TIER[id].test.title+"."}`}
-  else if(ch.key.startsWith("tier")){S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});const tg=trkTarget(ch.t);if(tabShort(mi,kg,tg))saved=tabShortTxt("Imported",mi,kg,tg);else{if(S.tier)S.tier.done[ch.key]=g.date;saved="Imported and ticked off on your Pathway."}}
-  else if(ch.key){const old=S.tablog[ch.key]||{};S.tablog[ch.key]={...old,mi:mi.toFixed(2),time,kg:kg?String(kg):old.kg||"",asc:g.asc,date:g.date};delete S.tablog[ch.key].short;saved="Imported to your plan log.";if(tabShort(mi,kg,trkTarget(ch.t))){S.tablog[ch.key].short=1;saved+=" It was well under the plan, so next week's load won't count it as done."}}
-  else{S.freetabs.unshift({date:g.date,mi:+mi.toFixed(2),time,kg,asc:g.asc});saved="Imported as a free TAB."}
-  S.freetabs=S.freetabs.slice(0,80);if(kg)store.set("lastKg",String(kg));
-  const rec={id:Date.now(),date:g.date,label:ch.label||g.name||"Imported TAB",mi,time,ms:mins*60000,pts:S.gpslog===false?[]:g.pts,saved,kg,asc:g.asc,splits:[],...(g.hr?{hr:g.hr}:{})};
-  const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();gpxImp={msg:saved};renderTrack();if(ch.key)deCheck(ch.key);
+  const mi=g.mi,time=hmS(mins),ch=tabChoices().find(c=>c.key===g.pick)||{key:"",label:"Free TAB"},saved=tabSave({v:"Imported",key:ch.key,label:ch.label,t:trkTarget(ch.t),date:g.date,mi,kg,mins,asc:g.asc});
+  if(kg)store.set("lastKg",String(kg));
+  const rec={id:Date.now(),date:g.date,label:ch.label||g.name||"Imported TAB",mi,time,ms:mins*60000,pts:S.gpslog===false?[]:g.pts,saved,kg,asc:g.asc,splits:g.splits||[],splitsK:g.splitsK||[],...(g.hr?{hr:g.hr}:{})};
+  const hist=store.get("tracks",[]);hist.unshift(rec);store.set("tracks",hist.slice(0,15));save();gpxImp={msg:saved};renderTrack();if(ch.key)deCheck(tabDoneKey(ch.key));
 }
 document.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="gpxFile"&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const g=parseGPX(txt),ch=tabChoices();const pk=ch.find(c=>c.t&&Math.abs((+c.t.mi||0)-g.mi)<1.5)||ch[ch.length-1];gpxImp={...g,kg:pk.t?String(pk.t.kg):store.get("lastKg",""),time:g.mins?hmS(g.mins):"",pick:pk.key}}
@@ -2049,16 +2055,13 @@ document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="bkEncFile"&
 const SQM=[["mi","Loaded miles",v=>uD(v)],["kgmi","kg-miles carried",v=>Math.round(uMi(+v)).toLocaleString("en-GB")],["days","Training days",v=>String(v)]];
 let sqIn=null,sqMsg="";
 function b64uDec(t){const s=atob(t.replace(/-/g,"+").replace(/_/g,"/"));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))))}
-function myCard(){const m0=monday(today()),k=isoLocal(m0),inW=d=>d&&isoLocal(monday(parseD(d)))===k,wm=weekMiles(),lw=loadWeeks().find(w=>w.wk===k)||{};
-  const days=new Set();Object.keys(S.done).forEach(x=>{const d=dayDate(x);if(d&&d<=today()&&isoLocal(monday(d))===k)days.add(isoLocal(d))});
-  [...Object.values(S.tablog),...S.freetabs].forEach(v=>{if(inW(v.date)&&+v.mi>0)days.add(v.date)});
-  if(S.tier)Object.values(S.tier.done||{}).forEach(d=>{if(typeof d==="string"&&inW(d))days.add(d)});
-  (S.extra||[]).forEach(a=>{if(inW(a.date))days.add(a.date)});
+function myCard(){const m0=monday(today()),k=isoLocal(m0),wm=weekMiles(),lw=loadWeeks().find(w=>w.wk===k)||{};
+  const days=trainedWeeks()[k]||0;
   const since=isoLocal(addD(today(),-28));let best=null;
   [...Object.values(S.tablog),...S.freetabs].forEach(v=>{const mi=+v.mi,mins=parseHM(v.time);if(v.date>=since&&mi>=4&&mins){const p=mins/mi;if(p>=7&&(!best||p<best.p))best={p:+p.toFixed(2),mi:+mi.toFixed(1),kg:+v.kg||0}}});
   const hist=[...Array(4)].map((_,i)=>+(wm[isoLocal(addD(m0,-7*(3-i)))]||0).toFixed(1));
   const t=S.tier&&TIER[S.tier.id]?S.tier:null,P=PATHS[pathId()];
-  return {v:1,n:String(store.get("sqName","")).trim().slice(0,30),wk:k,mi:+(wm[k]||0).toFixed(1),kgmi:Math.round(lw.kgmi||0),days:days.size,max:+(lw.max||0),best,hist,
+  return {v:1,n:String(store.get("sqName","")).trim().slice(0,30),wk:k,mi:+(wm[k]||0).toFixed(1),kgmi:Math.round(lw.kgmi||0),days,max:+(lw.max||0),best,hist,
     path:P?P.name:"",tier:t?`${TIER[t.id].name}, week ${tierWeek()} of ${TIER[t.id].weeks}`:"",tests:t?Object.entries(t.tests||{}).filter(([id,x])=>x&&x.pass&&TIER[id]).map(([id])=>TIER[id].name):[],sent:isoLocal(today())}}
 function cleanCard(c){if(!c||typeof c!=="object")return null;const num=(x,hi)=>{x=+x;return isFinite(x)&&x>=0?Math.min(x,hi):0},str=(x,n)=>String(x==null?"":x).slice(0,n),dt=x=>/^\d{4}-\d\d-\d\d$/.test(x)?x:"";
   const o={n:str(c.n,30).trim()||"A mate",wk:dt(c.wk),mi:num(c.mi,500),kgmi:num(c.kgmi,50000),days:Math.round(num(c.days,7)),max:num(c.max,100),hist:Array.isArray(c.hist)?c.hist.slice(0,4).map(x=>num(x,500)):[],
@@ -2189,7 +2192,7 @@ function dayItemHTML(dp,isToday){
   const x=dp.x;let tick="<span></span>",dn=false;
   if(dp.kind==="cp"&&!x.r){dn=!!S.cprep.done[dp.dk];tick=`<label class="hit"><input type="checkbox" data-cpdone="${dp.dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}"></label>`}
   if(dp.kind==="tier"&&(x.key||x.dk)&&!x.test){const dk=x.key||x.dk;dn=!!S.tier.done[dk];tick=`<label class="hit"><input type="checkbox" data-tierdone="${dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}"></label>`}
-  const rec=dp.kind==="tier"&&x.key&&isToday?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
+  const rec=dp.kind==="cp"&&!x.r&&isToday&&adCpTab(x)?`<a class="btn" href="#track" data-trk="cp:${dp.dk}" style="justify-self:start;margin-top:6px">Record</a>`:dp.kind==="tier"&&x.key&&isToday?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
   const more=x.r?"":`<a class="btn" href="#plan" data-plango="${dp.kind}:${dp.kind==="tier"?dp.w:dp.dk.split(":")[1]}" style="justify-self:start;margin-top:6px">Open in the plan</a>`;
   return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b>${dayLines(x,dp.kind,dp.kind==="cp"?dp.dk:x.dk)}${fitLine(x,true)}<div class="ci-acts">${rec}${more}</div>${x.r?"":`<p class="muted" style="font-size:.8rem;margin:4px 0 0">Tap an exercise with ▶ to see the demo.</p>`}</div></div></div>`}
 document.addEventListener("click",ev=>{const g=ev.target.closest("[data-plango]");if(!g)return;const [k,w]=g.dataset.plango.split(":");
@@ -2222,8 +2225,8 @@ document.addEventListener("click",ev=>{const t=ev.target;
   if(t.closest("[data-xaadd]")){const x=xaDraft,m=$("#xaMsg"),min=Math.round(+x.min||0),mi=+x.mi||0,kg=+x.kg||0;
     if(!(min>0)&&!(mi>0)){if(m)m.textContent="Add the minutes, or the miles.";return}
     const a={id:Date.now(),date:x.date,type:x.type,min:min||"",mi:mi?+mi.toFixed(4):"",kg:kg||"",rpe:Math.min(10,Math.max(0,Math.round(+x.rpe||0)))||"",note:String(x.note||"").trim().slice(0,120)};
-    if(mi>0&&kg>0&&(x.type==="tab"||x.type==="walk")){S.freetabs.unshift({date:a.date,mi:a.mi,time:min?`${Math.floor(min/60)}:${String(min%60).padStart(2,"0")}`:"",kg,asc:0,xa:a.id});S.freetabs=S.freetabs.slice(0,80)}
-    S.extra.unshift(a);S.extra=S.extra.slice(0,400);save();xaDraft=null;renderTodayDay();const mm=$("#xaMsg");if(mm)mm.textContent="Saved.";return}
+    if(mi>0&&kg>0&&(x.type==="tab"||x.type==="walk")){S.freetabs.unshift({date:a.date,mi:a.mi,time:min?hmS(min):"",kg,asc:0,xa:a.id})}
+    S.extra.unshift(a);save();xaDraft=null;renderTodayDay();const mm=$("#xaMsg");if(mm)mm.textContent="Saved.";return}
   const del=t.closest("[data-xadel]");if(del){const id=+del.dataset.xadel;S.extra=S.extra.filter(a=>a.id!==id);S.freetabs=S.freetabs.filter(f=>f.xa!==id);save();renderTodayDay();return}});
 document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=uVal(t)});
 document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.xa&&xaDraft)xaDraft[t.dataset.xa]=uVal(t);if(t.id==="xaType")return});
@@ -2238,7 +2241,7 @@ const TOUR=[
   {v:"plan",q:1,s:"#pathPlan",t:"The plan",c:"The Plan tab follows the course you're training for: change it under Training for, and tap a stage to see it day by day. For UKSF Selection it's BACs and the Hills, six 8-week blocks worked back from your dates."},
   {v:"plan",s:"#weeks",alt:"#pathPlan .cp-weeks",t:"Weeks and options",c:"Pick a week and a schedule option. The plan below changes to match."},
   {v:"plan",s:"#c-strA",alt:"#pathPlan .cp-day",t:"Session cards",c:"Every lift with its sets and reps. Tick each exercise as you finish it, log your weights and reps, tick the day off, and tap a lift's name to watch its demo."},
-  {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"How to pack, fit and carry a bergen, plus every lift, stretch and mobility drill. Each has three cues, the most common mistake and step-by-step coaching. They're saved in the app and play with no signal."},
+  {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"How to pack, fit and carry a bergen, plus every lift, stretch and mobility drill. Each has three cues, the most common mistake and step-by-step coaching. They're saved in the app and play with no signal.",w:"More → Exercise demos"},
   {v:"routes",q:1,s:"#routeList>*",t:"Hill routes",c:"Checkpoint routes across Great Britain and the Mournes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
   {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of ten areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
   {v:"routecard",s:"#rcTop",t:"Route card",c:"Tap your checkpoints on the map and Bergen fills in the legs, bearings, climb and timings. Print it, or follow it with GPS.",w:"Routes → Route card"},
@@ -2247,9 +2250,9 @@ const TOUR=[
   {v:"tiers",s:"#readyScore",t:"Readiness score",c:"A score out of 100 for your next test, worked out from your last 8 weeks of TABs: an estimated test time, distance, load, consistency and feet, with what to work on.",w:"Plan → Pathway"},
   {v:"tiers",s:"#fitCard",alt:"#tierBox",t:"Army fitness scores",c:"In Foundation and Intermediate, enter your run, throw, lift and job-task results. Three steps on each test build to the Army's pass mark, or to a trained soldier's average where there isn't one.",w:"Plan → Pathway"},
   {v:"tiers",s:"#standards",t:"Standards and sources",c:"Every test in the pathway, whether it's a published Army standard or Bergen's own, with links to the sources.",w:"Plan → Pathway"},
-  {v:"track",s:"#gpxImport",t:"Import from your watch",c:"Recorded a TAB on a Garmin, Strava or Apple Watch? Import the GPX file and Bergen logs it against your plan.",w:"More → TAB recorder"},
+  {v:"track",s:"#gpxImport",t:"Import from your watch",c:"Recorded a TAB on a Garmin, Strava or Apple Watch? Import the GPX file and Bergen logs it against your plan.",w:"Recorder"},
   {v:"tiers",s:"#cprepBox",t:"Course prep plans",c:"A 16-week plan for each course, counted back from your start date, with every test listed stage by stage.",w:"Plan → Pathway"},
-  {v:"track",q:1,s:"#trackBox",t:"TAB recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons, and the battery screen goes nearly black while you move. Spoken updates read your splits out. Choose a route to follow and it shows the next checkpoint and warns you if you drift off.",w:"More → TAB recorder"},
+  {v:"track",q:1,s:"#trackBox",t:"TAB recorder",c:"GPS distance, ascent, splits and the pace you need to make the cut-off. Glove mode gives big buttons, and the battery screen goes nearly black while you move. Spoken updates read your splits out. Choose a route to follow and it shows the next checkpoint and warns you if you drift off.",w:"Recorder"},
   {v:"sim",s:"#simBox",t:"Test-day simulator",c:"Checkpoint target times for a test route, set against your own recorded splits.",w:"Plan → Test day"},
   {v:"ready",q:1,s:"#readyBox",t:"Morning check",c:"Thirty seconds on sleep, resting heart rate and soreness tells you to push, hold or back off today.",w:"More → Body & recovery"},
   {v:"drills",s:"#drillBox",t:"Navigation drills",c:"Practise grid references and bearings, and calibrate your pace count.",w:"More → Navigation & mindset"},
@@ -2287,6 +2290,7 @@ function tourGo(i){if(i<0||i>=TL.length)return;tourI=i;const st=TL[i],h=(locatio
     <div class="obdots" aria-hidden="true">${TL.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
     <h3 id="tourT">${esc(st.t)}</h3><p id="tourC">${esc(st.c)}</p>${st.w?`<p class="muted tour-w">Find it: ${esc(st.w)}</p>`:""}
     <div class="obnav">${i?`<button class="btn" data-tour-act="back">Back</button>`:`<button class="btn" data-tour-act="end">Not now</button>`}<button class="btn solid" data-tour-act="${i===n-1?"end":"next"}">${i===0?"Start the tour":i===n-1?"Done":"Next"}</button></div>${i===n-1&&!tourAll?`<button class="btn" data-tour-act="all" style="justify-self:center">Show me every screen</button>`:""}`;
+  if(st.s){let d=document.querySelector(st.s);d=d&&d.parentElement;while(d){if(d.tagName==="DETAILS")d.open=true;d=d.parentElement}}
   const e=tourTarget(st);if(e&&e.tagName==="DETAILS")e.open=true;if(e){const r=e.getBoundingClientRect(),ins=tourInsets(),room=innerHeight-ins.top-ins.bot;
     const y=r.height<room*.5?scrollY+r.top-ins.top-(room*.5-r.height)/2-room*.12:scrollY+r.top-ins.top-12;
     if(getComputedStyle(e).position!=="fixed"&&!e.closest("header,nav"))window.scrollTo(0,Math.max(0,y));else if(e.closest("header"))window.scrollTo(0,0)}
