@@ -2155,7 +2155,7 @@ const EXLINK=[["rear-foot-elevated split squats?","rfess"],["single-leg (?:rdl|r
  ["(?:weighted )?pull-ups?","weighted_pullup"],["lat pull-downs?","lat_pulldown"],["push press","push_press"],["shoulder press","shoulder_press"],["dumbbell (?:bench|floor) press","db_bench"],["bench press","bench"],["press-ups?","pushup"],["(?:loaded )?step-ups?","step_up"],
  ["farmer (?:carry|carries|walks?)","farmer"],["bent-over rows?","bent_row"],["seated rows?","seated_row"],["side planks?","side_plank"],["leg raises?","leg_raise"],["back extensions?","back_ext"],["(?:slow |eccentric )?calf (?:raises|lowers)","calf"],
  ["kettlebell swings?","kb_swing"],["nordics?(?: curls?)?","nordic"],["lateral raises?","lateral_raise"],["face pulls?","face_pull"],["box jumps?","box_jump"],["sled push(?:es)?","sled_push"],["band walks?","band_walk"],["hamstring curls?","ham_curl"],["renegade rows?","renegade"],
- ["foam rolling",EXCAT["Foam rolling"].join(",")],["mobility",EXCAT.Mobility.join(",")],["stretch\\b",EXCAT.Stretches.join(",")]];
+ ["(?:pack(?:ing)?|fit(?:ting)?) (?:the|your|a) bergen","bergen_pack,bergen_on,bergen_fit"],["tab'ing technique","tab_flat,tab_up,tab_down"],["foam rolling",EXCAT["Foam rolling"].join(",")],["mobility",EXCAT.Mobility.join(",")],["stretch\\b",EXCAT.Stretches.join(",")]];
 const EXLINK_RE=new RegExp(`\\b(${EXLINK.map(x=>`(${x[0]})`).join("|")})`,"gi");
 function linkEx(t){const h=esc(t);return h.replace(EXLINK_RE,(m,...g)=>{const i=g.slice(1,EXLINK.length+1).findIndex(x=>x!==undefined),id=i>=0?EXLINK[i][1]:null;return id&&EX[id.split(",")[0]]?`<button class="exname" data-demo="${id}"><span class="play" aria-hidden="true">▶</span>${m}</button>`:m})}
 function dayItemHTML(dp,isToday){
@@ -2214,7 +2214,7 @@ const TOUR=[
   {v:"plan",q:1,s:"#pathPlan",t:"The plan",c:"The Plan tab follows the course you're training for: change it under Training for, and tap a stage to see it day by day. For UKSF Selection it's BACs and the Hills, six 8-week blocks worked back from your dates."},
   {v:"plan",s:"#weeks",alt:"#pathPlan .cp-weeks",t:"Weeks and options",c:"Pick a week and a schedule option. The plan below changes to match."},
   {v:"plan",s:"#c-strA",alt:"#pathPlan .cp-day",t:"Session cards",c:"Every lift with its sets and reps. Tick each exercise as you finish it, log your weights and reps, tick the day off, and tap a lift's name to watch its demo."},
-  {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"A video or photo sequence for every lift, plus stretches, mobility and foam rolling, with step-by-step coaching. They're saved in the app and play with no signal."},
+  {v:"demos",s:"#demoGrid>*",t:"Exercise demos",c:"How to pack, fit and carry a bergen, plus every lift, stretch and mobility drill. Each has three cues, the most common mistake and step-by-step coaching. They're saved in the app and play with no signal."},
   {v:"routes",q:1,s:"#routeList>*",t:"Hill routes",c:"Checkpoint routes across Great Britain and the Mournes, with grid references, leg bearings, timings at your pace and a GPX file for your watch."},
   {v:"maps",s:"#lmap",t:"Offline maps",c:"Contour maps of ten areas. Save an area once with signal and it works offline. Tap for a grid reference, measure a distance, change the map's look, or open your own GPX file."},
   {v:"routecard",s:"#rcTop",t:"Route card",c:"Tap your checkpoints on the map and Bergen fills in the legs, bearings, climb and timings. Print it, or follow it with GPS.",w:"Routes → Route card"},
