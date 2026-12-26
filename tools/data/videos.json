@@ -596,5 +596,146 @@
   "via": "DVIDS",
   "page": "https://www.dvidshub.net/video/940033",
   "note": "Filmed in Wales on Exercise Cambrian Patrol."
+ },
+ "goblet_squat": {
+  "src": "video/goblet_squat.mp4",
+  "poster": "video/goblet_squat.jpg",
+  "title": "Kettlebell Goblet Squat",
+  "author": "Capt. Matthew Holfinger, U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/548733",
+  "note": "",
+  "sq": 1
+ },
+ "inverted_row": {
+  "src": "video/inverted_row.mp4",
+  "poster": "video/inverted_row.jpg",
+  "title": "Smith Machine Inverted Row",
+  "author": "Capt. Matthew Holfinger, U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/640257",
+  "note": "Shown on a fixed bar with the knees bent, which is the easier version."
+ },
+ "plank": {
+  "src": "video/plank.mp4",
+  "poster": "video/plank.jpg",
+  "title": "Plank",
+  "author": "Capt. Matthew Holfinger, U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/640237",
+  "note": ""
+ },
+ "broad_jump": {
+  "src": "video/broad_jump.mp4",
+  "poster": "video/broad_jump.jpg",
+  "title": "Army Occupational Physical Assessment Test Demonstration Highlight",
+  "author": "Staff Sgt. Wendalynn Payne, United States Army Recruiting Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/503544",
+  "note": "The standing long jump from a US Army entry test, slowed down. The movement is the same."
+ },
+ "mb_throw": {
+  "src": "video/mb_throw.mp4",
+  "poster": "video/mb_throw.jpg",
+  "title": "Army Occupational Physical Assessment Test Demonstration Highlight",
+  "author": "Staff Sgt. Wendalynn Payne, United States Army Recruiting Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/503544",
+  "note": "The seated throw from a US Army entry test, slowed down. For the British test, keep your legs straight out in front."
+ },
+ "shuttle": {
+  "src": "video/shuttle.mp4",
+  "poster": "video/shuttle.jpg",
+  "title": "The Army Combat Fitness Test - Sprint-Drag-Carry",
+  "author": "Staff Sgt. Charles Davis, Arkansas National Guard Public Affairs Office",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/695519",
+  "note": "Shows the sprint and the turn from a US Army fitness test."
+ },
+ "burpee": {
+  "src": "video/burpee.mp4",
+  "poster": "video/burpee.jpg",
+  "title": "Burpee",
+  "author": "Capt. Matthew Holfinger, U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/753244",
+  "note": ""
+ },
+ "water_can": {
+  "src": "video/water_can.mp4",
+  "poster": "video/water_can.jpg",
+  "title": "Competitors conduct Expert Physical Fitness Assessment during V Corps Best Squad competition",
+  "author": "Spc. Sar Paw, 5th Mobile Public Affairs Detachment",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/962486",
+  "note": "Filmed at a US Army competition in Germany, with two cans each. Two dumbbells or kettlebells work the same way."
+ },
+ "lift_carry": {
+  "src": "video/lift_carry.mp4",
+  "poster": "video/lift_carry.jpg",
+  "title": "Competitors conduct Expert Physical Fitness Assessment during V Corps Best Squad competition",
+  "author": "Spc. Sar Paw, 5th Mobile Public Affairs Detachment",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/962486",
+  "note": "Shows US soldiers lifting sandbags on to a truck. The lift is the same. In the British task you carry the bag 30 m instead."
+ },
+ "casualty_lift": {
+  "src": "video/casualty_lift.mp4",
+  "poster": "video/casualty_lift.jpg",
+  "title": "Buddy Power Up",
+  "author": "Capt. Joshua Pena, U.S. Marine Corps Training and Education Command",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/517503",
+  "note": "Shows the lift with a partner. The British test uses a weighted bag with handles, lifted to stand for a casualty being pulled from a vehicle."
+ },
+ "casualty_drag": {
+  "src": "video/casualty_drag.mp4",
+  "poster": "video/casualty_drag.jpg",
+  "title": "Cradle Drop Drag",
+  "author": "Christopher Snell, U.S. Army Medical Department Television",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/590559",
+  "note": "A US Army medical training film, showing how to lift the shoulders and walk backwards, here down steps. The British test uses a weighted bag on flat ground."
+ },
+ "fm_carry": {
+  "src": "video/fm_carry.mp4",
+  "poster": "video/fm_carry.jpg",
+  "title": "Fireman's Carry",
+  "author": "Christopher Snell, U.S. Army Medical Department Television",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/590729",
+  "note": "Cut down from a US Army medical training film. In a race or test your partner stands up and helps you load them."
+ },
+ "sandbag_carry": {
+  "src": "video/sandbag_carry.mp4",
+  "poster": "video/sandbag_carry.jpg",
+  "title": "2026 Army Reserve Best Squad Competition Physical Fitness Event",
+  "author": "Staff Sgt. Dylan Grace",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/1008033",
+  "note": "Filmed at a US Army Reserve competition. Some carry the bag across both shoulders, which also works for longer distances."
+ },
+ "rope_climb": {
+  "src": "video/rope_climb.mp4",
+  "poster": "video/rope_climb.jpg",
+  "title": "Hotel Company Obstacle Course",
+  "author": "Cpl. Luis Ponce Alavez, Marine Corps Recruit Depot, Parris Island",
+  "license": "public domain",
+  "via": "DVIDS",
+  "page": "https://www.dvidshub.net/video/860415",
+  "note": "US Marine recruits on an obstacle course, filmed at dusk."
  }
 }

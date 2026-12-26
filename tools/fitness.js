@@ -83,7 +83,7 @@ function fitCard(tier){const F=FIT[tier];if(!F)return "";const sc=fitScore(tier)
     const inp=T.type==="task"?`<select id="${fid}" data-fit="${t.id}"><option value="">Choose…</option><option value="0">Not yet</option>${t.s.map((x,i)=>`<option value="${i+1}">Step ${i+1}: ${esc(x[0])}</option>`).join("")}</select>`
       :T.type==="time"?`<input type="text" id="${fid}" data-fit="${t.id}" inputmode="decimal" placeholder="${uClock(t.s[2][0])}">`
       :`<input type="number" id="${fid}" data-fit="${t.id}" inputmode="decimal" step="${T.step}" min="${T.min}" max="${T.max}" placeholder="${t.s[2][0]}">`;
-    return `<div class="std fit-t"><div class="std-h"><b>${esc(T.n)}</b><span class="pill std-${t.k==="avg"?"own":t.k}">${FIT_KIND[t.k]}</span></div>
+    return `<div class="std fit-t"><div class="std-h"><b>${linkEx(T.n)}</b><span class="pill std-${t.k==="avg"?"own":t.k}">${FIT_KIND[t.k]}</span></div>
       <ol class="fit-s" aria-label="Steps">${t.s.map((x,i)=>`<li class="${i<st?"on":""}"><b>${esc(shown(x[0]))}</b><small>${esc(x[1])}</small>${i<st?`<span class="vh">reached</span>`:""}</li>`).join("")}</ol>
       ${r?`<div class="fit-r"><span><b>${esc(fitShow(t.id,r.v))}</b> on ${fmtD(parseD(r.d))}${T.type!=="task"?`, step ${st} of 3`:""}.${p?` Before that: ${esc(fitShow(t.id,p.v))}.`:""} ${nx?`Next: ${esc(shown(nx[0]))}.`:"Top step reached."}</span><button class="btn fit-x" data-fitdel="${t.id}" aria-label="Delete the last ${esc(T.n.toLowerCase())} result">Delete</button></div>`:""}
       <small><b>Required:</b> ${esc(t.pass)}</small><small>${esc(T.how)}</small>
