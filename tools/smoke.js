@@ -34,6 +34,16 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
   await q.click('[data-deend="r"]');await q.clock.runFor(50);await want("playing","the scene should play when the rest day is finished");
   await q.mouse.click(200,200);await want("still","a tap should skip the scene and leave the screen open");
   await q.click("[data-declose]");await want("closed","Done should close it");await c2.close();
+  // iPhone and Android: Back closes a pop-up before it changes the screen, the top bar's Back button returns you to where you were, and no screen is wider than a small phone.
+  await Promise.all([["iPhone 13","ios"],["Pixel 7","android"]].map(async([phone,os])=>{const c=await b.newContext({...devices[phone],viewport:{width:360,height:640},serviceWorkers:"block"}),p=await c.newPage(),bad=w=>errs.push(`${os}: ${w}`);p.on("pageerror",e=>bad(e.message));
+    await p.addInitScript(()=>Object.entries({agreed:{v:99},onboarded:1,goal:"general"}).forEach(([k,v])=>localStorage.setItem("bhp:"+k,JSON.stringify(v))));
+    await p.goto(base+"index.html");await p.waitForTimeout(300);const at=()=>p.evaluate(()=>location.hash+(document.querySelector("#demoOverlay").hidden&&document.querySelector("#moreMenu").hidden?"":" open")),go=async v=>{await p.evaluate(v=>{location.hash=v},v);await p.waitForTimeout(150)};
+    if(await p.evaluate(()=>document.documentElement.dataset.os)!==os)bad("the phone wasn't recognised");
+    await go("demos");await p.click(".demo");await p.waitForTimeout(150);await p.goBack();await p.waitForTimeout(250);let x=await at();if(x!=="#demos")bad("Back with a demo open gave "+x);
+    await p.click("#moreBtn");await p.waitForTimeout(150);await p.goBack();await p.waitForTimeout(250);x=await at();if(x!=="#demos")bad("Back with More open gave "+x);
+    await p.evaluate(()=>scrollTo(0,900));await p.waitForTimeout(150);if(!await p.evaluate(()=>/demos/.test(document.querySelector("#barTitle").textContent)&&document.documentElement.classList.contains("barred")))bad("the top bar doesn't name the screen after scrolling");
+    await p.click("#moreBtn");await p.waitForTimeout(150);await p.click('#moreMenu a[href="#kit"]');await p.waitForTimeout(250);await p.click("#backBtn");await p.waitForTimeout(400);x=await at();const y=await p.evaluate(()=>scrollY);if(x!=="#demos"||Math.abs(y-900)>60)bad(`the Back button gave ${x} at ${y}`);
+    for(const v of views){await go(v);const w=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(w>0)bad(`#${v} is ${w} px wider than the screen`)}await c.close()}));
   // With kilometres chosen, no miles should be left except event names and the unit choices themselves.
   await p.evaluate(()=>localStorage.setItem("bhp:units",'"km"'));await p.reload();
   for(const v of views){await p.goto(base+"index.html#"+v);await p.waitForTimeout(80);

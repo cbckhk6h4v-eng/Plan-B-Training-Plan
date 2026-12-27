@@ -24,12 +24,12 @@ function sqLockHTML(){return sqLock?`<div class="card sqin"><div class="ch"><h3>
   <div class="field" style="max-width:260px"><label for="sqCode">Code</label><input type="text" id="sqCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" maxlength="14"></div>
   <div class="ci-acts"><button class="btn solid" data-sq="unlock">Open</button><button class="btn" data-sq="drop">Dismiss</button></div></div>`:""}
 function sqPeopleHTML(){const L=sqTo();return `<div class="card" id="sqPeople"><div class="ch"><h3>Who can open your week</h3><span class="muted mono">${L.length?`${L.length} ${L.length===1?"person":"people"}`:"no one yet"}</span></div>
-  ${L.length?"":`<p class="muted" style="font-size:.9rem">Add your coach, a mate or a group. Each gets their own code, and a link only opens with the code it was made for.</p>`}
+  ${L.length?"":`<p class="muted" style="font-size:var(--t3)">Add your coach, a mate or a group. Each gets their own code, and a link only opens with the code it was made for.</p>`}
   ${L.map(p=>`<div class="sqp"><b>${esc(p.n)}</b>${sqSeen===p.id?`<span class="mono sqcode">${sqShow(p.code)}</span>`:""}
     <div class="ci-acts"><button class="btn solid" data-sqsend="${p.id}">Send link</button><button class="btn" data-sqcopy="${p.id}">Copy link</button><button class="btn" data-sqshow="${p.id}" aria-expanded="${sqSeen===p.id}">${sqSeen===p.id?"Hide code":"Show code"}</button><button class="btn" data-sqrm="${p.id}">Remove</button></div></div>`).join("")}
   <div class="calrow"><div class="field"><label for="sqNew">Name of a person or group</label><input type="text" id="sqNew" maxlength="30" autocomplete="off" value="${esc(sqAdd)}"></div><button class="btn${L.length?"":" solid"}" data-sq="add">Add</button></div>
-  <p class="muted" id="sqMsg" role="status" style="font-size:.85rem">${esc(sqMsg)}</p>
-  <p class="muted" style="font-size:.82rem">Tell them the code yourself, or send it in a different app from the link. They enter it once. Each link stops opening in Bergen after ${SQ_DAYS} days. Removing someone means no new links for them, but a link they already have opens until it runs out.</p></div>`}
+  <p class="muted" id="sqMsg" role="status" style="font-size:var(--t3)">${esc(sqMsg)}</p>
+  <p class="muted" style="font-size:var(--t2)">Tell them the code yourself, or send it in a different app from the link. They enter it once. Each link stops opening in Bergen after ${SQ_DAYS} days. Removing someone means no new links for them, but a link they already have opens until it runs out.</p></div>`}
 async function sqSend(id,mode){const p=sqTo().find(x=>x.id===id);if(!p)return;
   if(!crypto.subtle){sqMsg="This browser can't lock links. Open Bergen from its web address.";renderSquad();return}
   const url=await sqSeal(p),nm=myCard().n,txt=`${nm?nm+"'s":"My"} training week on Bergen. It's locked: open it with the code I gave you.`;

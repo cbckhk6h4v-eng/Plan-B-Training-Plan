@@ -91,13 +91,13 @@ function openSets(sk,i){
   const ph=BYID[S.phase],ex=ph[sk].ex[i],w=S.week-1;setsCtx={sk,i};
   const k=logKey(ph.id,S.week,sk,i),n=ex.sets[w],reps=ex.reps[w],kg=exKg(ph,ex,w),arr=S.sets[k]||[];
   const weighted=!["corr","text"].includes(ex.load.type);
-  $("#setsSheet").innerHTML=`<div class="top"><div><div class="eyebrow">${esc(ph.name)} · week ${S.week} · ${esc(ph[sk].title)}</div><h3 id="setsTitle" style="font-size:1.6rem">${esc(ex.name)}</h3>
+  $("#setsSheet").innerHTML=`<div class="top"><div><div class="eyebrow">${esc(ph.name)} · week ${S.week} · ${esc(ph[sk].title)}</div><h3 id="setsTitle" style="font-size:var(--t9)">${esc(ex.name)}</h3>
     <p class="muted">Target ${n} × ${reps}${kg?` at ${fmtKg(kg)} kg`:""}. Rest ${esc(ph.rest)} between sets: tick a set and the timer starts.</p></div><button class="x" data-closesets aria-label="Close">✕</button></div>
     ${Array.from({length:n},(_,j)=>{const v=arr[j]||{};return `<div class="setrow${v.done?" done":""}"><span class="n">Set ${j+1}</span>
       ${weighted?`<input type="number" inputmode="decimal" step="0.5" min="0" data-setf="${j}:kg" value="${esc(v.kg??"")}" placeholder="${kg?fmtKg(kg):"kg"}" aria-label="Set ${j+1} kg"><span class="muted">×</span>`:`<span></span><span></span>`}
       <input type="number" inputmode="numeric" min="0" step="1" data-setf="${j}:reps" value="${esc(v.reps??"")}" placeholder="${reps==="max"?"max":reps}" aria-label="Set ${j+1} reps">
       <button class="ok" data-setok="${j}" aria-label="${v.done?"Undo set":"Set done"} ${j+1}">✓</button></div>`}).join("")}
-    <p class="muted" style="font-size:.85rem">Leave a box empty to use the target. Your heaviest completed set fills in "Top set" for your progress charts.</p>`;
+    <p class="muted" style="font-size:var(--t3)">Leave a box empty to use the target. Your heaviest completed set fills in "Top set" for your progress charts.</p>`;
   $("#setsOverlay").hidden=false;document.body.style.overflow="hidden";
 }
 function closeSets(){$("#setsOverlay").hidden=true;document.body.style.overflow="";setsCtx=null;rerenderPhaseKeep()}
@@ -165,23 +165,23 @@ function renderTrack(){
   if(!trk){
     const ch=tabChoices();if(trkPick===null||!ch.some(c=>c.key===trkPick))trkPick=ch[0].key;
     const last=store.get("lasttrk",null),cc=ch.find(x=>x.key===trkPick);if(!trkDraft||trkDraft.pick!==trkPick)trkDraft=trkDefaults(cc);
-    box.innerHTML=`${ebBanner()}<div class="card"><label for="trkSel" class="muted" style="font-size:.85rem">Which TAB?</label><select id="trkSel">${ch.map(c=>`<option value="${c.key}"${c.key===trkPick?" selected":""}>${esc(c.label)}</option>`).join("")}</select>
+    box.innerHTML=`${ebBanner()}<div class="card"><label for="trkSel" class="muted" style="font-size:var(--t3)">Which TAB?</label><select id="trkSel">${ch.map(c=>`<option value="${c.key}"${c.key===trkPick?" selected":""}>${esc(c.label)}</option>`).join("")}</select>
       ${(()=>{const c=ch.find(x=>x.key===trkPick),tg=trkTarget(c&&c.t);return tg?`<div class="trk-target"><span class="fact">${tg.kg} kg</span>${tg.mi?`<span class="fact">${tg.mi} miles</span>`:""}<span class="fact">${esc(tg.paceTxt)}</span></div>`:""})()}
       <div class="ci-grid" style="margin-top:10px"><div class="field"><label for="trkKg">Bergen weight (kg)</label><input type="number" id="trkKg" data-trkd="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(trkDraft.kg)}"></div>
         <div class="field"><label for="trkCut">Cut-off pace (min/mile)</label><input type="text" id="trkCut" data-trkd="cut" data-u="pace" inputmode="decimal" placeholder="${uPaceIn("15:00")}" value="${esc(uPaceIn(trkDraft.cut))}"></div></div>
       <div class="trk-acts"><button class="btn go" data-trkact="start">Start TAB</button></div>
-      <p class="muted" style="font-size:.88rem"><b>Keep Bergen open and don't lock the phone:</b> recording stops while it's locked. The battery screen saves power instead. Your phone will ask to use your location: allow it. It stays on this phone.</p>
+      <p class="muted" style="font-size:var(--t3)"><b>Keep Bergen open and don't lock the phone:</b> recording stops while it's locked. The battery screen saves power instead. Your phone will ask to use your location: allow it. It stays on this phone.</p>
       ${nvPickHTML()}
       <details class="trkopt"${store.get("trkopt",0)?" open":""}><summary class="sum">Recorder options</summary>
       <label class="tog"><input type="checkbox" id="trkGlove" ${store.get("glove",true)?"checked":""}><span><b>Glove mode</b>: big numbers and big buttons for cold hands and a phone in a chest pouch</span></label>
       <label class="tog"><input type="checkbox" id="trkVoice" ${store.get("voice",false)?"checked":""}><span><b>Spoken updates</b>: your split, average pace and how you're doing against the target, read out through your headphones so the phone can stay in a pocket</span></label>
       <label class="tog"><input type="checkbox" id="trkSaver" ${svAuto?"checked":""}><span><b>Battery screen</b>: goes nearly black after 30 seconds without a touch, and keeps recording. Two taps bring everything back</span></label>
       <div class="field" style="margin-top:6px"><label for="trkVoiceEvery">Read out</label><select id="trkVoiceEvery" data-nounit>${[["mi","Every mile"],["half","Every half mile"],["km","Every kilometre"]].map(([v,l])=>`<option value="${v}"${store.get("voiceEvery",UNIT)===v?" selected":""}>${l}</option>`).join("")}</select></div>
-      <p class="muted" style="font-size:.82rem">With a target pace it also warns you each time you drop another minute behind, says when you're back on target, and calls halfway and the last mile.</p><button class="btn" data-trkact="voicetest" type="button" style="justify-self:start">Hear a sample</button>
-      <p class="muted" style="font-size:.82rem">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan TAB it starts at the slow end of the target; set it to your course's standard for a test march.</p>
+      <p class="muted" style="font-size:var(--t2)">With a target pace it also warns you each time you drop another minute behind, says when you're back on target, and calls halfway and the last mile.</p><button class="btn" data-trkact="voicetest" type="button" style="justify-self:start">Hear a sample</button>
+      <p class="muted" style="font-size:var(--t2)">You'll get a buzz and a warning if your average pace drifts slower than the cut-off, and the app works out the pace you need for the rest. Leave it blank for no warning. For a plan TAB it starts at the slow end of the target; set it to your course's standard for a test march.</p>
       ${SV_TIPS}</details></div>
       ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
-      ${last?`<div class="card"><div class="ch"><h3>Last TAB</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${uClock(uPace(last.ms/60000/last.mi))}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${(splitSet(last)[0]||[]).length?`<details><summary class="sum" data-nounit>${splitSet(last)[1]==="km"?"Km":"Mile"} splits</summary>${splitsHTML(last)}</details>`:""}${nvSaved(last)}<p class="muted" style="font-size:.85rem">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
+      ${last?`<div class="card"><div class="ch"><h3>Last TAB</h3><span class="muted mono">${esc(last.date)}</span></div><div class="stat"><div><b>${last.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${esc(last.time)}</b><span>Time</span></div>${last.mi>0?`<div><b>${uClock(uPace(last.ms/60000/last.mi))}</b><span>min/mile</span></div>`:""}${last.kg?`<div><b>${fmtKg(last.kg)} kg</b><span>Bergen</span></div>`:""}${last.asc!=null?`<div><b>${Math.round(last.asc)} m</b><span>Ascent</span></div>`:""}</div>${trackSVG(last.pts)}${(splitSet(last)[0]||[]).length?`<details><summary class="sum" data-nounit>${splitSet(last)[1]==="km"?"Km":"Mile"} splits</summary>${splitsHTML(last)}</details>`:""}${nvSaved(last)}<p class="muted" style="font-size:var(--t3)">${esc(last.saved)}</p></div>`:""}${gpxImportHTML()}${tracksList()}`;
     return;
   }
   const tg=trk.target,el=trkElapsed(),mi=trk.dist/M_PER_MI,avg=mi>0.05?el/60000/mi:null;
@@ -207,7 +207,7 @@ function renderTrack(){
     ${trk.gap?`<p class="warn">${trkGapTxt(trk.gap)}</p>`:""}
     ${trkMsg?`<p class="warn">${esc(trkMsg)}</p>`:""}
     ${trk.pts.length>1?trackSVG(trk.pts,400):""}
-    ${(splitSet(trk)[0]||[]).length?`<h3 style="font-size:1.1rem" data-nounit>${splitSet(trk)[1]==="km"?"Km":"Mile"} splits</h3>${splitsHTML(trk)}`:""}
+    ${(splitSet(trk)[0]||[]).length?`<h3 style="font-size:var(--t6)" data-nounit>${splitSet(trk)[1]==="km"?"Km":"Mile"} splits</h3>${splitsHTML(trk)}`:""}
     ${trk.nav?"":nvPickHTML(true)}${ebBanner()}
     <button class="btn" data-trkact="discard" style="justify-self:start">Discard this TAB</button>`;
 }
@@ -343,7 +343,7 @@ function missedHTML(ph,wk,di){
   return `<div class="card miss"><div class="ch"><h3>Missed ${esc(names)}?</h3><span class="tag key">${DAYSL[m.i]}</span></div>
     ${to!=null?`<p>Move it to <b>${to===di?"today":DAYSL[to]}</b>${sup&&sup!=="Rest & mobility"?`, in place of ${esc(sup)}`:to===6?", which uses your rest day":""}. That keeps a day between it and your other key sessions where it can.</p>`
       :`<p>There's no free day left this week without stacking two hard sessions, so let it go and carry on with the plan. Cramming it in raises your injury risk more than missing it hurts your fitness.</p>`}
-    ${missed.length>1?`<p class="muted" style="font-size:.9rem">You've missed ${missed.length} key days this week. If your dates allow, repeat this week rather than jumping ahead.</p>`:""}
+    ${missed.length>1?`<p class="muted" style="font-size:var(--t3)">You've missed ${missed.length} key days this week. If your dates allow, repeat this week rather than jumping ahead.</p>`:""}
     <div class="acts">${to!=null?`<button class="btn solid" data-miss="move:${m.i}:${to}">Move it</button>`:""}<button class="btn" data-miss="skip:${m.i}">Skip it</button><button class="btn" data-miss="did:${m.i}">I did it</button></div></div>`;
 }
 function missAction(v){
@@ -376,11 +376,11 @@ function checkinWarnings(){
 function renderCheckin(){
   const box=$("#checkin");if(!box)return;const wkKey=isoLocal(monday(today())),saved=S.checkin[wkKey];
   ciDraft=ciDraft&&ciDraft.wk===wkKey?ciDraft:Object.assign({wk:wkKey,bw:S.bw||"",sleep:"",sore:"",energy:"",feet:"none",notes:""},saved||{});
-  const scale=(f,lo,hi)=>`<div class="scale" role="group">${[1,2,3,4,5].map(n=>`<button data-ci="${f}:${n}" aria-pressed="${+ciDraft[f]===n}">${n}</button>`).join("")}</div><span class="muted" style="font-size:.75rem;display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></span>`;
+  const scale=(f,lo,hi)=>`<div class="scale" role="group">${[1,2,3,4,5].map(n=>`<button data-ci="${f}:${n}" aria-pressed="${+ciDraft[f]===n}">${n}</button>`).join("")}</div><span class="muted" style="font-size:var(--t1);display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></span>`;
   const warns=checkinWarnings(),hist=Object.keys(S.checkin).sort().reverse().slice(0,8);
   const bws=Object.keys(S.checkin).sort().map(k=>S.checkin[k]).filter(c=>+c.bw>0);
   box.innerHTML=`<div class="card"><div class="ch"><h3>Weekly check-in</h3><span class="muted mono">Week of ${fmtD(parseD(wkKey))}${saved?" · saved":""}</span></div>
-    <p class="muted" style="font-size:.9rem">Two minutes at the end of each week. The app looks for signs you're building too fast.</p>
+    <p class="muted" style="font-size:var(--t3)">Two minutes at the end of each week. The app looks for signs you're building too fast.</p>
     <div class="ci-grid"><div class="field"><label for="ciBw">Bodyweight (kg)</label><input type="number" id="ciBw" data-cif="bw" inputmode="decimal" step="0.1" value="${esc(ciDraft.bw)}"></div>
       <div class="field"><label for="ciSleep">Average sleep (hours)</label><input type="number" id="ciSleep" data-cif="sleep" inputmode="decimal" step="0.5" min="0" max="14" value="${esc(ciDraft.sleep)}"></div>
       <div class="field"><label for="ciFeet">Feet</label><select id="ciFeet" data-cif="feet">${FEET.map(([v,l])=>`<option value="${v}"${ciDraft.feet===v?" selected":""}>${l}</option>`).join("")}</select></div></div>
@@ -511,7 +511,7 @@ function fuelHTML(h,heat){
     ${carb?`<li>During: ${carb[0]}–${carb[1]} g of carbs an hour, little and often, starting in the first hour. Roughly 25 g each: a banana, a gel, 5 jelly babies, a slice of malt loaf.</li>`:"<li>During: water is enough for a session this short.</li>"}
     <li>Drink to thirst, about every 15–20 minutes. ${hot?"In heat, add salt or electrolytes to at least half your water.":"Add electrolytes if it's warm or you sweat heavily."}</li>
     <li>After: 20–30 g of protein with carbs within an hour, and rehydrate.</li></ul>
-    <p class="muted" style="font-size:.82rem">General sports-nutrition ranges, not a prescription. The plan's load excludes food and water, so carry these on top. Practise your fuelling in training, never for the first time on a test.</p></div>`;
+    <p class="muted" style="font-size:var(--t2)">General sports-nutrition ranges, not a prescription. The plan's load excludes food and water, so carry these on top. Practise your fuelling in training, never for the first time on a test.</p></div>`;
 }
 function fuelPlanner(){
   const h=+(store.get("fuelH",3)),heat=store.get("fuelHeat","cool");
@@ -528,7 +528,7 @@ function mileSplits(t){
 }
 function tabExtras(t){
   if(!t)return "";const ms=mileSplits(t),h=tabHours(t);
-  return `${ms?`<details><summary class="sum">Pacing: mile splits</summary><div class="tbl">${ms}</div><p class="muted" style="font-size:.82rem">Check your watch at each mile. Within a minute either way is fine; more than that, adjust now rather than chasing it at the end.</p></details>`:""}
+  return `${ms?`<details><summary class="sum">Pacing: mile splits</summary><div class="tbl">${ms}</div><p class="muted" style="font-size:var(--t2)">Check your watch at each mile. Within a minute either way is fine; more than that, adjust now rather than chasing it at the end.</p></details>`:""}
     ${h?`<details><summary class="sum">Food &amp; water for about ${h<1?Math.round(h*60)+" min":h.toFixed(1)+" h"}</summary>${fuelHTML(h,"cool")}</details>`:""}`;
 }
 function routeSplits(r,pace){
@@ -536,7 +536,7 @@ function routeSplits(r,pace){
   let tot=0,tkm=0,up=0;const rows=r.legs.map((l,i)=>{const km=l.km*f,climb=r.climb[i],min=km/1.609*pace+climb/100*10;tot+=min;tkm+=km;up+=climb;
     return `<tr><td>${idx[l.to]===0?"S":idx[l.to]} ${esc(l.to)}</td><td class="num">${km.toFixed(1)} km</td><td class="num">${climb?"+"+climb+" m":""}</td><td class="num">${hm(min)}</td><td class="num"><b>${hm(tot)}</b></td></tr>`}).join("");
   return {html:`<div class="tbl"><table><thead><tr><th>To checkpoint</th><th>Leg</th><th>Climb</th><th>Leg time</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="muted" style="font-size:.82rem">At ${pace} min/mile on the flat plus 10 minutes per 100 m of climb (Naismith). Leg distances are scaled up from straight lines to the ${r.path_km} km on the ground. This route has about ${Math.round(up/10)*10} m of climb, from height data, which misses small ups and downs. Rough ground, bad weather, a heavy load and stops all add time.</p>`,mins:tot};
+    <p class="muted" style="font-size:var(--t2)">At ${pace} min/mile on the flat plus 10 minutes per 100 m of climb (Naismith). Leg distances are scaled up from straight lines to the ${r.path_km} km on the ground. This route has about ${Math.round(up/10)*10} m of climb, from height data, which misses small ups and downs. Rough ground, bad weather, a heavy load and stops all add time.</p>`,mins:tot};
 }
 
 /* ---------- 2. daylight (offline) and weather (needs signal) ---------- */
@@ -564,7 +564,7 @@ function wxHTML(rec,top){
   const d=rec.d,rows=d.time.map((day,i)=>{const warn=[];if(d.wind_gusts_10m_max[i]>=50)warn.push("gusts strong enough to knock you off your feet on ridges");else if(d.wind_gusts_10m_max[i]>=40)warn.push("strong gusts on exposed ground");if(d.apparent_temperature_min[i]<=-5)warn.push("severe wind chill");else if(d.temperature_2m_min[i]<=0)warn.push("freezing on the tops");if(d.precipitation_sum[i]>=10)warn.push("heavy rain, streams may be in spate");
     return `<tr><td>${parseD(day).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</td><td class="num">${Math.round(d.temperature_2m_min[i])}° to ${Math.round(d.temperature_2m_max[i])}°<br><small class="muted">feels ${Math.round(d.apparent_temperature_min[i])}°</small></td><td class="num">${Math.round(d.wind_speed_10m_max[i])} mph<br><small class="muted">gusts ${d.gust_est?"about ":""}${Math.round(d.wind_gusts_10m_max[i])} mph</small></td><td class="num">${d.precipitation_sum[i].toFixed(1)} mm</td><td class="num">${d.sunrise[i].slice(11)}–${d.sunset[i].slice(11)}</td></tr>${warn.length?`<tr><td colspan="5"><span class="pill warn">Care</span> ${warn.join("; ")}.</td></tr>`:""}`}).join("");
   return `<div class="tbl"><table><thead><tr><th>Day</th><th>Temp</th><th>Wind</th><th>Rain</th><th>Daylight</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="muted" style="font-size:.8rem">For ${esc(top.name)}${top.h?` at ${top.h} m`:""}. Forecast from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), adjusted for height${rec.d.gust_est?"; gusts estimated at 1.5 times the wind speed":""}; daylight worked out on the phone, updated ${new Date(rec.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}. Always check the <a href="https://www.mwis.org.uk">MWIS</a> or <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a> before you go.</p>`;
+    <p class="muted" style="font-size:var(--t2)">For ${esc(top.name)}${top.h?` at ${top.h} m`:""}. Forecast from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), adjusted for height${rec.d.gust_est?"; gusts estimated at 1.5 times the wind speed":""}; daylight worked out on the phone, updated ${new Date(rec.t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}. Always check the <a href="https://www.mwis.org.uk">MWIS</a> or <a href="https://www.metoffice.gov.uk/weather/specialist-forecasts/mountain">Met Office mountain forecast</a> before you go.</p>`;
 }
 function routeExtras(r,pace){
   const sp=routeSplits(r,pace);
@@ -582,10 +582,10 @@ function gpxFor(rec){
 }
 function tracksList(){
   const h=store.get("tracks",[]);if(!h.length)return "";
-  return `<div class="card"><div class="ch"><h3>Saved TABs</h3><span class="muted" style="font-size:.85rem">Export to Strava</span></div>
+  return `<div class="card"><div class="ch"><h3>Saved TABs</h3><span class="muted" style="font-size:var(--t3)">Export to Strava</span></div>
     ${h.map(x=>`<div class="trow"><span><b>${esc(x.date)}</b> · ${x.mi.toFixed(2)} mi · ${esc(x.time)}<br><small class="muted">${esc(capTab(x.label).split(" · ").slice(0,2).join(" · "))}${x.hr?`${x.label?" · ":""}${hrTxt(x.hr)}`:""}</small></span><button class="btn" data-gpx="${x.id}">GPX</button></div>`).join("")}
-    <p class="muted" style="font-size:.82rem">On iPhone, tap GPX, then Save to Files. In Strava on the web: <a href="https://www.strava.com/upload/select">strava.com/upload</a> → File, and choose it. Tracks are kept on this phone (last 15).</p>
-    <p class="muted" id="gpxMsg" role="status" style="font-size:.85rem"></p></div>`;
+    <p class="muted" style="font-size:var(--t2)">On iPhone, tap GPX, then Save to Files. In Strava on the web: <a href="https://www.strava.com/upload/select">strava.com/upload</a> → File, and choose it. Tracks are kept on this phone (last 15).</p>
+    <p class="muted" id="gpxMsg" role="status" style="font-size:var(--t3)"></p></div>`;
 }
 async function exportGPX(id){
   const rec=store.get("tracks",[]).find(x=>String(x.id)===String(id));if(!rec)return;const name=`tab-${rec.date}.gpx`,file=new File([gpxFor(rec)],name,{type:"application/gpx+xml"});
@@ -637,7 +637,7 @@ function renderWeekly(){
   const lbl=d=>fmtD(d),delta=(a,b)=>b?` <small class="muted">${a>=b?"+":"−"}${Math.abs(a-b).toFixed(1)} vs last week</small>`:"";
   box.innerHTML=`<div class="card"><div class="ch"><h3>This week</h3><span class="muted mono">from ${fmtD(m0)}</span></div>
     <div class="stat"><div><b>${days[cw]||0}${planned?` / ${planned}`:""}</b><span>Training days done</span></div><div><b>${uD(miles[cw]||0)}</b><span>Loaded miles${delta(uMi(miles[cw]||0),uMi(miles[pw]||0))}</span></div><div><b>${Math.round(uMi(kgmi[cw]||0)).toLocaleString("en-GB")}</b><span>kg-miles carried</span></div><div><b>${S.checkin[cw]?"Done":"Not yet"}</b><span>Check-in</span></div></div>
-    ${!weeks.some(d=>miles[key(d)]||days[key(d)])?`<p class="muted" style="font-size:.9rem">Your weekly charts start here once you've ticked off a day or logged a TAB.</p></div>`:`<div class="charts" style="margin-top:6px">${weeks.some(d=>miles[key(d)])?`<div class="chart"><h4>Loaded miles per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:uMi(miles[key(d)]||0)})),uName(),v=>v.toFixed(1))}</div>`:""}
+    ${!weeks.some(d=>miles[key(d)]||days[key(d)])?`<p class="muted" style="font-size:var(--t3)">Your weekly charts start here once you've ticked off a day or logged a TAB.</p></div>`:`<div class="charts" style="margin-top:6px">${weeks.some(d=>miles[key(d)])?`<div class="chart"><h4>Loaded miles per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:uMi(miles[key(d)]||0)})),uName(),v=>v.toFixed(1))}</div>`:""}
     <div class="chart"><h4>Training days done per week</h4>${barChart(weeks.map(d=>({lbl:lbl(d),v:days[key(d)]||0})),"days",v=>String(v))}</div></div>
     <details><summary class="sum">Table</summary><div class="tbl"><table><thead><tr><th>Week of</th><th>Days done</th><th>Loaded miles</th><th>kg-miles</th></tr></thead><tbody>${weeks.slice().reverse().map(d=>`<tr><td>${fmtD(d)}</td><td class="num">${days[key(d)]||0}</td><td class="num">${uD(miles[key(d)]||0)}</td><td class="num">${Math.round(uMi(kgmi[key(d)]||0))}</td></tr>`).join("")}</tbody></table></div></details></div>`}`;
 }
@@ -768,7 +768,7 @@ function renderLoad(){
   const base=last&&last.max>0?last.max:+store.get("startKg",0);
   let nxt="";if(nx&&base>0){const j=(nx.t.kg-base)/base;nxt=`<div class="warn${j>.25?"":" ok"}">Next plan TAB: <b>${nx.t.kg} kg</b>, ${j>0?"up ":j<0?"down ":""}${Math.abs(Math.round(j*100))}% on ${last&&last.max>0?`your heaviest recent carry (${fmtKg(last.max)} kg)`:`your starting load (${fmtKg(base)} kg)`}.${j>.25?" That's a big step from what you've logged. If you haven't been carrying close to it, use a weight in between first.":j>0?" The plan builds in steps like this.":""}</div>`}
   box.innerHTML=`<div class="card"><div class="ch"><h3>Load progression</h3><span class="muted mono">heaviest carry per week</span></div>
-    <p class="muted" style="font-size:.9rem">Bergen weight from your logged TABs. Going up faster than your plan is a common route to stress fractures and back trouble, so Bergen flags any week more than 10% up that the plan didn't ask for.</p>
+    <p class="muted" style="font-size:var(--t3)">Bergen weight from your logged TABs. Going up faster than your plan is a common route to stress fractures and back trouble, so Bergen flags any week more than 10% up that the plan didn't ask for.</p>
     ${nxt}
     ${recent.length?`<div class="chart">${barChart(recent.map(w=>({lbl:fmtD(parseD(w.wk)),v:w.max})),"kg",v=>fmtKg(v))}</div>`:`<p class="muted">No loaded TABs logged yet. Track one, log one in the Plan, or add one below.</p>`}
     ${flags.length?`<div class="warns">${flags.slice(-3).reverse().map(w=>`<div class="warn">Week of ${fmtD(parseD(w.wk))}: ${fmtKg(w.max)} kg, up ${Math.round(w.jump*100)}% on the week before${w.gap>1?` (after ${w.gap-1} week${w.gap>2?"s":""} with no loaded TABs)`:""}. Hold that weight for a week or two before adding more.</div>`).join("")}</div>`:""}
@@ -777,7 +777,7 @@ function renderLoad(){
       <div class="ci-grid"><div class="field"><label for="ldDate">Date</label><input type="date" id="ldDate" data-ldd="date" value="${esc(ldDraft.date)}"></div>
       <div class="field"><label for="ldKg">Bergen (kg)</label><input type="number" id="ldKg" data-ldd="kg" inputmode="decimal" step="0.5" min="1" max="80" value="${esc(ldDraft.kg)}"></div>
       <div class="field"><label for="ldMi">Miles</label><input type="number" id="ldMi" data-ldd="mi" data-u="mi" inputmode="decimal" step="0.1" min="0" max="160" value="${esc(uIn(ldDraft.mi))}"></div></div>
-      <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-ldadd>Add carry</button></div><p class="muted" id="ldMsg" role="status" style="font-size:.85rem"></p></details></div>`;
+      <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-ldadd>Add carry</button></div><p class="muted" id="ldMsg" role="status" style="font-size:var(--t3)"></p></details></div>`;
 }
 function addCarry(){const d=ldDraft,m=$("#ldMsg");if(!d.date||!(+d.kg>0)){m.textContent="Enter the date and the bergen weight.";return}
   S.freetabs.unshift({date:d.date,mi:+(+d.mi||0).toFixed(4),time:"",kg:+d.kg});S.freetabs.sort((a,b)=>a.date<b.date?1:-1);store.set("lastKg",d.kg);save();ldDraft=null;renderLoad();renderWeekly();$("#ldMsg").textContent="Added."}
@@ -810,11 +810,11 @@ function renderFeet(){
     ${d.iss==="pain"?`<div class="warn">Pain on the bone that gets worse when you carry weight can be a stress fracture. Don't load it: get it checked by a doctor or physio before your next TAB. <a href="#rehab">Rehab</a> has a plan for heel, Achilles and ankle pain.</div>`:""}</div>
     ${combos.length?`<div class="card"><div class="ch"><h3>Boot and sock combinations</h3></div>
       ${best?`<div class="warn ok">Best so far: <b>${esc(best.k)}</b>, ${best.n} TABs and ${best.mi.toFixed(1)} miles with ${best.bad?best.bad+" problem"+(best.bad>1?"s":""):"no problems"}.</div>`:""}
-      ${top.length?`<p class="muted" style="font-size:.9rem">Trouble spots: ${top.map(([s,n])=>`${esc(s)} (${n})`).join(", ")}. Tape these before long TABs.</p>`:""}
+      ${top.length?`<p class="muted" style="font-size:var(--t3)">Trouble spots: ${top.map(([s,n])=>`${esc(s)} (${n})`).join(", ")}. Tape these before long TABs.</p>`:""}
       <div class="tbl"><table><thead><tr><th>Boots + socks</th><th>TABs</th><th>Miles</th><th>Problems</th><th>Blisters</th></tr></thead><tbody>${combos.map(c=>`<tr><td>${esc(c.k)}</td><td class="num">${c.n}</td><td class="num">${uD(c.mi)}</td><td class="num">${c.bad}</td><td class="num">${c.bl}</td></tr>`).join("")}</tbody></table></div></div>`:""}
     ${S.feet.length?`<div class="card"><div class="ch"><h3>History</h3><span class="muted mono">${S.feet.length} ${S.feet.length===1?"entry":"entries"}</span></div>
       ${S.feet.slice(0,30).map((e,i)=>`<div class="trow"><span><b>${fmtD(parseD(e.date))}</b>${+e.mi?` · ${esc(e.mi)} mi`:""}${+e.kg?` · ${esc(e.kg)} kg`:""} · ${esc((FISS.find(f=>f[0]===e.iss)||["",""])[1])}${e.spots&&e.spots.length?`: ${esc(e.spots.join(", "))}${e.side?` (${{L:"left",R:"right",B:"both"}[e.side]})`:""}`:""}<br><small class="muted" data-nounit>${esc(comboKey(e))}${e.prep?` · ${esc(e.prep)}`:""}${e.notes?` · ${esc(e.notes)}`:""}</small></span><button class="btn" data-ftdel="${i}" aria-label="Delete entry">Delete</button></div>`).join("")}
-      <p class="muted" id="ftMsg" role="status" style="font-size:.85rem"></p></div>`:""}`;
+      <p class="muted" id="ftMsg" role="status" style="font-size:var(--t3)"></p></div>`:""}`;
 }
 function ftSave(){const d=ftDraft;if(!d.date)return;if(d.iss==="none"){d.spots=[];d.side=""}S.feet.unshift({...d,spots:[...d.spots]});S.feet.sort((a,b)=>a.date<b.date?1:-1);S.feet=S.feet.slice(0,200);save();ftDraft=null;renderFeet()}
 
@@ -835,15 +835,15 @@ function routeFuel(r){
   const ref=new Set(store.get("refill:"+r.id,[])),tot=legs.reduce((a,l)=>a+l.min,0)/60,rt=RATE[hz];
   const st=[];let cur={from:legs[0].from,min:0,km:0};legs.forEach((l,i)=>{cur.min+=l.min;cur.km+=l.km;cur.to=l.to;if(ref.has(i)&&i<legs.length-1){st.push(cur);cur={from:l.to,min:0,km:0}}});st.push(cur);
   const carry=st.map(s=>r05(rt[1]*s.min/60+0.25)),mx=Math.max(...carry),carb=tot<1?0:tot<=2.5?[30,60]:[60,90];
-  return `<p class="muted" style="font-size:.88rem">${r.path_km} km at ${pace} min/mile plus climb: about <b>${hm(tot*60)}</b> on your feet. Change your pace on the Routes screen.</p>
+  return `<p class="muted" style="font-size:var(--t3)">${r.path_km} km at ${pace} min/mile plus climb: about <b>${hm(tot*60)}</b> on your feet. Change your pace on the Routes screen.</p>
     <div class="calrow"><div class="field" style="flex:1 1 200px"><label for="fuelHeatR">Conditions</label><select id="fuelHeatR"><option value="auto"${heat==="auto"?" selected":""}>From the forecast${wx?`: ${Math.round(wx.tmax)}° high, ${parseD(wx.day).toLocaleDateString("en-GB",{weekday:"short"})}`:" (not loaded)"}</option><option value="cool"${heat==="cool"?" selected":""}>Cool</option><option value="warm"${heat==="warm"?" selected":""}>Warm</option><option value="hot"${heat==="hot"?" selected":""}>Hot (20 °C+)</option></select></div>
-      <button class="btn" data-fuelwx="${r.id}">${wx?"Update forecast":"Get forecast"}</button></div><p class="muted" id="fuelWxMsg" role="status" style="font-size:.85rem"></p>
+      <button class="btn" data-fuelwx="${r.id}">${wx?"Update forecast":"Get forecast"}</button></div><p class="muted" id="fuelWxMsg" role="status" style="font-size:var(--t3)"></p>
     <div class="stat"><div><b>${r05(rt[0]*tot)}–${r05(rt[1]*tot)} L</b><span>Water over the day</span></div><div><b>${mx} L</b><span>Most to carry at once</span></div><div><b>${carb?Math.round(carb[0]*tot)+"–"+Math.round(carb[1]*tot)+" g":"None"}</b><span>Carbs on the move</span></div></div>
     <h4 style="margin-top:10px">Where can you refill?</h4>
-    <p class="muted" style="font-size:.85rem">These routes have no marked water points. Tick only places you know have water: a support vehicle at a car park, or a stream you've checked on the map and seen running. Filter or treat stream water. High streams can dry up in summer.</p>
+    <p class="muted" style="font-size:var(--t3)">These routes have no marked water points. Tick only places you know have water: a support vehicle at a car park, or a stream you've checked on the map and seen running. Filter or treat stream water. High streams can dry up in summer.</p>
     <div class="refills">${legs.slice(0,-1).map((l,i)=>`<label><input type="checkbox" data-refill="${r.id}:${i}" ${ref.has(i)?"checked":""}><span>${esc(l.to)} <small class="muted">after ${hm(legs.slice(0,i+1).reduce((a,x)=>a+x.min,0))}</small></span></label>`).join("")}</div>
     <div class="tbl"><table><thead><tr><th>Stretch</th><th>Time</th><th>Carry</th></tr></thead><tbody>${st.map((s,i)=>`<tr><td>${esc(s.from)} → ${esc(s.to)}</td><td class="num">${hm(s.min)}</td><td class="num"><b>${carry[i]} L</b></td></tr>`).join("")}</tbody></table></div>
-    <p class="muted" style="font-size:.82rem">Carry is the high end of the drinking range for that stretch plus a 250 ml reserve. ${hz==="hot"?"In heat, put electrolytes in at least half of it.":""}</p>
+    <p class="muted" style="font-size:var(--t2)">Carry is the high end of the drinking range for that stretch plus a 250 ml reserve. ${hz==="hot"?"In heat, put electrolytes in at least half of it.":""}</p>
     <details><summary class="sum">Food and drink advice for this day</summary>${fuelHTML(tot,hz)}</details>`;
 }
 function fuelPlannerR(){
@@ -877,19 +877,19 @@ function todayTitles(){if(rhOn()){const r=rhToday();return {rest:false,txt:`Reha
 function renderReady(){
   const box=$("#readyBox");if(!box)return;const td=isoLocal(today()),saved=S.ready[td],base=rdBase();
   rdDraft=rdDraft&&rdDraft.date===td?rdDraft:Object.assign({date:td,sleep:"",qual:"",sore:"",mood:"",rhr:"",ill:"n",pain:"n"},saved||{});
-  const scale=(f,lo,hi)=>`<div class="scale" role="group">${[1,2,3,4,5].map(n=>`<button data-rd="${f}:${n}" aria-pressed="${+rdDraft[f]===n}">${n}</button>`).join("")}</div><span class="muted" style="font-size:.75rem;display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></span>`;
+  const scale=(f,lo,hi)=>`<div class="scale" role="group">${[1,2,3,4,5].map(n=>`<button data-rd="${f}:${n}" aria-pressed="${+rdDraft[f]===n}">${n}</button>`).join("")}</div><span class="muted" style="font-size:var(--t1);display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></span>`;
   const yn=(f,l)=>`<div class="field"><label for="rd-${f}">${l}</label><select id="rd-${f}" data-rdf="${f}"><option value="n"${rdDraft[f]!=="y"?" selected":""}>No</option><option value="y"${rdDraft[f]==="y"?" selected":""}>Yes</option></select></div>`;
   const tt=todayTitles(),vd=saved?rdVerdict(saved,base):null,hist=Object.keys(S.ready).sort().reverse().slice(0,14),rh=Object.keys(S.ready).sort().slice(-30).map(k=>({y:+S.ready[k].rhr,lbl:fmtD(parseD(k))})).filter(p=>p.y>25);
-  box.innerHTML=`${vd?`<div class="card verdict ${vd.v}"><div class="ch"><h3>${RDV[vd.v][0]}</h3><span class="muted mono">${fmtD(today())}</span></div><p>${RDV[vd.v][1]}</p>${tt?`<p class="muted" style="font-size:.9rem">Today: <b>${esc(tt.rest?"Rest":tt.txt)}</b></p>`:""}${vd.why.length?`<ul>${vd.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}</div>`:""}
+  box.innerHTML=`${vd?`<div class="card verdict ${vd.v}"><div class="ch"><h3>${RDV[vd.v][0]}</h3><span class="muted mono">${fmtD(today())}</span></div><p>${RDV[vd.v][1]}</p>${tt?`<p class="muted" style="font-size:var(--t3)">Today: <b>${esc(tt.rest?"Rest":tt.txt)}</b></p>`:""}${vd.why.length?`<ul>${vd.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}</div>`:""}
     <div class="card"><div class="ch"><h3>Morning check</h3><span class="muted mono">${saved?"saved":"30 seconds"}</span></div>
-    <p class="muted" style="font-size:.9rem">Do it when you wake, before coffee. Take your resting heart rate lying down: count your pulse for 30 seconds and double it, or read it off your watch. After a few days the app knows your normal.</p>
+    <p class="muted" style="font-size:var(--t3)">Do it when you wake, before coffee. Take your resting heart rate lying down: count your pulse for 30 seconds and double it, or read it off your watch. After a few days the app knows your normal.</p>
     <div class="ci-grid"><div class="field"><label for="rdSleep">Sleep (hours)</label><input type="number" id="rdSleep" data-rdf="sleep" inputmode="decimal" step="0.5" min="0" max="14" value="${esc(rdDraft.sleep)}"></div>
       <div class="field"><label for="rdRhr">Resting heart rate (bpm)</label><input type="number" id="rdRhr" data-rdf="rhr" inputmode="numeric" min="30" max="120" value="${esc(rdDraft.rhr)}"><small class="muted">${base?`Your usual: ${Math.round(base)}`:"Needs 3 days to set your usual"}</small></div></div>
     <div class="ci-grid"><div class="field"><label>Sleep quality</label>${scale("qual","Awful","Great")}</div><div class="field"><label>Soreness</label>${scale("sore","None","Very sore")}</div><div class="field"><label>Energy and mood</label>${scale("mood","Flat","Great")}</div></div>
     <div class="ci-grid">${yn("ill","Feeling ill?")}${yn("pain","Pain that changes how you move?")}</div>
     <div class="ci-acts"><button class="btn solid" data-rdsave>${saved?"Update":"Check"}</button></div>
-    <p class="muted" style="font-size:.8rem">A guide, not medical advice. If something feels wrong, rest and speak to a doctor.</p></div>
-    ${rh.length>1?`<div class="card"><div class="ch"><h3>Resting heart rate</h3></div>${lineChart(rh.map((p,i)=>({o:i,y:p.y,lbl:p.lbl})),"bpm")}<p class="muted" style="font-size:.82rem">A rise of 5–10 bpm over your usual often means you're under-recovered, getting ill or short of sleep.</p></div>`:""}
+    <p class="muted" style="font-size:var(--t2)">A guide, not medical advice. If something feels wrong, rest and speak to a doctor.</p></div>
+    ${rh.length>1?`<div class="card"><div class="ch"><h3>Resting heart rate</h3></div>${lineChart(rh.map((p,i)=>({o:i,y:p.y,lbl:p.lbl})),"bpm")}<p class="muted" style="font-size:var(--t2)">A rise of 5–10 bpm over your usual often means you're under-recovered, getting ill or short of sleep.</p></div>`:""}
     ${hist.length?`<div class="card"><div class="tbl"><table class="stack"><thead><tr><th>Day</th><th>Result</th><th>Sleep</th><th>Quality</th><th>Sore</th><th>Mood</th><th>RHR</th></tr></thead><tbody>${hist.map(k=>{const c=S.ready[k],v=c.v||rdVerdict(c,null).v;return `<tr><td>${fmtD(parseD(k))}</td><td>${RDV[v][0]}</td><td class="num">${esc(c.sleep||"–")}</td><td class="num">${esc(c.qual||"–")}</td><td class="num">${esc(c.sore||"–")}</td><td class="num">${esc(c.mood||"–")}</td><td class="num">${esc(c.rhr||"–")}</td></tr>`}).join("")}</tbody></table></div></div>`:""}`;
 }
 function renderTodayReady(){
@@ -902,13 +902,13 @@ function renderTodayReady(){
 function calCard(){
   const np="Notification" in window?Notification.permission:"none";
   return `<div class="card" id="calCard"><div class="ch"><h3>Session reminders</h3></div>
-    <p class="muted" style="font-size:.9rem">The dependable way on iPhone: put every session left in your plan into your phone's calendar, each with alerts. If you change your dates or week layout, delete the old events and add them again.</p>
+    <p class="muted" style="font-size:var(--t3)">The dependable way on iPhone: put every session left in your plan into your phone's calendar, each with alerts. If you change your dates or week layout, delete the old events and add them again.</p>
     <div class="calrow"><div class="field"><label for="calTime">Morning alert</label><input type="time" id="calTime" value="${esc(S.calTime)}"></div>
       <div class="field"><label for="calEve">Evening before (optional)</label><input type="time" id="calEve" value="${esc(S.calEve)}"></div></div>
     <div class="calrow"><button class="btn solid" data-ics="open">Add to calendar</button>${navigator.canShare?`<button class="btn" data-ics="share">Share file</button>`:""}</div>
-    <p class="muted" id="calMsg" role="status" style="font-size:.85rem"></p>
+    <p class="muted" id="calMsg" role="status" style="font-size:var(--t3)"></p>
     ${np==="none"?"":`<label class="tog"><input type="checkbox" id="notifOn" ${S.notif&&np==="granted"?"checked":""}><span>Also show a notification with today's session when I open Bergen after the morning alert time${np==="denied"?" (notifications are blocked for Bergen in Settings)":""}</span></label>
-    <p class="muted" style="font-size:.8rem">Web apps on iPhone can't wake themselves at a set time without a push server, so this one only fires while Bergen is open. Calendar alerts always work.</p>`}</div>`;
+    <p class="muted" style="font-size:var(--t2)">Web apps on iPhone can't wake themselves at a set time without a push server, so this one only fires while Bergen is open. Calendar alerts always work.</p>`}</div>`;
 }
 async function notifToggle(on){
   if(!on){S.notif=false;save();return}
@@ -1017,7 +1017,7 @@ function applyTheme(t){const d=document.documentElement;if(t==="auto")delete d.d
   const th=THEMES.find(x=>x[0]===t)||THEMES[0],b=$("#themeBtn");if(b){b.setAttribute("aria-label",`Display: ${th[1]}. Tap to change`);b.title=`Display: ${th[1]}`;b.querySelector("use").setAttribute("href","#"+th[2])}
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="night"?"#000000":"#14201a"}
 function cycleTheme(){const cur=store.get("theme","auto"),i=THEMES.findIndex(x=>x[0]===cur),nx=THEMES[(i+1)%THEMES.length][0];store.set("theme",nx);applyTheme(nx);const tp=$("#themePick");if(tp)tp.value=nx;toast(`Display: ${THEMES.find(x=>x[0]===nx)[1]}`)}
-let toastT=null;function toast(msg){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1800)}
+let toastT=null;function toast(msg){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),4000)}
 applyTheme(store.get("theme","auto"));
 
 /* ---------- More: search ---------- */
@@ -1049,7 +1049,7 @@ function obRender(){
   let body="";
   if(o.step===0)body=`<div class="eyebrow">${o.only?"Before you train":"Welcome to Bergen"}</div><h2 id="obTitle">${o.only?"Health and safety":"From your first TAB to selection"}</h2>${o.only?"<p>We've updated the health warning and terms. Please read them once.</p>":"<p>A day-by-day TAB'ing plan that follows the course you're training for.</p>"}
     <div class="obhealth"><b>Load carriage is hard on the body. See a doctor before you start if you:</b><ul>${HEALTH.map(x=>`<li>${x}</li>`).join("")}</ul><p><b>Stop and get help</b> if you get chest pain, feel faint or confused, are unusually breathless, or have pain that changes how you walk.</p></div>
-    <p class="muted" style="font-size:.88rem">Bergen is general training guidance, not medical advice. It isn't affiliated with or endorsed by the Ministry of Defence.</p>
+    <p class="muted" style="font-size:var(--t3)">Bergen is general training guidance, not medical advice. It isn't affiliated with or endorsed by the Ministry of Defence.</p>
     <details><summary class="sum">Read the terms and privacy notice</summary><div class="legal obterms">${termsHTML()}${privacyHTML()}</div></details>
     <div class="obnav" style="justify-content:flex-end"><button class="btn solid" data-ob="next">I understand and agree</button></div>`;
   if(o.step===1)body=`<div class="eyebrow">Step 1 of ${total}</div><h2 id="obTitle">What are you training for?</h2>
@@ -1071,7 +1071,7 @@ function obRender(){
       <div class="rung cur"><span class="rn">${rung(tid)+1}</span><span><b>${esc(T.name)}</b><small>${esc(T.sub)} · ${T.weeks} weeks, ending with a test: ${esc(T.test.title)}</small></span></div>
       <p>${esc(T.goal)}</p>
       ${hold?`<p class="warn">${hold}</p>`:f?`<p><b>${esc(f.ph.name)}</b> starts ${fmtDY(f.start)} on your Selection plan.${adv}</p>`:""}${pc?`<p class="muted">Route times and the TAB recorder will use ${mmss(pc*60)} min/mile.</p>`:""}
-      <p class="muted" style="font-size:.88rem">Open <b>Today</b> each day: it shows one clear next step. Your tiers are under Plan → Pathway.</p>
+      <p class="muted" style="font-size:var(--t3)">Open <b>Today</b> each day: it shows one clear next step. Your tiers are under Plan → Pathway.</p>
       <div class="obhealth" id="obLimits"><b>Three things to know first</b><ul><li><b>Your log is only on this phone.</b> Save a backup now and then in Settings, or it's gone if you lose the phone.</li><li><b>The TAB recorder stops if the phone locks.</b> Leave Bergen open while you record. Its battery screen saves power.</li><li><b>Bergen can't send reminders while it's closed.</b> For daily alerts, add your plan to your calendar in Settings.</li></ul></div>
       ${was?`<p class="warn">You're in <b>${esc(was.name)}, week ${tierWeek()} of ${was.weeks}</b>. ${keep?"Keep your place, or start":"This course doesn't use that tier, so you'd start"} ${esc(T.name)} from week 1, which clears the ticks in your current tier. TABs you've logged and tests you've passed stay either way.</p>`:""}
       <div class="obnav"><button class="btn" data-ob="back">Back</button><button class="btn solid" data-ob="${keep?"keep":"done"}">${keep?"Keep my place":was?`Start ${esc(T.name)}`:"Start training"}</button></div>
@@ -1491,16 +1491,16 @@ function cprepHTML(c,pick,dateId){const P=CPLAN[c],now=cpWeekNow();
   const start=cpStart(),on=planOn(today()),mine=on&&on.kind==="cp"&&on.id===c&&on.w===w;
   const days=cpDays(c,w).map((x,i)=>{const k=`${c}:${w}:${i}`,dn=!!S.cprep.done[k];return `<div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${x.r?"<span></span>":`<label class="hit"><input type="checkbox" data-cpdone="${k}" ${dn?"checked":""} aria-label="Done: ${esc(x.d)} ${esc(x.t)}"></label>`}<div><span class="dn">${x.d}${start?" · "+fmtD(addD(start,(w-1)*7+i)):""}</span><b>${esc(x.t)}</b>${dayLines(x,"cp",k)}${mine&&!x.r&&adCpTab(x)?`<a class="btn" href="#track" data-trk="cp:${k}" style="justify-self:start;margin-top:6px" aria-label="Record ${esc(x.t)}">Record</a>`:""}</div></div>`}).join("");
   return `<div class="card">${pick?`<div class="filters" role="group" aria-label="Course" style="margin-top:0">${Object.entries(CPLAN).map(([id,c])=>`<button data-cpc="${id}" aria-pressed="${S.cprep.c===id}">${esc(c.pick||c.short)}</button>`).join("")}</div>`:""}
-    <p>${esc(P.intro)}</p><p class="muted" style="font-size:.85rem">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
+    <p>${esc(P.intro)}</p><p class="muted" style="font-size:var(--t3)">Sources: ${P.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}. Check the joining instructions for your course: they take priority over this plan.</p>
     <div class="field" style="max-width:260px"><label for="${dateId}">${esc(P.short)} course start date</label><input type="date" id="${dateId}" data-cpdate value="${esc(S.cprep.date)}"></div>
     ${P.aims?`<div class="ctl"><span>Your date is for</span><div class="seg" role="group" aria-label="Which course the date is for">${P.aims.map(([k,l,sm])=>`<button data-cprq="${k}" aria-pressed="${(S.cprep.rq||P.aims[0][0])===k}">${l}<span class="s">${sm}</span></button>`).join("")}</div></div>`:""}
-    <p class="muted" style="font-size:.88rem">${now===null?"Add your start date to put the weeks on a calendar.":now===0?`The plan starts on ${fmtD(start)}. Until then, keep working through your current tier.`:now>16?"Your start date has passed. When the course is over, tell Bergen how it went on <a href=\"#today\">Today</a>.":`This is week ${now} of 16.`}</p></div>
+    <p class="muted" style="font-size:var(--t3)">${now===null?"Add your start date to put the weeks on a calendar.":now===0?`The plan starts on ${fmtD(start)}. Until then, keep working through your current tier.`:now>16?"Your start date has passed. When the course is over, tell Bergen how it went on <a href=\"#today\">Today</a>.":`This is week ${now} of 16.`}</p></div>
    ${stagesHTML(P)}
    <div class="tl-track">${P.blocks.map(b=>`<button class="cp-seg" data-cpwk="${b.w[0]}" aria-pressed="${b===B}"><span class="n">${esc(b.n)}</span><span class="d">Weeks ${b.w[0]}–${b.w[1]}</span></button>`).join("")}</div>
    <div class="card"><div class="ch"><h3>${esc(B.n)}: week ${w}${CP_EASY(w)?" (easy week)":""}</h3></div><p class="muted">${esc(B.f)}</p>${mine&&adNote()?`<div class="weeknote">${adNote()}</div>`:""}
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:16},(_,i)=>`<button data-cpwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${days}</div>
-    <p class="muted" style="font-size:.82rem;margin-top:10px">Orange = key session, green = supporting session, as in the main plan. Swap days to fit your week, but keep a day between the two key sessions. Easy weeks are on purpose. Stop and get checked if anything hurts sharply. See <a href="#demos">Exercise demos</a> for the lifts and <a href="#tips">TAB'ing tips</a> for loads and feet.</p></div>`}
+    <p class="muted" style="font-size:var(--t2);margin-top:10px">Orange = key session, green = supporting session, as in the main plan. Swap days to fit your week, but keep a day between the two key sessions. Easy weeks are on purpose. Stop and get checked if anything hurts sharply. See <a href="#demos">Exercise demos</a> for the lifts and <a href="#tips">TAB'ing tips</a> for loads and feet.</p></div>`}
 document.addEventListener("click",ev=>{const t=ev.target;
   const c=t.closest("[data-cpc]");if(c){S.cprep.c=c.dataset.cpc;S.cprep.pinned=false;save();renderCprep();return}
   const rq=t.closest("[data-cprq]");if(rq){S.cprep.rq=rq.dataset.cprq;save();renderCprep();renderPathPlan();renderToday();return}
@@ -1513,7 +1513,7 @@ function renderTiers(){
   const box=$("#tierBox");if(!box)return;renderCprep();
   if(!S.tier){box.innerHTML=`<div class="card"><h3>Find your starting tier</h3><p>Pick the tier that matches what you can do now. Each one ends with a test TAB; pass it to move up.</p>
     <div class="tierpick">${TIERS.map(T=>`<button class="btn" data-tierset="${T.id}"><b>${esc(T.name)}</b><small>${esc(T.sub)}</small></button>`).join("")}</div>
-    <p class="muted" style="font-size:.88rem">Not sure? Start at Foundation if you've never TAB'd or carry under 10 kg, and Intermediate if you already TAB with 10–20 kg.</p></div>${standardsCard()}`;return}
+    <p class="muted" style="font-size:var(--t3)">Not sure? Start at Foundation if you've never TAB'd or carry under 10 kg, and Intermediate if you already TAB with 10–20 kg.</p></div>${standardsCard()}`;return}
   const T=TIER[S.tier.id],w=tierWeek(),r=S.tier.tests[T.id],nx=nextTierId(T.id);
   const live=(planOn(today())||{}).kind==="tier",weeks=T.plan.map((wk,wi)=>{const n=wi+1,last=n===T.weeks;
     return `<details class="tweek"${n===w&&live?" open":""}><summary><b>Week ${n}</b>${n===w&&live?` <span class="tag key">This week</span>`:""}<span class="muted">${[...wk.map(x=>`${x[0]} mi`),...(last?["test"]:[])].join(" · ")}</span></summary>
@@ -1525,16 +1525,16 @@ function renderTiers(){
     <p>${esc(T.goal)}</p>
     ${dated?"":`<div class="bar" role="img" aria-label="Week ${w} of ${T.weeks}"><i style="width:${w/T.weeks*100}%"></i></div>`}
     <h4>By the end of this tier</h4><ul class="tlist">${T.skills.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
-    ${T.id==="foundation"?`<p class="muted" style="font-size:.9rem">New to this? Read <a href="#tips">TAB'ing tips</a> before your first TAB.</p>`:""}</div>
+    ${T.id==="foundation"?`<p class="muted" style="font-size:var(--t3)">New to this? Read <a href="#tips">TAB'ing tips</a> before your first TAB.</p>`:""}</div>
     ${tierMsg?`<div class="warn${tierMsg.startsWith("Passed")?" ok":""}">${esc(tierMsg)}</div>`:""}
     ${readyCard(T.id)}
     ${fitCard(T.id)}
-    ${dated?`<details class="card kitlist"><summary><h3>This tier's TABs, for reference</h3></summary>`:`<div class="card"><div class="ch"><h3>TABs</h3><span class="muted" style="font-size:.85rem">Tick each one or record it with GPS</span></div>`}${weeks}
-      <p class="muted" style="font-size:.82rem">Weights are the bergen without food and water. Paces are a guide: on steep or rough ground, effort matters more than the watch. Easy weeks are on purpose, so take them.</p>${dated?"</details>":"</div>"}
+    ${dated?`<details class="card kitlist"><summary><h3>This tier's TABs, for reference</h3></summary>`:`<div class="card"><div class="ch"><h3>TABs</h3><span class="muted" style="font-size:var(--t3)">Tick each one or record it with GPS</span></div>`}${weeks}
+      <p class="muted" style="font-size:var(--t2)">Weights are the bergen without food and water. Paces are a guide: on steep or rough ground, effort matters more than the watch. Easy weeks are on purpose, so take them.</p>${dated?"</details>":"</div>"}
     ${T.id==="patrol"?robPatrol():""}
     <div class="card testcard"><div class="ch"><h3>Tier test</h3>${r?`<span class="tag ${r.pass?"sup":"key"}">${r.pass?"Passed":"Not yet"}</span>`:""}</div>
       <p><b>${esc(T.test.title)}.</b> ${esc(T.test.how)}</p>
-      <p class="muted" style="font-size:.88rem">${esc(T.test.basis)}${T.test.src?` Sources: ${T.test.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}.`:""}</p>
+      <p class="muted" style="font-size:var(--t3)">${esc(T.test.basis)}${T.test.src?` Sources: ${T.test.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join(", ")}.`:""}</p>
       ${r?`<p>Last attempt ${fmtD(parseD(r.date))}: ${r.mi} mi, ${r.kg} kg, ${hm(r.min)}.</p>`:""}
       <details${r?"":" open"}><summary class="sum">Enter a test result</summary>
         <div class="ci-grid"><div class="field"><label for="trDate">Date</label><input type="date" id="trDate" data-trf="date" value="${esc(rx.date)}"></div>
@@ -1555,7 +1555,7 @@ function tierLadder(){
     ${TIERS.filter(t=>!t.track).map(row).join("")}<div class="rungsplit"><small class="muted">Tier 4 splits by course</small>${TIERS.filter(t=>t.track==="specialist").map(row).join("")}</div>
     <div class="rungsplit"><small class="muted">Tier 5: UKSF Selection, BACs (the Briefing Course) then the Hills (the aptitude phase). Meant for after you've passed Patrol</small>${TIERS.filter(t=>t.track==="uksf").map(row).join("")}</div>
     <div class="rung"><span class="rn">★</span><span><b>Day by day on the Plan tab</b><small>The Plan tab follows your course: BACs and the Hills for UKSF Selection, or the prep plan for your own course</small></span><a class="btn" href="#plan">Plan</a></div>
-    ${tierMsg&&tierMsg.startsWith("Tap")?"":""}<p class="muted" style="font-size:.82rem">Take the tiers in order: pass a tier's test, then move up. No tier is locked. If you can already pass the test for the tier below, tap Start anyway twice.</p></details>`;
+    ${tierMsg&&tierMsg.startsWith("Tap")?"":""}<p class="muted" style="font-size:var(--t2)">Take the tiers in order: pass a tier's test, then move up. No tier is locked. If you can already pass the test for the tier below, tap Start anyway twice.</p></details>`;
 }
 function parseHM(x){x=String(x||"").trim();let m=/^(\d+):(\d{1,2})$/.exec(x);if(m)return +m[1]*60+ +m[2];m=/^(\d+(?:\.\d+)?)$/.exec(x);return m?+m[1]:null}
 function saveTierTest(){const T=TIER[S.tier.id],rx=tierRec,mins=parseHM(rx.time);if(!(mins>0)||!(+rx.mi>0)){tierMsg="Enter the miles and your time as h:mm.";renderTiers();return}
@@ -1633,7 +1633,7 @@ function tierPlanHTML(id){const {T,days,cur}=tierDays(id,planWk),w=planWk,now=cu
   return `<div class="card"><div class="ch"><h3>${esc(T.name)}: week ${w} of ${T.weeks}</h3>${cur?`<span class="tag key">Your tier</span>`:`<a class="btn" href="#tiers">Pathway</a>`}</div><p class="muted">${esc(T.goal)}</p>${cur&&w===now&&planOn(today())?.kind==="tier"&&adNote()?`<div class="weeknote">${adNote()}</div>`:""}
     <div class="cp-weeks" role="group" aria-label="Week">${Array.from({length:T.weeks},(_,i)=>`<button data-pwk="${i+1}" aria-pressed="${i+1===w}" class="${i+1===now?"now":""}">${i+1}</button>`).join("")}</div>
     <div class="cp-days" style="margin-top:12px">${rows}</div>
-    <p class="muted" style="font-size:.82rem;margin-top:10px">${cur?"Ticks here and on the Pathway screen are the same.":"This is a preview: you're not on this tier yet. Switch on the Pathway screen."} Orange = key session, green = supporting. Swap days to fit your week, but keep a day between TABs unless the plan says back-to-back. Pass the test at the end to move up.</p></div>`}
+    <p class="muted" style="font-size:var(--t2);margin-top:10px">${cur?"Ticks here and on the Pathway screen are the same.":"This is a preview: you're not on this tier yet. Switch on the Pathway screen."} Orange = key session, green = supporting. Swap days to fit your week, but keep a day between TABs unless the plan says back-to-back. Pass the test at the end to move up.</p></div>`}
 function renderPathPlan(){const box=$("#pathPlan");if(!box)return;$("#planRehab").innerHTML=rhBanner(true);const pid=pathId(),P=PATHS[pid],st=P.stages,cur=S.tier&&S.tier.id;
   if(planSeen!==cur){planSeen=cur;planStage=null}
   if(!planStage||!st.includes(planStage)){planStage=st.includes(cur)?cur:pid==="uksf"?(BYID[S.phase]&&BYID[S.phase].group==="hills"?"hills":"bac"):st[st.length-1];planWk=null;
@@ -1643,8 +1643,8 @@ function renderPathPlan(){const box=$("#pathPlan");if(!box)return;$("#planRehab"
   $("#planTitle").textContent=P.road;$("#timeline").hidden=!main;$("#phase").hidden=!main;
   const seg=id=>`<button class="cp-seg" data-pstage="${id}" aria-pressed="${id===planStage}">${id===cur?'<span class="pill now">You</span>':""}<span class="n">${esc(STAGE_NAME[id])}</span><span class="d">${id==="bac"?"16 weeks to BACs":id==="hills"?"24 weeks to the Hills":SPEC.has(id)&&P.cp?"16 weeks to the course":`${TIER[id].weeks} weeks`}</span></button>`;
   let body="";
-  if(main)body=`<p class="muted" style="font-size:.9rem;margin:6px 0 0">Six 8-week blocks worked back from your BACs and Hills dates${S.bac||S.sel?"":" (add them in <a href=\"#settings\">Settings</a>)"}. Tap a block to open it.</p>`;
-  else if(SPEC.has(planStage)&&P.cp)body=cprepHTML(P.cp,false,"cpDatePl")+`<p class="muted" style="font-size:.85rem">The ${T.weeks}-week tier TABs and the ${esc(T.test.title.toLowerCase())} test are on the <a href="#tiers">Pathway</a> screen.</p>`;
+  if(main)body=`<p class="muted" style="font-size:var(--t3);margin:6px 0 0">Six 8-week blocks worked back from your BACs and Hills dates${S.bac||S.sel?"":" (add them in <a href=\"#settings\">Settings</a>)"}. Tap a block to open it.</p>`;
+  else if(SPEC.has(planStage)&&P.cp)body=cprepHTML(P.cp,false,"cpDatePl")+`<p class="muted" style="font-size:var(--t3)">The ${T.weeks}-week tier TABs and the ${esc(T.test.title.toLowerCase())} test are on the <a href="#tiers">Pathway</a> screen.</p>`;
   else if(T)body=tierPlanHTML(planStage)+(planStage==="patrol"?robPatrol():"");
   const unset=!S.tier&&!S.bac&&!S.sel&&!store.get("goal","");
   box.innerHTML=`${unset?`<div class="card" id="planUnset"><div class="ch"><h3>This is an example, not your plan</h3></div><p>You haven't chosen what you're training for, so this shows the UKSF Selection plan. It's far too hard to start on if you're new to TAB'ing.</p><button class="btn solid" data-onboard style="justify-self:start">Set up my plan</button></div>`:""}<p style="max-width:72ch;margin-top:4px">${esc(P.aka)}</p>
@@ -1682,10 +1682,10 @@ function renderSim(){
       <div class="field"><label for="simRoute">Route</label><select id="simRoute">${ROUTES.map(x=>`<option value="${x.id}"${x.id===r.id?" selected":""}>${esc(x.name)}, ${esc(x.area)}</option>`).join("")}</select></div>
       <div class="field"><label for="simTarget">Target finish (h:mm)</label><input type="text" id="simTarget" inputmode="decimal" placeholder="${hmS(base)}" value="${esc(st.target)}"></div>
       <div class="field"><label for="simTrack">Compare with</label><select id="simTrack"><option value="">Times I type in</option>${tracks.map(x=>`<option value="${x.id}"${String(x.id)===st.track?" selected":""}>Recorded TAB ${esc(x.date)} · ${x.mi.toFixed(1)} mi</option>`).join("")}</select></div></div>
-    <p class="muted" style="font-size:.85rem">${r.path_km} km. Leave the target blank to use your pace of ${pace} min/mile plus 10 minutes per 100 m of climb (${hmS(base)}); a target time spreads the same way across the legs, so climbs get more time. Selection and course cut-offs aren't published, so set the time you're training for.</p></div>
+    <p class="muted" style="font-size:var(--t3)">${r.path_km} km. Leave the target blank to use your pace of ${pace} min/mile plus 10 minutes per 100 m of climb (${hmS(base)}); a target time spreads the same way across the legs, so climbs get more time. Selection and course cut-offs aren't published, so set the time you're training for.</p></div>
     <div class="card sim"><div class="ch"><h3>Checkpoint targets</h3><span class="muted mono">finish ${hmS(tgt)}</span></div>
       <div class="tbl"><table><thead><tr><th>Checkpoint</th><th>Target</th><th>You</th><th>+/−</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${tr&&auto.filter((a,i)=>i>0&&a==null).length?`<p class="muted" style="font-size:.85rem">Your recorded TAB didn't pass within 250 m of ${(n=>n===1?"1 checkpoint, so it's":n+" checkpoints, so they're")(auto.filter((a,i)=>i>0&&a==null).length)} blank.</p>`:""}
+      ${tr&&auto.filter((a,i)=>i>0&&a==null).length?`<p class="muted" style="font-size:var(--t3)">Your recorded TAB didn't pass within 250 m of ${(n=>n===1?"1 checkpoint, so it's":n+" checkpoints, so they're")(auto.filter((a,i)=>i>0&&a==null).length)} blank.</p>`:""}
       ${verdict}
       <div class="ci-acts"><a class="btn" href="#track">Record a rehearsal</a><a class="btn" href="#routes">Route details</a></div></div>`;
 }
@@ -1693,20 +1693,20 @@ function renderSim(){
 /* ---------- countdown and taper card on Today ---------- */
 function countdownHTML(){const p=plan(),t=today(),ev=[["Selection",p.selWeek],["BACs",p.bacWeek]].filter(x=>x[1]&&x[1]>t).sort((a,b)=>a[1]-b[1])[0];if(!ev)return "";
   const days=Math.ceil((ev[1]-t)/864e5);if(days>28)return "";const tap=S.taper!==false&&days<=14,start=addD(ev[1],-14);
-  return `<div class="card countdown"><b>${days}</b><span><b style="font-size:1.2rem;font-family:var(--f-display)">day${days===1?"":"s"} to ${ev[0]}</b><br><small class="muted">${S.taper===false?"Taper is off in settings.":tap?`Taper: week ${days>7?1:2} of 2. Shorter, lighter TABs at a steady 15 min/mile; sleep, eat and look after your feet.`:`Your taper starts ${fmtD(start)}: two weeks of shorter, lighter TABs so you arrive fresh.`}</small></span></div>`}
+  return `<div class="card countdown"><b>${days}</b><span><b style="font-size:var(--t7);font-family:var(--f-display)">day${days===1?"":"s"} to ${ev[0]}</b><br><small class="muted">${S.taper===false?"Taper is off in settings.":tap?`Taper: week ${days>7?1:2} of 2. Shorter, lighter TABs at a steady 15 min/mile; sleep, eat and look after your feet.`:`Your taper starts ${fmtD(start)}: two weeks of shorter, lighter TABs so you arrive fresh.`}</small></span></div>`}
 
 /* ---------- pace count ---------- */
 const PCOND=[["flat","Flat, no bergen"],["flatb","Flat, with bergen"],["up","Uphill, with bergen"],["down","Downhill, with bergen"],["night","At night, with bergen"]];
 let pcm=null,pcDist=store.get("pcDist","500");
 function renderPaceCal(){const box=$("#paceCal");if(!box)return;const c=S.pacecal,dist=+pcDist||0;
   box.innerHTML=`<div class="card pc"><div class="ch"><h3>Pace count</h3><span class="muted mono">paces per 100 m</span></div>
-    <p class="muted" style="font-size:.9rem">Walk a measured 100 m and count a pace each time your left foot lands. Do it in each condition below: your count changes with load, slope and darkness. Then use it to measure distance on the hill when you can't see your next feature.</p>
+    <p class="muted" style="font-size:var(--t3)">Walk a measured 100 m and count a pace each time your left foot lands. Do it in each condition below: your count changes with load, slope and darkness. Then use it to measure distance on the hill when you can't see your next feature.</p>
     <div class="tbl"><table><thead><tr><th>Condition</th><th>Paces per 100 m</th><th>${dist?`${dist} m`:"Distance"}</th></tr></thead><tbody>${PCOND.map(([k,l])=>`<tr><td>${l}</td><td><input type="number" inputmode="numeric" min="30" max="150" data-pc="${k}" value="${esc(c[k]||"")}" aria-label="Paces per 100 m, ${l}"></td><td class="num">${+c[k]&&dist?`<b>${Math.round(c[k]*dist/100)}</b> paces`:"–"}</td></tr>`).join("")}</tbody></table></div>
     <div class="calrow"><div class="field"><label for="pcDist">Distance to walk (m)</label><input type="number" id="pcDist" inputmode="numeric" min="10" step="10" value="${esc(pcDist)}"></div></div>
     <details><summary class="sum">No measured 100 m? Use GPS</summary>
-      <p class="muted" style="font-size:.88rem">Stand in the open with a clear sky and start counting as you tap Start. Your phone buzzes at 100 m. GPS is only accurate to a few metres, so do it twice and average, or use a running track (one lap of lane 1 is 400 m).</p>
+      <p class="muted" style="font-size:var(--t3)">Stand in the open with a clear sky and start counting as you tap Start. Your phone buzzes at 100 m. GPS is only accurate to a few metres, so do it twice and average, or use a running track (one lap of lane 1 is 400 m).</p>
       <div class="pcmeter" id="pcMeter">${pcm?Math.round(pcm.d)+" m":"0 m"}</div>
-      <div class="ci-acts" style="justify-content:center"><button class="btn solid" data-pcgps>${pcm?"Stop":"Start 100 m"}</button></div><p class="muted" id="pcMsg" role="status" style="text-align:center;font-size:.85rem"></p></details>
+      <div class="ci-acts" style="justify-content:center"><button class="btn solid" data-pcgps>${pcm?"Stop":"Start 100 m"}</button></div><p class="muted" id="pcMsg" role="status" style="text-align:center;font-size:var(--t3)"></p></details>
     <details><summary class="sum">Tips</summary><ul class="tlist">
       <li>Use pacing beads: slide one down every 100 m, and one of the top set every kilometre.</li>
       <li>Add paces for tussocks, bog, snow, wind and tiredness. Your uphill and night counts already allow for some of this.</li>
@@ -1739,7 +1739,7 @@ function sumHTML(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(
       <li>Morning checks: ${rd.length?`${rd.length} done (push ${v.push}, hold ${v.hold}, back off ${v.back})${rh.length?`, resting heart rate ${Math.min(...rh)}–${Math.max(...rh)} bpm`:""}`:"none"}.</li>
       <li>Feet: ${d.feet.length?d.feet.map(f=>`${fmtD(parseD(f.date))} ${(FISS.find(x=>x[0]===f.iss)||["",""])[1].toLowerCase()}${f.spots&&f.spots.length?` (${f.spots.join(", ").toLowerCase()})`:""}`).join("; "):"nothing logged"}.</li></ul>
     ${sumWk===0&&checkinWarnings().length?`<h4>Flags</h4><ul>${checkinWarnings().map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
-    <p class="muted" style="font-size:.8rem">Made with Bergen on ${fmtD(today())}.</p></div>`}
+    <p class="muted" style="font-size:var(--t2)">Made with Bergen on ${fmtD(today())}.</p></div>`}
 function sumText(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(x=>x.done).length,L=[`Bergen weekly summary: ${fmtD(d.m)} to ${fmtD(d.e)}`];
   if(d.title)L.push(`${d.title}. Training days done: ${done}/${planned.length}.`);
   L.push(`Loaded ${uName()}: ${uD(d.miles)} (last week ${uD(d.prevMiles)}). Heaviest carry: ${d.maxKg?fmtKg(d.maxKg)+" kg":"none"}.`);
@@ -1751,7 +1751,7 @@ function sumText(d){const planned=d.days.filter(x=>!x.rest),done=planned.filter(
 function sumOpen(){let o=$("#sumOverlay");if(!o){o=document.createElement("div");o.id="sumOverlay";o.className="overlay";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Weekly summary");o.innerHTML=`<div class="sheet sumsheet" id="sumSheet"></div>`;document.body.append(o)}
   o.hidden=false;document.body.style.overflow="hidden";sumRender()}
 function sumRender(){const d=sumData(sumWk);$("#sumSheet").innerHTML=`<div class="filters" style="margin:0"><button data-sumwk="0" aria-pressed="${sumWk===0}">This week</button><button data-sumwk="1" aria-pressed="${sumWk===1}">Last week</button><button data-sumclose style="margin-left:auto" aria-label="Close">Close</button></div>${sumHTML(d)}
-  <div class="sumacts">${navigator.share?`<button class="btn solid" data-sumact="share">Share</button>`:""}<button class="btn${navigator.share?"":" solid"}" data-sumact="copy">Copy text</button><button class="btn" data-sumact="print">Print or save as PDF</button><span class="muted" id="sumMsg" role="status" style="align-self:center;font-size:.85rem"></span></div>`}
+  <div class="sumacts">${navigator.share?`<button class="btn solid" data-sumact="share">Share</button>`:""}<button class="btn${navigator.share?"":" solid"}" data-sumact="copy">Copy text</button><button class="btn" data-sumact="print">Print or save as PDF</button><span class="muted" id="sumMsg" role="status" style="align-self:center;font-size:var(--t3)"></span></div>`}
 async function sumAct(a){const d=sumData(sumWk),txt=sumText(d),m=$("#sumMsg");
   if(a==="share"){try{await navigator.share({title:`Bergen summary, week of ${fmtD(d.m)}`,text:txt})}catch(e){}return}
   if(a==="copy"){try{await navigator.clipboard.writeText(txt);m.textContent="Copied. Paste it into a message or email."}catch(e){m.textContent="Copy was blocked: use Share or Print instead."}return}
@@ -1774,7 +1774,7 @@ document.addEventListener("change",ev=>{const t=ev.target;
   if(t.dataset.simman){simSt.manual[t.dataset.simman]=t.value;setTimeout(renderSim);return}
   if(t.dataset.pc){S.pacecal[t.dataset.pc]=t.value;save();setTimeout(renderPaceCal);return}
   if(t.id==="pcDist"){pcDist=t.value;store.set("pcDist",t.value);setTimeout(renderPaceCal);return}
-  if(t.id==="textSize"){const z=+t.value||100;store.set("textSize",z);document.documentElement.style.fontSize=z===100?"":z+"%";return}
+  if(t.id==="textSize"){const z=+t.value||100;store.set("textSize",z);bergenText(z);return}
   if(t.id==="taperOn"){S.taper=t.value==="1";save();renderAll();return}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sumOverlay")&&!$("#sumOverlay").hidden)sumClose()});
 
@@ -1860,7 +1860,7 @@ function readyCard(id,mini){
     <div class="rs-top">${ring}<p>${est}</p></div>
     <div class="rs-parts">${r.parts.map(([n,v,w])=>`<div><span>${n}</span><i><b style="width:${Math.round(v*100)}%"></b></i><small>${Math.round(v*w)} of ${w}</small></div>`).join("")}</div>
     ${r.fix.length?`<h4>What to work on</h4><ul class="tlist">${r.fix.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:`<p>Everything is on track. Taper into the test and arrive fresh.</p>`}
-    <p class="muted" style="font-size:.82rem">Worked out from the last 8 weeks of logged TABs. It's an estimate to guide your training, not a promise: the test itself is the only real answer. 80 or more means you should pass on a good day.</p></div>`;
+    <p class="muted" style="font-size:var(--t2)">Worked out from the last 8 weeks of logged TABs. It's an estimate to guide your training, not a promise: the test itself is the only real answer. 80 or more means you should pass on a good day.</p></div>`;
 }
 
 /* ---------- easing back in after a break ---------- */
@@ -1886,7 +1886,7 @@ function easeHTML(){
   return `<div class="card ease"><div class="ch"><h3>${head}</h3></div>
     <p>Time off happens: illness, work, a niggle. Going straight back to the full load is how most injuries start, so let the plan adjust.</p>
     <div class="acts"><button class="btn solid" data-ease="on">Ease back in this week</button>${b.onTier&&w>1?`<button class="btn" data-ease="back:${back}">Repeat ${back>1?`the last ${back} weeks`:"last week"}</button>`:""}<button class="btn" data-ease="dis">I'm fine, carry on</button></div>
-    <p class="muted" style="font-size:.85rem">${b.onTier?"Repeating moves your pathway back so you pick up where you left off. ":""}Easing back cuts this week's TABs to about 70% of the distance at 85% of the weight. ${!b.onTier?"Your course date doesn't move, so the plan can't add weeks. If you've lost more than three weeks, talk to your PTI about whether the date is still realistic.":""}</p></div>`;
+    <p class="muted" style="font-size:var(--t3)">${b.onTier?"Repeating moves your pathway back so you pick up where you left off. ":""}Easing back cuts this week's TABs to about 70% of the distance at 85% of the weight. ${!b.onTier?"Your course date doesn't move, so the plan can't add weeks. If you've lost more than three weeks, talk to your PTI about whether the date is still realistic.":""}</p></div>`;
 }
 function easeAction(v){const wk=wkNow();
   if(v==="on")S.ease={wk,on:true};if(v==="off")S.ease={wk,on:false,dis:wk};if(v==="dis")S.ease={wk,on:false,dis:wk};
@@ -1907,17 +1907,17 @@ function injuryFlags(){
   return out;
 }
 function injuryHTML(){const f=injuryFlags();if(!f.length)return "";
-  return `<div class="card injury"><div class="ch"><h3>Injury watch</h3><span class="tag key">${f.length} flag${f.length>1?"s":""}</span></div><ul class="tlist">${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted" style="font-size:.82rem">From your logged TABs and the <a href="#feet">Foot log</a>. A guide, not a diagnosis. See <a href="#recovery">Injuries</a> for what to do, or <a href="#rehab">start rehab</a> if something hurts.</p></div>`}
+  return `<div class="card injury"><div class="ch"><h3>Injury watch</h3><span class="tag key">${f.length} flag${f.length>1?"s":""}</span></div><ul class="tlist">${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted" style="font-size:var(--t2)">From your logged TABs and the <a href="#feet">Foot log</a>. A guide, not a diagnosis. See <a href="#recovery">Injuries</a> for what to do, or <a href="#rehab">start rehab</a> if something hurts.</p></div>`}
 
 /* ---------- standards and where they come from ---------- */
 const STD_CHECKED="December 2026";
 const STD_KIND={pf:["own","Bergen's own"],para:["own","Bergen's own"],pcoy:["official","Published standard"],rm:["based","Based on the endurance course"],aacc:["based","Published test, Bergen's stand-in weight"],foundation:["own","Bergen's own"],intermediate:["based","Based on an old Army test"],patrol:["own","Bergen's own"],ranger:["official","Published standard"],sta:["unofficial","Unofficial"],bac:["official","Published standard"],hills:["own","Bergen's own"]};
 function standardsCard(){
   return `<details class="card kitlist" id="standards"><summary><h3>Every test and where it comes from</h3></summary>
-    <p class="muted" style="font-size:.9rem">Published standards come from the Army's own pages or Soldier magazine. Where the Army doesn't publish one, Bergen says so. Sources last checked ${STD_CHECKED}: standards change, so confirm yours with your unit or joining instructions.</p>
+    <p class="muted" style="font-size:var(--t3)">Published standards come from the Army's own pages or Soldier magazine. Where the Army doesn't publish one, Bergen says so. Sources last checked ${STD_CHECKED}: standards change, so confirm yours with your unit or joining instructions.</p>
     <div class="stdlist">${TIERS.map(T=>{const [k,l]=STD_KIND[T.id]||["own","Bergen's own"];
       return `<div class="std"><div class="std-h"><b>${esc(T.name)}</b><span class="pill std-${k}">${l}</span></div><span>${esc(T.test.title)}</span><small>${T.test.src?"Source: "+T.test.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(", "):"Set by Bergen"}</small></div>`}).join("")}${fitStdRows()}</div>
-    <p class="muted" style="font-size:.82rem">Bergen isn't affiliated with or endorsed by the Ministry of Defence, the British Army or UK Special Forces.</p></details>`;
+    <p class="muted" style="font-size:var(--t2)">Bergen isn't affiliated with or endorsed by the Ministry of Defence, the British Army or UK Special Forces.</p></details>`;
 }
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-ease]");if(t){ev.preventDefault();easeAction(t.dataset.ease)}});
 
@@ -1968,17 +1968,17 @@ function parseGPX(txt){
 function gpxImportHTML(){
   const g=gpxImp,ch=tabChoices();
   return `<div class="card" id="gpxImport"><div class="ch"><h3>Import a TAB from your watch</h3></div>
-    <p class="muted" style="font-size:.9rem">Recorded it on a Garmin, Strava, Apple Watch or another app? Export it as a GPX file and import it here. Bergen reads the distance, time, climb and heart rate, and logs it against your plan.</p>
+    <p class="muted" style="font-size:var(--t3)">Recorded it on a Garmin, Strava, Apple Watch or another app? Export it as a GPX file and import it here. Bergen reads the distance, time, climb and heart rate, and logs it against your plan.</p>
     <label class="btn" for="gpxFile" tabindex="0" style="justify-self:start">Choose a GPX file</label><input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
     ${g&&g.mi!=null?`<div class="stat" style="margin-top:10px"><div><b>${g.mi.toFixed(2)} mi</b><span>Distance</span></div><div><b>${g.mins?hmS(g.mins):"–"}</b><span>Time</span></div><div><b>${g.asc} m</b><span>Ascent</span></div>${g.hr?`<div><b>${g.hr.avg} bpm</b><span>Average pulse</span></div><div><b>${g.hr.max} bpm</b><span>Highest pulse</span></div>`:""}</div>
-      ${g.hr?"":`<p class="muted" style="font-size:.85rem">No heart rate in this file. Some apps leave it out when they export.</p>`}${g.mins?"":`<div class="warn">This file has no timestamps. Enter the time you took.</div>`}
+      ${g.hr?"":`<p class="muted" style="font-size:var(--t3)">No heart rate in this file. Some apps leave it out when they export.</p>`}${g.mins?"":`<div class="warn">This file has no timestamps. Enter the time you took.</div>`}
       <div class="ci-grid"><div class="field"><label for="giDate">Date</label><input type="date" id="giDate" data-gi="date" value="${esc(g.date)}"></div>
       <div class="field"><label for="giKg">Bergen (kg)</label><input type="number" id="giKg" data-gi="kg" inputmode="decimal" step="0.5" min="0" max="80" value="${esc(g.kg)}"></div>
       <div class="field"><label for="giTime">Time (h:mm)</label><input type="text" id="giTime" data-gi="time" inputmode="decimal" value="${esc(g.time)}"></div></div>
       <div class="field"><label for="giPick">Log it as</label><select id="giPick" data-gi="pick">${ch.map(c=>`<option value="${esc(c.key)}"${c.key===g.pick?" selected":""}>${esc(c.label)}</option>`).join("")}</select></div>
       <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-gisave>Save this TAB</button><button class="btn" data-gicancel>Cancel</button></div>`:""}
-    <p class="muted" id="giMsg" role="status" style="font-size:.85rem">${g&&g.msg?esc(g.msg):""}</p>
-    <details><summary class="sum">How to export a GPX file</summary><ul class="tlist" style="font-size:.88rem"><li>Garmin Connect: open the activity, the gear (or ⋯) menu, Export to GPX.</li><li>Strava on the web: open the activity, ⋯, Export GPX.</li><li>Apple Watch workouts: use an app such as HealthFit or RunGap to export GPX to Files.</li></ul></details></div>`;
+    <p class="muted" id="giMsg" role="status" style="font-size:var(--t3)">${g&&g.msg?esc(g.msg):""}</p>
+    <details><summary class="sum">How to export a GPX file</summary><ul class="tlist" style="font-size:var(--t3)"><li>Garmin Connect: open the activity, the gear (or ⋯) menu, Export to GPX.</li><li>Strava on the web: open the activity, ⋯, Export GPX.</li><li>Apple Watch workouts: use an app such as HealthFit or RunGap to export GPX to Files.</li></ul></details></div>`;
 }
 function gpxSave(){
   const g=gpxImp,mins=parseHM(g.time),kg=+g.kg||0,m=$("#giMsg");if(!(mins>0)){m.textContent="Enter the time as h:mm.";return}
@@ -2024,7 +2024,7 @@ const EXPECT=[
  ["UKSF Briefing Course","Six days, starting with the entry tests: the 12.8 km march with 15 kg in under 2 hours, a swim test and navigation theory."],
  ["UKSF Selection: Hills","Solo loaded navigation in the Brecon Beacons for about four weeks, or three for the SAS Reserve according to Army Jobs: the Fan Dance at the end of week one, ending with the Long Drag."],
  ["Cambrian Patrol","A patrol exercise of about 48 hours, covering up to about 40 miles with about 25 kg of kit."]];
-function expectHTML(){return `<div class="card"><div class="ch"><h3>What to expect on each course</h3></div>${EXPECT.map(([n,t])=>`<details><summary class="sum">${esc(n)}</summary><p style="font-size:.92rem">${esc(t)}</p></details>`).join("")}<p class="muted" style="font-size:.82rem">From the published sources on the Pathway screen. Your joining instructions take priority.</p></div>`}
+function expectHTML(){return `<div class="card"><div class="ch"><h3>What to expect on each course</h3></div>${EXPECT.map(([n,t])=>`<details><summary class="sum">${esc(n)}</summary><p style="font-size:var(--t4)">${esc(t)}</p></details>`).join("")}<p class="muted" style="font-size:var(--t2)">From the published sources on the Pathway screen. Your joining instructions take priority.</p></div>`}
 
 /* ---------- encrypted backup: move data between devices with a passphrase ---------- */
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -2043,7 +2043,7 @@ async function saveEncBackup(){const p=$("#bkPass"),m=$("#dataMsg");if(!p||p.val
 async function openEncBackup(){const p=$("#bkPass"),m=$("#dataMsg");if(!encPending)return;if(!p||!p.value){m.textContent="Enter the passphrase this backup was saved with.";return}
   try{const txt=await decBackup(encPending,p.value);p.value="";encPending=null;previewBackup(txt)}catch(e){m.textContent="That passphrase doesn't open this backup."}}
 function encBackupHTML(){return `<details id="encBk"><summary class="sum">Encrypted backup, to move to another device</summary>
-  <p class="muted" style="font-size:.88rem">Locks the backup with a passphrase, so it's safe to send by email, AirDrop or a cloud drive. Bergen never sees the passphrase and can't recover it.</p>
+  <p class="muted" style="font-size:var(--t3)">Locks the backup with a passphrase, so it's safe to send by email, AirDrop or a cloud drive. Bergen never sees the passphrase and can't recover it.</p>
   <div class="field" style="max-width:320px"><label for="bkPass">Passphrase</label><input type="password" id="bkPass" autocomplete="new-password" minlength="8"></div>
   <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn solid" data-bk="enc">Save encrypted backup</button><label class="btn" for="bkEncFile" tabindex="0">Open encrypted backup</label><input type="file" id="bkEncFile" accept=".bergen,.json,application/octet-stream,application/json" hidden>${encPending?`<button class="btn solid" data-bk="dec">Unlock it</button>`:""}</div></details>`}
 function renderEncBk(){const s=$("#encBkSlot");if(s)s.innerHTML=encBackupHTML()}
@@ -2078,20 +2078,20 @@ function renderSquad(){const box=$("#squadBox");if(!box)return;const me=myCard()
   const stale=Object.values(mates).filter(c=>c.wk!==wk);
   box.innerHTML=`${sqLockHTML()}${sqIn?`<div class="card sqin" role="status"><div class="ch"><h3>From ${esc(sqIn.n)}</h3><span class="muted mono">week of ${fmtD(parseD(sqIn.wk))}</span></div>${cardHTML(sqIn,false)}
       <div class="ci-acts"><button class="btn solid" data-sq="keep">Add to my squad</button><button class="btn" data-sq="drop">Dismiss</button></div>
-      <p class="muted" style="font-size:.85rem">Then send yours back, so they can see how you compare.</p></div>`:""}
+      <p class="muted" style="font-size:var(--t3)">Then send yours back, so they can see how you compare.</p></div>`:""}
     <div class="card"><div class="ch"><h3>Your week</h3><span class="muted mono">from ${fmtD(monday(today()))}</span></div>
       <div class="field"><label for="sqName">Your name, as your squad will see it</label><input type="text" id="sqName" maxlength="30" autocomplete="nickname" placeholder="First name or nickname" value="${esc(store.get("sqName",""))}"></div>
       ${cardHTML(me,true)}
-      <p class="muted" style="font-size:.82rem">A link holds only the numbers above and your name. Send a new one after each TAB so it stays current.</p></div>
+      <p class="muted" style="font-size:var(--t2)">A link holds only the numbers above and your name. Send a new one after each TAB so it stays current.</p></div>
     ${sqPeopleHTML()}
     <div class="card"><div class="ch"><h3>Weekly challenge</h3><span class="muted mono">resets Monday</span></div>
       <div class="seg" role="group" aria-label="Challenge measure">${SQM.map(([k,l])=>`<button data-sqm="${k}" aria-pressed="${k===M[0]}">${l}</button>`).join("")}</div>
       ${rows.length>1?`<ol class="sqboard">${rows.map((r,i)=>`<li class="${r.you?"you":""}"><span class="rk">${i+1}</span><span class="nm">${esc(r.n)}${r.you?" (you)":""}</span><b>${M[2](r[M[0]])}</b></li>`).join("")}</ol>`
         :`<p class="muted">No one's in this week's challenge yet. Send your link to a mate and ask them to send theirs back. Their card shows up here when you open it.</p>`}
-      ${stale.length?`<p class="muted" style="font-size:.85rem">Waiting for this week's card from ${stale.map(c=>esc(c.n)).join(", ")}.</p>`:""}
-      <p class="muted" style="font-size:.82rem">kg-miles is weight carried times distance, so a heavier, shorter TAB can beat a light long one. Don't chase the board in a deload week: the plan comes first.</p></div>
+      ${stale.length?`<p class="muted" style="font-size:var(--t3)">Waiting for this week's card from ${stale.map(c=>esc(c.n)).join(", ")}.</p>`:""}
+      <p class="muted" style="font-size:var(--t2)">kg-miles is weight carried times distance, so a heavier, shorter TAB can beat a light long one. Don't chase the board in a deload week: the plan comes first.</p></div>
     ${Object.keys(mates).length?`<div class="card"><div class="ch"><h3>Your squad</h3></div>${Object.entries(mates).map(([id,c])=>`<details class="sqmate"><summary class="sum">${esc(c.n)} <small class="muted">· ${c.sent?fmtD(parseD(c.sent)):""}</small></summary>${cardHTML(c,false)}<button class="btn" data-sqdel="${esc(id)}" style="justify-self:start">Remove ${esc(c.n)}</button></details>`).join("")}</div>`:""}
-    <div class="card"><div class="ch"><h3>For a coach or PTI</h3></div><p class="muted" style="font-size:.9rem">For the full picture, with every session, TAB, morning check and foot problem, send the one-page weekly summary instead. You can share it, copy it or print it to PDF. The summary isn't locked: anyone it's passed on to can read it.</p>
+    <div class="card"><div class="ch"><h3>For a coach or PTI</h3></div><p class="muted" style="font-size:var(--t3)">For the full picture, with every session, TAB, morning check and foot problem, send the one-page weekly summary instead. You can share it, copy it or print it to PDF. The summary isn't locked: anyone it's passed on to can read it.</p>
       <button class="btn" data-sumopen style="justify-self:start">Open the weekly summary</button></div>`;sqPrep()}
 function sqOpenLink(){const h=location.hash,k=/^#lock=([0-9A-Z]{8})\.([\w-]{60,})$/.exec(h);
   if(k){sqIn=null;sqMsg="";sqLock={id:k[1],data:k[2]};history.replaceState(null,"","#squad");show();const c=store.get("sqKeys",{})[k[1]];if(c)sqTry(c,true);return true}
@@ -2119,8 +2119,8 @@ function renderFeedback(){const box=$("#fbBox");if(!box)return;const ok=fbDraft.
     <label class="tog"><input type="checkbox" id="fbDev" ${fbDraft.dev?"checked":""}><span><b>Include device details</b>: your phone model and browser, the screen you're on, and your pathway tier. No training data, location or name.</span></label>
     ${fbDraft.dev?`<details><summary class="sum">See what's included</summary><pre class="fbdev">${esc(fbDevice())}</pre></details>`:""}
     <div class="ci-acts" style="margin-top:8px">${FEEDBACK_EMAIL?`<button class="btn solid" data-fb="email"${ok?"":" disabled"}>Send by email</button>`:""}<button class="btn${FEEDBACK_EMAIL?"":" solid"}" data-fb="github"${ok?"":" disabled"}>Post on GitHub</button><button class="btn" data-fb="copy"${ok?"":" disabled"}>Copy text</button></div>
-    <p class="muted" id="fbMsg" role="status" style="font-size:.85rem">${esc(fbMsg)}</p>
-    <p class="muted" style="font-size:.82rem">${FEEDBACK_EMAIL?"Email goes from your own mail app. ":""}Posts on GitHub are public and need a free GitHub account, so leave out anything personal. Your draft is kept on this phone until you send it.</p></div>`}
+    <p class="muted" id="fbMsg" role="status" style="font-size:var(--t3)">${esc(fbMsg)}</p>
+    <p class="muted" style="font-size:var(--t2)">${FEEDBACK_EMAIL?"Email goes from your own mail app. ":""}Posts on GitHub are public and need a free GitHub account, so leave out anything personal. Your draft is kept on this phone until you send it.</p></div>`}
 document.addEventListener("click",ev=>{const t=ev.target;const k=t.closest("[data-fbk]");if(k){fbDraft.kind=k.dataset.fbk;store.set("fbDraft",fbDraft);renderFeedback();return}
   const b=t.closest("[data-fb]");if(!b||b.disabled)return;const a=b.dataset.fb;
   if(a==="github"){window.open(`${FEEDBACK_REPO}/issues/new?title=${encodeURIComponent(fbTitle())}&body=${encodeURIComponent(fbBody())}`,"_blank","noopener");fbDone("Opened GitHub. Check it and tap Create. Thanks.")}
@@ -2157,7 +2157,7 @@ const EQSW=[
 function eqText(s){if(S.equip==="gym"||!s)return s;const col=S.equip==="min"?1:2;let o=String(s);
   EQSW.forEach(r=>{const rep=r[col];if(rep)o=o.replace(r[0],(m,off)=>{const first=/(^|[.:(]\s*)$/.test(o.slice(0,off).trimEnd()+(off?" ":""))||!o.slice(0,off).trim();return first?rep:rep[0].toLowerCase()+rep.slice(1)})});return o}
 function equipSeg(){return `<div class="ctl eqctl"><span>Equipment</span><div class="seg" role="group" aria-label="Equipment">${EQ.map(([k,l,s])=>`<button data-equip="${k}" aria-pressed="${S.equip===k}">${l}<span class="s">${s}</span></button>`).join("")}</div>
-  ${S.equip!=="gym"?`<p class="muted" style="font-size:.85rem;margin:6px 0 0">Gym lifts are swapped for ${S.equip==="min"?"dumbbell, kettlebell and pull-up bar":"bodyweight and loaded-bergen"} versions. Keep the sets and reps. When every set feels easy, ${S.equip==="min"?"go heavier, or slow the lowering to 3–4 seconds":"add weight to the bergen, or slow the lowering to 3–4 seconds"}. The TABs don't change.</p>`:""}</div>`}
+  ${S.equip!=="gym"?`<p class="muted" style="font-size:var(--t3);margin:6px 0 0">Gym lifts are swapped for ${S.equip==="min"?"dumbbell, kettlebell and pull-up bar":"bodyweight and loaded-bergen"} versions. Keep the sets and reps. When every set feels easy, ${S.equip==="min"?"go heavier, or slow the lowering to 3–4 seconds":"add weight to the bergen, or slow the lowering to 3–4 seconds"}. The TABs don't change.</p>`:""}</div>`}
 function eqLoadNote(){return S.equip==="min"?"The heaviest weight you can lift for every rep with 1–2 left in the tank":"Bodyweight or the bergen: add weight or slow the lowering when it gets easy"}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-equip]");if(!b)return;S.equip=b.dataset.equip;save();renderAll();renderPathPlan();if(typeof renderCprep==="function")renderCprep();renderTodayDay()});
 
@@ -2195,7 +2195,7 @@ function dayItemHTML(dp,isToday){
   if(dp.kind==="tier"&&(x.key||x.dk)&&!x.test){const dk=x.key||x.dk;dn=!!S.tier.done[dk];tick=`<label class="hit"><input type="checkbox" data-tierdone="${dk}" ${dn?"checked":""} aria-label="Done: ${esc(x.t)}"></label>`}
   const rec=dp.kind==="cp"&&!x.r&&isToday&&adCpTab(x)?`<a class="btn" href="#track" data-trk="cp:${dp.dk}" style="justify-self:start;margin-top:6px">Record</a>`:dp.kind==="tier"&&x.key&&isToday?`<a class="btn${x.test?" solid":""}" href="#track" data-trk="${x.key}" style="justify-self:start;margin-top:6px">${x.test?"Record test":"Record"}</a>`:"";
   const more=x.r?"":`<a class="btn" href="#plan" data-plango="${dp.kind}:${dp.kind==="tier"?dp.w:dp.dk.split(":")[1]}" style="justify-self:start;margin-top:6px">Open in the plan</a>`;
-  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b>${dayLines(x,dp.kind,dp.kind==="cp"?dp.dk:x.dk)}${fitLine(x,true)}<div class="ci-acts">${rec}${more}</div>${x.r?"":`<p class="muted" style="font-size:.8rem;margin:4px 0 0">Tap an exercise with ▶ to see the demo.</p>`}</div></div></div>`}
+  return `<div class="cp-days"><div class="cp-day${x.k?" key":""}${x.r?" rest":""}${dn?" done":""}">${tick}<div><b>${esc(x.t)}</b>${dayLines(x,dp.kind,dp.kind==="cp"?dp.dk:x.dk)}${fitLine(x,true)}<div class="ci-acts">${rec}${more}</div>${x.r?"":`<p class="muted" style="font-size:var(--t2);margin:4px 0 0">Tap an exercise with ▶ to see the demo.</p>`}</div></div></div>`}
 document.addEventListener("click",ev=>{const g=ev.target.closest("[data-plango]");if(!g)return;const [k,w]=g.dataset.plango.split(":");
   if(k==="tier"&&S.tier){planSeen=S.tier.id;planStage=S.tier.id;planWk=+w}
   if(k==="cp"){S.cprep.wk=+w;S.cprep.pinned=true;save()}});
@@ -2219,8 +2219,8 @@ function renderTodayDay(){const box=$("#todayDay");if(!box)return;const d=addD(t
       <div class="field"><label for="xaRpe">Effort, 1–10</label><input type="number" id="xaRpe" data-xa="rpe" inputmode="numeric" min="1" max="10" value="${esc(xaDraft.rpe)}"></div>
       <div class="field" style="grid-column:1/-1"><label for="xaNote">Note (optional)</label><input type="text" id="xaNote" data-xa="note" maxlength="120" value="${esc(xaDraft.note)}"></div></div>
       <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-xaadd>Save for ${isToday?"today":fmtD(d)}</button></div>
-      <p class="muted" id="xaMsg" role="status" style="font-size:.85rem"></p>
-      <p class="muted" style="font-size:.8rem">A TAB or walk with a bergen weight and miles also counts towards your loaded miles and load warnings.</p></details>`}</div>`;renderDayEnd()}
+      <p class="muted" id="xaMsg" role="status" style="font-size:var(--t3)"></p>
+      <p class="muted" style="font-size:var(--t2)">A TAB or walk with a bergen weight and miles also counts towards your loaded miles and load warnings.</p></details>`}</div>`;renderDayEnd()}
 document.addEventListener("click",ev=>{const t=ev.target;
   const o=t.closest("[data-dayoff]");if(o){const v=+o.dataset.dayoff;dayOff=v===0?0:Math.max(-60,Math.min(60,dayOff+v));renderTodayDay();return}
   if(t.closest("[data-xaadd]")){const x=xaDraft,m=$("#xaMsg"),min=Math.round(+x.min||0),mi=+x.mi||0,kg=+x.kg||0;
@@ -2234,7 +2234,7 @@ document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.datase
 
 /* ================= guided tour: walks through every screen with a spotlight; start any time from the ? button, More → Take the tour, settings, or #tour ================= */
 const TOUR=[
-  {q:1,t:"Welcome to Bergen",c:"The main parts of the app, in about a minute. Use Next and Back, or the arrow keys. The ? button at the top brings the tour back any time."},
+  {q:1,t:"Welcome to Bergen",c:"The main parts of the app, in about a minute. Use Next and Back, or the arrow keys. The ? button on Today brings the tour back any time."},
   {v:"today",q:1,s:"#todayHero",t:"Today",c:"Your home screen. Where you are in the plan, how many of this week's sessions you've done, and your streak."},
   {v:"today",q:1,s:"#todayNext",t:"Your next step",c:"One clear thing to do now: the morning check, today's session, or a test when it's due."},
   {v:"today",s:"#todaySess",t:"Today's sessions",c:"Tap a session to open it in the plan with the weights, reps and coaching."},
@@ -2281,11 +2281,13 @@ function tourEl(){let o=$("#tourLayer");if(o)return o;o=document.createElement("
   o.innerHTML=`<div class="tour-hole" id="tourHole"></div><div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourT" aria-describedby="tourC" tabindex="-1"></div>`;document.body.append(o);return o}
 function tourStart(all){tourAll=all===true;TL=tourAll?TOUR:TOUR.filter(x=>x.q);const h=(location.hash||"#today").slice(1);tourFrom=VIEWS.includes(h)?h:"today";setMore(false);const d=$("#demoOverlay");if(d&&!d.hidden)closeDemo();
   if(ob){if(!agreedOK())return;obClose()}tourEl().hidden=false;document.documentElement.classList.add("touring");tourGo(0)}
+/* the tour moves between screens without adding each one to the phone's Back history */
+function hashSwap(v){history.replaceState(history.state,"","#"+v);dispatchEvent(new HashChangeEvent("hashchange"))}
 function tourEnd(){tourI=-1;$("#tourLayer").hidden=true;document.documentElement.classList.remove("touring");store.set("toured",1);
-  if(location.hash.slice(1)!==tourFrom){location.hash="#"+tourFrom}else show();window.scrollTo(0,0);setTimeout(()=>{const b=$("#tourBtn");if(b)b.focus({preventScroll:true})},50)}
+  if(location.hash.slice(1)!==tourFrom)hashSwap(tourFrom);else show();window.scrollTo(0,0);setTimeout(()=>{const b=$("#tourBtn");if(b)b.focus({preventScroll:true})},50)}
 function tourTarget(st){for(const s of [st.s,st.alt].filter(Boolean)){const e=document.querySelector(s);if(e&&e.getClientRects().length&&e.offsetWidth)return e}return null}
 function tourGo(i){if(i<0||i>=TL.length)return;tourI=i;const st=TL[i],h=(location.hash||"#today").slice(1);
-  if(st.v&&h!==st.v){location.hash="#"+st.v;show()}
+  if(st.v&&h!==st.v)hashSwap(st.v)
   const card=$("#tourCard"),n=TL.length;
   card.innerHTML=`<div class="tour-top"><span class="eyebrow">${i?`${i} of ${n-1}`:"Tour"}</span><button class="iconbtn tour-x" data-tour-act="end" aria-label="Close the tour"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="obdots" aria-hidden="true">${TL.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
@@ -2298,7 +2300,7 @@ function tourGo(i){if(i<0||i>=TL.length)return;tourI=i;const st=TL[i],h=(locatio
   else if(!st.s)window.scrollTo(0,0);
   tourPlace();requestAnimationFrame(tourPlace);setTimeout(tourPlace,250);
   const f=card.querySelector(".obnav .solid");if(f)f.focus({preventScroll:true})}
-function tourInsets(){const nv=document.querySelector("nav.nav").getBoundingClientRect();return nv.top>innerHeight/2?{top:8,bot:innerHeight-nv.top+8}:{top:Math.max(8,nv.bottom+8),bot:8}}
+function tourInsets(){const nv=document.querySelector("nav.nav").getBoundingClientRect();const hb=document.querySelector("header.top").getBoundingClientRect().bottom;return nv.top>innerHeight/2?{top:Math.max(8,hb+8),bot:innerHeight-nv.top+8}:{top:Math.max(8,nv.bottom+8),bot:8}}
 function tourPlace(){if(tourI<0)return;const st=TL[tourI],e=st.s?tourTarget(st):null,hole=$("#tourHole"),card=$("#tourCard"),ins=tourInsets(),pad=6,vw=innerWidth,vh=innerHeight,ch=card.offsetHeight,cw=card.offsetWidth;
   if(!e){hole.hidden=true;card.style.left=Math.max(12,(vw-cw)/2)+"px";card.style.top=Math.max(12,(vh-ch)/2)+"px";return}
   const r=e.getBoundingClientRect(),inChrome=!!e.closest("header,nav"),lo=inChrome?0:ins.top,hi=inChrome?vh:vh-ins.bot;

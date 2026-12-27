@@ -130,7 +130,7 @@ function adMissHTML(){const W=adWeek();if(!W||W.p.kind==="uksf")return "";const 
   const x=L.find(y=>y.tab)||L[0],to=adBest(W.days,x.i,di),o=to==null?null:W.days[to];
   return `<div class="card miss"><div class="ch"><h3>Missed ${esc(x.t)}?</h3><span class="tag key">${DAYSL[x.i]}</span></div>
     ${o?`<p>Move it to <b>${to===di?"today":DAYSL[to]}</b>, ${o.rest?"which uses a rest day":`in place of ${esc(o.t)}`}.${x.tab?" That keeps it apart from your other TABs.":""}</p>`:`<p>There's no good day left for it this week, so let it go. Squeezing it in raises your injury risk more than missing it hurts your fitness. ${x.tab?"Next week's TABs will adjust if they need to.":""}</p>`}
-    ${L.length>1?`<p class="muted" style="font-size:.9rem">${L.length} key days are unticked so far this week. Put TABs first, and don't try to fit everything in.</p>`:""}
+    ${L.length>1?`<p class="muted" style="font-size:var(--t3)">${L.length} key days are unticked so far this week. Put TABs first, and don't try to fit everything in.</p>`:""}
     <div class="acts">${o?`<button class="btn solid" data-ad="move:${x.i}:${to}">Move it</button>`:""}<button class="btn" data-ad="skip:${x.i}">Skip it</button><button class="btn" data-ad="done:${x.i}">I did it</button></div></div>`}
 /* Today: swap or drop any day that's still to come */
 let adPick={from:"",to:""},adOpen=false;
@@ -144,7 +144,7 @@ function adChangeHTML(){const W=adWeek();if(!W)return "";const di=(today().getDa
     ${can.length?`<div class="ci-grid"><div class="field" style="grid-column:1/-1"><label for="adFrom">Change</label><select id="adFrom">${can.map(i=>opt(i,`${day(i)}: ${D[i].t}`,f)).join("")}${can.length>1?opt("all","Everything left this week",f):""}</select></div>
       <div class="field" style="grid-column:1/-1"><label for="adTo">To</label><select id="adTo">${to.map(j=>opt(j,`${day(j)}, swapped with ${D[j].t}${clash(+f,j)?" (TABs back to back)":""}`,adPick.to)).join("")}${opt("off","Skip it this week",adPick.to)}</select></div></div>
     <div class="ci-acts" style="margin-top:8px"><button class="btn solid" data-ad="change">Change it</button>${undo?`<button class="btn" data-ad="undo">Undo this week's changes</button>`:""}</div>
-    <p class="muted" style="font-size:.8rem;margin-top:8px">Keep a day between TABs where you can. If you skip one, don't add it to another week: Bergen adjusts next week's TABs if they need it.</p>`:`<div class="ci-acts"><button class="btn" data-ad="undo">Undo this week's changes</button></div>`}</details>`}
+    <p class="muted" style="font-size:var(--t2);margin-top:8px">Keep a day between TABs where you can. If you skip one, don't add it to another week: Bergen adjusts next week's TABs if they need it.</p>`:`<div class="ci-acts"><button class="btn" data-ad="undo">Undo this week's changes</button></div>`}</details>`}
 
 /* ---------- what the user sees ---------- */
 const adSay=t=>t.pace&&t.pace.test?`max distance in ${t.pace.test} with ${fmtKg(t.kg)} kg`:`${t.km?`${Math.floor(t.mi*M2K*2+.01)/2} km`:`${t.mi} miles`} with ${fmtKg(t.kg)} kg`;
@@ -164,11 +164,11 @@ function adCutHTML(){if(rhOn()||easeOn())return "";const a=adNow();if(!a)return 
   if(cur.f<1){const L=cur.tabs.map(x=>`<li>${cur.tabs.length>1&&now.kind!=="tier"?`<b>${esc(x.name)}:</b> `:""}${esc(adSay(adScale(x.t,cur.f)))} <span class="muted">(was ${esc(adSay(x.t))})</span></li>`).join("");
     return `<div class="card ease" id="adCard"><div class="ch"><h3>This week's TABs are lighter</h3></div><p>${why}, so Bergen has cut this week to a sensible step up from what you've carried.${str}</p><ul class="tlist">${L}</ul>
       <div class="acts">${did}${rep}<button class="btn" data-ad="full">Use the full plan</button></div>
-      <p class="muted" style="font-size:.85rem">Tick or log this week's TABs and next week steps back up towards the plan. Don't make up the ones you missed. If you were ill or hurt, wait until you're well${cur.run&&cur.f>.65?`, or <button class="exname" data-ease="on">ease back in more gently</button>`:""}.${!tier&&cur.run>1?" Your course date hasn't moved, so talk to your PTI about whether it's still realistic.":""}</p></div>`}
+      <p class="muted" style="font-size:var(--t3)">Tick or log this week's TABs and next week steps back up towards the plan. Don't make up the ones you missed. If you were ill or hurt, wait until you're well${cur.run&&cur.f>.65?`, or <button class="exname" data-ease="on">ease back in more gently</button>`:""}.${!tier&&cur.run>1?" Your course date hasn't moved, so talk to your PTI about whether it's still realistic.":""}</p></div>`}
   if(S.adapt.full[cur.k])return `<div class="card ease"><p>You're on the full plan this week.</p><div class="acts"><button class="btn" data-ad="unfull">Let Bergen adjust it</button></div></div>`;
   if(last&&last.miss&&last.A<last.P*.9&&cur.P>0&&!S.adapt.ok[cur.k]){const n=last.miss;
     return `<div class="card ease"><div class="ch"><h3>Last week: ${n>1?`${n} TABs`:"1 TAB"} not ticked</h3></div><p>${n>1?"Don't make them up.":"Don't make it up."} This week's plan is still a sensible step from what you've carried, so carry on as written.${str}</p>
-      <div class="acts"><button class="btn solid" data-ad="ok">OK</button><button class="btn" data-ad="did">I did ${n>1?"them":"it"}</button>${rep}</div>${cur.run?`<p class="muted" style="font-size:.85rem">Were you ill or hurt? <button class="exname" data-ease="on">Ease back in more gently</button>.</p>`:""}</div>`}
+      <div class="acts"><button class="btn solid" data-ad="ok">OK</button><button class="btn" data-ad="did">I did ${n>1?"them":"it"}</button>${rep}</div>${cur.run?`<p class="muted" style="font-size:var(--t3)">Were you ill or hurt? <button class="exname" data-ease="on">Ease back in more gently</button>.</p>`:""}</div>`}
   return ""}
 /* one line above this week on the plan screens */
 const adNote=()=>{const a=!rhOn()&&!easeOn()&&adNow();return a&&a.cur.f<1?`This week's TABs are lighter because some earlier ones were missed. <a href="#today">See why on Today</a>.`:""};
