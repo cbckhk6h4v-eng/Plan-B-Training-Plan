@@ -67,7 +67,7 @@ const ofCourse=n=>/^(BACs|Selection)$/.test(n)?n:`the ${n}`;
 function postHTML(){const L=S.past.last,b=(a,l,c="")=>`<button class="btn${c}" data-post="${a}">${l}</button>`;
   if(L)return `<div class="card" id="postCard"><div class="ch"><h3>${L.r==="pass"?"Well done":"What's next?"}</h3></div>
     ${L.r==="pass"?`<p>You passed ${esc(ofCourse(L.n))}. Take two easy weeks: sleep, eat, and let your feet and joints recover before you load up again.</p>`:`<p>Coming off a course is hard, and plenty of people pass on a later attempt. Rest for a week or two first, and get any injury checked before you carry weight. If the course gave you a reason, train that first.</p>`}
-    <p class="muted" style="font-size:.9rem">Everything you logged is kept under Progress. When you're ready, choose what to train for next.</p>
+    <p class="muted" style="font-size:var(--t3)">Everything you logged is kept under Progress. When you're ready, choose what to train for next.</p>
     <div class="acts"><button class="btn solid" data-onboard>Choose my next goal</button>${b("close","Not yet")}</div></div>`;
   const p=postState();if(!p||S.past.ask&&isoLocal(today())<S.past.ask)return "";
   if(p.k==="tier"){const T=TIER[S.tier.id],nx=nextTierId(T.id),ok=testPassed(T.id),h=!!adHold();

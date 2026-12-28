@@ -294,12 +294,12 @@ function qzHome(st){
     <div class="qzbtns"><button class="btn solid" data-qz="mix">Mixed round</button>${weak.length?`<button class="btn solid" data-qz="weak">Weak spots</button>`:""}${QZ_TOPICS.map(([t,l])=>`<button class="btn" data-qz="${t}">${esc(l)}</button>`).join("")}</div></div>
   <div class="card"><h3>Your scores</h3>
     <p>${weak.length?`Weakest so far: <b>${esc(weak[0].n)}</b>. ${esc(weak[0].tip)}`:any?`No weak spots so far. A skill shows as weak once you've answered ${QZ_MIN} or more and got under ${QZ_WEAK}% right.`:"Answer some questions and your score for each skill shows here."}</p>
-    <p class="muted" style="font-size:.88rem">Each score covers your last ${QZ_KEEP} answers. Tap a skill for five questions on it.</p>
+    <p class="muted" style="font-size:var(--t3)">Each score covers your last ${QZ_KEEP} answers. Tap a skill for five questions on it.</p>
     ${QZ_TOPICS.map(([t,l])=>{const sk=QZ_SKILLS.filter(s=>s.t===t),p=qzPct(sk.flatMap(s=>st.sk[s.id]));
       return `<div><div class="ch"><h4>${esc(l)}</h4><span class="muted">${p==null?"":p+"%"}</span></div>${sk.map(s=>{const a=st.sk[s.id],w=qzIsWeak(a);
         return `<button class="qzrow${w?" weak":""}" data-qz="${s.id}"><span>${esc(s.n)}</span><b>${a.length?`${w?"Weak spot · ":""}${a.filter(x=>x).length} of ${a.length}`:`<span class="muted">Not tried</span>`}</b><span class="bar" aria-hidden="true"><i style="width:${qzPct(a)||0}%"></i></span></button>`}).join("")}</div>`}).join("")}
     ${any?`<button class="btn" data-qzclear style="justify-self:start">Clear scores</button>`:""}</div>
-  <p class="muted" style="font-size:.85rem">The contour maps here are made-up hills, drawn for practice. Practise with the paper map and compass you'll use on the hill too.</p>`;
+  <p class="muted" style="font-size:var(--t3)">The contour maps here are made-up hills, drawn for practice. Practise with the paper map and compass you'll use on the hill too.</p>`;
 }
 function renderQuiz(){const st=qzStats();$("#quizBox").innerHTML=qz?(qz.cur?qzQuestion():qzResult(st)):qzHome(st)}
 document.addEventListener("click",ev=>{const t=ev.target;

@@ -36,14 +36,14 @@ const ROB_SRC=[["Army: Cambrian Patrol 2026","https://www.army.mod.uk/news/exerc
  ["Foot blisters: review, 2024","https://pmc.ncbi.nlm.nih.gov/articles/PMC10783476/"],
  ["Paper tape trial, 2016","https://med.stanford.edu/news/all-news/2016/04/stanford-trial-shows-paper-tape-can-help-prevent-foot-blisters.html"],
  ["MOD: individual's guide to preventing cold injury","https://assets.publishing.service.gov.uk/media/639c95e2e90e075879285027/Annex_B_-_Individual_s_Guide_to_Preventing_Cold_Injury.pdf"]];
-const robSrc=()=>`<details><summary class="sum">Where this comes from</summary><p class="muted" style="font-size:.85rem">${ROB_SRC.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join("; ")}. Trials in soldiers are few and mostly low quality, so this lowers your risk but can't remove it. The sets, reps, timings and patrol rules are Bergen's own, and no physio or PTI has reviewed them yet.</p></details>`;
+const robSrc=()=>`<details><summary class="sum">Where this comes from</summary><p class="muted" style="font-size:var(--t3)">${ROB_SRC.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join("; ")}. Trials in soldiers are few and mostly low quality, so this lowers your risk but can't remove it. The sets, reps, timings and patrol rules are Bergen's own, and no physio or PTI has reviewed them yet.</p></details>`;
 
 /* Weak spots: on the Recovery screen, linked from every warm-up */
 function renderRob(){const box=$("#robBox");if(!box)return;
   box.innerHTML=`<div class="card" id="robCard"><div class="ch"><h3>Your weak spots</h3></div><p>An injury in the last year is one of the strongest signs of another one. Tap anything you've hurt, and Bergen adds a move for it to your strength-day warm-up and a reminder to every TAB.</p>
     <div class="robset" role="group" aria-label="Weak spots">${Object.entries(ROB_WEAK).map(([k,x])=>`<button class="btn" data-weak="${k}" aria-pressed="${S.weak.includes(k)}">${esc(x.n)}</button>`).join("")}</div>
     ${robWeak().length?`<ul class="tlist">${robWeak().map(x=>`<li><b>${esc(x.n)}.</b> ${x.w?`Warm-up: ${esc(x.w)}. `:""}On a TAB: ${esc(x.t)}</li>`).join("")}</ul>`:""}
-    <p class="muted" style="font-size:.88rem">Hurting now? Don't train through it: <a href="#rehab">start rehab</a> instead.</p>${robSrc()}</div>`}
+    <p class="muted" style="font-size:var(--t3)">Hurting now? Don't train through it: <a href="#rehab">start rehab</a> instead.</p>${robSrc()}</div>`}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-weak]");if(!b)return;const k=b.dataset.weak;
   S.weak=S.weak.includes(k)?S.weak.filter(x=>x!==k):[...S.weak,k];save();renderRob();renderPhase();renderTodayDay();renderPathPlan();renderCprep();
   const n=document.querySelector(`[data-weak="${k}"]`);if(n)n.focus({preventScroll:true})});
@@ -58,5 +58,5 @@ const ROB_PATROL=[
 function robPatrol(){return `<div class="card" id="robPatrol"><div class="ch"><h3>Get all eight to the finish</h3></div>
   <p>The Army has said about a third of patrols don't finish, and one report put it at 47% in 2017, a bad-weather year. Nobody publishes how many of those are injuries. What's known from marches and infantry training is that knees, ankles, feet, shins and backs go first, and that someone hurt in the last year is more likely to be hurt again.</p>
   ${ROB_PATROL.map(([h,l])=>`<details><summary class="sum">${esc(h)}</summary><ul class="tlist">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}
-  <p class="muted" style="font-size:.88rem">An older account says a patrol can finish with five, but only for a certificate, so check this year's rules. <a href="#recovery">Add your weak spots</a>, and use <a href="#feet">Foot log</a> to find boots and socks that work.</p>${robSrc()}</div>`}
+  <p class="muted" style="font-size:var(--t3)">An older account says a patrol can finish with five, but only for a certificate, so check this year's rules. <a href="#recovery">Add your weak spots</a>, and use <a href="#feet">Foot log</a> to find boots and socks that work.</p>${robSrc()}</div>`}
 renderRob();
